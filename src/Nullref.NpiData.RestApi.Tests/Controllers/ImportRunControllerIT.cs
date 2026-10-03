@@ -10,7 +10,7 @@ public class ImportRunControllerIT(CustomWebApplicationFactory factory, ITestOut
     private static string DomainPath => $"{BaseApiUrl}{ImportRunController.ControllerMainPath}";
 
     private record ErrorDto(int RowNumber, string? Npi, string Message);
-    private record RunDto(Guid ImportRunId, string FileName, string FileKind, string Status, int Rejected, List<ErrorDto>? Errors);
+    private record RunDto(Guid ImportRunId, string FileName, string FileKind, string Status, int Rejected, int Unmatched, string? SourceAsOfDate, int? SourceDataYear, string? SourceUrl, List<ErrorDto>? Errors);
 
     [Fact]
     public async Task Get_ReturnsPage()
@@ -81,5 +81,56 @@ public class ImportRunControllerIT(CustomWebApplicationFactory factory, ITestOut
         var response = await isolated.CreateClient().GetAsync($"{DomainPath}/{ImportRunController.LatestPath}");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetSources_ReturnsTheLatestSucceededRunOfEachKind()
+    {
+        var list = await ReadOk<ListResponse<RunDto>>(await _client.GetAsync($"{DomainPath}/{ImportRunController.SourcesPath}"));
+
+        // mock data: a succeeded NPPES full run and a succeeded taxonomy run; the weekly run failed
+        Assert.Equal(["NppesFull", "NuccTaxonomy"], list.Items.Select(x => x.FileKind).Order().ToList());
+        Assert.All(list.Items, x => Assert.Equal("Succeeded", x.Status));
+    }
+
+    [Fact]
+    public async Task GetLatestBySource_ReturnsThatSourcesRun()
+    {
+        var run = await ReadOk<RunDto>(await _client.GetAsync($"{DomainPath}/by-source/NuccTaxonomy"));
+
+        Assert.Equal(MockDataSeeder.TaxonomyFileName, run.FileName);
+        Assert.Equal(0, run.Unmatched);
+    }
+
+    [Fact]
+    public async Task GetLatestBySource_NumericKindIsAccepted()
+    {
+        var run = await ReadOk<RunDto>(await _client.GetAsync($"{DomainPath}/by-source/{(int)ImportFileKindConstants.NppesFull}"));
+
+        Assert.Equal("NppesFull", run.FileKind);
+    }
+
+    [Fact]
+    public async Task GetLatestBySource_SourceNeverLoaded_Returns404()
+    {
+        var response = await _client.GetAsync($"{DomainPath}/by-source/OigLeie");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetLatestBySource_Unknown_Returns422()
+    {
+        var response = await _client.GetAsync($"{DomainPath}/by-source/Unknown");
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetLatestBySource_NotAKind_Returns400Or422()
+    {
+        var response = await _client.GetAsync($"{DomainPath}/by-source/Nope");
+
+        Assert.True(response.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.UnprocessableEntity or HttpStatusCode.NotFound, response.StatusCode.ToString());
     }
 }

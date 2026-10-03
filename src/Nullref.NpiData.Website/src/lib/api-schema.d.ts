@@ -155,6 +155,152 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/import-run/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets the last successful load of every source, one per source, for the sources table and per-section dates */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImportRunListModelListItemsModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/import-run/by-source/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets the last successful load of one source (for example OigLeie) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    kind: components["schemas"]["ImportFileKindConstants"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImportRunModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/import-run/{id}": {
         parameters: {
             query?: never;
@@ -645,7 +791,7 @@ export interface components {
             attributeId?: string | null;
         };
         /** @enum {string} */
-        ImportFileKindConstants: "Unknown" | "NppesFull" | "NppesWeekly" | "NuccTaxonomy";
+        ImportFileKindConstants: "Unknown" | "NppesFull" | "NppesWeekly" | "NuccTaxonomy" | "CmsClinicians" | "CmsFacilityAffiliation" | "CmsFacility" | "OigLeie" | "CmsPublicEnrollment" | "CmsOrderReferring" | "CmsOptOut" | "CmsRevoked" | "CmsUtilizationByProvider" | "CmsUtilizationByService" | "CmsPartDByProvider" | "NullrefGeolocation" | "HrsaHpsa" | "CmsOpenPayments" | "StateBoardTx" | "StateBoardCa" | "CensusZctaCounty";
         ImportRunErrorModel: {
             /** Format: int32 */
             readonly rowNumber: number;
@@ -680,7 +826,22 @@ export interface components {
             readonly individualCount: number;
             /** Format: int32 */
             readonly organizationCount: number;
+            /** Format: int32 */
+            readonly unmatched: number;
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly sourceAsOfDate?: string | null;
+            /** Format: int32 */
+            readonly sourceDataYear?: number | null;
+            readonly sourceUrl?: string | null;
             readonly message?: string | null;
+        };
+        ImportRunListModelListItemsModel: {
+            items: components["schemas"]["ImportRunListModel"][];
+            search?: string | null;
+            order?: string | null;
         };
         ImportRunListModelPaginatedResponseModel: {
             items: components["schemas"]["ImportRunListModel"][];
@@ -728,6 +889,16 @@ export interface components {
             readonly individualCount: number;
             /** Format: int32 */
             readonly organizationCount: number;
+            /** Format: int32 */
+            readonly unmatched: number;
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly sourceAsOfDate?: string | null;
+            /** Format: int32 */
+            readonly sourceDataYear?: number | null;
+            readonly sourceUrl?: string | null;
             readonly message?: string | null;
             readonly errors: components["schemas"]["ImportRunErrorModel"][];
         };

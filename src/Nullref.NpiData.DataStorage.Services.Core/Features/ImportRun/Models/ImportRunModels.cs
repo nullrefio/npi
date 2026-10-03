@@ -87,6 +87,21 @@ public class ImportRunListModel : AbstractValidatableModel, IModel
     [Required]
     public int OrganizationCount { get; internal set; }
 
+    /// <summary>Enrichment sources: rows whose NPI is not in the registry. They were skipped. 0 for NPPES runs.</summary>
+    [Required]
+    public int Unmatched { get; internal set; }
+
+    /// <summary>The date the publisher states for the file (for example the LEIE month). Null when the file states none.</summary>
+    [LocalDateRange]
+    public LocalDate? SourceAsOfDate { get; internal set; }
+
+    /// <summary>For yearly datasets, the data year.</summary>
+    public int? SourceDataYear { get; internal set; }
+
+    /// <summary>Where the file came from.</summary>
+    [MaxLength(DbEntity.ImportRun.MaxLengthValues.SourceUrl)]
+    public string? SourceUrl { get; internal set; }
+
     [MaxLength(ModelMaxLengthValues.ImportRunMessage)]
     public string? Message { get; internal set; }
 }

@@ -190,6 +190,140 @@
         }
       }
     },
+    "/api/v1/import-run/sources": {
+      "get": {
+        "tags": [
+          "ImportRun"
+        ],
+        "summary": "Gets the last successful load of every source, one per source, for the sources table and per-section dates",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportRunListModelListItemsModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/import-run/by-source/{kind}": {
+      "get": {
+        "tags": [
+          "ImportRun"
+        ],
+        "summary": "Gets the last successful load of one source (for example OigLeie)",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ImportFileKindConstants"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportRunModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/import-run/{id}": {
       "get": {
         "tags": [
@@ -950,7 +1084,24 @@
           "Unknown",
           "NppesFull",
           "NppesWeekly",
-          "NuccTaxonomy"
+          "NuccTaxonomy",
+          "CmsClinicians",
+          "CmsFacilityAffiliation",
+          "CmsFacility",
+          "OigLeie",
+          "CmsPublicEnrollment",
+          "CmsOrderReferring",
+          "CmsOptOut",
+          "CmsRevoked",
+          "CmsUtilizationByProvider",
+          "CmsUtilizationByService",
+          "CmsPartDByProvider",
+          "NullrefGeolocation",
+          "HrsaHpsa",
+          "CmsOpenPayments",
+          "StateBoardTx",
+          "StateBoardCa",
+          "CensusZctaCounty"
         ],
         "type": "string"
       },
@@ -1005,6 +1156,7 @@
           "status",
           "totalProviders",
           "unchanged",
+          "unmatched",
           "updated"
         ],
         "type": "object",
@@ -1139,6 +1291,43 @@
             "description": "",
             "allowSort": false
           },
+          "unmatched": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Unmatched",
+            "description": "",
+            "allowSort": false
+          },
+          "sourceAsOfDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Source As Of Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "sourceDataYear": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Source Data Year",
+            "description": "",
+            "allowSort": false
+          },
+          "sourceUrl": {
+            "maxLength": 500,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Source Url",
+            "description": "",
+            "allowSort": false
+          },
           "message": {
             "maxLength": 2000,
             "type": "string",
@@ -1147,6 +1336,31 @@
             "displayName": "Message",
             "description": "",
             "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "ImportRunListModelListItemsModel": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportRunListModel"
+            }
+          },
+          "search": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "order": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -1233,6 +1447,7 @@
           "status",
           "totalProviders",
           "unchanged",
+          "unmatched",
           "updated"
         ],
         "type": "object",
@@ -1364,6 +1579,43 @@
             "format": "int32",
             "readOnly": true,
             "displayName": "Organization Count",
+            "description": "",
+            "allowSort": false
+          },
+          "unmatched": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Unmatched",
+            "description": "",
+            "allowSort": false
+          },
+          "sourceAsOfDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Source As Of Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "sourceDataYear": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Source Data Year",
+            "description": "",
+            "allowSort": false
+          },
+          "sourceUrl": {
+            "maxLength": 500,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Source Url",
             "description": "",
             "allowSort": false
           },
@@ -2445,4 +2697,4 @@
       }
     }
   }
-}
+}

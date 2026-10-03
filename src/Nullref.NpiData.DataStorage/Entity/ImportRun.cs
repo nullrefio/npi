@@ -14,6 +14,7 @@ public class ImportRun : AuditableEntityBase
     public readonly struct MaxLengthValues
     {
         public const int FileName = 260;
+        public const int SourceUrl = 500;
     }
 
     [PrimaryKeyExtended(clustered: false)]
@@ -69,6 +70,23 @@ public class ImportRun : AuditableEntityBase
     /// <summary>Of <see cref="TotalProviders"/>, the organizations (entity type 2).</summary>
     [Required]
     public int OrganizationCount { get; set; }
+
+    /// <summary>
+    /// Enrichment sources only: rows whose NPI is not in <c>provider</c>. They are skipped, never inserted
+    /// (NPPES stays the spine). 0 for NPPES and taxonomy runs.
+    /// </summary>
+    [Required]
+    public int Unmatched { get; set; }
+
+    /// <summary>The date the publisher states for the file (LEIE month, end of a utilisation data year). Null when the file states none.</summary>
+    public DateTime? SourceAsOfDate { get; set; }
+
+    /// <summary>For yearly datasets, the data year (utilisation, Open Payments program year).</summary>
+    public int? SourceDataYear { get; set; }
+
+    /// <summary>Where the file came from, so a section can link to its source.</summary>
+    [MaxLength(MaxLengthValues.SourceUrl)]
+    public string? SourceUrl { get; set; }
 
     [MaxLengthUnbounded]
     public string? Message { get; set; }

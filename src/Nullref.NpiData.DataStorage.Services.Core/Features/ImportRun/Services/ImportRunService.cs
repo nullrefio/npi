@@ -1,4 +1,5 @@
 using Nullref.Analyzers.CommandQueryGenerator;
+using Nullref.Common.ModelBases.Exceptions;
 using Nullref.NpiData.DataStorage.Services.Core.Features.ImportRun.Models;
 using Nullref.NpiData.DataStorage.Services.Core.Features.ImportRun.Utilities;
 
@@ -15,6 +16,14 @@ public interface IImportRunService
     /// <summary>The last successful NPPES import (full or weekly): the "data current as of" the website shows.</summary>
     [QueryMethod("Latest")]
     Task<ImportRunModel> Get();
+
+    /// <summary>The last successful run of one source (for example the last LEIE load): the "as of" date of one profile section.</summary>
+    [QueryMethod("LatestBySource")]
+    Task<ImportRunModel> Get(ImportFileKindConstants fileKind);
+
+    /// <summary>The last successful run of every source that has one, for the About page's sources table. Newest first.</summary>
+    [QueryMethod("Sources")]
+    Task<ListItemsModel<ImportRunListModel>> Sources();
 }
 
 /// <summary>Read-only access to the importer's run history.</summary>
@@ -61,5 +70,34 @@ public class ImportRunService : ServiceBase, IImportRunService
             .FirstOrDefaultAsync()
             .ThrowIfNotFoundAsync(nameof(_context.ImportRun))
             .ReturnAsync(x => x.ToModel());
+    }
+
+    public async Task<ImportRunModel> Get(ImportFileKindConstants fileKind)
+    {
+        if (fileKind == ImportFileKindConstants.Unknown || !Enum.IsDefined(fileKind))
+            throw new RequestValidationException(nameof(fileKind), "The file kind is not a known source.");
+
+        return await _context.ImportRun.AsNoTracking()
+            .Include(x => x.ImportRunErrorList)
+            .Where(x => x.Status == ImportRunStatusConstants.Succeeded && x.FileKind == fileKind)
+            .OrderByDescending(x => x.FinishedTimestamp)
+            .ThenByDescending(x => x.Id)
+            .FirstOrDefaultAsync()
+            .ThrowIfNotFoundAsync(nameof(_context.ImportRun))
+            .ReturnAsync(x => x.ToModel());
+    }
+
+    public async Task<ListItemsModel<ImportRunListModel>> Sources()
+    {
+        // The latest succeeded run of each kind, as one statement: a run is the latest of its kind when no other
+        // succeeded run of that kind finished after it (ties broken by id).
+        var latest = await _context.ImportRun.AsNoTracking()
+            .Where(x => x.Status == ImportRunStatusConstants.Succeeded)
+            .Where(x => !_context.ImportRun.Any(y => y.Status == ImportRunStatusConstants.Succeeded && y.FileKind == x.FileKind
+                && (y.FinishedTimestamp > x.FinishedTimestamp || (y.FinishedTimestamp == x.FinishedTimestamp && y.Id.CompareTo(x.Id) > 0))))
+            .OrderByDescending(x => x.FinishedTimestamp)
+            .ToListAsync();
+
+        return new ListItemsModel<ImportRunListModel> { Items = latest.Select(x => x.ToListModel()).ToList() };
     }
 }

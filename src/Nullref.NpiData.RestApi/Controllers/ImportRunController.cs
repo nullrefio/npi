@@ -13,6 +13,8 @@ public class ImportRunController(ILoggerFactory loggerFactory, IMediator mediato
     internal const string ControllerMainPath = "import-run";
     internal const string LatestPath = "latest";
     internal const string IdPath = "{id:guid}";
+    internal const string SourcesPath = "sources";
+    internal const string LatestBySourcePath = "by-source/{kind}";
 
     [SwaggerOperation(Summary = "Lists the data loads, newest first")]
     [HttpGet]
@@ -23,6 +25,16 @@ public class ImportRunController(ILoggerFactory loggerFactory, IMediator mediato
     [HttpGet(LatestPath)]
     public async Task<ActionResult<ImportRunModel>> GetLatest()
         => Ok(await _mediator.Send(new LatestImportRunQuery()));
+
+    [SwaggerOperation(Summary = "Gets the last successful load of every source, one per source, for the sources table and per-section dates")]
+    [HttpGet(SourcesPath)]
+    public async Task<ActionResult<ListItemsModel<ImportRunListModel>>> GetSources()
+        => Ok(await _mediator.Send(new SourcesImportRunQuery()));
+
+    [SwaggerOperation(Summary = "Gets the last successful load of one source (for example OigLeie)")]
+    [HttpGet(LatestBySourcePath)]
+    public async Task<ActionResult<ImportRunModel>> GetLatestBySource([Required, FromRoute] ImportFileKindConstants kind)
+        => Ok(await _mediator.Send(new LatestBySourceImportRunQuery(kind)));
 
     [SwaggerOperation(Summary = "Gets one data load with its rejected-row errors")]
     [HttpGet(IdPath)]

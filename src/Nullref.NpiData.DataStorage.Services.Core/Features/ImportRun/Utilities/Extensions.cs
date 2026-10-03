@@ -41,6 +41,10 @@ public static class Extensions
         model.TotalProviders = item.TotalProviders;
         model.IndividualCount = item.IndividualCount;
         model.OrganizationCount = item.OrganizationCount;
+        model.Unmatched = item.Unmatched;
+        model.SourceAsOfDate = item.SourceAsOfDate.ToLocalDate();
+        model.SourceDataYear = item.SourceDataYear;
+        model.SourceUrl = item.SourceUrl;
         model.Message = item.Message is { Length: > ModelMaxLengthValues.ImportRunMessage } m ? m[..ModelMaxLengthValues.ImportRunMessage] : item.Message;
     }
 }

@@ -97,6 +97,20 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("rows_read");
 
+                    b.Property<DateTime?>("SourceAsOfDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("source_as_of_date");
+
+                    b.Property<int?>("SourceDataYear")
+                        .HasColumnType("integer")
+                        .HasColumnName("source_data_year");
+
+                    b.Property<string>("SourceUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("source_url")
+                        .UseCollation("ci_collation");
+
                     b.Property<DateTime>("StartedTimestamp")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("started_timestamp");
@@ -112,6 +126,10 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.Property<int>("Unchanged")
                         .HasColumnType("integer")
                         .HasColumnName("unchanged");
+
+                    b.Property<int>("Unmatched")
+                        .HasColumnType("integer")
+                        .HasColumnName("unmatched");
 
                     b.Property<int>("Updated")
                         .HasColumnType("integer")

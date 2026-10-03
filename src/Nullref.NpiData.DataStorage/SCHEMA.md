@@ -110,7 +110,7 @@ varchar(150)?, `DisplayName` varchar(300), `Section` varchar(20)? (`Individual` 
 
 `ImportRun`: `FileName` varchar(260), `FileKind` enum, `FileSizeBytes` bigint, `StartedTimestamp`,
 `FinishedTimestamp?`, `Status` enum (indexed), `RowsRead`, `Inserted`, `Updated`, `Unchanged`,
-`Rejected`, `TotalProviders`, `IndividualCount`, `OrganizationCount` (all int, required; the three provider counts default to 0, are written by the importer when a run succeeds and back-filled for the latest finished NPPES run by script `040_import_run_counts.sql`; they feed the home-page stats), `Message` text?.
+`Rejected`, `TotalProviders`, `IndividualCount`, `OrganizationCount` (all int, required; the three provider counts default to 0, are written by the importer when a run succeeds and back-filled for the latest finished NPPES run by script `040_import_run_counts.sql`; they feed the home-page stats), `Unmatched` int (required, default 0: enrichment runs only, rows whose NPI is not in `provider`, skipped), `SourceAsOfDate` timestamptz? (the date the publisher states for the file), `SourceDataYear` int? (yearly datasets), `SourceUrl` varchar(500)? (where the file came from), `Message` text?.
 `ImportRunError`: `ImportRunId` FK (indexed), `RowNumber` int, `Npi` varchar(10)?, `Message` varchar(2000).
 
 ## Enums
@@ -123,7 +123,7 @@ Stored as `integer`, defined in `Nullref.NpiData.Domain.Types`. Each carries `[E
 | `ProviderSexConstants` | `provider.sex` | Unknown 0, Male 1, Female 2, NotSpecified 3 |
 | `ProviderOtherNameTypeConstants` | `provider.other_name_type` | Unknown 0, FormerName 1, ProfessionalName 2, DoingBusinessAs 3, FormerLegalBusinessName 4, Other 5 |
 | `ImportRunStatusConstants` | `import_run.status` | Unknown 0, Running 1, Succeeded 2, Failed 3 |
-| `ImportFileKindConstants` | `import_run.file_kind` | Unknown 0, NppesFull 1, NppesWeekly 2, NuccTaxonomy 3 |
+| `ImportFileKindConstants` | `import_run.file_kind` | Unknown 0, NppesFull 1, NppesWeekly 2, NuccTaxonomy 3, then the enrichment sources of PLAN-provider-enrichment.md: CmsClinicians 4, CmsFacilityAffiliation 5, CmsFacility 6, OigLeie 7, CmsPublicEnrollment 8, CmsOrderReferring 9, CmsOptOut 10, CmsRevoked 11, CmsUtilizationByProvider 12, CmsUtilizationByService 13, CmsPartDByProvider 14, NullrefGeolocation 15, HrsaHpsa 16, CmsOpenPayments 17, StateBoardTx 18, StateBoardCa 19, CensusZctaCounty 20 (append-only; no database check constraint, so a new value needs no migration) |
 
 `ProviderSearchAddressConstants` and `ProviderStatusFilterConstants` are search filters only and are not stored.
 
