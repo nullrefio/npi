@@ -67,7 +67,11 @@ dotnet run --project Nullref.NpiData.Import -- import  --file <csv> [--limit N] 
 | 9 service tests | done (174 tests, in memory) |
 | 10 REST API | done (107 integration tests, 34 convention tests; open, rate limited, CORS, 422 validation) |
 | 11 API tests | done; EXPLAIN timings on a **300k-row** slice recorded in `RestApi/AGENTS.md` (one slow plan flagged; full scale not measured) |
-| 12 to 17 | not started |
+| 12 Website scaffold | done |
+| 13 Pages and search UX | done |
+| 14 Website tests | done (34 Vitest, SSR smoke; Playwright specs written, **not run**) |
+| 15 Deploy | files written in `../deploy`, **not run** (no Docker in the VM) |
+| 16 to 17 | not started |
 
 ## Deliberate deviations from the standard
 

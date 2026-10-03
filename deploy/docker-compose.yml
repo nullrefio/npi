@@ -1,0 +1,50 @@
+# Local / single-host deployment: PostgreSQL 16, the migration runner (runs first), the API and the
+# website behind one host so /api is same-origin (no CORS needed). NOT yet run: written without a
+# Docker daemon available (see AGENTS.md).
+#   docker compose up -d --build
+#   docker compose --profile import run --rm import import --file /data/nppes.csv
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: npidata
+      POSTGRES_USER: npi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U npi -d npidata']
+      interval: 5s
+      retries: 20
+
+  migrate:
+    build: { context: .., dockerfile: deploy/Dockerfile.dotnet, args: { PROJECT: Nullref.NpiData.DataStorage.Migrations } }
+    environment:
+      ConnectionStrings__Default: Host=db;Database=npidata;Username=npi;Password=${POSTGRES_PASSWORD}
+    depends_on: { db: { condition: service_healthy } }
+    restart: 'no'
+
+  api:
+    build: { context: .., dockerfile: deploy/Dockerfile.dotnet, args: { PROJECT: Nullref.NpiData.RestApi } }
+    environment:
+      ConnectionStrings__Default: Host=db;Database=npidata;Username=npi;Password=${POSTGRES_PASSWORD}
+      ASPNETCORE_URLS: http://+:8080
+      ForwardedHeaders__Enabled: 'true'
+      RateLimiting__PermitPerMinute: ${RATE_LIMIT_PER_MINUTE:-120}
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  web:
+    build: { context: .., dockerfile: deploy/Dockerfile.web }
+    ports: ['${WEB_PORT:-8080}:80']
+    depends_on: [api]
+
+  # One-off importer; the CSV is mounted read-only. Run monthly (or weekly with the incremental file).
+  import:
+    profiles: [import]
+    build: { context: .., dockerfile: deploy/Dockerfile.dotnet, args: { PROJECT: Nullref.NpiData.Import } }
+    environment:
+      ConnectionStrings__Default: Host=db;Database=npidata;Username=npi;Password=${POSTGRES_PASSWORD}
+    volumes: ['${NPPES_DIR:-./data}:/data:ro']
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+volumes:
+  pgdata:
