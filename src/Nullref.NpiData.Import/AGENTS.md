@@ -2,7 +2,7 @@
 
 ## What this is
 
-Console importer for the NPPES monthly CSV and the NUCC taxonomy CSV, plus the weekly updater: `profile`, `import`, `import-taxonomy`, `update`.
+Console importer for the NPPES monthly CSV and the NUCC taxonomy CSV, plus the weekly updater: `profile`, `import`, `import-taxonomy`, `update`, `sources`. Since PLAN-provider-enrichment.md E1 it is also a small framework for **enrichment sources** (`Sources/`): `import --Source=<name>` / `profile --Source=<name>`. See **Enrichment sources**.
 
 Master rules: [`../AGENTS.md`](../AGENTS.md). The coding standard is `C:\code\standards.md`.
 
@@ -21,6 +21,47 @@ Master rules: [`../AGENTS.md`](../AGENTS.md). The coding standard is `C:\code\st
 | `NppesUpdater.cs`, `NppesDownloadPage.cs` | `update`: reads the CMS page (`NPI_Files.html`), picks the weekly incremental and deactivation files, downloads, unzips and applies them (see **Weekly update**) |
 | `DeactivationReportReader.cs`, `DeactivationApplier.cs` | The monthly deactivation report (an `.xlsx`, read with `XmlReader`, no spreadsheet package) and its set-based apply |
 | `NuccTaxonomyImporter.cs` | `import-taxonomy`: NUCC CSV into `taxonomy`, upsert by `Code` through EF |
+
+## Enrichment sources (`Sources/`, plan E1)
+
+NPPES is the spine. Every other public dataset hangs off `provider` by NPI (or by licence for state boards), owns its tables and
+**replaces them as a whole snapshot** on every import. A source is a mapping plus tests, not a new pipeline.
+
+| File | Role |
+|---|---|
+| `ImportSource.cs` | `IImportSource` (kind, name, delimiter, header contract, default URL), `ISnapshotImportSource` (stage tables, match table, merge statements, `MapRow`, `Complete`), `SourceStats`, `EmbeddedSql` |
+| `SourceColumns.cs` | The header contract: `Expected` (every column of the file), `Mapped` (the subset a mapper may read), `Optional`, `Aliases`, `NpiColumn`, `AllowUnknown`. `SourceHeader.Resolve` is strict like NPPES: missing / unknown / duplicate columns stop the run (exit 3) before any row is read; order and case do not matter |
+| `SourceRow.cs` | One record, readable **only through mapped columns** (`Raw` throws for any other, so DOB, SSN, EIN or a home address cannot be imported by accident). `Text` (SSN-guarded), `Code`, `Digits`, `Int`, `Long`, `Dollars`, `Bool`, `Date`, `Npi` |
+| `SsnGuard.cs` | `^\d{3}-?\d{2}-?\d{4}$` on free text: the row is rejected and the value is never logged or stored. `Code` and `Digits` are not guarded because a ZIP+4 (`303421234`, `30342-1234`) has the same shape |
+| `CsvSourceReader.cs` | Streaming CsvHelper reader, `,` or `\|` delimiter, header check first |
+| `StageTable.cs`, `BufferedStageSink.cs`, `RowScope.cs` | `stage.<name>` tables defined in C# (the importer drops and recreates them at the start of every run, so the `COPY` list and the table cannot drift), binary `COPY` in chunks, and a per-record scope so a record rejected half way leaves nothing behind |
+| `SnapshotImporter.cs` | Run lifecycle (`ImportRun` + `ImportRunError`, cap 1,000), staging, `npi_map`, **one transaction** that runs the source's merge statements, `--Limit`, `--DryRun` |
+| `SourceProfiler.cs` | `profile --Source=...`: fill rate, longest value, distinct values (listed when 40 or fewer) per **mapped** column, rejects, stage rows. Ignored columns are named, never read, so a profile committed to `docs/` holds no personal data |
+| `NppesSource.cs`, `SourceRegistry.cs` | NPPES described as the first source; the list of names the command line knows (`sources` prints it) |
+
+How a snapshot import works: stream and map the file into `stage.*`; `ANALYZE`; then, in one transaction, `npi_map(npi, provider_id)` is built
+from the source's match table (`stage.npi` joined to `provider.npi COLLATE ci_collation` so the join probes the unique index from the small side),
+rows with no provider are counted as **Unmatched** (`import_run.unmatched`) and skipped, and the source's merge statements run in order
+(`DELETE` the source's rows, `INSERT ... JOIN npi_map`). Statements starting with `INSERT` add to `Inserted`. A failure before the commit leaves the
+previous snapshot untouched. Merge SQL lives in embedded `Sources/Sql/*.sql`, statements separated by a line containing only `--;`; parameters `@run_id`, `@now`, `@by`.
+
+A source throws `RowRejectedException` for a bad row (counted, first 1,000 kept). A mapper that emits several stage rows per record is safe: they commit together or not at all.
+Sources that collapse or total across rows (one clinician per NPI, top 10 services, payment totals) do it in the mapper's state and emit in `Complete`.
+
+```
+dotnet run -c Release --project Nullref.NpiData.Import -- sources
+dotnet run -c Release --project Nullref.NpiData.Import -- profile --Source=<name> --File=<csv> [--Limit=N]
+dotnet run -c Release --project Nullref.NpiData.Import -- import  --Source=<name> --File=<csv> [--Limit=N] [--DryRun=true] [--BatchSize=100000]
+                                                                  [--AsOf=yyyy-MM-dd] [--DataYear=yyyy] [--SourceUrl=<url>]
+```
+
+`--Source` defaults to `NppesFull`, so the existing `import --File=...` still means NPPES. `--AsOf`, `--DataYear` and `--SourceUrl` are recorded on the run (`SourceAsOfDate`, `SourceDataYear`, `SourceUrl`); the website shows them per section.
+
+**Deliberate deviations, do not fix back:**
+- NPPES keeps its own pipeline (`NppesImporter`, hash merge, byte-offset resume). `NppesSource` only describes it. Rewriting 9.5M-row merge SQL onto the snapshot path would change a behaviour the plan says must stay unchanged, and a snapshot replace is the wrong shape for the spine.
+- Stage tables for enrichment sources are created by the importer from `StageTable` definitions, not by `Scripts/Always/030_stage_tables.sql`, so the staging shape is defined once, next to the `COPY` list.
+- The SSN guard covers free text only (`SourceRow.Text`); the plan's pattern would reject every ZIP+4 written without a hyphen.
+- `--Source` uses the repo's `--Name=value` syntax (the standard configuration also accepts `--Source value`).
 
 ## Commands
 

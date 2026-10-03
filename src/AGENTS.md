@@ -98,6 +98,13 @@ Each is recorded here with a "do not fix this back" note once the code exists.
 - Files are CRLF (`.gitattributes`); `*.sh`, `*.yml`, `*.yaml`, `*.tf` are LF.
 - Update the relevant `AGENTS.md` in the same change as the code. `CLAUDE.md` is a pointer only.
 
+## Enrichment (PLAN-provider-enrichment.md)
+
+| Phase | State |
+|---|---|
+| E1 generalise the importer (`Sources/`, `--Source=`, snapshot replace, `ImportRun` source fields, `import-run/sources`) | done (see `Import/AGENTS.md`) |
+| E2 to E9 | not started |
+
 ## Known gaps and verification status
 
 - Steps 5 onward are not implemented yet; see the status table above.

@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.Extensions.Configuration;
 using Serilog;
 using Serilog.Extensions.Logging;
+using Nullref.NpiData.Import.Sources;
 
 namespace Nullref.NpiData.Import;
 
@@ -42,13 +43,23 @@ public class Program
                     return await ImportTaxonomy(taxonomyFile, configuration);
                 case "update":
                     return await Update(configuration);
+                case "sources":
+                    foreach (var known in SourceRegistry.All)
+                    {
+                        Console.WriteLine($"{known.Name,-26} {(int)known.Kind,3}  {(known is ISnapshotImportSource ? "snapshot replace" : "NPPES merge")}");
+                    }
+
+                    return 0;
                 default:
                     Console.Error.WriteLine("""
                         Usage: Nullref.NpiData.Import <command> [--File=<path>] [options]
                           profile          read the file and print what an import would do (no database)
-                          import           import an NPPES file
+                                           --Source=<name> picks the file format; the default is NppesFull
+                          import           import a file: an NPPES file by default, any other source with --Source=<name>
                                            --Limit=N --DryRun=true --BatchSize=50000
-                                           --StartOffset=N --StartRow=N --MaxSeconds=N   (resume / time-boxed slices)
+                                           --StartOffset=N --StartRow=N --MaxSeconds=N   (NPPES: resume / time-boxed slices)
+                                           --AsOf=yyyy-MM-dd --DataYear=yyyy --SourceUrl=<url>   (other sources: recorded on the run)
+                          sources          list the source names
                           import-taxonomy  load the NUCC taxonomy CSV (--TaxonomyFile=<path>)
                           update           download the weekly incremental files and the monthly deactivation report from the
                                            CMS page and apply what is new (run it every week; nothing new means nothing happens)
@@ -61,6 +72,11 @@ public class Program
             }
         }
         catch (NppesFormatException ex)
+        {
+            Log.Fatal("{Message}", ex.Message);
+            return 3;
+        }
+        catch (SourceFormatException ex)
         {
             Log.Fatal("{Message}", ex.Message);
             return 3;
@@ -86,11 +102,35 @@ public class Program
         }
     }
 
+    /// <summary>Resolves <c>--Source=</c> (default NppesFull). Null, with a message, when the name is unknown.</summary>
+    private static IImportSource? ResolveSource(IConfiguration configuration)
+    {
+        var name = configuration["Source"];
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return NppesSource.Full;
+        }
+
+        var source = SourceRegistry.Find(name);
+        if (source is null)
+        {
+            Console.Error.WriteLine($"Unknown source '{name}'. Known sources: {string.Join(", ", SourceRegistry.All.Select(x => x.Name))}.");
+        }
+
+        return source;
+    }
+
     private static int Profile(string? file, IConfiguration configuration)
     {
-        if (!FileExists(file))
+        if (ResolveSource(configuration) is not { } source || !FileExists(file))
         {
             return 2;
+        }
+
+        if (source is ISnapshotImportSource snapshot)
+        {
+            SourceProfiler.Run(snapshot, file!, configuration.GetValue<long?>("Limit"), Console.Out);
+            return 0;
         }
 
         ProfileCommand.Run(file!, configuration.GetValue<long?>("Limit"), Console.Out);
@@ -99,9 +139,14 @@ public class Program
 
     private static async Task<int> Import(string? file, IConfiguration configuration)
     {
-        if (!FileExists(file))
+        if (ResolveSource(configuration) is not { } source || !FileExists(file))
         {
             return 2;
+        }
+
+        if (source is ISnapshotImportSource snapshot)
+        {
+            return await ImportSnapshot(snapshot, file!, configuration);
         }
 
         var options = new ImportOptions
@@ -113,6 +158,7 @@ public class Program
             StartRow = configuration.GetValue<long>("StartRow"),
             MaxSeconds = configuration.GetValue<int?>("MaxSeconds"),
             BatchSize = configuration.GetValue<int?>("BatchSize") ?? 50_000,
+            FileKind = source.Kind,
         };
 
         var connectionString = configuration.GetConnectionString("Default");
@@ -133,6 +179,56 @@ public class Program
 
         Console.WriteLine($"ROWS={result.RowsRead} INSERTED={result.Inserted} UPDATED={result.Updated} UNCHANGED={result.Unchanged} REJECTED={result.Rejected}");
         Console.WriteLine(result.Finished ? "DONE" : $"NEXT_OFFSET={result.NextOffset} NEXT_ROW={result.NextRow}");
+        return 0;
+    }
+
+    private static async Task<int> ImportSnapshot(ISnapshotImportSource source, string file, IConfiguration configuration)
+    {
+        DateTime? asOf = null;
+        if (configuration["AsOf"] is { Length: > 0 } asOfText)
+        {
+            if (!DateTime.TryParseExact(asOfText, ["yyyy-MM-dd", "yyyyMMdd"], CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var parsed))
+            {
+                Log.Fatal("--AsOf must be yyyy-MM-dd or yyyyMMdd, got '{AsOf}'.", asOfText);
+                return 2;
+            }
+
+            asOf = parsed;
+        }
+
+        var options = new SnapshotImportOptions
+        {
+            File = file,
+            Limit = configuration.GetValue<long?>("Limit"),
+            DryRun = configuration.GetValue<bool>("DryRun"),
+            BatchSize = configuration.GetValue<int?>("BatchSize") ?? 100_000,
+            SourceAsOfDate = asOf,
+            SourceDataYear = configuration.GetValue<int?>("DataYear"),
+            SourceUrl = configuration["SourceUrl"] is { Length: > 0 } url ? url : null,
+        };
+
+        var connectionString = configuration.GetConnectionString("Default");
+        if (!options.DryRun && string.IsNullOrWhiteSpace(connectionString))
+        {
+            Log.Fatal("ConnectionStrings:Default is not configured. Set ConnectionStrings__Default.");
+            return 2;
+        }
+
+        using var loggerFactory = new SerilogLoggerFactory(Log.Logger);
+        var result = await new SnapshotImporter(connectionString ?? string.Empty, loggerFactory, TimeProvider.System).Run(source, options);
+
+        foreach (var (column, count) in result.Truncations)
+        {
+            Log.Warning("{Count:N0} value(s) of {Column} were cut to fit the column", count, column);
+        }
+
+        foreach (var (name, count) in result.Counters)
+        {
+            Log.Information("{Name}: {Count:N0}", name, count);
+        }
+
+        Console.WriteLine($"SOURCE={source.Name} ROWS={result.RowsRead} INSERTED={result.Inserted} UNMATCHED={result.Unmatched} REJECTED={result.Rejected}");
+        Console.WriteLine(result.Finished ? "DONE" : "STOPPED_EARLY");
         return 0;
     }
 

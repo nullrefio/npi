@@ -6,6 +6,14 @@ Tests for the importer: header contract, normaliser, row mapping, hash stability
 
 Master rules: [`../AGENTS.md`](../AGENTS.md). The coding standard is `C:\code\standards.md`.
 
+## Enrichment framework tests (`Sources/`)
+
+`StubSource` is a made-up source (NPI, label, a DOB column that must never be read, phone, optional ZIP, date). `SourceFrameworkTests` covers the header
+contract (missing / unknown / duplicate / aliased / reordered / BOM / optional), the whitelist, the SSN guard (hyphenated and bare nine digits rejected, ZIP+4 and
+EINs accepted, the value never echoed), value parsing, the comma and pipe readers and the profiler. `SnapshotImporterTests` runs the stub against a real
+database: replace, unmatched, rejected rows on the run, idempotent re-run, rollback when the merge fails, dry run, `--Limit`, wrong header. Every enrichment
+source added later brings `Samples/<source>-sample.csv` (real header, about 20 synthetic rows) and its own mapper and merge tests here.
+
 ## Layout
 
 `Samples/nppes-sample.csv` carries the real NPPES header and about 20 synthetic rows. `Samples/npi-files-page.html` is a copy of the real CMS download page (September 2026) that the page parser test reads; refresh it if CMS changes the page.
@@ -16,7 +24,7 @@ Master rules: [`../AGENTS.md`](../AGENTS.md). The coding standard is `C:\code\st
 
 ## Tests
 
-The merge SQL needs a real PostgreSQL and is checked by hand.
+The PostgreSQL tests (`[PostgresFact]`) run only when `NPI_TEST_CONNECTION` points at a migrated scratch database; they empty the provider and import tables.
 
 ## Known gaps / verification status
 

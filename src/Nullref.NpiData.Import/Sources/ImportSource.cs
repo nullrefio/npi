@@ -1,0 +1,91 @@
+using Npgsql;
+
+namespace Nullref.NpiData.Import.Sources;
+
+/// <summary>
+/// One file format the importer understands. NPPES is the first (<see cref="NppesSource"/>); every enrichment
+/// source (PLAN-provider-enrichment.md) is an <see cref="ISnapshotImportSource"/>: a header contract, a row
+/// mapper, its staging tables and the SQL that replaces its tables as a whole snapshot.
+/// </summary>
+public interface IImportSource
+{
+    /// <summary>What <c>import_run.file_kind</c> records for this source.</summary>
+    ImportFileKindConstants Kind { get; }
+
+    /// <summary>The name used on the command line (<c>--Source=OigLeie</c>); equals the enum member name.</summary>
+    string Name { get; }
+
+    /// <summary>The field delimiter of the file: <c>,</c> or <c>|</c>.</summary>
+    char Delimiter { get; }
+
+    /// <summary>The header contract: which columns the file must have and which of them are read.</summary>
+    SourceColumns Columns { get; }
+
+    /// <summary>Where the file normally comes from; stored on the run so a section can link to its source. Overridden by <c>--SourceUrl</c>.</summary>
+    string? DefaultSourceUrl { get; }
+}
+
+/// <summary>
+/// An enrichment source. The importer stages the whole file (binary <c>COPY</c> into <c>stage.*</c>), resolves NPIs to
+/// <c>provider.id</c> and runs <see cref="MergeStatements"/> in one transaction that replaces the source's tables.
+/// </summary>
+public interface ISnapshotImportSource : IImportSource
+{
+    /// <summary>The staging tables. Dropped and recreated at the start of every run, so their shape can never be stale.</summary>
+    IReadOnlyList<StageTable> StageTables { get; }
+
+    /// <summary>
+    /// The staging table whose <c>npi</c> column is matched against <c>provider</c> (the importer builds the temp table
+    /// <c>npi_map(npi, provider_id)</c> from it and counts the rows with no provider as Unmatched), or null for a source
+    /// that is not keyed by NPI (state boards).
+    /// </summary>
+    string? MatchTable { get; }
+
+    /// <summary>
+    /// The SQL that replaces the source's tables, run in order inside one transaction after <c>npi_map</c> exists.
+    /// Parameters: <c>@run_id</c>, <c>@now</c>, <c>@by</c>. Statements starting with <c>INSERT</c> count towards the run's Inserted.
+    /// </summary>
+    IReadOnlyList<string> MergeStatements { get; }
+
+    /// <summary>Turns one record into stage rows. Throws <see cref="RowRejectedException"/> for a row that cannot be used.</summary>
+    void MapRow(SourceRow row, IStageSink sink);
+
+    /// <summary>Called once after the last record, for sources that collapse or aggregate across rows (top 10 per NPI, totals).</summary>
+    void Complete(IStageSink sink, SourceStats stats);
+}
+
+/// <summary>Counters a source and the reader share during one run; printed by <c>profile</c> and logged by <c>import</c>.</summary>
+public sealed class SourceStats
+{
+    private readonly Dictionary<string, long> _counters = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, int> _truncations = new(StringComparer.Ordinal);
+
+    public IReadOnlyDictionary<string, long> Counters => _counters;
+
+    /// <summary>How many values were cut to fit a column, by column name.</summary>
+    public IReadOnlyDictionary<string, int> Truncations => _truncations;
+
+    public void Count(string name, long by = 1) => _counters[name] = _counters.GetValueOrDefault(name) + by;
+
+    internal void Truncated(string column) => _truncations[column] = _truncations.GetValueOrDefault(column) + 1;
+}
+
+/// <summary>Reads the embedded SQL resources of the sources (<c>Sources/Sql/*.sql</c>).</summary>
+internal static class EmbeddedSql
+{
+    /// <summary>The statements of an embedded script, split on lines that contain only <c>--;</c>.</summary>
+    public static IReadOnlyList<string> Statements(string resourceName)
+    {
+        var assembly = typeof(EmbeddedSql).Assembly;
+        var name = assembly.GetManifestResourceNames().SingleOrDefault(x => x.EndsWith("." + resourceName, StringComparison.Ordinal) || x == resourceName)
+            ?? throw new InvalidOperationException($"Embedded SQL resource '{resourceName}' not found.");
+        using var reader = new StreamReader(assembly.GetManifestResourceStream(name)!);
+        return Split(reader.ReadToEnd());
+    }
+
+    public static IReadOnlyList<string> Split(string script) => script
+        .Replace("\r\n", "\n", StringComparison.Ordinal)
+        .Split("\n--;\n", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .Where(x => x.Length > 0)
+        .ToList();
+}

@@ -1,0 +1,25 @@
+namespace Nullref.NpiData.Import.Sources;
+
+/// <summary>Every source the command line knows, by name (<c>--Source=OigLeie</c>). A new source is one line here plus its mapper.</summary>
+public static class SourceRegistry
+{
+    private static readonly List<IImportSource> Sources =
+    [
+        NppesSource.Full,
+        NppesSource.Weekly,
+    ];
+
+    public static IReadOnlyList<IImportSource> All => Sources;
+
+    public static IImportSource? Find(string? name) =>
+        Sources.FirstOrDefault(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Registers a source (tests use this for a stub source).</summary>
+    internal static void Register(IImportSource source)
+    {
+        if (Find(source.Name) is null)
+        {
+            Sources.Add(source);
+        }
+    }
+}
