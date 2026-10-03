@@ -8,7 +8,7 @@ Master rules: [`../AGENTS.md`](../AGENTS.md). The coding standard is `C:\code\st
 
 ## Layout
 
-Folders mirror `Services.Core`.
+`TestBase` (fresh in-memory DB + `MockDataSeeder` per test, `GetService<T>`), `SortableFields` (reflects `[Sortable]` fields for the sort-every-field tests), then `ProviderSearchTests`, `ProviderLookupTests` (Find/FindMany/Verify), `TaxonomyServiceTests`, `ImportRunServiceTests`, `DbExtensionsTests`, `DataContextSmokeTests`.
 
 ## Conventions
 
@@ -20,4 +20,5 @@ In-memory cannot run `ILIKE` or trigram indexes; those paths are checked by hand
 
 ## Known gaps / verification status
 
-- Empty until step 9.
+- 174 tests. No `SignInAs`: the API is open, there is no caller.
+- Sort ordering is asserted on the in-memory provider (ordinal strings, nulls first); PostgreSQL's `ci_collation` ordering is not tested here.

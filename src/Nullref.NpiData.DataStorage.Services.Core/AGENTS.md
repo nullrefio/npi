@@ -20,4 +20,6 @@ See `…Services.Core.Tests`.
 
 ## Known gaps / verification status
 
-- Empty until step 7.
+- Step 9 tests (174) run on the EF Core InMemory provider. The `ILIKE`/trigram path and `Collate(..., "C")` are not exercised there; they are checked against PostgreSQL 16 in step 11.
+- `PagingCriteriaModel` raises `PageNumber`/`PageSize` below 1 to 1 instead of rejecting them (so only a page size above 100 is a 422).
+- `ProviderModel.Taxonomies` lists the primary slot first, then slot order.

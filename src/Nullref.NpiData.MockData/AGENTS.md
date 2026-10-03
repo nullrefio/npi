@@ -8,16 +8,16 @@ Master rules: [`../AGENTS.md`](../AGENTS.md). The coding standard is `C:\code\st
 
 ## Layout
 
-`MockDataSeeder` (step 9).
+`MockNpis` (one named NPI per fixed provider, each with an XML doc describing its shape) and `MockDataSeeder.Seed(context, extraProviders = 0)`: 14 NUCC taxonomies, three import runs (a succeeded NppesFull that the providers point to, a succeeded NUCC run, a failed weekly run with two errors) and the 25 fixed providers.
 
 ## Conventions
 
-One seeded RNG, dates relative to today (UTC), idempotent by natural key. **Deliberate deviation:** there is no `MockData.TestHarness`; the importer with `--limit` and the checked-in sample CSV does that job.
+Idempotent by natural key (taxonomy code, NPI, import file name). Dates are fixed, not relative to today, so assertions never drift. Only the optional `extraProviders` use a seeded RNG (seed 20260901) and invented `200…` NPIs. **Deliberate deviation:** there is no `MockData.TestHarness`; the importer with `--limit` and the checked-in sample CSV does that job.
 
 ## Tests
 
-Used by the service and API tests.
+Used by the service and API tests (`TestBase` seeds a fresh in-memory database per test). Tests refer to a provider only through `MockNpis`, never a literal NPI. The data is invented; none of it is real NPPES data. The real data is for the importer and the live API, the fixtures are for repeatable assertions.
 
 ## Known gaps / verification status
 
-- Empty until step 9.
+- Not a sample of real shapes at scale: 25 rows cannot show index or trigram behaviour (step 11 does that on PostgreSQL).

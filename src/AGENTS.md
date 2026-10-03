@@ -64,7 +64,8 @@ dotnet run --project Nullref.NpiData.Import -- import  --file <csv> [--limit N] 
 | 6 NUCC taxonomy loader | done (`import-taxonomy`; tested on a synthetic sample, **no real NUCC file was available**) |
 | 7 Service foundation | done (`ServiceBase`, `DbExtensions` with `WhereStartsWithCi`/`WhereEqualsCi`, `NpiValidator`) |
 | 8 Feature slices | done (Provider, Taxonomy, ImportRun) |
-| 9 to 17 | not started |
+| 9 service tests | done (174 tests, in memory) |
+| 10 to 17 | not started |
 
 ## Deliberate deviations from the standard
 
