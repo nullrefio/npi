@@ -27,6 +27,117 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.Facility", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AddressLine1")
+                        .HasMaxLength(55)
+                        .HasColumnType("character varying(55)")
+                        .HasColumnName("address_line1")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("Ccn")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("character varying(6)")
+                        .HasColumnName("ccn")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("City")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("city")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<int>("FacilityType")
+                        .HasColumnType("integer")
+                        .HasColumnName("facility_type");
+
+                    b.Property<string>("HospitalType")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("hospital_type")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name")
+                        .UseCollation("ci_collation");
+
+                    b.Property<int?>("OverallStarRating")
+                        .HasColumnType("integer")
+                        .HasColumnName("overall_star_rating");
+
+                    b.Property<string>("Ownership")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("ownership")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("phone")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("PostalCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("postal_code")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("State")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("state")
+                        .UseCollation("ci_collation");
+
+                    b.HasKey("Id")
+                        .HasName("pk_facility");
+
+                    b.HasIndex("Ccn")
+                        .IsUnique()
+                        .HasDatabaseName("ix_facility_ccn");
+
+                    b.HasIndex("FacilityType")
+                        .HasDatabaseName("ix_facility_facility_type");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_Facility_Id");
+
+                    b.HasIndex("State")
+                        .HasDatabaseName("ix_facility_state");
+
+                    b.ToTable("facility", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ImportRun", b =>
                 {
                     b.Property<Guid>("Id")
@@ -502,6 +613,258 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.HasAnnotation("PrimaryKeyClustered", false);
                 });
 
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderClinicianProfile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("AcceptsMedicareAssignment")
+                        .HasColumnType("integer")
+                        .HasColumnName("accepts_medicare_assignment");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<int?>("GraduationYear")
+                        .HasColumnType("integer")
+                        .HasColumnName("graduation_year");
+
+                    b.Property<string>("MedicalSchool")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("medical_school")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<bool?>("OffersTelehealth")
+                        .HasColumnType("boolean")
+                        .HasColumnName("offers_telehealth");
+
+                    b.Property<string>("PacId")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("pac_id")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("PrimarySpecialty")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("primary_specialty")
+                        .UseCollation("ci_collation");
+
+                    b.Property<Guid>("ProviderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("provider_id");
+
+                    b.Property<string>("SecondarySpecialties")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)")
+                        .HasColumnName("secondary_specialties")
+                        .UseCollation("ci_collation");
+
+                    b.HasKey("Id")
+                        .HasName("pk_provider_clinician_profile");
+
+                    b.HasIndex("GraduationYear")
+                        .HasDatabaseName("ix_provider_clinician_profile_graduation_year");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_ProviderClinicianProfile_Id");
+
+                    b.HasIndex("ProviderId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_provider_clinician_profile_provider_id");
+
+                    b.ToTable("provider_clinician_profile", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderFacilityAffiliation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<string>("FacilityCcn")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("character varying(6)")
+                        .HasColumnName("facility_ccn")
+                        .UseCollation("ci_collation");
+
+                    b.Property<int>("FacilityType")
+                        .HasColumnType("integer")
+                        .HasColumnName("facility_type");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<string>("ParentCcn")
+                        .HasMaxLength(6)
+                        .HasColumnType("character varying(6)")
+                        .HasColumnName("parent_ccn")
+                        .UseCollation("ci_collation");
+
+                    b.Property<Guid>("ProviderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("provider_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_provider_facility_affiliation");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_ProviderFacilityAffiliation_Id");
+
+                    b.HasIndex("ProviderId")
+                        .HasDatabaseName("ix_provider_facility_affiliation_provider_id");
+
+                    b.HasIndex("FacilityCcn", "FacilityType")
+                        .HasDatabaseName("ix_provider_facility_affiliation_facility_ccn_facility_type");
+
+                    b.ToTable("provider_facility_affiliation", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderGroupAffiliation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("AcceptsMedicareAssignment")
+                        .HasColumnType("integer")
+                        .HasColumnName("accepts_medicare_assignment");
+
+                    b.Property<string>("AddressLine1")
+                        .HasMaxLength(55)
+                        .HasColumnType("character varying(55)")
+                        .HasColumnName("address_line1")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("AddressLine2")
+                        .HasMaxLength(55)
+                        .HasColumnType("character varying(55)")
+                        .HasColumnName("address_line2")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("City")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("city")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<int?>("GroupMemberCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("group_member_count");
+
+                    b.Property<string>("GroupName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("group_name")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("GroupPacId")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("group_pac_id")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("phone")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("PostalCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("postal_code")
+                        .UseCollation("ci_collation");
+
+                    b.Property<Guid>("ProviderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("provider_id");
+
+                    b.Property<string>("State")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("state")
+                        .UseCollation("ci_collation");
+
+                    b.HasKey("Id")
+                        .HasName("pk_provider_group_affiliation");
+
+                    b.HasIndex("GroupPacId")
+                        .HasDatabaseName("ix_provider_group_affiliation_group_pac_id");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_ProviderGroupAffiliation_Id");
+
+                    b.HasIndex("ProviderId")
+                        .HasDatabaseName("ix_provider_group_affiliation_provider_id");
+
+                    b.ToTable("provider_group_affiliation", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderTaxonomy", b =>
                 {
                     b.Property<Guid>("Id")
@@ -683,6 +1046,42 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.Navigation("LastImportRun");
                 });
 
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderClinicianProfile", b =>
+                {
+                    b.HasOne("Nullref.NpiData.DataStorage.Entity.Provider", "Provider")
+                        .WithOne("ClinicianProfile")
+                        .HasForeignKey("Nullref.NpiData.DataStorage.Entity.ProviderClinicianProfile", "ProviderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_provider_clinician_profile_provider_provider_id");
+
+                    b.Navigation("Provider");
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderFacilityAffiliation", b =>
+                {
+                    b.HasOne("Nullref.NpiData.DataStorage.Entity.Provider", "Provider")
+                        .WithMany("FacilityAffiliationList")
+                        .HasForeignKey("ProviderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_provider_facility_affiliation_provider_provider_id");
+
+                    b.Navigation("Provider");
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderGroupAffiliation", b =>
+                {
+                    b.HasOne("Nullref.NpiData.DataStorage.Entity.Provider", "Provider")
+                        .WithMany("GroupAffiliationList")
+                        .HasForeignKey("ProviderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_provider_group_affiliation_provider_provider_id");
+
+                    b.Navigation("Provider");
+                });
+
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderTaxonomy", b =>
                 {
                     b.HasOne("Nullref.NpiData.DataStorage.Entity.Provider", "Provider")
@@ -704,6 +1103,12 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
 
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.Provider", b =>
                 {
+                    b.Navigation("ClinicianProfile");
+
+                    b.Navigation("FacilityAffiliationList");
+
+                    b.Navigation("GroupAffiliationList");
+
                     b.Navigation("ProviderTaxonomyList");
                 });
 #pragma warning restore 612, 618

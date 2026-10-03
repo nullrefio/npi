@@ -221,6 +221,11 @@ public class Provider : AuditableEntityBase
     public virtual ImportRun LastImportRun { get; set; }
     public virtual List<ProviderTaxonomy> ProviderTaxonomyList { get; set; } = [];
 
+    /// <summary>CMS Doctors and Clinicians data (training, Medicare assignment). Null when the NPI is not in that file.</summary>
+    public virtual ProviderClinicianProfile? ClinicianProfile { get; set; }
+    public virtual List<ProviderGroupAffiliation> GroupAffiliationList { get; set; } = [];
+    public virtual List<ProviderFacilityAffiliation> FacilityAffiliationList { get; set; } = [];
+
     /// <summary>Active unless deactivated and not reactivated after that deactivation.</summary>
     [NotMapped]
     public bool IsActive => DeactivationDate == null || ReactivationDate > DeactivationDate;

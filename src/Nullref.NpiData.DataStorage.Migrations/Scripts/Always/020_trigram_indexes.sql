@@ -11,3 +11,9 @@ CREATE INDEX IF NOT EXISTS ix_provider_organization_name_trgm
     ON provider USING gin ((organization_name COLLATE "C") gin_trgm_ops);
 CREATE INDEX IF NOT EXISTS ix_provider_other_last_name_trgm
     ON provider USING gin ((other_last_name COLLATE "C") gin_trgm_ops);
+
+-- Enrichment (PLAN-provider-enrichment.md E2): "contains" searches on the facility name and the medical school.
+CREATE INDEX IF NOT EXISTS ix_facility_name_trgm
+    ON facility USING gin ((name COLLATE "C") gin_trgm_ops);
+CREATE INDEX IF NOT EXISTS ix_provider_clinician_profile_medical_school_trgm
+    ON provider_clinician_profile USING gin ((medical_school COLLATE "C") gin_trgm_ops);

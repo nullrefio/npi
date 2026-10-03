@@ -15,5 +15,7 @@ Master rules: [`../AGENTS.md`](../AGENTS.md).
 
 ## Known gaps / verification status
 
-- Packed to a scratch folder in the Linux VM only; the real feed `C:\code\nullref-nuget` has not been written to.
+- `dotnet build` compiles clean (0 warnings, 0 errors, .NET SDK 10.0.401 in a Linux container) and packed `Nullref.NpiData.ApiClient.2026.1003.2230` into `C:\code\nullref-nuget`.
+- `Directory.Build.targets` (copy to the feed, copied from HireHub's ApiClient) relies on `LocalFeedFolder`, which `Directory.Build.props` defaults to the pack folder.
 - A scratch console app installing the package from the feed was not run.
+- The `C:\code\nullref-nuget` folder inside this project directory is a stray from an earlier Linux pack; it is safe to delete.

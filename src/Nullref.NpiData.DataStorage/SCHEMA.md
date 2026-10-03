@@ -23,8 +23,14 @@ rates and maximum lengths from a scan of all 9,551,447 rows, is in `docs/npi-pro
 | `Taxonomy` | `Entity/Taxonomy.cs` | under 1,000 | NUCC lookup: taxonomy code to specialty name |
 | `ImportRun` | `Entity/ImportRun.cs` | a few | One importer run over one file, with counters |
 | `ImportRunError` | `Entity/ImportRunError.cs` | at most 1,000 per run | A row the importer rejected |
+| `ProviderClinicianProfile` | `Entity/ProviderClinicianProfile.cs` | about 2.8 M | CMS Doctors and Clinicians: training, CMS specialty, telehealth, Medicare assignment (enrichment E2) |
+| `ProviderGroupAffiliation` | `Entity/ProviderGroupAffiliation.cs` | a few million | A clinician's group practice and the address CMS lists for it (E2) |
+| `ProviderFacilityAffiliation` | `Entity/ProviderFacilityAffiliation.cs` | about 2.3 M | A clinician's hospital or other facility affiliation, by CCN (E2) |
+| `Facility` | `Entity/Facility.cs` | tens of thousands | Lookup: CCN to facility name, type, address (E2) |
 
-Five tables, five entities, three configurations. There is no user or API-client table: the API is open.
+Nine tables so far (the first five are the NPPES spine); the enrichment tables are listed in **Enrichment tables** below. There is no user or API-client table: the API is open.
+
+Five of the nine tables, five of the entities, three configurations are the original set. There is no user or API-client table: the API is open.
 
 ## Relationships and delete behaviour
 
@@ -33,6 +39,12 @@ Five tables, five entities, three configurations. There is no user or API-client
 | `Provider.LastImportRunId` | `ImportRun` | Restrict | Restrict | An import run is the history of what loaded a provider |
 | `ProviderTaxonomy.ProviderId` | `Provider` | Cascade | Restrict | Owned child. `ContextBase` forces `Restrict`, so the importer deletes a provider's taxonomy rows itself |
 | `ImportRunError.ImportRunId` | `ImportRun` | Cascade | Restrict | Owned child, same reason |
+
+| `ProviderClinicianProfile.ProviderId` | `Provider` | Cascade | Restrict | 1:1 owned child; the importer replaces the table as a snapshot |
+| `ProviderGroupAffiliation.ProviderId` | `Provider` | Cascade | Restrict | Owned child, same reason |
+| `ProviderFacilityAffiliation.ProviderId` | `Provider` | Cascade | Restrict | Owned child, same reason |
+
+`ProviderFacilityAffiliation.FacilityCcn` has **no** foreign key to `Facility` on purpose (a CCN can be missing from a given lookup version), the same way `ProviderTaxonomy.TaxonomyCode` has none to `Taxonomy`.
 
 `ProviderTaxonomy.TaxonomyCode` has **no** foreign key to `Taxonomy` on purpose: an NPPES code can be
 missing from a given NUCC version, and the provider data must load regardless.
@@ -113,6 +125,41 @@ varchar(150)?, `DisplayName` varchar(300), `Section` varchar(20)? (`Individual` 
 `Rejected`, `TotalProviders`, `IndividualCount`, `OrganizationCount` (all int, required; the three provider counts default to 0, are written by the importer when a run succeeds and back-filled for the latest finished NPPES run by script `040_import_run_counts.sql`; they feed the home-page stats), `Unmatched` int (required, default 0: enrichment runs only, rows whose NPI is not in `provider`, skipped), `SourceAsOfDate` timestamptz? (the date the publisher states for the file), `SourceDataYear` int? (yearly datasets), `SourceUrl` varchar(500)? (where the file came from), `Message` text?.
 `ImportRunError`: `ImportRunId` FK (indexed), `RowNumber` int, `Npi` varchar(10)?, `Message` varchar(2000).
 
+## Enrichment tables
+
+Public datasets beyond NPPES (PLAN-provider-enrichment.md). **One source, one table set**: each source owns its tables and replaces
+them as a whole snapshot in one transaction on every import (`Import/AGENTS.md`, **Enrichment sources**). A source never writes another
+source's tables and never creates a provider; a row whose NPI is not in `provider` is counted as `import_run.unmatched` and skipped. A provider
+with no row in a source's table has **no data from that source**, which the API returns as `null`, never as `false` or empty.
+
+### `ProviderClinicianProfile` (source `CmsClinicians`)
+
+| Column | Type | Source (expected, see profile) | Index |
+|---|---|---|---|
+| `ProviderId` | uuid FK | NPI joined to `provider.npi` | unique |
+| `PacId` | varchar(10) | `Ind_PAC_ID` | |
+| `MedicalSchool` | varchar(100)? | `Med_sch` (`OTHER` becomes null) | trigram (script) |
+| `GraduationYear` | int? | `Grd_yr` | yes (the "years in practice" filter) |
+| `PrimarySpecialty` | varchar(100)? | `pri_spec` (CMS vocabulary, not NUCC) | |
+| `SecondarySpecialties` | varchar(400)? | `sec_spec_1..4`, joined with `; ` | |
+| `OffersTelehealth` | bool? | `Telehlth` | |
+| `AcceptsMedicareAssignment` | int enum | `ind_assgn` (`MedicareAssignmentConstants`) | |
+
+### `ProviderGroupAffiliation` (source `CmsClinicians`)
+
+`ProviderId` FK (indexed), `GroupPacId` varchar(10)? (indexed: "others in this group"), `GroupName` varchar(200)?, `GroupMemberCount` int?, `AddressLine1`/`AddressLine2` varchar(55)?,
+`City` varchar(40)?, `State` varchar(40)?, `PostalCode` varchar(20)?, `Phone` varchar(20)? (digits), `AcceptsMedicareAssignment` enum (`grp_assgn`).
+
+### `ProviderFacilityAffiliation` (source `CmsFacilityAffiliation`)
+
+`ProviderId` FK (indexed), `FacilityType` enum (`FacilityTypeConstants`), `FacilityCcn` varchar(6), `ParentCcn` varchar(6)?. Composite index `FacilityLink(FacilityCcn, FacilityType)`:
+`FacilityCcn` leads it, so a CCN-only lookup (providers at a facility) uses it too, and no separate single-column index is kept.
+
+### `Facility` (source `CmsFacility`)
+
+`Ccn` varchar(6) unique, `Name` varchar(200) (trigram, script), `FacilityType` enum (indexed), `HospitalType` varchar(100)?, `Ownership` varchar(100)?, `AddressLine1` varchar(55)?, `City` varchar(40)?,
+`State` varchar(40)? (indexed), `PostalCode` varchar(20)?, `Phone` varchar(20)?, `OverallStarRating` int? (hospitals only).
+
 ## Enums
 
 Stored as `integer`, defined in `Nullref.NpiData.Domain.Types`. Each carries `[EnumConstraint]`, but `Nullref.EFCore.Extensions` 2026.922.700 emits **no** check constraint (the generated migration has none), so the database does not reject an out-of-range value; the attribute is a declaration of intent.
@@ -122,6 +169,8 @@ Stored as `integer`, defined in `Nullref.NpiData.Domain.Types`. Each carries `[E
 | `NpiEntityTypeConstants` | `provider.entity_type` | Unknown 0, Individual 1, Organization 2 |
 | `ProviderSexConstants` | `provider.sex` | Unknown 0, Male 1, Female 2, NotSpecified 3 |
 | `ProviderOtherNameTypeConstants` | `provider.other_name_type` | Unknown 0, FormerName 1, ProfessionalName 2, DoingBusinessAs 3, FormerLegalBusinessName 4, Other 5 |
+| `MedicareAssignmentConstants` | `provider_clinician_profile.accepts_medicare_assignment`, `provider_group_affiliation.accepts_medicare_assignment` | Unknown 0, Yes 1, Maybe 2 |
+| `FacilityTypeConstants` | `provider_facility_affiliation.facility_type`, `facility.facility_type` | Unknown 0, Hospital 1, InpatientRehab 2, LongTermCare 3, Hospice 4, HomeHealth 5, Dialysis 6, SkilledNursing 7, Other 8 |
 | `ImportRunStatusConstants` | `import_run.status` | Unknown 0, Running 1, Succeeded 2, Failed 3 |
 | `ImportFileKindConstants` | `import_run.file_kind` | Unknown 0, NppesFull 1, NppesWeekly 2, NuccTaxonomy 3, then the enrichment sources of PLAN-provider-enrichment.md: CmsClinicians 4, CmsFacilityAffiliation 5, CmsFacility 6, OigLeie 7, CmsPublicEnrollment 8, CmsOrderReferring 9, CmsOptOut 10, CmsRevoked 11, CmsUtilizationByProvider 12, CmsUtilizationByService 13, CmsPartDByProvider 14, NullrefGeolocation 15, HrsaHpsa 16, CmsOpenPayments 17, StateBoardTx 18, StateBoardCa 19, CensusZctaCounty 20 (append-only; no database check constraint, so a new value needs no migration) |
 
@@ -134,7 +183,7 @@ Created by the migration runner from `Scripts/Always/*.sql` (embedded, run in fi
 | Script | Creates |
 |---|---|
 | `010_extensions.sql` | the `pg_trgm` extension |
-| `020_trigram_indexes.sql` | GIN trigram indexes `ix_provider_last_name_trgm`, `ix_provider_first_name_trgm`, `ix_provider_organization_name_trgm`, `ix_provider_other_last_name_trgm`, each over `(column COLLATE "C") gin_trgm_ops` |
+| `020_trigram_indexes.sql` | GIN trigram indexes `ix_provider_last_name_trgm`, `ix_provider_first_name_trgm`, `ix_provider_organization_name_trgm`, `ix_provider_other_last_name_trgm`, and (enrichment) `ix_facility_name_trgm`, `ix_provider_clinician_profile_medical_school_trgm`, each over `(column COLLATE "C") gin_trgm_ops` |
 | `030_stage_tables.sql` | schema `stage` with unlogged `stage.provider` (`LIKE public.provider`) and `stage.provider_taxonomy`, dropped and recreated on every run |
 
 The trigram indexes are over `COLLATE "C"` because the columns carry the non-deterministic `ci_collation`, which

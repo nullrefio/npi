@@ -25,7 +25,7 @@ public class DataContextSmokeTests
         var names = context.Model.GetEntityTypes().Select(x => x.ClrType.Name).OrderBy(x => x).ToList();
 
         // Assert
-        Assert.Equal(["ImportRun", "ImportRunError", "Provider", "ProviderTaxonomy", "Taxonomy"], names);
+        Assert.Equal(["Facility", "ImportRun", "ImportRunError", "Provider", "ProviderClinicianProfile", "ProviderFacilityAffiliation", "ProviderGroupAffiliation", "ProviderTaxonomy", "Taxonomy"], names);
     }
 
     [Fact]
@@ -57,6 +57,39 @@ public class DataContextSmokeTests
         Assert.Single(loaded.ProviderTaxonomyList);
         Assert.Equal("207Q00000X", loaded.ProviderTaxonomyList[0].TaxonomyCode);
         Assert.Equal("sample.csv", loaded.LastImportRun.FileName);
+    }
+
+    [Fact]
+    public async Task Save_ProviderWithEnrichment_RoundTripsTheClinicianTables()
+    {
+        // Arrange
+        using var context = NewContext();
+        var run = new DbEntity.ImportRun { FileName = "sample.csv", FileKind = ImportFileKindConstants.NppesFull, Status = ImportRunStatusConstants.Succeeded };
+        var provider = new DbEntity.Provider
+        {
+            Npi = "1234567893",
+            EntityType = NpiEntityTypeConstants.Individual,
+            LastName = "SMITH",
+            SourceHash = new string('A', DbEntity.Provider.MaxLengthValues.SourceHash),
+            LastImportRunId = run.Id,
+            ClinicianProfile = new DbEntity.ProviderClinicianProfile { PacId = "1234567890", MedicalSchool = "EMORY UNIVERSITY", GraduationYear = 2005, AcceptsMedicareAssignment = MedicareAssignmentConstants.Yes },
+            GroupAffiliationList = [new DbEntity.ProviderGroupAffiliation { GroupPacId = "9876543210", GroupName = "ATLANTA HEART", AcceptsMedicareAssignment = MedicareAssignmentConstants.Maybe }],
+            FacilityAffiliationList = [new DbEntity.ProviderFacilityAffiliation { FacilityCcn = "110001", FacilityType = FacilityTypeConstants.Hospital }],
+        };
+        context.ImportRun.Add(run);
+        context.Provider.Add(provider);
+        context.Facility.Add(new DbEntity.Facility { Ccn = "110001", Name = "EMORY UNIVERSITY HOSPITAL", FacilityType = FacilityTypeConstants.Hospital });
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        // Act
+        var loaded = await context.Provider.Include(x => x.ClinicianProfile).Include(x => x.GroupAffiliationList).Include(x => x.FacilityAffiliationList).SingleAsync();
+
+        // Assert
+        Assert.Equal(2005, loaded.ClinicianProfile!.GraduationYear);
+        Assert.Equal("ATLANTA HEART", Assert.Single(loaded.GroupAffiliationList).GroupName);
+        Assert.Equal("110001", Assert.Single(loaded.FacilityAffiliationList).FacilityCcn);
+        Assert.Equal(1, await context.Facility.CountAsync());
     }
 
     [Theory]
