@@ -123,6 +123,26 @@ public class ProviderModel : AbstractValidatableModel, IModel
     [Required]
     public List<ProviderTaxonomyModel> Taxonomies { get; internal set; } = [];
 
+    // enrichment: CMS Doctors and Clinicians (sections are empty or null when CMS has no record of the NPI)
+    /// <summary>Training and CMS specialty; null when CMS has no clinician record for the NPI.</summary>
+    public ProviderTrainingModel? Training { get; internal set; }
+
+    /// <summary>Group practices CMS lists the clinician with, one per group and address.</summary>
+    [Required]
+    public List<ProviderGroupModel> Groups { get; internal set; } = [];
+
+    /// <summary>Hospitals and other facilities CMS lists the clinician as affiliated with.</summary>
+    [Required]
+    public List<ProviderFacilityModel> Facilities { get; internal set; } = [];
+
+    /// <summary>Whether CMS lists the clinician as offering telehealth. Null means not published, which is not a "no".</summary>
+    public bool? OffersTelehealth { get; internal set; }
+
+    /// <summary>The clinician's Medicare assignment as CMS publishes it; <c>Unknown</c> when it is not published (never read as "does not accept").</summary>
+    [Required]
+    [EnumDataType(typeof(MedicareAssignmentConstants))]
+    public MedicareAssignmentConstants AcceptsMedicareAssignment { get; internal set; }
+
     // dates
     [LocalDateRange]
     public LocalDate? EnumerationDate { get; internal set; }

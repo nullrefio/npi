@@ -25,6 +25,7 @@ public static class MockDataSeeder
         SeedTaxonomies(context);
         var fullRun = SeedImportRuns(context);
         SeedFixedProviders(context, fullRun);
+        SeedEnrichment(context);
         if (extraProviders > 0)
         {
             SeedExtraProviders(context, fullRun, extraProviders);
@@ -227,6 +228,68 @@ public static class MockDataSeeder
         new() { Npi = MockNpis.RossiMarcoNeurology, Last = "ROSSI", First = "MARCO", Credential = "MD", Sex = ProviderSexConstants.Male, City = "BOSTON", State = "MA", Zip = "02101", Phone = "6175550125",
                 Taxonomy = [("2084N0400X", "GA", "99001", true)] },
     ];
+
+    private static void SeedEnrichment(DataContext context)
+    {
+        void Facility(string ccn, string name, FacilityTypeConstants type, string? hospitalType, string city, string state, int? stars) =>
+            context.Facility.Add(new DbEntity.Facility
+            {
+                Ccn = ccn, Name = name, FacilityType = type, HospitalType = hospitalType, Ownership = "Voluntary non-profit - Private",
+                AddressLine1 = "1 HOSPITAL WAY", City = city, State = state, PostalCode = "30342", Phone = "4045550200", OverallStarRating = stars,
+            });
+
+        Facility(MockEnrichment.PeachtreeGeneralCcn, "PEACHTREE GENERAL HOSPITAL", FacilityTypeConstants.Hospital, "Acute Care Hospitals", "ATLANTA", "GA", 4);
+        Facility(MockEnrichment.DecaturLtacCcn, "DECATUR LONG TERM ACUTE CARE", FacilityTypeConstants.LongTermCare, null, "DECATUR", "GA", null);
+        Facility(MockEnrichment.HoustonRehabCcn, "HOUSTON REHABILITATION INSTITUTE", FacilityTypeConstants.InpatientRehab, null, "HOUSTON", "TX", null);
+        context.SaveChanges();
+
+        var ids = context.Provider.ToDictionary(x => x.Npi, x => x.Id);
+
+        void Profile(string npi, string pac, string? school, int? year, string? primary, string? secondary, bool? telehealth, MedicareAssignmentConstants assignment) =>
+            context.ProviderClinicianProfile.Add(new DbEntity.ProviderClinicianProfile
+            {
+                ProviderId = ids[npi], PacId = pac, MedicalSchool = school, GraduationYear = year, PrimarySpecialty = primary, SecondarySpecialties = secondary,
+                OffersTelehealth = telehealth, AcceptsMedicareAssignment = assignment,
+            });
+
+        void Group(string npi, string pac, string name, int members, string city, string state, MedicareAssignmentConstants assignment) =>
+            context.ProviderGroupAffiliation.Add(new DbEntity.ProviderGroupAffiliation
+            {
+                ProviderId = ids[npi], GroupPacId = pac, GroupName = name, GroupMemberCount = members, AddressLine1 = "100 PEACHTREE ST", City = city, State = state,
+                PostalCode = "303420001", Phone = "4045550100", AcceptsMedicareAssignment = assignment,
+            });
+
+        void Affiliation(string npi, string ccn, FacilityTypeConstants type, string? parent = null) =>
+            context.ProviderFacilityAffiliation.Add(new DbEntity.ProviderFacilityAffiliation { ProviderId = ids[npi], FacilityCcn = ccn, FacilityType = type, ParentCcn = parent });
+
+        // SMITH Jane: everything, two groups, two facilities
+        Profile(MockNpis.SmithJane, "1111111101", MockEnrichment.EmorySchool, 2005, "FAMILY PRACTICE", "GERIATRIC MEDICINE; SPORTS MEDICINE", true, MedicareAssignmentConstants.Yes);
+        Group(MockNpis.SmithJane, MockEnrichment.PeachtreeGroupPacId, "PEACHTREE FAMILY CARE", 12, "ATLANTA", "GA", MedicareAssignmentConstants.Yes);
+        Group(MockNpis.SmithJane, MockEnrichment.DecaturGroupPacId, "DECATUR CLINIC", 4, "DECATUR", "GA", MedicareAssignmentConstants.Maybe);
+        Affiliation(MockNpis.SmithJane, MockEnrichment.PeachtreeGeneralCcn, FacilityTypeConstants.Hospital);
+        Affiliation(MockNpis.SmithJane, MockEnrichment.DecaturLtacCcn, FacilityTypeConstants.LongTermCare, MockEnrichment.PeachtreeGeneralCcn);
+
+        // SMITH John: school, no telehealth value, assignment "maybe"
+        Profile(MockNpis.SmithJohn, "1111111102", "UNIVERSITY OF MICHIGAN MEDICAL SCHOOL", 1990, "CARDIOVASCULAR DISEASE (CARDIOLOGY)", null, false, MedicareAssignmentConstants.Maybe);
+        Group(MockNpis.SmithJohn, MockEnrichment.PeachtreeGroupPacId, "PEACHTREE FAMILY CARE", 12, "ATLANTA", "GA", MedicareAssignmentConstants.Maybe);
+        Affiliation(MockNpis.SmithJohn, MockEnrichment.PeachtreeGeneralCcn, FacilityTypeConstants.Hospital);
+
+        // JONES Maria: a profile with no school (CMS says OTHER) and nothing else; assignment not published
+        Profile(MockNpis.JonesMaria, "1111111103", null, 2015, "NURSE PRACTITIONER", null, true, MedicareAssignmentConstants.Unknown);
+
+        // PATEL Anil: same school as Jane, one group, a rehab facility
+        Profile(MockNpis.PatelAnilMd, "1111111117", MockEnrichment.EmorySchool, 1998, "INTERNAL MEDICINE", null, null, MedicareAssignmentConstants.Yes);
+        Group(MockNpis.PatelAnilMd, MockEnrichment.PeachtreeGroupPacId, "PEACHTREE FAMILY CARE", 12, "ATLANTA", "GA", MedicareAssignmentConstants.Yes);
+        Affiliation(MockNpis.PatelAnilMd, MockEnrichment.PeachtreeGeneralCcn, FacilityTypeConstants.Hospital);
+        Affiliation(MockNpis.PatelAnilMd, MockEnrichment.HoustonRehabCcn, FacilityTypeConstants.InpatientRehab);
+
+        // OKAFOR Chidi: recent graduate, affiliated with a facility the lookup does not know
+        Profile(MockNpis.OkaforChidiRecent, "1111111124", "BAYLOR COLLEGE OF MEDICINE", 2022, "FAMILY PRACTICE", null, true, MedicareAssignmentConstants.Unknown);
+        Affiliation(MockNpis.OkaforChidiRecent, MockEnrichment.UnlistedCcn, FacilityTypeConstants.Hospital);
+        Affiliation(MockNpis.OkaforChidiRecent, MockEnrichment.HoustonRehabCcn, FacilityTypeConstants.InpatientRehab);
+
+        context.SaveChanges();
+    }
 
     private static void SeedFixedProviders(DataContext context, DbEntity.ImportRun run)
     {

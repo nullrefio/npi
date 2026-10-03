@@ -1,0 +1,66 @@
+using Nullref.Analyzers.CommandQueryGenerator;
+using Nullref.Common.ModelBases.Exceptions;
+using Nullref.NpiData.DataStorage.Services.Core.Features.Facility.Models;
+using Nullref.NpiData.DataStorage.Services.Core.Features.Facility.Utilities;
+
+namespace Nullref.NpiData.DataStorage.Services.Core.Features.Facility.Services;
+
+public interface IFacilityService
+{
+    /// <summary>Searches the CMS facility lookup by name, city or CCN.</summary>
+    [QueryMethod]
+    Task<PaginatedResponseModel<FacilityListModel>> Get(FacilityListQueryModel query);
+
+    /// <summary>One facility by its six character CCN, with the number of affiliated providers.</summary>
+    [QueryMethod("Find")]
+    Task<FacilityModel> Get(string ccn);
+}
+
+/// <summary>Read-only access to the facility lookup (hospitals from CMS Hospital General Information).</summary>
+[ScopedLifetime]
+public class FacilityService : ServiceBase, IFacilityService
+{
+    public FacilityService(IServiceConfiguration serviceConfiguration)
+        : base(serviceConfiguration)
+    {
+    }
+
+    public async Task<PaginatedResponseModel<FacilityListModel>> Get(FacilityListQueryModel query)
+    {
+        query.Validate();
+        var states = query.StateFilter?.Select(x => x.Trim()).Where(x => x.Length > 0).ToList();
+        var lambda = _context.Facility.AsNoTracking()
+            .WhereAnyMatch(query.FacilityTypeFilter, x => x.FacilityType)
+            .WhereAnyEqualCi(_context.Database, states, x => x.State);
+
+        foreach (var token in Tokens(query.Search))
+        {
+            lambda = lambda.WhereContainsCi(_context.Database, token, x => x.Name, x => x.City, x => x.Ccn);
+        }
+
+        var cacher = lambda.GetQueryCountCache(_serviceConfiguration);
+
+        return await lambda
+            .Mapper(query, x => x.ToListModel())
+            .ApplySort()
+            .ToPagedModel(cacher);
+    }
+
+    public async Task<FacilityModel> Get(string ccn)
+    {
+        ccn = (ccn ?? string.Empty).Trim().ToUpperInvariant();
+        if (ccn.Length != DbEntity.Facility.MaxLengthValues.Ccn || !ccn.All(char.IsAsciiLetterOrDigit))
+            throw new RequestValidationException(nameof(ccn), "The CCN must be 6 letters or digits.");
+
+        var facility = await _context.Facility.AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Ccn == ccn)
+            .ThrowIfNotFoundAsync(nameof(_context.Facility));
+        var count = await _context.ProviderFacilityAffiliation.AsNoTracking().Where(x => x.FacilityCcn == ccn).Select(x => x.ProviderId).Distinct().CountAsync();
+        return facility.ToModel(count);
+    }
+
+    private static IEnumerable<string> Tokens(string? text)
+        => (text ?? string.Empty)
+            .Split([' ', ',', '\t'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Take(5);
+}

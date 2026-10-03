@@ -59,8 +59,13 @@ public static class Extensions
     }
 
     /// <summary>The detail shape: every stored field. <paramref name="taxonomyNames"/> names each taxonomy code.</summary>
-    public static ProviderModel ToModel(this DbEntity.Provider item, IReadOnlyDictionary<string, TaxonomyNames> taxonomyNames)
+    public static ProviderModel ToModel(
+        this DbEntity.Provider item,
+        IReadOnlyDictionary<string, TaxonomyNames> taxonomyNames,
+        IReadOnlyDictionary<string, DbEntity.Facility>? facilities = null,
+        int? currentYear = null)
     {
+        var profile = item.ClinicianProfile;
         string? primaryName = item.PrimaryTaxonomyCode is { } code && taxonomyNames.TryGetValue(code, out var primary) ? primary.DisplayName : null;
 
         return new ProviderModel
@@ -103,6 +108,20 @@ public static class Extensions
                 .ThenBy(x => x.Slot)
                 .Select(x => x.ToModel(taxonomyNames))
                 .ToList(),
+            Training = profile?.ToTrainingModel(currentYear),
+            Groups = item.GroupAffiliationList
+                .OrderBy(x => x.GroupName, StringComparer.Ordinal)
+                .ThenBy(x => x.GroupPacId, StringComparer.Ordinal)
+                .ThenBy(x => x.AddressLine1, StringComparer.Ordinal)
+                .Select(x => x.ToModel())
+                .ToList(),
+            Facilities = item.FacilityAffiliationList
+                .OrderBy(x => x.FacilityType)
+                .ThenBy(x => x.FacilityCcn, StringComparer.Ordinal)
+                .Select(x => x.ToModel(facilities))
+                .ToList(),
+            OffersTelehealth = profile?.OffersTelehealth,
+            AcceptsMedicareAssignment = profile?.AcceptsMedicareAssignment ?? MedicareAssignmentConstants.Unknown,
             EnumerationDate = item.EnumerationDate.ToLocalDate(),
             LastUpdateDate = item.LastUpdateDate.ToLocalDate(),
             CertificationDate = item.CertificationDate.ToLocalDate(),
@@ -128,6 +147,50 @@ public static class Extensions
         };
     }
 
+    public static ProviderTrainingModel ToTrainingModel(this DbEntity.ProviderClinicianProfile item, int? currentYear)
+    {
+        return new ProviderTrainingModel
+        {
+            MedicalSchool = item.MedicalSchool,
+            GraduationYear = item.GraduationYear,
+            YearsSinceGraduation = item.GraduationYear is { } year && currentYear is { } now && year <= now ? now - year : null,
+            CmsPrimarySpecialty = item.PrimarySpecialty,
+            CmsSecondarySpecialties = item.SecondarySpecialties,
+        };
+    }
+
+    public static ProviderGroupModel ToModel(this DbEntity.ProviderGroupAffiliation item)
+    {
+        return new ProviderGroupModel
+        {
+            GroupPacId = item.GroupPacId,
+            GroupName = item.GroupName,
+            GroupMemberCount = item.GroupMemberCount,
+            AddressLine1 = item.AddressLine1,
+            AddressLine2 = item.AddressLine2,
+            City = item.City,
+            State = item.State,
+            PostalCode = item.PostalCode,
+            Phone = item.Phone,
+            AcceptsMedicareAssignment = item.AcceptsMedicareAssignment,
+        };
+    }
+
+    public static ProviderFacilityModel ToModel(this DbEntity.ProviderFacilityAffiliation item, IReadOnlyDictionary<string, DbEntity.Facility>? facilities)
+    {
+        DbEntity.Facility? facility = null;
+        facilities?.TryGetValue(item.FacilityCcn, out facility);
+        return new ProviderFacilityModel
+        {
+            FacilityCcn = item.FacilityCcn,
+            FacilityType = item.FacilityType,
+            ParentCcn = item.ParentCcn,
+            FacilityName = facility?.Name,
+            City = facility?.City,
+            State = facility?.State,
+        };
+    }
+
     /// <summary>
     /// The first instant (UTC) of a calendar date. Filter dates are <c>LocalDate</c>, the columns are UTC
     /// timestamps, and Npgsql refuses a <c>DateTime</c> of unspecified kind for a <c>timestamptz</c> parameter.
@@ -139,10 +202,13 @@ public static class Extensions
     public static DateTime ToUtcEndExclusive(this LocalDate date)
         => date.PlusDays(1).ToUtcStart();
 
-    /// <summary>The detail view's include helper: the taxonomy slots, as a split query so one provider never multiplies rows.</summary>
+    /// <summary>The detail view's include helper: the taxonomy slots and the CMS enrichment rows (clinician profile, groups, facilities), as a split query so one provider never multiplies rows.</summary>
     public static IQueryable<DbEntity.Provider> WithProviderIncludes(this IQueryable<DbEntity.Provider> source)
         => source
             .Include(x => x.ProviderTaxonomyList)
+            .Include(x => x.ClinicianProfile)
+            .Include(x => x.GroupAffiliationList)
+            .Include(x => x.FacilityAffiliationList)
             .AsSplitQuery();
 
     /// <summary>

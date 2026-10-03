@@ -75,11 +75,12 @@ public class ProviderService : ServiceBase, IProviderService
             throw new RequestValidationException(nameof(npi), "The NPI must be 10 digits with a valid check digit.");
 
         var names = await _taxonomyService.GetNames();
-        return await _context.Provider.AsNoTracking()
+        var provider = await _context.Provider.AsNoTracking()
             .WithProviderIncludes()
             .FirstOrDefaultAsync(x => x.Npi == npi)
-            .ThrowIfNotFoundAsync(nameof(_context.Provider))
-            .ReturnAsync(x => x.ToModel(names));
+            .ThrowIfNotFoundAsync(nameof(_context.Provider));
+        var facilities = await FacilityLookup([provider]);
+        return provider.ToModel(names, facilities, _dateService.CurrentDate.Year);
     }
 
     public async Task<ListItemsModel<ProviderModel>> Get(ProviderBatchQueryModel query)
@@ -88,12 +89,30 @@ public class ProviderService : ServiceBase, IProviderService
         var npis = query.NpiFilter.Select(x => x.Trim()).Distinct().ToList();
         var names = await _taxonomyService.GetNames();
 
-        return await _context.Provider.AsNoTracking()
+        var providers = await _context.Provider.AsNoTracking()
             .WithProviderIncludes()
             .Where(x => npis.Contains(x.Npi))
             .OrderBy(x => x.Npi)
-            .Mapper(new SearchCriteriaModel(), x => x.ToModel(names))
-            .ToListModel(_context);
+            .ToListAsync();
+        var facilities = await FacilityLookup(providers);
+        var year = _dateService.CurrentDate.Year;
+
+        return new ListItemsModel<ProviderModel>
+        {
+            Items = providers.Select(x => x.ToModel(names, facilities, year)).ToList(),
+        };
+    }
+
+    /// <summary>The facility lookup rows for every CCN the providers are affiliated with (one query). A CCN with no row is simply absent.</summary>
+    private async Task<IReadOnlyDictionary<string, DbEntity.Facility>> FacilityLookup(IEnumerable<DbEntity.Provider> providers)
+    {
+        var ccns = providers.SelectMany(x => x.FacilityAffiliationList).Select(x => x.FacilityCcn).Distinct().ToList();
+        if (ccns.Count == 0)
+        {
+            return new Dictionary<string, DbEntity.Facility>();
+        }
+
+        return (await _context.Facility.AsNoTracking().Where(x => ccns.Contains(x.Ccn)).ToListAsync()).ToDictionary(x => x.Ccn, StringComparer.Ordinal);
     }
 
     public async Task<ProviderVerifyResultModel> Verify(ProviderVerifyModel model)
@@ -170,6 +189,8 @@ public class ProviderService : ServiceBase, IProviderService
                 : source.Where(x => x.ProviderTaxonomyList.Any(t => t.LicenseStateCode == state && t.LicenseNumber == number));
         }
 
+        source = WhereEnrichment(source, query);
+
         // The columns carry a time component; each "From" is that date's midnight (UTC) and each "To" is
         // exclusive of the next midnight, so a record stamped later on the boundary date is still included.
         return source
@@ -177,6 +198,52 @@ public class ProviderService : ServiceBase, IProviderService
             .WhereNotNull(query.EnumerationDateTo, value => x => x.EnumerationDate < value.ToUtcEndExclusive())
             .WhereNotNull(query.LastUpdateDateFrom, value => x => x.LastUpdateDate >= value.ToUtcStart())
             .WhereNotNull(query.LastUpdateDateTo, value => x => x.LastUpdateDate < value.ToUtcEndExclusive());
+    }
+
+    /// <summary>
+    /// The CMS clinician filters. Each is an <c>EXISTS</c> on a child table (never a join), so a clinician with several groups is still
+    /// one row. A clinician CMS does not know has no row and never matches any of them. <c>OffersTelehealth</c> and
+    /// <c>AcceptsMedicareAssignment</c> only filter when <c>true</c>: CMS publishes no "no", so absence is not a match for "false".
+    /// </summary>
+    private IQueryable<DbEntity.Provider> WhereEnrichment(IQueryable<DbEntity.Provider> source, ProviderListQueryModel query)
+    {
+        // All the filters on the clinician profile narrow one profile query, used as a single EXISTS.
+        var profiles = _context.ProviderClinicianProfile.AsNoTracking()
+            .WhereContainsCi(_context.Database, query.MedicalSchool, x => x.MedicalSchool)
+            .WhereNotNull(query.GraduationYearFrom, value => c => c.GraduationYear >= value)
+            .WhereNotNull(query.GraduationYearTo, value => c => c.GraduationYear <= value);
+
+        var profileFilter = query.GraduationYearFrom is not null || query.GraduationYearTo is not null || !string.IsNullOrWhiteSpace(query.MedicalSchool);
+        if (query.OffersTelehealth == true)
+        {
+            profiles = profiles.Where(c => c.OffersTelehealth == true);
+            profileFilter = true;
+        }
+
+        if (query.AcceptsMedicareAssignment == true)
+        {
+            profiles = profiles.Where(c => c.AcceptsMedicareAssignment == MedicareAssignmentConstants.Yes || c.AcceptsMedicareAssignment == MedicareAssignmentConstants.Maybe);
+            profileFilter = true;
+        }
+
+        if (profileFilter)
+        {
+            source = source.Where(x => profiles.Any(c => c.ProviderId == x.Id));
+        }
+
+        if (query.FacilityCcnFilter is { Count: > 0 } ccns)
+        {
+            var codes = ccns.Select(x => x.Trim().ToUpperInvariant()).Distinct().ToList();
+            source = source.Where(x => x.FacilityAffiliationList.Any(a => codes.Contains(a.FacilityCcn)));
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.GroupPacId))
+        {
+            var pac = query.GroupPacId.Trim();
+            source = source.Where(x => x.GroupAffiliationList.Any(g => g.GroupPacId == pac));
+        }
+
+        return source;
     }
 
     /// <summary>

@@ -104,7 +104,8 @@ Each is recorded here with a "do not fix this back" note once the code exists.
 |---|---|
 | E1 generalise the importer (`Sources/`, `--Source=`, snapshot replace, `ImportRun` source fields, `import-run/sources`) | done (see `Import/AGENTS.md`) |
 | E2.1, E2.2 | done: tables; `CmsClinicians`, `CmsFacilityAffiliation`, `CmsFacility` importers |
-| E2.3, E2.4, E3 to E9 | not started |
+| E2.3 | done: `ProviderModel` training / groups / facilities, seven new search filters, `Features/Facility`, `FacilityController`, mock enrichment fixtures |
+| E2.4, E3 to E9 | not started |
 
 ## Known gaps and verification status
 

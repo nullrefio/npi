@@ -4,6 +4,159 @@
  */
 
 export interface paths {
+    "/api/v1/facility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Searches facilities by name, city or CCN, optionally by state and facility type */
+        get: {
+            parameters: {
+                query: {
+                    StateFilter?: string[];
+                    FacilityTypeFilter?: components["schemas"]["FacilityTypeConstants"][];
+                    PageNumber: number;
+                    PageSize: number;
+                    Order?: string;
+                    Search?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FacilityListModelPaginatedResponseModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facility/{ccn}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets one facility by its CMS Certification Number, with the number of affiliated providers */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ccn: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FacilityModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/import-run": {
         parameters: {
             query?: never;
@@ -410,6 +563,13 @@ export interface paths {
                     LastUpdateDateTo?: string;
                     IncludeOtherNames: boolean;
                     AuthorizedOfficialLastName?: string;
+                    GraduationYearFrom?: number;
+                    GraduationYearTo?: number;
+                    MedicalSchool?: string;
+                    FacilityCcnFilter?: string[];
+                    GroupPacId?: string;
+                    OffersTelehealth?: boolean;
+                    AcceptsMedicareAssignment?: boolean;
                     PageNumber: number;
                     PageSize: number;
                     Order?: string;
@@ -782,6 +942,56 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        FacilityListModel: {
+            readonly ccn: string;
+            readonly name: string;
+            readonly facilityType: components["schemas"]["FacilityTypeConstants"];
+            readonly hospitalType?: string | null;
+            readonly ownership?: string | null;
+            readonly addressLine1?: string | null;
+            readonly city?: string | null;
+            readonly state?: string | null;
+            readonly postalCode?: string | null;
+            readonly phone?: string | null;
+            /** Format: int32 */
+            readonly overallStarRating?: number | null;
+        };
+        FacilityListModelPaginatedResponseModel: {
+            items: components["schemas"]["FacilityListModel"][];
+            search?: string | null;
+            order?: string | null;
+            /** Format: int32 */
+            totalItems: number;
+            /** Format: int32 */
+            pageNumber: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            readonly totalPages: number;
+            sortableFields: string[];
+            noCount: boolean;
+            /** Format: int32 */
+            noCountLookAhead: number;
+            isLastPage: boolean;
+        };
+        FacilityModel: {
+            readonly ccn: string;
+            readonly name: string;
+            readonly facilityType: components["schemas"]["FacilityTypeConstants"];
+            readonly hospitalType?: string | null;
+            readonly ownership?: string | null;
+            readonly addressLine1?: string | null;
+            readonly city?: string | null;
+            readonly state?: string | null;
+            readonly postalCode?: string | null;
+            readonly phone?: string | null;
+            /** Format: int32 */
+            readonly overallStarRating?: number | null;
+            /** Format: int32 */
+            readonly affiliatedProviderCount: number;
+        };
+        /** @enum {string} */
+        FacilityTypeConstants: "Unknown" | "Hospital" | "InpatientRehab" | "LongTermCare" | "Hospice" | "HomeHealth" | "Dialysis" | "SkilledNursing" | "Other";
         FieldErrorModel: {
             message: string;
             /** Format: int32 */
@@ -905,7 +1115,30 @@ export interface components {
         /** @enum {string} */
         ImportRunStatusConstants: "Unknown" | "Running" | "Succeeded" | "Failed";
         /** @enum {string} */
+        MedicareAssignmentConstants: "Unknown" | "Yes" | "Maybe";
+        /** @enum {string} */
         NpiEntityTypeConstants: "Unknown" | "Individual" | "Organization";
+        ProviderFacilityModel: {
+            readonly facilityCcn: string;
+            readonly facilityType: components["schemas"]["FacilityTypeConstants"];
+            readonly parentCcn?: string | null;
+            readonly facilityName?: string | null;
+            readonly city?: string | null;
+            readonly state?: string | null;
+        };
+        ProviderGroupModel: {
+            readonly groupPacId?: string | null;
+            readonly groupName?: string | null;
+            /** Format: int32 */
+            readonly groupMemberCount?: number | null;
+            readonly addressLine1?: string | null;
+            readonly addressLine2?: string | null;
+            readonly city?: string | null;
+            readonly state?: string | null;
+            readonly postalCode?: string | null;
+            readonly phone?: string | null;
+            readonly acceptsMedicareAssignment: components["schemas"]["MedicareAssignmentConstants"];
+        };
         ProviderListModel: {
             readonly npi: string;
             readonly displayName: string;
@@ -986,6 +1219,11 @@ export interface components {
             readonly primaryTaxonomyCode?: string | null;
             readonly primaryTaxonomy?: string | null;
             readonly taxonomies: components["schemas"]["ProviderTaxonomyModel"][];
+            readonly training?: components["schemas"]["ProviderTrainingModel"] | null;
+            readonly groups: components["schemas"]["ProviderGroupModel"][];
+            readonly facilities: components["schemas"]["ProviderFacilityModel"][];
+            readonly offersTelehealth?: boolean | null;
+            readonly acceptsMedicareAssignment: components["schemas"]["MedicareAssignmentConstants"];
             /**
              * Format: date
              * @example 2018-01-09
@@ -1036,6 +1274,15 @@ export interface components {
             readonly grouping?: string | null;
             readonly classification?: string | null;
             readonly specialization?: string | null;
+        };
+        ProviderTrainingModel: {
+            readonly medicalSchool?: string | null;
+            /** Format: int32 */
+            readonly graduationYear?: number | null;
+            /** Format: int32 */
+            readonly yearsSinceGraduation?: number | null;
+            readonly cmsPrimarySpecialty?: string | null;
+            readonly cmsSecondarySpecialties?: string | null;
         };
         ProviderVerifyModel: {
             npi: string;

@@ -30,6 +30,9 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
 
     public const int MaxSearchTokens = 5;
 
+    public const int MinGraduationYear = 1900;
+    public const int MaxGraduationYear = 2100;
+
     public ProviderListQueryModel()
     {
         PageSize = DefaultPageSize;
@@ -130,6 +133,31 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
     [MaxLength(DbEntity.Provider.MaxLengthValues.AuthorizedOfficialLastName)]
     public string? AuthorizedOfficialLastName { get; set; }
 
+    /// <summary>Medical school graduation year, from (inclusive). A clinician without a published year never matches a year filter.</summary>
+    public int? GraduationYearFrom { get; set; }
+
+    /// <summary>Medical school graduation year, to (inclusive).</summary>
+    public int? GraduationYearTo { get; set; }
+
+    /// <summary>Contains, case-insensitive, on the medical school as CMS writes it.</summary>
+    [AutoTrim]
+    [MaxLength(DbEntity.ProviderClinicianProfile.MaxLengthValues.MedicalSchool)]
+    public string? MedicalSchool { get; set; }
+
+    /// <summary>CMS Certification Numbers (six characters). A provider matches when affiliated with any of them.</summary>
+    public List<string>? FacilityCcnFilter { get; set; }
+
+    /// <summary>The group's Medicare PECOS associate ID (digits); lists the clinicians of one group.</summary>
+    [AutoTrim]
+    [MaxLength(DbEntity.ProviderGroupAffiliation.MaxLengthValues.GroupPacId)]
+    public string? GroupPacId { get; set; }
+
+    /// <summary><c>true</c> keeps clinicians CMS lists as offering telehealth. <c>false</c> or unset applies no filter: CMS does not publish a "no", so absence is not matched.</summary>
+    public bool? OffersTelehealth { get; set; }
+
+    /// <summary><c>true</c> keeps clinicians whose Medicare assignment is <c>Yes</c> or <c>Maybe</c>. <c>false</c> or unset applies no filter: an unpublished value is not a "no".</summary>
+    public bool? AcceptsMedicareAssignment { get; set; }
+
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
         if (PageNumber < 1)
@@ -172,6 +200,21 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
 
         if (!string.IsNullOrWhiteSpace(LicenseNumber) && string.IsNullOrWhiteSpace(LicenseStateCode))
             yield return new ValidationResult("A license number needs the license state.", [nameof(LicenseNumber)]);
+
+        if (GraduationYearFrom is < MinGraduationYear or > MaxGraduationYear)
+            yield return new ValidationResult($"The graduation year must be between {MinGraduationYear} and {MaxGraduationYear}.", [nameof(GraduationYearFrom)]);
+
+        if (GraduationYearTo is < MinGraduationYear or > MaxGraduationYear)
+            yield return new ValidationResult($"The graduation year must be between {MinGraduationYear} and {MaxGraduationYear}.", [nameof(GraduationYearTo)]);
+
+        if (GraduationYearFrom is { } gf && GraduationYearTo is { } gt && gf > gt)
+            yield return new ValidationResult("The graduation year range must start on or before its end.", [nameof(GraduationYearFrom), nameof(GraduationYearTo)]);
+
+        foreach (var error in CheckList(FacilityCcnFilter, nameof(FacilityCcnFilter), x => x.Length == DbEntity.Facility.MaxLengthValues.Ccn && x.All(char.IsAsciiLetterOrDigit), "must be a 6 character CCN"))
+            yield return error;
+
+        if (!string.IsNullOrWhiteSpace(GroupPacId) && !GroupPacId.Trim().All(char.IsAsciiDigit))
+            yield return new ValidationResult("The group PAC ID must be digits.", [nameof(GroupPacId)]);
 
         if (EnumerationDateFrom is { } ef && EnumerationDateTo is { } et && ef > et)
             yield return new ValidationResult("The enumeration date range must start on or before its end.", [nameof(EnumerationDateFrom), nameof(EnumerationDateTo)]);

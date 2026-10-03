@@ -8,7 +8,13 @@ Master rules: [`../AGENTS.md`](../AGENTS.md). The coding standard is `C:\code\st
 
 ## Layout
 
-`Features/Provider`, `Features/Taxonomy`, `Features/ImportRun` (added in steps 7 and 8).
+`Features/Provider`, `Features/Taxonomy`, `Features/ImportRun` (added in steps 7 and 8), `Features/Facility` (plan E2.3: `Get(FacilityListQueryModel)` search by name, city or CCN with state and type filters, `Find(ccn)` with the affiliated provider count).
+
+### CMS clinician enrichment (plan E2.3)
+
+- `ProviderModel` gains `Training` (`ProviderTrainingModel`: school, graduation year, `YearsSinceGraduation` from `IDateService.CurrentDate`, CMS specialty text), `Groups`, `Facilities` (name, city and state from the facility lookup; null when the CCN is not in the lookup), `OffersTelehealth` and `AcceptsMedicareAssignment`. **Absence is never negative:** an NPI CMS has no record of has `Training = null`, empty lists, `OffersTelehealth = null` and assignment `Unknown`; the website must say "no data", not "no".
+- Filters on `ProviderListQueryModel`: `GraduationYearFrom/To`, `MedicalSchool` (contains) and the telehealth / assignment flags narrow one profile query used as a single `EXISTS`; `FacilityCcnFilter` (list, at most 100) and `GroupPacId` are `EXISTS` on the child tables, so a clinician with several affiliations is still one row. `OffersTelehealth` and `AcceptsMedicareAssignment` filter only when `true` (`Yes` or `Maybe` for assignment); `false` is the same as unset because CMS publishes no "no".
+- Detail loading is a split query over taxonomy, profile, groups and facility affiliations, then one lookup query for the facility names (`FindMany` does it once for the whole batch).
 
 ## Conventions
 

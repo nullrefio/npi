@@ -8,7 +8,7 @@ Master rules: [`../AGENTS.md`](../AGENTS.md). The coding standard is `C:\code\st
 
 ## Layout
 
-- `Controllers/`: `ProviderController` (`GET /provider`, `GET /provider/{npi}`, `GET /provider/batch`, `POST /provider/verify`), `TaxonomyController`, `ImportRunController` (`GET`, `latest`, `by-source/{kind}` (last successful run of one source), `sources` (last successful run of every source), `{id:guid}`), `AppControllerBase`, `DefaultApiResponses`, `ValidationResponseModels`.
+- `Controllers/`: `ProviderController` (`GET /provider`, `GET /provider/{npi}`, `GET /provider/batch`, `POST /provider/verify`), `TaxonomyController`, `FacilityController` (`GET /facility`, `GET /facility/{ccn}`; the CCN route regex is lowercase because route constants must be, and the constraint ignores case), `ImportRunController` (`GET`, `latest`, `by-source/{kind}` (last successful run of one source), `sources` (last successful run of every source), `{id:guid}`), `AppControllerBase`, `DefaultApiResponses`, `ValidationResponseModels`.
 - `ServiceInstallers/`: `MediatRInstaller`, `RateLimiterInstaller` (per-IP fixed window, `RateLimiting:PermitPerMinute`, default 120, answers 429), `SwaggerInstaller` (public, `api/swagger`).
 - `Exceptions/ExceptionHandlerMiddleware`: maps 404, 409, 422, 500 only.
 - `Middleware/`: `SecurityHeadersMiddleware`, `RequestScopeMiddleware` (logs client IP and trace id).

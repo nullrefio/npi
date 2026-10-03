@@ -13,11 +13,13 @@ namespace Nullref.NpiData.ApiClient
             Provider = new ProviderClient(url, http);
             Taxonomy = new TaxonomyClient(url, http);
             ImportRun = new ImportRunClient(url, http);
+            Facility = new FacilityClient(url, http);
         }
 
         public IProviderClient Provider { get; }
         public ITaxonomyClient Taxonomy { get; }
         public IImportRunClient ImportRun { get; }
+        public IFacilityClient Facility { get; }
     }
 
     public sealed class NpiDataClientOptions

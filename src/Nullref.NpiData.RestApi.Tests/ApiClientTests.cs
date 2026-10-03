@@ -35,6 +35,7 @@ public class ApiClientTests : IClassFixture<CustomWebApplicationFactory>
             primaryTaxonomyOnly: false, specialty: null, licenseStateCode: null, licenseNumber: null,
             status: Client.ProviderStatusFilterConstants.Active, enumerationDateFrom: null, enumerationDateTo: null,
             lastUpdateDateFrom: null, lastUpdateDateTo: null, includeOtherNames: false, authorizedOfficialLastName: null,
+            graduationYearFrom: null, graduationYearTo: null, medicalSchool: null, facilityCcnFilter: null, groupPacId: null, offersTelehealth: null, acceptsMedicareAssignment: null,
             pageNumber: 1, pageSize: 25, order: null, search: null);
 
         Assert.NotEmpty(page.Items);
@@ -49,7 +50,7 @@ public class ApiClientTests : IClassFixture<CustomWebApplicationFactory>
             null, "Smith", null, null, null, null, null, null, null, null,
             Client.ProviderSearchAddressConstants.PracticeLocation, null, null, false, null, null, null,
             Client.ProviderStatusFilterConstants.All, new NodaTime.LocalDate(2001, 1, 1), new NodaTime.LocalDate(2026, 1, 1),
-            null, null, false, null, 1, 25, null, null);
+            null, null, false, null, null, null, null, null, null, null, null, 1, 25, null, null);
 
         Assert.NotEmpty(page.Items);
     }
@@ -61,7 +62,7 @@ public class ApiClientTests : IClassFixture<CustomWebApplicationFactory>
             null, "Smith", null, null, null, null, null, null, null, null,
             Client.ProviderSearchAddressConstants.PracticeLocation, null, null, false, null, null, null,
             Client.ProviderStatusFilterConstants.All, new NodaTime.LocalDate(1990, 1, 1), null,
-            null, null, false, null, 1, 25, null, null));
+            null, null, false, null, null, null, null, null, null, null, null, 1, 25, null, null));
 
         Assert.Equal(422, ex.StatusCode);
         Assert.Contains("enumerationDateFrom", ex.Result.Errors.Keys);
@@ -115,15 +116,38 @@ public class ApiClientTests : IClassFixture<CustomWebApplicationFactory>
         var page = await _npi.Provider.ProviderGetAsync(
             null, null, null, null, null, null, null, null, null, null,
             Client.ProviderSearchAddressConstants.PracticeLocation, null, null, false, null, null, null,
-            Client.ProviderStatusFilterConstants.Active, null, null, null, null, false, null, 1, 25, null, null);
+            Client.ProviderStatusFilterConstants.Active, null, null, null, null, false, null, null, null, null, null, null, null, null, 1, 25, null, null);
 
         Assert.NotEmpty(page.Items);
         Assert.All(page.Items, x => Assert.True(x.IsActive));
     }
 
     [Fact]
+    public async Task Facility_FindAndSearch_RoundTrip()
+    {
+        var facility = await _npi.Facility.FacilityGetAsync(MockEnrichment.PeachtreeGeneralCcn);
+        var page = await _npi.Facility.FacilityGetAsync(null, null, 1, 10, null, "peachtree");
+
+        Assert.Equal(3, facility.AffiliatedProviderCount);
+        Assert.Equal(Client.FacilityTypeConstants.Hospital, facility.FacilityType);
+        Assert.Equal(MockEnrichment.PeachtreeGeneralCcn, Assert.Single(page.Items).Ccn);
+    }
+
+    [Fact]
+    public async Task ProviderGet_ByNpi_CarriesTheEnrichmentSections()
+    {
+        var provider = await _npi.Provider.ProviderGetAsync(MockNpis.SmithJane);
+
+        Assert.Equal(2005, provider.Training.GraduationYear);
+        Assert.Equal(2, provider.Groups.Count);
+        Assert.Equal(2, provider.Facilities.Count);
+        Assert.Equal(Client.MedicareAssignmentConstants.Yes, provider.AcceptsMedicareAssignment);
+    }
+
+    [Fact]
     public void Facade_ExposesOneClientPerApiArea()
     {
+        Assert.IsAssignableFrom<Client.IFacilityClient>(_npi.Facility);
         Assert.IsAssignableFrom<Client.IProviderClient>(_npi.Provider);
         Assert.IsAssignableFrom<Client.ITaxonomyClient>(_npi.Taxonomy);
         Assert.IsAssignableFrom<Client.IImportRunClient>(_npi.ImportRun);

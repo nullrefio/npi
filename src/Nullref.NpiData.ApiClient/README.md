@@ -9,6 +9,8 @@ var ok = await npi.Provider.VerifyAsync(new ProviderVerifyModel { Npi = "1508836
 var latest = await npi.ImportRun.LatestAsync();                   // data currency
 ```
 
+`npi.Facility` has `FacilityGetAsync(ccn)` and the facility search. **Adding a search filter changes the parameter list of the generated `ProviderGetAsync(...)` search overload** (NSwag emits every query parameter positionally), so call it with named arguments; the method names themselves stay stable.
+
 With dependency injection: `services.AddNpiDataClient(o => o.BaseUrl = "https://npi.example.com");`, then inject `NpiDataClient`.
 
 ## Errors

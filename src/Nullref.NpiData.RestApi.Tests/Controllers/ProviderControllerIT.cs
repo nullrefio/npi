@@ -25,6 +25,43 @@ public class ProviderControllerIT(CustomWebApplicationFactory factory, ITestOutp
     private static List<string> Npis(params string[] npis) => npis.OrderBy(x => x).ToList();
 
     [Fact]
+    public async Task Get_EnrichmentFilters_BindFromAPlainQueryString()
+    {
+        Assert.Equal(Npis(MockNpis.SmithJane, MockNpis.PatelAnilMd), await SearchNpis("medicalSchool=emory&graduationYearFrom=1990&graduationYearTo=2010"));
+        Assert.Equal(Npis(MockNpis.SmithJane, MockNpis.SmithJohn, MockNpis.PatelAnilMd), await SearchNpis($"facilityCcnFilter={MockEnrichment.PeachtreeGeneralCcn}"));
+        Assert.Equal(Npis(MockNpis.PatelAnilMd, MockNpis.OkaforChidiRecent, MockNpis.SmithJane), await SearchNpis($"facilityCcnFilter={MockEnrichment.HoustonRehabCcn}&facilityCcnFilter={MockEnrichment.DecaturLtacCcn}"));
+        Assert.Equal(Npis(MockNpis.SmithJane), await SearchNpis($"groupPacId={MockEnrichment.DecaturGroupPacId}&offersTelehealth=true"));
+        Assert.Equal(Npis(MockNpis.SmithJane, MockNpis.SmithJohn, MockNpis.PatelAnilMd), await SearchNpis("acceptsMedicareAssignment=true"));
+    }
+
+    [Fact]
+    public async Task Get_BadEnrichmentFilters_Return422()
+    {
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.GetAsync($"{DomainPath}?facilityCcnFilter=123")).StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.GetAsync($"{DomainPath}?graduationYearFrom=2020&graduationYearTo=2010")).StatusCode);
+    }
+
+    [Fact]
+    public async Task GetProvider_ReturnsTheEnrichmentSections()
+    {
+        var raw = await (await _client.GetAsync($"{DomainPath}/{MockNpis.SmithJane}")).Content.ReadAsStringAsync();
+
+        Assert.Contains("\"medicalSchool\":\"EMORY UNIVERSITY SCHOOL OF MEDICINE\"", raw);
+        Assert.Contains("\"acceptsMedicareAssignment\":\"Yes\"", raw);
+        Assert.Contains("\"facilityName\":\"PEACHTREE GENERAL HOSPITAL\"", raw);
+    }
+
+    [Fact]
+    public async Task GetProvider_WithoutCmsRecord_HasNullTrainingAndEmptyLists()
+    {
+        var raw = await (await _client.GetAsync($"{DomainPath}/{MockNpis.LeeSam}")).Content.ReadAsStringAsync();
+
+        Assert.Contains("\"training\":null", raw);
+        Assert.Contains("\"groups\":[]", raw);
+        Assert.Contains("\"facilities\":[]", raw);
+    }
+
+    [Fact]
     public async Task Get_Search_ReturnsOk()
     {
         var response = await _client.GetAsync($"{DomainPath}?lastName=smith");

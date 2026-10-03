@@ -8,7 +8,7 @@ Master rules: [`../AGENTS.md`](../AGENTS.md). The coding standard is `C:\code\st
 
 ## Layout
 
-`MockNpis` (one named NPI per fixed provider, each with an XML doc describing its shape) and `MockDataSeeder.Seed(context, extraProviders = 0)`: 14 NUCC taxonomies, three import runs (a succeeded NppesFull that the providers point to, a succeeded NUCC run, a failed weekly run with two errors) and the 25 fixed providers.
+`MockNpis` (one named NPI per fixed provider, each with an XML doc describing its shape) and `MockDataSeeder.Seed(context, extraProviders = 0)`: 14 NUCC taxonomies, three import runs (a succeeded NppesFull that the providers point to, a succeeded NUCC run, a failed weekly run with two errors) and the 25 fixed providers. `SeedEnrichment` adds the CMS clinician fixtures (`MockEnrichment`: three facilities in the lookup, clinician profiles for SMITH Jane, SMITH John, JONES Maria, PATEL Anil and OKAFOR Chidi, their groups and facility affiliations, one affiliation whose CCN is missing from the lookup). Every other fixed provider has no CMS data on purpose, to exercise the "absent is not negative" paths. It adds no import run, so the run-count assertions are unchanged.
 
 ## Conventions
 
