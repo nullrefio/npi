@@ -55,7 +55,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     let message = `Request failed with status ${res.status}`
     let fieldErrors: Record<string, string[]> = {}
     try {
-      const body = (await res.json()) as { title?: string; detail?: string; errors?: unknown }
+      // The API writes PascalCase error bodies; read keys case-insensitively.
+      const raw = (await res.json()) as Record<string, unknown>
+      const body = Object.fromEntries(
+        Object.entries(raw).map(([k, v]) => [k.toLowerCase(), v]),
+      ) as {
+        title?: string
+        detail?: string
+        errors?: unknown
+      }
       if (body.detail ?? body.title) message = (body.detail ?? body.title) as string
       fieldErrors = parseFieldErrors(body.errors)
     } catch {

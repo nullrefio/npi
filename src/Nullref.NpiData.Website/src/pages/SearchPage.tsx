@@ -1,3 +1,149 @@
+import { useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { ApiError } from '../lib/api'
+import { FilterPanel } from '../components/FilterPanel'
+import { Pager } from '../components/Pager'
+import { ResultsList } from '../components/ResultsList'
+import { SkeletonRows } from '../components/Skeleton'
+import { useProviderSearch } from '../lib/queries'
+import {
+  EMPTY_SEARCH,
+  MAX_DEEP_PAGE_ITEMS,
+  PAGE_SIZES,
+  activeFilters,
+  hasCriterion,
+  parseSearchParams,
+  serializeSearchParams,
+  withFilters,
+  withPage,
+  withPageSize,
+  withSort,
+} from '../lib/searchParams'
+import type { SearchState } from '../lib/searchParams'
+import { useDocumentMeta } from '../lib/useDocumentMeta'
+
 export default function SearchPage() {
-  return <h1>Search</h1>
+  const [params, setParams] = useSearchParams()
+  const state = parseSearchParams(params)
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const query = useProviderSearch(state)
+  useDocumentMeta('Search providers | NPI Registry Lookup')
+
+  const go = (next: SearchState) => setParams(serializeSearchParams(next))
+  const href = (next: SearchState) => `/search?${serializeSearchParams(next).toString()}`
+
+  const error =
+    query.error instanceof ApiError
+      ? query.error
+      : query.error
+        ? new ApiError(0, 'Something went wrong.')
+        : null
+  const data = query.data
+  const chips = activeFilters(state)
+  const searched = hasCriterion(state)
+  // The API refuses to page past 10,000 results; stop the pager there instead of offering dead links.
+  const reachablePages = data
+    ? Math.min(data.totalPages ?? 1, Math.floor(MAX_DEEP_PAGE_ITEMS / state.pageSize))
+    : 1
+
+  return (
+    <div className="search-layout">
+      <div>
+        <button
+          type="button"
+          className="btn btn-quiet filters-toggle"
+          aria-expanded={filtersOpen}
+          onClick={() => setFiltersOpen((o) => !o)}
+        >
+          {filtersOpen ? 'Hide filters' : 'Show filters'}
+        </button>
+        <div className={filtersOpen ? 'filters-wrap is-open' : 'filters-wrap'}>
+          <FilterPanel
+            key={params.toString()}
+            value={state}
+            errors={error?.status === 422 ? error.fieldErrors : undefined}
+            onSubmit={(next) => go(withFilters(state, next))}
+            onReset={() => go({ ...EMPTY_SEARCH })}
+          />
+        </div>
+      </div>
+
+      <section aria-label="Results">
+        <h1>Search results</h1>
+        {chips.length > 0 ? (
+          <div className="chips" aria-label="Active filters">
+            {chips.map((c) => (
+              <button
+                key={c.key}
+                type="button"
+                className="chip"
+                aria-label={`Remove filter ${c.label}`}
+                onClick={() => go(withFilters(state, c.remove))}
+              >
+                {c.label} ×
+              </button>
+            ))}
+          </div>
+        ) : null}
+
+        {!searched ? (
+          <p className="muted">Enter a name, NPI, location or specialty to search.</p>
+        ) : query.isPending ? (
+          <SkeletonRows />
+        ) : error ? (
+          <div className="card" role="alert">
+            <p>{error.status === 422 ? 'Please adjust your search.' : error.message}</p>
+            {error.status === 422 && Object.values(error.fieldErrors).length === 0 ? (
+              <p>{error.message}</p>
+            ) : null}
+            {error.status === 422
+              ? Object.entries(error.fieldErrors).map(([f, msgs]) =>
+                  msgs.map((m) => (
+                    <p key={f + m} className="field-error">
+                      {m}
+                    </p>
+                  )),
+                )
+              : null}
+          </div>
+        ) : data && data.items && data.items.length > 0 ? (
+          <>
+            <p aria-live="polite">
+              {(data.totalItems ?? data.items.length).toLocaleString()} result
+              {data.totalItems === 1 ? '' : 's'}
+            </p>
+            <ResultsList
+              items={data.items}
+              state={state}
+              sortableFields={(data.sortableFields as string[] | undefined) ?? []}
+              onSort={(f) => go(withSort(state, f))}
+            />
+            <Pager
+              page={state.pageNumber}
+              pageCount={reachablePages}
+              buildHref={(p) => href(withPage(state, p))}
+              pageSizes={PAGE_SIZES}
+              pageSize={state.pageSize}
+              buildPageSizeHref={(s) => href(withPageSize(state, s))}
+            />
+            {(data.totalPages ?? 1) > reachablePages ? (
+              <p className="muted">
+                Only the first {MAX_DEEP_PAGE_ITEMS.toLocaleString()} results can be paged. Narrow
+                your search to see the rest.
+              </p>
+            ) : null}
+          </>
+        ) : (
+          <div className="card">
+            <p>No providers match. Try removing a filter.</p>
+            {state.pageNumber > 1 ? (
+              <p>
+                <Link to={href(withPage(state, 1))}>Back to page 1</Link>
+              </p>
+            ) : null}
+          </div>
+        )}
+      </section>
+    </div>
+  )
 }
