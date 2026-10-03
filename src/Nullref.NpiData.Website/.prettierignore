@@ -3,5 +3,5 @@ coverage
 node_modules
 openapi.json
 package-lock.json
-smoke/smoke.mjs
+smoke/smoke.cjs
 src/lib/api-schema.d.ts

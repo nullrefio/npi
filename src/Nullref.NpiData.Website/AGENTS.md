@@ -29,6 +29,15 @@ npm run api:types    # regenerate src/lib/api-schema.d.ts from openapi.json
 - The API requires `addressType`, `primaryTaxonomyOnly`, `status`, `includeOtherNames`, `pageNumber`, `pageSize` on every search; `toApiQuery` always sends them.
 - Never show stub data on error.
 
+## Tests
+
+- `npm test`: 34 Vitest tests (searchParams round-trips, format helpers, Pager, StatusBadge, FilterPanel, NPI box routing, JSON-LD).
+- `npm run smoke`: server-renders every route with 20 URL permutations in loading, results and empty states (68 renders); fails on a throw, `undefined`/`NaN` or a too-short render. It bundles with esbuild to `smoke/smoke.cjs` (`--packages=external`).
+- `e2e/`: Playwright specs; need a running API and a loaded database (see `e2e/README.md`).
+
 ## Known gaps / verification status
+
+- The Playwright e2e specs were written but **not run**: the agent VM has no browser installed for them and no running full stack.
+- `npm run build` was verified once in the VM before the tests were added; `verify` as a whole was not run end to end (the Windows-installed `node_modules` shims broke `.bin` scripts in the VM).
 
 - Built and tested in the agent VM only against the in-memory API tests and a 300k-row database; not verified against the full 9.55M-row database.

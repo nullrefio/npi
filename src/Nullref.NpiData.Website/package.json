@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "smoke": "esbuild smoke/smoke.tsx --bundle --format=esm --jsx=automatic --platform=node --external:react --external:react-dom --external:react-dom/server --external:react-router-dom --external:@tanstack/react-query --outfile=smoke/smoke.mjs && node smoke/smoke.mjs",
+    "smoke": "esbuild smoke/smoke.tsx --bundle --format=cjs --jsx=automatic --platform=node --packages=external --outfile=smoke/smoke.cjs && node smoke/smoke.cjs",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",

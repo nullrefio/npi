@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest'
+import {
+  EMPTY_SEARCH, activeFilters, hasCriterion, parseSearchParams, serializeSearchParams, toApiQuery,
+  withFilters, withPage, withPageSize, withSort,
+} from './searchParams'
+import type { SearchState } from './searchParams'
+
+const full: SearchState = {
+  search: 'smith', lastName: 'SMITH', firstName: 'JANE', organizationName: 'Clinic',
+  includeOtherNames: true, entityTypeFilter: ['Individual'], credentialFilter: ['MD', 'DO'],
+  sexFilter: ['Female'], stateFilter: ['GA', 'FL'], city: 'Atlanta', postalCode: '30301',
+  addressType: 'Any', phone: '4045551212', taxonomyFilter: ['207Q00000X'], primaryTaxonomyOnly: true,
+  licenseStateCode: 'GA', licenseNumber: 'A1', authorizedOfficialLastName: 'Jones',
+  status: 'All', enumerationDateFrom: '2001-01-01', enumerationDateTo: '2020-12-31',
+  lastUpdateDateFrom: '2021-01-01', lastUpdateDateTo: '2022-01-01', pageNumber: 3, pageSize: 50,
+  order: 'LastName,Desc',
+}
+
+describe('searchParams', () => {
+  it('parse(serialize(x)) round-trips every dimension', () => {
+    expect(parseSearchParams(serializeSearchParams(full))).toEqual(full)
+  })
+
+  it('an empty search serialises to an empty query string', () => {
+    expect(serializeSearchParams(EMPTY_SEARCH).toString()).toBe('')
+    expect(parseSearchParams(new URLSearchParams())).toEqual(EMPTY_SEARCH)
+  })
+
+  it('lists are repeated keys', () => {
+    const q = serializeSearchParams({ ...EMPTY_SEARCH, stateFilter: ['GA', 'FL'] })
+    expect(q.getAll('stateFilter')).toEqual(['GA', 'FL'])
+  })
+
+  it('ignores junk values and falls back to defaults', () => {
+    const s = parseSearchParams(
+      new URLSearchParams('status=Nope&addressType=x&pageNumber=-4&pageSize=7&entityTypeFilter=Alien&stateFilter=ga'),
+    )
+    expect(s.status).toBe('Active')
+    expect(s.addressType).toBe('PracticeLocation')
+    expect(s.pageNumber).toBe(1)
+    expect(s.pageSize).toBe(25)
+    expect(s.entityTypeFilter).toEqual([])
+    expect(s.stateFilter).toEqual(['GA'])
+  })
+
+  it('toApiQuery always sends the fields the API marks required', () => {
+    const q = toApiQuery({ ...EMPTY_SEARCH, lastName: 'x' })
+    for (const k of ['addressType', 'primaryTaxonomyOnly', 'status', 'includeOtherNames', 'pageNumber', 'pageSize']) {
+      expect(q.has(k)).toBe(true)
+    }
+    expect(q.get('includeOtherNames')).toBe('false')
+  })
+
+  it('hasCriterion ignores status, paging, order and the option toggles', () => {
+    expect(hasCriterion(EMPTY_SEARCH)).toBe(false)
+    expect(hasCriterion({ ...EMPTY_SEARCH, status: 'All', pageNumber: 4, order: 'LastName,Asc', includeOtherNames: true })).toBe(false)
+    expect(hasCriterion({ ...EMPTY_SEARCH, stateFilter: ['TX'] })).toBe(true)
+    expect(hasCriterion({ ...EMPTY_SEARCH, search: '1234567893' })).toBe(true)
+  })
+
+  it('changing a filter, page size or sort resets to page 1; paging does not', () => {
+    const s = { ...full, pageNumber: 5 }
+    expect(withFilters(s, { city: 'Macon' }).pageNumber).toBe(1)
+    expect(withPageSize(s, 100).pageNumber).toBe(1)
+    expect(withSort(s, 'FirstName').pageNumber).toBe(1)
+    expect(withPage(s, 6).pageNumber).toBe(6)
+  })
+
+  it('withSort toggles direction on the same field', () => {
+    const a = withSort(EMPTY_SEARCH, 'LastName')
+    expect(a.order).toBe('LastName,Asc')
+    expect(withSort(a, 'LastName').order).toBe('LastName,Desc')
+    expect(withSort(a, 'PracticeCity').order).toBe('PracticeCity,Asc')
+  })
+
+  it('activeFilters gives one chip per value and removing it clears just that value', () => {
+    const s = { ...EMPTY_SEARCH, stateFilter: ['GA', 'FL'], city: 'Macon', status: 'All' as const }
+    const chips = activeFilters(s)
+    expect(chips).toHaveLength(4)
+    const ga = chips.find((c) => c.label === 'State: GA')!
+    expect(withFilters(s, ga.remove).stateFilter).toEqual(['FL'])
+    expect(withFilters(s, chips.find((c) => c.key === 'status')!.remove).status).toBe('Active')
+  })
+})

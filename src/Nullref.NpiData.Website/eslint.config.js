@@ -12,7 +12,7 @@ export default tseslint.config(
       'dist',
       'node_modules',
       'coverage',
-      'smoke/smoke.mjs',
+      'smoke/smoke.cjs',
       '*.timestamp-*.mjs',
       'src/lib/api-schema.d.ts',
     ],
