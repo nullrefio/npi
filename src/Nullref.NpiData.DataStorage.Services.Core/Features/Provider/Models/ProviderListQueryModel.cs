@@ -155,7 +155,7 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
     /// <summary><c>true</c> keeps clinicians CMS lists as offering telehealth. <c>false</c> or unset applies no filter: CMS does not publish a "no", so absence is not matched.</summary>
     public bool? OffersTelehealth { get; set; }
 
-    /// <summary><c>true</c> keeps clinicians whose Medicare assignment is <c>Yes</c> or <c>Maybe</c>. <c>false</c> or unset applies no filter: an unpublished value is not a "no".</summary>
+    /// <summary><c>true</c> keeps clinicians whose Medicare assignment is <c>Yes</c> (not <c>Maybe</c>, which CMS means as case by case, and not an unpublished value). <c>false</c> or unset applies no filter: an unpublished value is not a "no".</summary>
     public bool? AcceptsMedicareAssignment { get; set; }
 
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)

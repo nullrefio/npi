@@ -222,7 +222,7 @@ public class ProviderService : ServiceBase, IProviderService
 
         if (query.AcceptsMedicareAssignment == true)
         {
-            profiles = profiles.Where(c => c.AcceptsMedicareAssignment == MedicareAssignmentConstants.Yes || c.AcceptsMedicareAssignment == MedicareAssignmentConstants.Maybe);
+            profiles = profiles.Where(c => c.AcceptsMedicareAssignment == MedicareAssignmentConstants.Yes);
             profileFilter = true;
         }
 

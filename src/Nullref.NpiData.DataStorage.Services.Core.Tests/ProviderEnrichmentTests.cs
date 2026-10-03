@@ -137,9 +137,9 @@ public class ProviderEnrichmentTests(ITestOutputHelper outputHelper) : TestBase(
     }
 
     [Fact]
-    public async Task Search_AcceptsMedicareAssignment_MatchesYesAndMaybeNeverUnknown()
+    public async Task Search_AcceptsMedicareAssignment_MatchesYesOnly_NotMaybeOrUnknown()
     {
-        Assert.Equal(Npis(MockNpis.SmithJane, MockNpis.SmithJohn, MockNpis.PatelAnilMd), await Search(new() { AcceptsMedicareAssignment = true }));
+        Assert.Equal(Npis(MockNpis.SmithJane, MockNpis.PatelAnilMd), await Search(new() { AcceptsMedicareAssignment = true }));
     }
 
     [Fact]

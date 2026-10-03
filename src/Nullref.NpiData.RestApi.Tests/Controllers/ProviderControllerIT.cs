@@ -31,7 +31,7 @@ public class ProviderControllerIT(CustomWebApplicationFactory factory, ITestOutp
         Assert.Equal(Npis(MockNpis.SmithJane, MockNpis.SmithJohn, MockNpis.PatelAnilMd), await SearchNpis($"facilityCcnFilter={MockEnrichment.PeachtreeGeneralCcn}"));
         Assert.Equal(Npis(MockNpis.PatelAnilMd, MockNpis.OkaforChidiRecent, MockNpis.SmithJane), await SearchNpis($"facilityCcnFilter={MockEnrichment.HoustonRehabCcn}&facilityCcnFilter={MockEnrichment.DecaturLtacCcn}"));
         Assert.Equal(Npis(MockNpis.SmithJane), await SearchNpis($"groupPacId={MockEnrichment.DecaturGroupPacId}&offersTelehealth=true"));
-        Assert.Equal(Npis(MockNpis.SmithJane, MockNpis.SmithJohn, MockNpis.PatelAnilMd), await SearchNpis("acceptsMedicareAssignment=true"));
+        Assert.Equal(Npis(MockNpis.SmithJane, MockNpis.PatelAnilMd), await SearchNpis("acceptsMedicareAssignment=true"));
     }
 
     [Fact]
