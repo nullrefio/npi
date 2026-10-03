@@ -1,0 +1,12 @@
+node_modules
+dist/
+coverage/
+smoke/smoke.mjs
+*.local
+.env
+tsconfig.tsbuildinfo
+*.timestamp-*.mjs
+test-results/
+playwright-report/
+playwright/.cache/
+_stale_node_modules/

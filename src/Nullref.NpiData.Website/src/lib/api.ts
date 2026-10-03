@@ -1,0 +1,80 @@
+import type { components } from './api-schema'
+import { toApiQuery } from './searchParams'
+import type { SearchState } from './searchParams'
+
+/** Every wire type comes from the generated api-schema.d.ts; nothing here redeclares a response. */
+type Schemas = components['schemas']
+export type ProviderList = Schemas['ProviderListModel']
+export type ProviderPage = Schemas['ProviderListModelPaginatedResponseModel']
+export type Provider = Schemas['ProviderModel']
+export type ProviderTaxonomy = Schemas['ProviderTaxonomyModel']
+export type TaxonomyItem = Schemas['TaxonomyListModel']
+export type TaxonomyPage = Schemas['TaxonomyListModelPaginatedResponseModel']
+export type ImportRun = Schemas['ImportRunListModel']
+
+const BASE = (import.meta.env?.VITE_API_URL as string | undefined) ?? '/api/v1'
+
+export class ApiError extends Error {
+  readonly status: number
+  /** Field name (lower-cased) to messages, from a 422. */
+  readonly fieldErrors: Record<string, string[]>
+
+  constructor(status: number, message: string, fieldErrors: Record<string, string[]> = {}) {
+    super(message)
+    this.status = status
+    this.fieldErrors = fieldErrors
+  }
+}
+
+function parseFieldErrors(errors: unknown): Record<string, string[]> {
+  const out: Record<string, string[]> = {}
+  if (!errors || typeof errors !== 'object') return out
+  for (const [key, value] of Object.entries(errors as Record<string, unknown>)) {
+    const list = Array.isArray(value) ? value : [value]
+    out[key.toLowerCase()] = list
+      .map((v) => (typeof v === 'string' ? v : ((v as { message?: string } | null)?.message ?? '')))
+      .filter(Boolean)
+  }
+  return out
+}
+
+function messageFor(status: number, fallback: string): string {
+  if (status === 429) return 'Too many searches. Wait a moment and try again.'
+  if (status === 404) return 'Not found.'
+  return fallback
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  let res: Response
+  try {
+    res = await fetch(`${BASE}${path}`, init)
+  } catch {
+    throw new ApiError(0, 'Could not reach the lookup service.')
+  }
+  if (!res.ok) {
+    let message = `Request failed with status ${res.status}`
+    let fieldErrors: Record<string, string[]> = {}
+    try {
+      const body = (await res.json()) as { title?: string; detail?: string; errors?: unknown }
+      if (body.detail ?? body.title) message = (body.detail ?? body.title) as string
+      fieldErrors = parseFieldErrors(body.errors)
+    } catch {
+      // not JSON: keep the status message
+    }
+    throw new ApiError(res.status, messageFor(res.status, message), fieldErrors)
+  }
+  return (await res.json()) as T
+}
+
+export const searchProviders = (state: SearchState) =>
+  request<ProviderPage>(`/provider?${toApiQuery(state).toString()}`)
+
+export const fetchProvider = (npi: string) =>
+  request<Provider>(`/provider/${encodeURIComponent(npi)}`)
+
+export const searchTaxonomies = (search: string) => {
+  const q = new URLSearchParams({ search, pageNumber: '1', pageSize: '10' })
+  return request<TaxonomyPage>(`/taxonomy?${q.toString()}`)
+}
+
+export const fetchLatestImportRun = () => request<ImportRun>('/import-run/latest')

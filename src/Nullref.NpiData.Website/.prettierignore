@@ -1,0 +1,7 @@
+dist
+coverage
+node_modules
+openapi.json
+package-lock.json
+smoke/smoke.mjs
+src/lib/api-schema.d.ts

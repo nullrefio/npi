@@ -1,0 +1,259 @@
+/**
+ * Search state lives in the URL. `parseSearchParams` and `serializeSearchParams` are the only two
+ * places that know the query-string shape; names match the API's so a shared URL reads the same.
+ * Defaults are omitted from the URL. Lists are repeated keys, as the API expects.
+ */
+export type AddressType = 'PracticeLocation' | 'Mailing' | 'Any'
+export type StatusFilter = 'Active' | 'Deactivated' | 'All'
+export type EntityType = 'Individual' | 'Organization'
+export type Sex = 'Male' | 'Female' | 'NotSpecified' | 'Unknown'
+
+export const PAGE_SIZES = [25, 50, 100] as const
+export const DEFAULT_PAGE_SIZE = 25
+export const MAX_DEEP_PAGE_ITEMS = 10_000
+
+export interface SearchState {
+  search: string
+  lastName: string
+  firstName: string
+  organizationName: string
+  includeOtherNames: boolean
+  entityTypeFilter: EntityType[]
+  credentialFilter: string[]
+  sexFilter: Sex[]
+  stateFilter: string[]
+  city: string
+  postalCode: string
+  addressType: AddressType
+  phone: string
+  taxonomyFilter: string[]
+  primaryTaxonomyOnly: boolean
+  licenseStateCode: string
+  licenseNumber: string
+  authorizedOfficialLastName: string
+  status: StatusFilter
+  enumerationDateFrom: string
+  enumerationDateTo: string
+  lastUpdateDateFrom: string
+  lastUpdateDateTo: string
+  pageNumber: number
+  pageSize: number
+  order: string
+}
+
+export const EMPTY_SEARCH: SearchState = {
+  search: '',
+  lastName: '',
+  firstName: '',
+  organizationName: '',
+  includeOtherNames: false,
+  entityTypeFilter: [],
+  credentialFilter: [],
+  sexFilter: [],
+  stateFilter: [],
+  city: '',
+  postalCode: '',
+  addressType: 'PracticeLocation',
+  phone: '',
+  taxonomyFilter: [],
+  primaryTaxonomyOnly: false,
+  licenseStateCode: '',
+  licenseNumber: '',
+  authorizedOfficialLastName: '',
+  status: 'Active',
+  enumerationDateFrom: '',
+  enumerationDateTo: '',
+  lastUpdateDateFrom: '',
+  lastUpdateDateTo: '',
+  pageNumber: 1,
+  pageSize: DEFAULT_PAGE_SIZE,
+  order: '',
+}
+
+const TEXT_KEYS = [
+  'search',
+  'lastName',
+  'firstName',
+  'organizationName',
+  'city',
+  'postalCode',
+  'phone',
+  'licenseStateCode',
+  'licenseNumber',
+  'authorizedOfficialLastName',
+  'enumerationDateFrom',
+  'enumerationDateTo',
+  'lastUpdateDateFrom',
+  'lastUpdateDateTo',
+  'order',
+] as const satisfies readonly (keyof SearchState)[]
+
+const LIST_KEYS = [
+  'entityTypeFilter',
+  'credentialFilter',
+  'sexFilter',
+  'stateFilter',
+  'taxonomyFilter',
+] as const satisfies readonly (keyof SearchState)[]
+
+const BOOL_KEYS = [
+  'includeOtherNames',
+  'primaryTaxonomyOnly',
+] as const satisfies readonly (keyof SearchState)[]
+
+const ADDRESS_TYPES: AddressType[] = ['PracticeLocation', 'Mailing', 'Any']
+const STATUSES: StatusFilter[] = ['Active', 'Deactivated', 'All']
+const ENTITY_TYPES: EntityType[] = ['Individual', 'Organization']
+const SEXES: Sex[] = ['Male', 'Female', 'NotSpecified', 'Unknown']
+
+function positiveInt(value: string | null, fallback: number): number {
+  const n = Number.parseInt(value ?? '', 10)
+  return Number.isFinite(n) && n >= 1 ? n : fallback
+}
+
+function oneOf<T extends string>(value: string | null, allowed: readonly T[], fallback: T): T {
+  return allowed.find((a) => a === value) ?? fallback
+}
+
+function onlyAllowed<T extends string>(values: string[], allowed: readonly T[]): T[] {
+  return values.filter((v): v is T => (allowed as readonly string[]).includes(v))
+}
+
+export function parseSearchParams(params: URLSearchParams): SearchState {
+  const state: SearchState = { ...EMPTY_SEARCH }
+  const mutable = state as unknown as Record<string, unknown>
+  for (const key of TEXT_KEYS) mutable[key] = (params.get(key) ?? '').trim()
+  for (const key of LIST_KEYS) {
+    mutable[key] = [
+      ...new Set(
+        params
+          .getAll(key)
+          .map((v) => v.trim())
+          .filter(Boolean),
+      ),
+    ]
+  }
+  for (const key of BOOL_KEYS) mutable[key] = params.get(key) === 'true'
+  state.entityTypeFilter = onlyAllowed(state.entityTypeFilter, ENTITY_TYPES)
+  state.sexFilter = onlyAllowed(state.sexFilter, SEXES)
+  state.stateFilter = state.stateFilter.map((s) => s.toUpperCase())
+  state.addressType = oneOf(params.get('addressType'), ADDRESS_TYPES, 'PracticeLocation')
+  state.status = oneOf(params.get('status'), STATUSES, 'Active')
+  state.pageNumber = positiveInt(params.get('pageNumber'), 1)
+  state.pageSize = positiveInt(params.get('pageSize'), DEFAULT_PAGE_SIZE)
+  if (!(PAGE_SIZES as readonly number[]).includes(state.pageSize))
+    state.pageSize = DEFAULT_PAGE_SIZE
+  return state
+}
+
+/** Only non-default values are written, so an empty search is an empty query string. */
+export function serializeSearchParams(state: SearchState): URLSearchParams {
+  const out = new URLSearchParams()
+  for (const key of TEXT_KEYS) if (state[key]) out.set(key, state[key])
+  for (const key of LIST_KEYS) for (const v of state[key]) out.append(key, v)
+  for (const key of BOOL_KEYS) if (state[key]) out.set(key, 'true')
+  if (state.addressType !== EMPTY_SEARCH.addressType) out.set('addressType', state.addressType)
+  if (state.status !== EMPTY_SEARCH.status) out.set('status', state.status)
+  if (state.pageNumber > 1) out.set('pageNumber', String(state.pageNumber))
+  if (state.pageSize !== DEFAULT_PAGE_SIZE) out.set('pageSize', String(state.pageSize))
+  return out
+}
+
+/**
+ * The API query string. The API documents addressType, primaryTaxonomyOnly, status,
+ * includeOtherNames, pageNumber and pageSize as required, so they are always sent.
+ */
+export function toApiQuery(state: SearchState): URLSearchParams {
+  const out = serializeSearchParams(state)
+  out.set('addressType', state.addressType)
+  out.set('primaryTaxonomyOnly', String(state.primaryTaxonomyOnly))
+  out.set('includeOtherNames', String(state.includeOtherNames))
+  out.set('status', state.status)
+  out.set('pageNumber', String(state.pageNumber))
+  out.set('pageSize', String(state.pageSize))
+  return out
+}
+
+/** Mirrors the API rule: at least one criterion other than status and paging. */
+export function hasCriterion(state: SearchState): boolean {
+  return (
+    TEXT_KEYS.some((k) => k !== 'order' && state[k] !== '') ||
+    LIST_KEYS.some((k) => state[k].length > 0)
+  )
+}
+
+/** Changing any filter goes back to page 1; paging and sorting do not. */
+export function withFilters(state: SearchState, change: Partial<SearchState>): SearchState {
+  return { ...state, ...change, pageNumber: 1 }
+}
+
+export function withPage(state: SearchState, pageNumber: number): SearchState {
+  return { ...state, pageNumber }
+}
+
+export function withPageSize(state: SearchState, pageSize: number): SearchState {
+  return { ...state, pageSize, pageNumber: 1 }
+}
+
+export function withSort(state: SearchState, field: string): SearchState {
+  const [current, dir] = state.order.split('|')[0]?.split(',') ?? []
+  const direction = current === field && dir === 'Asc' ? 'Desc' : 'Asc'
+  return { ...state, order: `${field},${direction}`, pageNumber: 1 }
+}
+
+export function sortOf(state: SearchState): { field: string; direction: 'Asc' | 'Desc' } | null {
+  const [field, dir] = state.order.split('|')[0]?.split(',') ?? []
+  if (!field) return null
+  return { field, direction: dir === 'Desc' ? 'Desc' : 'Asc' }
+}
+
+export interface ActiveFilter {
+  key: string
+  label: string
+  remove: Partial<SearchState>
+}
+
+/** One removable chip per active filter, for the empty-results state and the summary row. */
+export function activeFilters(state: SearchState): ActiveFilter[] {
+  const chips: ActiveFilter[] = []
+  const text: [keyof SearchState, string][] = [
+    ['search', 'Search'],
+    ['lastName', 'Last name'],
+    ['firstName', 'First name'],
+    ['organizationName', 'Organization'],
+    ['city', 'City'],
+    ['postalCode', 'ZIP'],
+    ['phone', 'Phone'],
+    ['licenseStateCode', 'License state'],
+    ['licenseNumber', 'License no.'],
+    ['authorizedOfficialLastName', 'Authorized official'],
+    ['enumerationDateFrom', 'Enumerated from'],
+    ['enumerationDateTo', 'Enumerated to'],
+    ['lastUpdateDateFrom', 'Updated from'],
+    ['lastUpdateDateTo', 'Updated to'],
+  ]
+  for (const [key, label] of text) {
+    const v = state[key] as string
+    if (v) chips.push({ key, label: `${label}: ${v}`, remove: { [key]: '' } })
+  }
+  const lists: [(typeof LIST_KEYS)[number], string][] = [
+    ['entityTypeFilter', 'Type'],
+    ['credentialFilter', 'Credential'],
+    ['sexFilter', 'Sex'],
+    ['stateFilter', 'State'],
+    ['taxonomyFilter', 'Taxonomy'],
+  ]
+  for (const [key, label] of lists) {
+    for (const v of state[key]) {
+      chips.push({
+        key: `${key}:${v}`,
+        label: `${label}: ${v}`,
+        remove: { [key]: (state[key] as string[]).filter((x) => x !== v) },
+      })
+    }
+  }
+  if (state.status !== 'Active') {
+    chips.push({ key: 'status', label: `Status: ${state.status}`, remove: { status: 'Active' } })
+  }
+  return chips
+}
