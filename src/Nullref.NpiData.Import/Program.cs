@@ -25,7 +25,9 @@ public class Program
                 .Enrich.FromLogContext()
                 .CreateLogger();
 
-            var command = configuration["Command"];
+            // The first argument without a dash is the command (`update`, `import --File=...`) and wins over the "Command"
+            // setting, so a "Command" left in appsettings.development.json does not hijack it; --Command=x also works.
+            var command = args.FirstOrDefault(x => !x.StartsWith('-') && !x.StartsWith('/')) ?? configuration["Command"];
             // appsettings.json / appsettings.development.json supply the defaults; --File=<path> and
             // --TaxonomyFile=<path> (or File / TaxonomyFile environment variables) override them.
             var file = configuration["File"];
@@ -38,6 +40,8 @@ public class Program
                     return await Import(file, configuration);
                 case "import-taxonomy":
                     return await ImportTaxonomy(taxonomyFile, configuration);
+                case "update":
+                    return await Update(configuration);
                 default:
                     Console.Error.WriteLine("""
                         Usage: Nullref.NpiData.Import <command> [--File=<path>] [options]
@@ -46,6 +50,10 @@ public class Program
                                            --Limit=N --DryRun=true --BatchSize=50000
                                            --StartOffset=N --StartRow=N --MaxSeconds=N   (resume / time-boxed slices)
                           import-taxonomy  load the NUCC taxonomy CSV (--TaxonomyFile=<path>)
+                          update           download the weekly incremental files and the monthly deactivation report from the
+                                           CMS page and apply what is new (run it every week; nothing new means nothing happens)
+                                           --DryRun=true --AllowFull=true --Since=yyyyMMdd --SkipDeactivation=true
+                                           --ForceDeactivation=true --KeepFiles=true --WorkDirectory=<path> --PageUrl=<url>
                         File / TaxonomyFile default to the values in appsettings.json / appsettings.development.json.
                         The connection string is ConnectionStrings__Default.
                         """);
@@ -56,6 +64,16 @@ public class Program
         {
             Log.Fatal("{Message}", ex.Message);
             return 3;
+        }
+        catch (NppesPageException ex)
+        {
+            Log.Fatal("{Message}", ex.Message);
+            return 3;
+        }
+        catch (UpdateGapException ex)
+        {
+            Log.Fatal("{Message}", ex.Message);
+            return 4;
         }
         catch (Exception ex)
         {
@@ -115,6 +133,53 @@ public class Program
 
         Console.WriteLine($"ROWS={result.RowsRead} INSERTED={result.Inserted} UPDATED={result.Updated} UNCHANGED={result.Unchanged} REJECTED={result.Rejected}");
         Console.WriteLine(result.Finished ? "DONE" : $"NEXT_OFFSET={result.NextOffset} NEXT_ROW={result.NextRow}");
+        return 0;
+    }
+
+    private static async Task<int> Update(IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("Default");
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            Log.Fatal("ConnectionStrings:Default is not configured. Set ConnectionStrings__Default.");
+            return 2;
+        }
+
+        var defaults = new UpdateOptions();
+        DateOnly? since = null;
+        if (configuration["Since"] is { Length: > 0 } sinceText)
+        {
+            if (!DateOnly.TryParseExact(sinceText, ["yyyyMMdd", "yyyy-MM-dd"], CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed))
+            {
+                Log.Fatal("--Since must be yyyyMMdd or yyyy-MM-dd, got '{Since}'.", sinceText);
+                return 2;
+            }
+
+            since = parsed;
+        }
+
+        var options = new UpdateOptions
+        {
+            PageUrl = configuration["PageUrl"] is { Length: > 0 } page ? page : defaults.PageUrl,
+            WorkDirectory = configuration["WorkDirectory"] is { Length: > 0 } work ? work : defaults.WorkDirectory,
+            DryRun = configuration.GetValue<bool>("DryRun"),
+            AllowFull = configuration.GetValue<bool>("AllowFull"),
+            Since = since,
+            SkipDeactivation = configuration.GetValue<bool>("SkipDeactivation"),
+            ForceDeactivation = configuration.GetValue<bool>("ForceDeactivation"),
+            KeepFiles = configuration.GetValue<bool>("KeepFiles"),
+            BatchSize = configuration.GetValue<int?>("BatchSize") ?? defaults.BatchSize,
+        };
+
+        using var loggerFactory = new SerilogLoggerFactory(Log.Logger);
+        using var http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("Nullref.NpiData.Import/1.0 (NPPES updater)");
+
+        var result = await new NppesUpdater(connectionString, loggerFactory, TimeProvider.System, http).Run(options);
+
+        Console.WriteLine($"DATA_THROUGH_BEFORE={result.AppliedThroughBefore:yyyy-MM-dd} DATA_THROUGH_AFTER={result.AppliedThroughAfter:yyyy-MM-dd}");
+        Console.WriteLine($"FULL={result.FullImported} WEEKLY_FILES={result.WeeklyApplied.Count} DEACTIVATION={result.DeactivationApplied}{(options.DryRun ? " DRYRUN" : string.Empty)}");
+        Console.WriteLine(result.NothingToDo ? "UP_TO_DATE" : "DONE");
         return 0;
     }
 

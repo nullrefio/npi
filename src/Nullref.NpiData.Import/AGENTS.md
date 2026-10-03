@@ -2,7 +2,7 @@
 
 ## What this is
 
-Console importer for the NPPES monthly CSV and the NUCC taxonomy CSV: `profile`, `import`, `import-taxonomy`.
+Console importer for the NPPES monthly CSV and the NUCC taxonomy CSV, plus the weekly updater: `profile`, `import`, `import-taxonomy`, `update`.
 
 Master rules: [`../AGENTS.md`](../AGENTS.md). The coding standard is `C:\code\standards.md`.
 
@@ -18,6 +18,8 @@ Master rules: [`../AGENTS.md`](../AGENTS.md). The coding standard is `C:\code\st
 | `StageColumns.cs`, `BatchMerger.cs` | Binary `COPY` into `stage.*`, then set-based merge in one transaction per batch |
 | `NppesImporter.cs`, `ImportOptions.cs` | Orchestration and the `import_run` / `import_run_error` bookkeeping |
 | `ProfileCommand.cs` | `profile`: what an import would do, with no database |
+| `NppesUpdater.cs`, `NppesDownloadPage.cs` | `update`: reads the CMS page (`NPI_Files.html`), picks the weekly incremental and deactivation files, downloads, unzips and applies them (see **Weekly update**) |
+| `DeactivationReportReader.cs`, `DeactivationApplier.cs` | The monthly deactivation report (an `.xlsx`, read with `XmlReader`, no spreadsheet package) and its set-based apply |
 | `NuccTaxonomyImporter.cs` | `import-taxonomy`: NUCC CSV into `taxonomy`, upsert by `Code` through EF |
 
 ## Commands
@@ -39,6 +41,46 @@ for a local one). `import` prints `ROWS=... INSERTED=... UPDATED=... UNCHANGED=.
 or `NEXT_OFFSET=<n> NEXT_ROW=<n>`; pass those as `--StartOffset` and `--StartRow` to resume. Offsets are always at a
 record boundary. `--MaxSeconds` ends the run after the batch in progress, for hosts that limit one command's run time.
 Exit codes: 0 ok, 1 failure, 2 usage, 3 the file is not an NPPES file (header mismatch).
+
+## Weekly update (`update`)
+
+```
+update-npi.bat                      (repo root; same as: dotnet run -c Release --project Nullref.NpiData.Import -- update)
+update-npi.bat --DryRun=true        plan only: print what would be applied, download nothing
+update-npi.bat --AllowFull=true     if the weekly files cannot reach back to the data held, load the monthly FULL file first
+update-npi.bat --Since=yyyyMMdd     treat the database as current through that date (when the import history is not there)
+                                    --SkipDeactivation=true --ForceDeactivation=true --KeepFiles=true --WorkDirectory=<path> --PageUrl=<url>
+schedule-weekly-update.bat          registers a Windows scheduled task: Mondays 09:00, output appended to update-npi.log
+```
+
+What a run does:
+
+1. Reads `https://download.cms.gov/nppes/NPI_Files.html` and finds the sections by their headings: *Weekly Incremental NPI
+   Files Version n*, *Monthly NPI Deactivation File Version n*, *Monthly NPPES Downloadable File Version n*. The highest
+   version wins, so V.3 is picked up without a code change. Dates come from the file names (`MMDDYY`).
+2. **Data held through** = the latest end date among successful, complete runs named `npidata_pfile_YYYYMMDD-YYYYMMDD.csv`
+   (the full file and every weekly file carry their range in that name). A failed or "Stopped early" run does not count.
+3. Applies every weekly file newer than that, **oldest first**, through the normal importer (a weekly file has the same 330
+   columns; a deactivation is a row with a deactivation date; unchanged rows are skipped by hash). It stops at the first failure,
+   so a week is never skipped; the next run repeats it.
+4. Applies the deactivation report when its date is newer than the last one applied (`import_run.file_name` =
+   `NPPES Deactivated NPI Report yyyyMMdd.xlsx`). An NPI in the database gets `deactivation_date` only if it is empty or older and the
+   provider was not reactivated on or after that date; nothing else in the row changes. An NPI the database has never seen is
+   inserted as a deactivated-only row (NPI + date), as the full file stores it.
+5. Weekly files stay on the CMS page for only a few weeks. If the first one after the data held starts later than the next day (or two
+   offered weeks leave a hole), the run **stops with exit code 4** instead of skipping changes. `--AllowFull=true` then downloads the
+   monthly full file (needs about 14 GB free in `--WorkDirectory`, default `%TEMP%\nppes-updates`) and imports it, after which the
+   weekly files continue from it. Downloaded files are deleted after use unless `--KeepFiles=true`.
+
+Exit codes: 0 ok / already up to date, 1 failed, 2 usage, 3 CMS changed the page, file names, header or report layout, 4 gap (see 5).
+
+**Deliberate deviation, do not fix back:** the deactivation report is recorded as an `import_run` with `FileKind = NppesWeekly` and the
+`.xlsx` name, not a new enum value, because a new `ImportFileKindConstants` member would change the check constraint (a migration), the
+OpenAPI contract, the generated website types and the ApiClient. The updater tells the two apart by file name. If you ever want a
+`NppesDeactivation` kind, add it in one commit with all of those.
+
+The command is the first argument without a dash (`update`, `import --File=...`) and wins over a `"Command"` setting in
+`appsettings.development.json`; `--Command=x` also works.
 
 ## Conventions
 
@@ -67,6 +109,11 @@ When a run succeeds, `NppesImporter` stores `TotalProviders`, `IndividualCount` 
 `NPI_TEST_CONNECTION` points at a migrated **scratch** database (they empty the provider tables).
 
 ## Known gaps / verification status
+
+- `update` was run end to end against the live CMS files on a scratch PostgreSQL 16: two weekly files (34k rows each) and the
+  deactivation report (355,330 rows, 26 s) applied, a second run did nothing, `--ForceDeactivation` changed nothing, `--Since=20260510`
+  stopped with exit code 4. **The `--AllowFull` path (1.1 GB download, 11 GB unpack, full import) has not been run**, only planned with
+  `--DryRun`. The scheduled task registration (`schedule-weekly-update.bat`) was written but not run (the build VM is Linux).
 
 - Verified on the first 300,000 rows of the real May 2026 file (`profile`: 0 rejects, 0 truncations; `import` into
   PostgreSQL 16.15: 300,000 inserted in 49 s, repeat run 300,000 unchanged in 24 s, Release build, `fsync=off` scratch

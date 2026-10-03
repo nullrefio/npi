@@ -40,7 +40,7 @@ public sealed class NppesImporter(string connectionString, ILoggerFactory logger
             run = new ImportRun
             {
                 FileName = Path.GetFileName(options.File),
-                FileKind = ImportFileKindConstants.NppesFull,
+                FileKind = options.FileKind,
                 FileSizeBytes = new FileInfo(options.File).Length,
                 StartedTimestamp = timeProvider.GetUtcNow().UtcDateTime,
                 Status = ImportRunStatusConstants.Running,

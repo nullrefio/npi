@@ -50,6 +50,8 @@ dotnet run --project Nullref.NpiData.DataStorage.Migrations   # migration runner
 rebuild-db.bat                                                  # (repo root) the same, behind a "type YES" prompt, local host only
 dotnet run --project Nullref.NpiData.Import -- profile --file <csv>
 dotnet run --project Nullref.NpiData.Import -- import  --file <csv> [--limit N] [--dry-run]
+update-npi.bat                                                  # (repo root) weekly update from the CMS page: new weekly files + monthly deactivation report
+schedule-weekly-update.bat                                      # (repo root) Windows scheduled task, Mondays 09:00
 ```
 
 ## Status of PLAN.md
@@ -60,6 +62,7 @@ dotnet run --project Nullref.NpiData.Import -- import  --file <csv> [--limit N] 
 | 2 Solution skeleton | done |
 | 3 Entities, configurations, context | done (5 entities, `SCHEMA.md`, smoke tests) |
 | 4 Migrations project, runner, `rebuild-db.bat` | done (verified on PostgreSQL 16.15) |
+| 5b Weekly/monthly updater (`update`) | done (page parser, weekly files, deactivation report; run against the live CMS files on a scratch PostgreSQL; `--AllowFull` full-file path **not run**) |
 | 5 NPPES importer, 5a importer tests | done (83 tests; first 300k real rows verified; **full 9.55M load not yet run**, see `Import/AGENTS.md`) |
 | 6 NUCC taxonomy loader | done (`import-taxonomy`; tested on a synthetic sample, **no real NUCC file was available**) |
 | 7 Service foundation | done (`ServiceBase`, `DbExtensions` with `WhereStartsWithCi`/`WhereEqualsCi`, `NpiValidator`) |

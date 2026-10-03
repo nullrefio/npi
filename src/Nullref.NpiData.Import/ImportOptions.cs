@@ -21,6 +21,9 @@ public sealed record ImportOptions
     public int? MaxSeconds { get; init; }
 
     public int BatchSize { get; init; } = 50_000;
+
+    /// <summary>What the <c>import_run</c> row records this file as: the monthly full file (default) or a weekly incremental file.</summary>
+    public ImportFileKindConstants FileKind { get; init; } = ImportFileKindConstants.NppesFull;
 }
 
 /// <summary>The outcome of an import run, including where to resume if it stopped early.</summary>

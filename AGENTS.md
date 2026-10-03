@@ -24,5 +24,7 @@ Everything that builds lives in `src/`. Nothing builds from the root.
 PLAN.md            The implementation plan (status of each step is in src/AGENTS.md).
 docs/              npi-profile.md: the full scan of the real NPPES file the schema is built from.
 rebuild-db.bat     Drops and recreates the npidata database, then runs the migration runner (step 4).
+update-npi.bat     Weekly update: downloads the new CMS weekly files and the monthly deactivation report and applies them.
+schedule-weekly-update.bat  Registers update-npi.bat as a Windows scheduled task (Mondays 09:00).
 src/               The platform: .NET 10 projects plus the React website.
 ```
