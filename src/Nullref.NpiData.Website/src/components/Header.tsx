@@ -7,13 +7,16 @@ export function Header() {
         <Link to="/" className="brand">
           <span className="brand-mark" aria-hidden="true">
             NPI
-          </span>{' '}
+          </span>
           Registry Lookup
         </Link>
         <nav aria-label="Main" className="nav">
           <NavLink to="/search">Search</NavLink>
           <NavLink to="/about">About</NavLink>
           <a href="/api/swagger">API</a>
+          <Link className="nav-cta" to="/search">
+            Find a provider
+          </Link>
         </nav>
       </div>
     </header>

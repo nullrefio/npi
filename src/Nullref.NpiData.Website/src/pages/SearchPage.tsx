@@ -69,7 +69,12 @@ export default function SearchPage() {
       </div>
 
       <section aria-label="Results">
-        <h1>{filtered ? 'Search results' : 'All active providers'}</h1>
+        <div className="results-head">
+          <div>
+            <span className="kicker">NPI registry</span>
+            <h1>{filtered ? 'Search results' : 'All active providers'}</h1>
+          </div>
+        </div>
         {chips.length > 0 ? (
           <div className="chips" aria-label="Active filters">
             {chips.map((c) => (
@@ -106,13 +111,17 @@ export default function SearchPage() {
           </div>
         ) : data && data.items && data.items.length > 0 ? (
           <>
-            <p aria-live="polite">
+            <p aria-live="polite" className="results-count">
               {(data.totalItems ?? data.items.length).toLocaleString()} result
               {data.totalItems === 1 ? '' : 's'}
               {filtered ? (
                 <>
                   {' · '}
-                  <button type="button" className="link-button" onClick={() => go(clearedFilters(state))}>
+                  <button
+                    type="button"
+                    className="link-button"
+                    onClick={() => go(clearedFilters(state))}
+                  >
                     Clear all filters
                   </button>
                 </>

@@ -25,3 +25,7 @@ export function providerJsonLd(p: Provider): Record<string, unknown> {
     ...(p.primaryTaxonomy ? { medicalSpecialty: p.primaryTaxonomy } : {}),
   }
 }
+
+/** The JSON-LD as a string safe to put inside a script element (no closing-tag breakout). */
+export const structuredDataScript = (p: Provider): string =>
+  JSON.stringify(providerJsonLd(p)).replace(/</g, '\\u003c')

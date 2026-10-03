@@ -11,7 +11,9 @@ Master rules: [`../AGENTS.md`](../AGENTS.md). Stack and config copied from `C:\c
 - `src/lib/api.ts`: the only code that calls `fetch`. Wire types come from `src/lib/api-schema.d.ts` (generated, do not edit).
 - `src/lib/queries.ts`: TanStack Query hooks and the single `queryKeys` factory.
 - `src/lib/searchParams.ts`: search state <-> URL. Every filter, page, page size and sort is a query parameter, named like the API's.
-- `src/pages/` lazy-loaded routes, `src/components/` shared UI, `src/index.css` design tokens (dark only, indigo `#6252F0` + mint `#5EEAD4` on `:root`; no light theme or toggle).
+- `src/pages/` lazy-loaded routes, `src/components/` shared UI, `src/index.css` design tokens (dark only, HireHub look: indigo `#5B4CF0`, mint `#36E6A0`, plus amber, pink, sky and violet brights on a near-black `#0A0A11` canvas; Inter Tight display, Inter body, JetBrains Mono kickers; no light theme or toggle).
+- `src/lib/providerView.ts`: turns the API record into everything the detail page and the PDF show (one source, so they cannot disagree). `src/lib/providerPdf.ts`: builds the downloadable profile PDF with jsPDF; loaded on demand by a dynamic import from the Download PDF button. `src/lib/display.ts`: initials, stable avatar tones, years-since.
+- Search filters are collapsible `<details>` sections (`FilterPanel`) with a live count of set filters; results are two-row cards (`ResultsList`) with sort pills instead of table headers.
 - `openapi.json`: the committed API contract, written by `RestApi.Tests/ApiSpecTest`.
 
 ## Commands
@@ -31,11 +33,14 @@ npm run api:types    # regenerate src/lib/api-schema.d.ts from openapi.json
 
 ## Tests
 
-- `npm test`: 71 Vitest tests (searchParams round-trips, format helpers, Pager, StatusBadge, FilterPanel, NPI box routing, JSON-LD).
+- `npm test`: 100 Vitest tests (adds display helpers, providerView, PDF build, extra theme contrast pairs) (searchParams round-trips, format helpers, Pager, StatusBadge, FilterPanel, NPI box routing, JSON-LD).
 - `npm run smoke`: server-renders every route with 20 URL permutations in loading, results and empty states (71 renders); fails on a throw, `undefined`/`NaN` or a too-short render. It bundles with esbuild to `smoke/smoke.cjs` (`--packages=external`).
 - `e2e/`: Playwright specs; need a running API and a loaded database (see `e2e/README.md`).
 
 ## Known gaps / verification status
+
+- The redesign (theme, collapsible filters, two-row results, full detail page, PDF) was verified with typecheck, lint, 100 Vitest tests, smoke renders and headless-Chromium screenshots against a mock API, in a Linux copy. Run `npm install` once (new dependency: `jspdf`). The PDF was checked page by page as images; it uses the built-in Helvetica, so characters outside Latin-1 print as plain approximations.
+- The PDF and detail page show what the API returns. Fields the importer reads but the database does not keep (fax numbers, EIN, name prefixes, sole-proprietor flag, parent organization, other identifiers) are not available to show.
 
 - The search page runs an empty search on load (all active providers); first-load speed of the exact unfiltered count is not measured on the full 9.55M-row database.
 

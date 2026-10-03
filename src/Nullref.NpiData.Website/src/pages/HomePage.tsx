@@ -20,7 +20,16 @@ function Stat({ label, value }: { label: string; value: number }) {
 function Icon({ children }: { children: ReactNode }) {
   return (
     <span className="feature-icon" aria-hidden="true">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
         {children}
       </svg>
     </span>
@@ -41,7 +50,9 @@ const FEATURES = [
   {
     title: 'Search by place',
     text: 'Narrow by state, city or ZIP, using the practice address or the mailing one.',
-    icon: <path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11zM12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" />,
+    icon: (
+      <path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11zM12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" />
+    ),
   },
   {
     title: 'Check a license',
@@ -71,11 +82,25 @@ export default function HomePage() {
   return (
     <div className="home">
       <section className="hero" aria-labelledby="home-title">
-        <svg className="hero-pulse" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
-          <path className="pulse-base" d="M0 60H180L205 60 225 20 250 100 275 10 295 60H520L545 60 565 30 590 85 610 60H820L840 60 860 25 885 95 905 60H1000" />
-          <path className="pulse-trace" pathLength="1600" d="M0 60H180L205 60 225 20 250 100 275 10 295 60H520L545 60 565 30 590 85 610 60H820L840 60 860 25 885 95 905 60H1000" />
+        <svg
+          className="hero-pulse"
+          viewBox="0 0 1000 120"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            className="pulse-base"
+            d="M0 60H180L205 60 225 20 250 100 275 10 295 60H520L545 60 565 30 590 85 610 60H820L840 60 860 25 885 95 905 60H1000"
+          />
+          <path
+            className="pulse-trace"
+            pathLength="1600"
+            d="M0 60H180L205 60 225 20 250 100 275 10 295 60H520L545 60 565 30 590 85 610 60H820L840 60 860 25 885 95 905 60H1000"
+          />
         </svg>
-        <span className="eyebrow">The U.S. NPI registry, searchable</span>
+        <span className="eyebrow">
+          <b>FREE</b> The U.S. NPI registry, searchable
+        </span>
         <h1 id="home-title">
           Find any U.S. healthcare provider <span className="mint">in seconds.</span>
         </h1>
@@ -164,8 +189,8 @@ export default function HomePage() {
         <div>
           <h2 id="home-api">Building something? It is all an open API.</h2>
           <p>
-            Every search on this site is a free REST API. No key and no sign-up, so you can look up a
-            provider from your own app in one request.
+            Every search on this site is a free REST API. No key and no sign-up, so you can look up
+            a provider from your own app in one request.
           </p>
           <a className="btn btn-mint" href="/api/swagger">
             Explore the API

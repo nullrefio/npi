@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
+import type { CSSProperties, FormEvent, ReactNode } from 'react'
 import { STATES } from '../lib/states'
 import { clearedFilters, hasAnyFilter } from '../lib/searchParams'
 import type { AddressType, EntityType, SearchState, Sex, StatusFilter } from '../lib/searchParams'
@@ -19,8 +19,93 @@ function toggle<T>(list: T[], item: T): T[] {
   return list.includes(item) ? list.filter((x) => x !== item) : [...list, item]
 }
 
+type SectionKey = 'name' | 'provider' | 'location' | 'license' | 'status'
+
+/** How many filters in each section are set, so a collapsed section still shows it is doing something. */
+function sectionCounts(d: SearchState): Record<SectionKey, number> {
+  const n = (...flags: boolean[]) => flags.filter(Boolean).length
+  return {
+    name: n(!!d.search, !!d.lastName, !!d.firstName, !!d.organizationName, d.includeOtherNames),
+    provider: n(
+      d.entityTypeFilter.length > 0,
+      d.credentialFilter.length > 0,
+      d.sexFilter.length > 0,
+      d.taxonomyFilter.length > 0,
+      d.primaryTaxonomyOnly,
+    ),
+    location: n(
+      d.stateFilter.length > 0,
+      !!d.city,
+      !!d.postalCode,
+      !!d.phone,
+      d.addressType !== 'PracticeLocation',
+    ),
+    license: n(!!d.licenseStateCode, !!d.licenseNumber, !!d.authorizedOfficialLastName),
+    status: n(
+      d.status !== 'Active',
+      !!d.enumerationDateFrom,
+      !!d.enumerationDateTo,
+      !!d.lastUpdateDateFrom,
+      !!d.lastUpdateDateTo,
+    ),
+  }
+}
+
+function Section({
+  id,
+  title,
+  color,
+  count,
+  open,
+  onToggle,
+  children,
+}: {
+  id: SectionKey
+  title: string
+  color: string
+  count: number
+  open: boolean
+  onToggle: (id: SectionKey, open: boolean) => void
+  children: ReactNode
+}) {
+  return (
+    <details
+      className="fsec"
+      open={open}
+      style={{ '--sec': color } as CSSProperties}
+      onToggle={(e) => onToggle(id, (e.currentTarget as HTMLDetailsElement).open)}
+    >
+      <summary>
+        <span className="fsec-dot" aria-hidden="true" />
+        {title}
+        {count > 0 ? (
+          <span className="fsec-count" aria-label={`${count} filter${count === 1 ? '' : 's'} set`}>
+            {count}
+          </span>
+        ) : null}
+        <span className="fsec-chevron" aria-hidden="true" />
+      </summary>
+      <div className="fsec-body">{children}</div>
+    </details>
+  )
+}
+
 export function FilterPanel({ value, errors = {}, onSubmit, onReset }: Props) {
   const [draft, setDraft] = useState<SearchState>(value)
+  // Name is always open to start; any other section opens on its own when it already holds a filter.
+  const [openSections, setOpenSections] = useState<Record<SectionKey, boolean>>(() => {
+    const c = sectionCounts(value)
+    return {
+      name: true,
+      provider: c.provider > 0,
+      location: c.location > 0,
+      license: c.license > 0,
+      status: c.status > 0,
+    }
+  })
+  const toggleSection = (id: SectionKey, open: boolean) =>
+    setOpenSections((o) => (o[id] === open ? o : { ...o, [id]: open }))
+  const counts = sectionCounts(draft)
   const set = <K extends keyof SearchState>(key: K, v: SearchState[K]) =>
     setDraft((d) => ({ ...d, [key]: v }))
   const submit = (e: FormEvent) => {
@@ -61,165 +146,197 @@ export function FilterPanel({ value, errors = {}, onSubmit, onReset }: Props) {
   return (
     <form className="filters card" onSubmit={submit} aria-label="Search filters">
       <div className="filters-top">
+        <span className="filters-title">Filters</span>
         <button
           type="button"
-          className="btn btn-quiet"
+          className="btn btn-quiet btn-small"
           onClick={clearAll}
           disabled={!hasAnyFilter(draft)}
         >
           Clear all
         </button>
       </div>
-      <fieldset>
-        <legend>Name</legend>
-        {text('search', 'NPI or name')}
-        {text('lastName', 'Last name (starts with)')}
-        {text('firstName', 'First name (starts with)')}
-        {text('organizationName', 'Organization name')}
-        <label>
-          <input
-            type="checkbox"
-            style={{ width: 'auto' }}
-            checked={draft.includeOtherNames}
-            onChange={(e) => set('includeOtherNames', e.target.checked)}
-          />{' '}
-          Include former names
-        </label>
-      </fieldset>
-      <fieldset>
-        <legend>Provider</legend>
-        {(['Individual', 'Organization'] as EntityType[]).map((t) => (
-          <label key={t}>
+      <div className="filters-scroll">
+        <Section
+          id="name"
+          title="Name"
+          color="var(--color-accent)"
+          count={counts.name}
+          open={openSections.name}
+          onToggle={toggleSection}
+        >
+          {text('search', 'NPI or name')}
+          {text('lastName', 'Last name (starts with)')}
+          {text('firstName', 'First name (starts with)')}
+          {text('organizationName', 'Organization name')}
+          <label className="check">
             <input
               type="checkbox"
-              style={{ width: 'auto' }}
-              checked={draft.entityTypeFilter.includes(t)}
-              onChange={() => set('entityTypeFilter', toggle(draft.entityTypeFilter, t))}
-            />{' '}
-            {t === 'Individual' ? 'Individuals' : 'Organizations'}
+              checked={draft.includeOtherNames}
+              onChange={(e) => set('includeOtherNames', e.target.checked)}
+            />
+            Include former names
           </label>
-        ))}
-        <div className="field">
-          <label htmlFor="f-credential">Credential</label>
-          <select
-            id="f-credential"
-            multiple
-            size={4}
-            value={draft.credentialFilter}
-            onChange={(e) =>
-              set(
-                'credentialFilter',
-                Array.from(e.target.selectedOptions, (o) => o.value),
-              )
-            }
-          >
-            {CREDENTIALS.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="field">
-          <label htmlFor="f-sex">Sex</label>
-          <select
-            id="f-sex"
-            multiple
-            size={3}
-            value={draft.sexFilter}
-            onChange={(e) =>
-              set(
-                'sexFilter',
-                Array.from(e.target.selectedOptions, (o) => o.value as Sex),
-              )
-            }
-          >
-            <option value="Male">Male</option>
-            <option value="Female">Female</option>
-            <option value="NotSpecified">Not specified</option>
-          </select>
-        </div>
-        <TaxonomyPicker
-          selected={draft.taxonomyFilter}
-          onChange={(c) => set('taxonomyFilter', c)}
-        />
-        <label>
-          <input
-            type="checkbox"
-            style={{ width: 'auto' }}
-            checked={draft.primaryTaxonomyOnly}
-            onChange={(e) => set('primaryTaxonomyOnly', e.target.checked)}
-          />{' '}
-          Primary specialty only
-        </label>
-      </fieldset>
-      <fieldset>
-        <legend>Location</legend>
-        <div className="field">
-          <label htmlFor="f-address">Address to search</label>
-          <select
-            id="f-address"
-            value={draft.addressType}
-            onChange={(e) => set('addressType', e.target.value as AddressType)}
-          >
-            <option value="PracticeLocation">Practice location</option>
-            <option value="Mailing">Mailing address</option>
-            <option value="Any">Either</option>
-          </select>
-        </div>
-        <div className="field">
-          <label htmlFor="f-state">State</label>
-          <select
-            id="f-state"
-            multiple
-            size={5}
-            value={draft.stateFilter}
-            onChange={(e) =>
-              set(
-                'stateFilter',
-                Array.from(e.target.selectedOptions, (o) => o.value),
-              )
-            }
-          >
-            {STATES.map((s) => (
-              <option key={s.code} value={s.code}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        {text('city', 'City')}
-        {text('postalCode', 'ZIP code')}
-        {text('phone', 'Phone')}
-      </fieldset>
-      <fieldset>
-        <legend>License</legend>
-        {text('licenseStateCode', 'License state')}
-        {text('licenseNumber', 'License number')}
-        {text('authorizedOfficialLastName', 'Authorized official last name')}
-      </fieldset>
-      <fieldset>
-        <legend>Status and dates</legend>
-        <div className="field">
-          <label htmlFor="f-status">Status</label>
-          <select
-            id="f-status"
-            value={draft.status}
-            onChange={(e) => set('status', e.target.value as StatusFilter)}
-          >
-            <option value="Active">Active</option>
-            <option value="Deactivated">Deactivated</option>
-            <option value="All">All</option>
-          </select>
-        </div>
-        {text('enumerationDateFrom', 'Enumerated from', { type: 'date' })}
-        {text('enumerationDateTo', 'Enumerated to', { type: 'date' })}
-        {text('lastUpdateDateFrom', 'Updated from', { type: 'date' })}
-        {text('lastUpdateDateTo', 'Updated to', { type: 'date' })}
-      </fieldset>
-      <button type="submit" className="btn btn-block">
-        Search
-      </button>
+        </Section>
+        <Section
+          id="provider"
+          title="Provider and specialty"
+          color="var(--color-violet)"
+          count={counts.provider}
+          open={openSections.provider}
+          onToggle={toggleSection}
+        >
+          {(['Individual', 'Organization'] as EntityType[]).map((t) => (
+            <label key={t} className="check">
+              <input
+                type="checkbox"
+                checked={draft.entityTypeFilter.includes(t)}
+                onChange={() => set('entityTypeFilter', toggle(draft.entityTypeFilter, t))}
+              />
+              {t === 'Individual' ? 'Individuals' : 'Organizations'}
+            </label>
+          ))}
+          <div className="field" style={{ marginTop: '0.7rem' }}>
+            <label htmlFor="f-credential">Credential</label>
+            <select
+              id="f-credential"
+              multiple
+              size={4}
+              value={draft.credentialFilter}
+              onChange={(e) =>
+                set(
+                  'credentialFilter',
+                  Array.from(e.target.selectedOptions, (o) => o.value),
+                )
+              }
+            >
+              {CREDENTIALS.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="f-sex">Sex</label>
+            <select
+              id="f-sex"
+              multiple
+              size={3}
+              value={draft.sexFilter}
+              onChange={(e) =>
+                set(
+                  'sexFilter',
+                  Array.from(e.target.selectedOptions, (o) => o.value as Sex),
+                )
+              }
+            >
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="NotSpecified">Not specified</option>
+            </select>
+          </div>
+          <TaxonomyPicker
+            selected={draft.taxonomyFilter}
+            onChange={(c) => set('taxonomyFilter', c)}
+          />
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={draft.primaryTaxonomyOnly}
+              onChange={(e) => set('primaryTaxonomyOnly', e.target.checked)}
+            />
+            Primary specialty only
+          </label>
+        </Section>
+        <Section
+          id="location"
+          title="Location"
+          color="var(--color-amber)"
+          count={counts.location}
+          open={openSections.location}
+          onToggle={toggleSection}
+        >
+          <div className="field">
+            <label htmlFor="f-address">Address to search</label>
+            <select
+              id="f-address"
+              value={draft.addressType}
+              onChange={(e) => set('addressType', e.target.value as AddressType)}
+            >
+              <option value="PracticeLocation">Practice location</option>
+              <option value="Mailing">Mailing address</option>
+              <option value="Any">Either</option>
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="f-state">State</label>
+            <select
+              id="f-state"
+              multiple
+              size={5}
+              value={draft.stateFilter}
+              onChange={(e) =>
+                set(
+                  'stateFilter',
+                  Array.from(e.target.selectedOptions, (o) => o.value),
+                )
+              }
+            >
+              {STATES.map((s) => (
+                <option key={s.code} value={s.code}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          {text('city', 'City')}
+          {text('postalCode', 'ZIP code')}
+          {text('phone', 'Phone')}
+        </Section>
+        <Section
+          id="license"
+          title="License and official"
+          color="var(--color-pink)"
+          count={counts.license}
+          open={openSections.license}
+          onToggle={toggleSection}
+        >
+          {text('licenseStateCode', 'License state')}
+          {text('licenseNumber', 'License number')}
+          {text('authorizedOfficialLastName', 'Authorized official last name')}
+        </Section>
+        <Section
+          id="status"
+          title="Status and dates"
+          color="var(--color-sky)"
+          count={counts.status}
+          open={openSections.status}
+          onToggle={toggleSection}
+        >
+          <div className="field">
+            <label htmlFor="f-status">Status</label>
+            <select
+              id="f-status"
+              value={draft.status}
+              onChange={(e) => set('status', e.target.value as StatusFilter)}
+            >
+              <option value="Active">Active</option>
+              <option value="Deactivated">Deactivated</option>
+              <option value="All">All</option>
+            </select>
+          </div>
+          {text('enumerationDateFrom', 'Enumerated from', { type: 'date' })}
+          {text('enumerationDateTo', 'Enumerated to', { type: 'date' })}
+          {text('lastUpdateDateFrom', 'Updated from', { type: 'date' })}
+          {text('lastUpdateDateTo', 'Updated to', { type: 'date' })}
+        </Section>
+      </div>
+      <div className="filters-submit">
+        <button type="submit" className="btn btn-block">
+          Search
+        </button>
+      </div>
     </form>
   )
 }

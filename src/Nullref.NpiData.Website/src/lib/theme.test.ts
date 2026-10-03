@@ -15,7 +15,8 @@ function channel(hex: string, i: number): number {
   const c = Number.parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255
   return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
 }
-const luminance = (hex: string) => 0.2126 * channel(hex, 0) + 0.7152 * channel(hex, 1) + 0.0722 * channel(hex, 2)
+const luminance = (hex: string) =>
+  0.2126 * channel(hex, 0) + 0.7152 * channel(hex, 1) + 0.0722 * channel(hex, 2)
 
 /** Composite an #rrggbbaa colour over an opaque #rrggbb background. */
 function over(fg: string, bg: string): string {
@@ -41,14 +42,18 @@ describe('dark theme', () => {
   it('is dark only: no light palette, no theme override, no toggle selector', () => {
     expect(css).not.toMatch(/data-theme/)
     expect(css).not.toMatch(/prefers-color-scheme/)
-    expect(t['color-bg']).toBe('#0b0b1a')
+    expect(t['color-bg']).toBe('#0a0a11')
     expect(luminance(t['color-bg'])).toBeLessThan(0.02)
-    expect(readFileSync(new URL('../../index.html', import.meta.url), 'utf8')).toContain('name="color-scheme" content="dark"')
+    expect(readFileSync(new URL('../../index.html', import.meta.url), 'utf8')).toContain(
+      'name="color-scheme" content="dark"',
+    )
   })
 
-  it('uses the brand indigo and mint', () => {
-    expect(t['color-primary']).toBe('#6252f0')
-    expect(t['color-accent']).toBe('#5eead4')
+  it('uses the HireHub indigo and mint, plus the supporting brights', () => {
+    expect(t['color-primary']).toBe('#5b4cf0')
+    expect(t['color-accent']).toBe('#36e6a0')
+    for (const k of ['color-amber', 'color-pink', 'color-sky', 'color-violet'])
+      expect(t[k]).toMatch(/^#[0-9a-f]{6}$/)
   })
 
   const text: [string, string, string][] = [
@@ -66,6 +71,18 @@ describe('dark theme', () => {
     ['color-on-primary', 'color-primary', 'text on indigo buttons'],
     ['color-on-primary', 'color-primary-hover', 'text on hovered indigo buttons'],
     ['color-on-accent', 'color-accent', 'text on mint fills'],
+    ['color-ink', 'color-bg-deep', 'text on the footer'],
+    ['color-ink-muted', 'color-bg-deep', 'muted text on the footer'],
+    ['color-violet', 'color-bg-deep', 'violet kickers on the footer'],
+    ['color-violet', 'color-bg', 'violet kickers on the page'],
+    ['color-violet', 'color-surface', 'violet on cards'],
+    ['color-amber', 'color-surface', 'amber on cards'],
+    ['color-pink', 'color-surface', 'pink on cards'],
+    ['color-sky', 'color-surface', 'sky on cards'],
+    ['color-on-accent', 'color-amber', 'avatar text on amber'],
+    ['color-on-accent', 'color-pink', 'avatar text on pink'],
+    ['color-on-accent', 'color-sky', 'avatar text on sky'],
+    ['color-on-accent', 'color-violet', 'avatar text on violet'],
   ]
   it.each(text)('%s on %s passes WCAG AA (4.5:1): %s', (fg, bg) => {
     expect(contrast(t[fg], t[bg])).toBeGreaterThanOrEqual(4.5)
@@ -73,14 +90,27 @@ describe('dark theme', () => {
 
   it('badge text passes on its tinted fill', () => {
     const surface = t['color-surface']
-    expect(contrast(t['color-accent'], over(t['color-accent-soft'], surface))).toBeGreaterThanOrEqual(4.5)
-    expect(contrast(t['color-danger'], over(t['color-danger-soft'], surface))).toBeGreaterThanOrEqual(4.5)
+    const tints: [string, string][] = [
+      ['color-accent', 'color-accent-soft'],
+      ['color-danger', 'color-danger-soft'],
+      ['color-violet', 'color-violet-soft'],
+      ['color-amber', 'color-amber-soft'],
+      ['color-sky', 'color-sky-soft'],
+      ['color-pink', 'color-pink-soft'],
+    ]
+    for (const [fg, soft] of tints) {
+      expect(contrast(t[fg], over(t[soft], surface))).toBeGreaterThanOrEqual(4.5)
+    }
   })
 
   it('components read tokens, never hard-coded colours', () => {
     const outsideRoot = css.replace(/:root\s*\{[^}]*\}/, '')
     // gradients and glows may use rgba/hex stops; plain colour properties may not.
-    const bad = [...outsideRoot.matchAll(/(?:^|\s)(color|background-color|border-color|border|outline)\s*:\s*[^;]*#[0-9a-fA-F]{3,8}/gm)]
+    const bad = [
+      ...outsideRoot.matchAll(
+        /(?:^|\s)(color|background-color|border-color|border|outline)\s*:\s*[^;]*#[0-9a-fA-F]{3,8}/gm,
+      ),
+    ]
     expect(bad.map((m) => m[0].trim())).toEqual([])
   })
 })

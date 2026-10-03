@@ -1,6 +1,14 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { ProviderList } from '../lib/api'
-import { formatCredential, formatDate, formatName, formatPhone } from '../lib/format'
+import { initials, joinParts, sortLabel, toneStyle } from '../lib/display'
+import {
+  formatCredential,
+  formatDate,
+  formatName,
+  formatPhone,
+  formatPostalCode,
+} from '../lib/format'
 import { sortOf } from '../lib/searchParams'
 import type { SearchState } from '../lib/searchParams'
 import { StatusBadge } from './StatusBadge'
@@ -19,72 +27,127 @@ function title(p: ProviderList): string {
   return cred && p.entityType !== 'Organization' ? `${base}, ${cred}` : base
 }
 
+/** "Atlanta, GA 30342" */
 function place(p: ProviderList): string {
-  return [formatName(p.practiceCity), p.practiceState].filter(Boolean).join(', ')
+  const zip = formatPostalCode(p.practicePostalCode).slice(0, 10)
+  return joinParts([joinParts([formatName(p.practiceCity), p.practiceState]), zip], ' ')
+}
+
+function Icon({ children }: { children: ReactNode }) {
+  return (
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  )
+}
+const PulseIcon = () => (
+  <Icon>
+    <path d="M3 12h4l2-5 4 10 2-5h6" />
+  </Icon>
+)
+const PinIcon = () => (
+  <Icon>
+    <path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11zM12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" />
+  </Icon>
+)
+const PhoneIcon = () => (
+  <Icon>
+    <path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z" />
+  </Icon>
+)
+
+/** Sort controls: the table headers used to do this, the two-row items have no columns. */
+function SortBar({ state, sortableFields, onSort }: Omit<Props, 'items'>) {
+  const sort = sortOf(state)
+  if (sortableFields.length === 0) return null
+  return (
+    <div className="sortbar" role="group" aria-label="Sort results">
+      <span>Sort by</span>
+      {sortableFields.map((f) => {
+        const active = sort?.field === f
+        return (
+          <button
+            key={f}
+            type="button"
+            className={active ? 'sort-pill is-active' : 'sort-pill'}
+            aria-pressed={active}
+            aria-label={`Sort by ${sortLabel(f)}${active ? (sort.direction === 'Asc' ? ', ascending' : ', descending') : ''}`}
+            onClick={() => onSort(f)}
+          >
+            {sortLabel(f)}
+            {active ? (sort.direction === 'Asc' ? ' ▲' : ' ▼') : ''}
+          </button>
+        )
+      })}
+    </div>
+  )
 }
 
 export function ResultsList({ items, state, sortableFields, onSort }: Props) {
-  const sort = sortOf(state)
-  const header = (label: string, field: string) => {
-    if (!sortableFields.includes(field)) return label
-    const active = sort?.field === field
-    return (
-      <button type="button" onClick={() => onSort(field)}>
-        {label}
-        {active ? (sort.direction === 'Asc' ? ' ▲' : ' ▼') : ''}
-      </button>
-    )
-  }
-  const ariaSort = (field: string) =>
-    sort?.field === field ? (sort.direction === 'Asc' ? 'ascending' : 'descending') : undefined
-
   return (
     <>
-      <table className="results-table">
-        <thead>
-          <tr>
-            <th aria-sort={ariaSort('LastName')}>{header('Name', 'LastName')}</th>
-            <th>NPI</th>
-            <th>Specialty</th>
-            <th aria-sort={ariaSort('PracticeCity')}>{header('Location', 'PracticeCity')}</th>
-            <th>Phone</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((p) => (
-            <tr key={p.npi}>
-              <td>
-                <Link to={`/provider/${p.npi}`}>{title(p) || p.npi}</Link>
-              </td>
-              <td>{p.npi}</td>
-              <td>{p.primaryTaxonomy ?? p.primaryTaxonomyCode ?? ''}</td>
-              <td>{place(p)}</td>
-              <td>{formatPhone(p.practicePhone)}</td>
-              <td>
+      <SortBar state={state} sortableFields={sortableFields} onSort={onSort} />
+      <ul className="result-list" style={{ marginTop: '0.75rem' }}>
+        {items.map((p) => {
+          const isOrg = p.entityType === 'Organization'
+          const name = title(p) || p.npi
+          const specialty = p.primaryTaxonomy ?? p.primaryTaxonomyCode
+          const where = place(p)
+          const phone = formatPhone(p.practicePhone)
+          return (
+            <li key={p.npi} className="result" style={toneStyle(p.npi)}>
+              <div className="result-top">
+                <span className="avatar" aria-hidden="true">
+                  {initials(isOrg ? p.organizationName : p.displayName)}
+                </span>
+                <div className="result-name">
+                  <Link to={`/provider/${p.npi}`}>{name}</Link>
+                  <small>{isOrg ? 'Organization' : 'Individual'}</small>
+                </div>
+                <span className="result-npi">NPI {p.npi}</span>
                 <StatusBadge isActive={p.isActive} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <div className="result-cards">
-        {items.map((p) => (
-          <article key={p.npi} className="card">
-            <h2>
-              <Link to={`/provider/${p.npi}`}>{title(p) || p.npi}</Link>
-            </h2>
-            <p className="muted">
-              NPI {p.npi} · {p.primaryTaxonomy ?? p.primaryTaxonomyCode ?? ''}
-            </p>
-            <p>
-              {place(p)}
-              {p.enumerationDate ? ` · NPI since ${formatDate(p.enumerationDate)}` : ''}
-            </p>
-            <StatusBadge isActive={p.isActive} />
-          </article>
-        ))}
-      </div>
+              </div>
+              <div className="result-bottom">
+                {specialty ? (
+                  <span className="result-meta is-specialty">
+                    <PulseIcon />
+                    {specialty}
+                  </span>
+                ) : null}
+                {where ? (
+                  <span className="result-meta">
+                    <PinIcon />
+                    {where}
+                  </span>
+                ) : null}
+                {phone ? (
+                  <span className="result-meta">
+                    <PhoneIcon />
+                    {phone}
+                  </span>
+                ) : null}
+                {p.enumerationDate || p.lastUpdateDate ? (
+                  <span className="result-meta result-dates">
+                    {p.enumerationDate ? `NPI since ${formatDate(p.enumerationDate)}` : ''}
+                    {p.enumerationDate && p.lastUpdateDate ? ' · ' : ''}
+                    {p.lastUpdateDate ? `Updated ${formatDate(p.lastUpdateDate)}` : ''}
+                  </span>
+                ) : null}
+              </div>
+            </li>
+          )
+        })}
+      </ul>
     </>
   )
 }

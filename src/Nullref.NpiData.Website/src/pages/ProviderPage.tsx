@@ -1,191 +1,352 @@
+import { useState } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { StatusBadge } from '../components/StatusBadge'
 import { SkeletonRows } from '../components/Skeleton'
 import { ApiError } from '../lib/api'
 import type { Provider } from '../lib/api'
-import {
-  formatAddress,
-  formatCredential,
-  formatDate,
-  formatName,
-  formatPhone,
-  mapLink,
-  nppesUrl,
-} from '../lib/format'
-import { useProvider } from '../lib/queries'
-import { providerJsonLd } from '../lib/structuredData'
+import { toneStyle } from '../lib/display'
+import { formatName, mapLink, nppesUrl } from '../lib/format'
+import { useLatestImport, useProvider } from '../lib/queries'
+import { searchLink } from '../lib/home'
+import { structuredDataScript } from '../lib/structuredData'
+import { providerView } from '../lib/providerView'
+import type { AddressView, Row } from '../lib/providerView'
 import { useDocumentMeta } from '../lib/useDocumentMeta'
 
-function Row({ label, value }: { label: string; value?: string | null }) {
-  if (!value) return null
-  return (
-    <>
-      <dt>{label}</dt>
-      <dd>{value}</dd>
-    </>
-  )
-}
-
-function Address({
+function Panel({
   title,
-  lines,
-  phone,
+  color,
+  className,
+  children,
 }: {
   title: string
-  lines: string[]
-  phone?: string | null
+  color: string
+  className?: string
+  children: ReactNode
 }) {
-  if (lines.length === 0 && !phone) return null
   return (
-    <section className="card">
-      <h2>{title}</h2>
-      {lines.map((l) => (
-        <div key={l}>{l}</div>
-      ))}
-      {phone ? <div>{formatPhone(phone)}</div> : null}
-      {lines.length > 0 ? (
-        <p>
-          <a href={mapLink(lines)} rel="noreferrer">
-            View on map
-          </a>
-        </p>
-      ) : null}
+    <section
+      className={className ? `panel ${className}` : 'panel'}
+      style={{ '--sec': color } as CSSProperties}
+    >
+      <h2>
+        <span className="dot" aria-hidden="true" />
+        {title}
+      </h2>
+      {children}
     </section>
   )
 }
 
+function Rows({ rows }: { rows: Row[] }) {
+  return (
+    <dl>
+      {rows.map((r) => (
+        <div key={r.label} className="kv">
+          <dt>{r.label}</dt>
+          <dd>{r.value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+function Location({ view, empty }: { view: AddressView; empty: string }) {
+  if (view.lines.length === 0 && !view.phone) return <p className="muted">{empty}</p>
+  return (
+    <>
+      {view.lines.length > 0 ? (
+        <address className="address">
+          {view.lines.map((l) => (
+            <div key={l}>{l}</div>
+          ))}
+        </address>
+      ) : null}
+      {view.phone ? (
+        <dl style={{ marginTop: '0.6rem' }}>
+          <div className="kv">
+            <dt>Phone</dt>
+            <dd>
+              <a href={`tel:${view.phone.replace(/\D/g, '')}`}>{view.phone}</a>
+            </dd>
+          </div>
+        </dl>
+      ) : null}
+      {view.lines.length > 0 ? (
+        <p style={{ margin: '0.7rem 0 0' }}>
+          <a href={mapLink(view.lines)} target="_blank" rel="noreferrer">
+            View on map
+          </a>
+        </p>
+      ) : null}
+    </>
+  )
+}
+
 function Detail({ p }: { p: Provider }) {
-  const isOrg = p.entityType === 'Organization'
-  const name = formatName(isOrg ? p.organizationName : p.displayName)
-  const practice = formatAddress({
-    line1: p.practiceAddressLine1,
-    line2: p.practiceAddressLine2,
-    city: p.practiceCity,
-    state: p.practiceState,
-    postalCode: p.practicePostalCode,
-  })
-  const mailing = formatAddress({
-    line1: p.mailingAddressLine1,
-    line2: p.mailingAddressLine2,
-    city: p.mailingCity,
-    state: p.mailingState,
-    postalCode: p.mailingPostalCode,
-  })
-  const description = `${name}${p.primaryTaxonomy ? `, ${p.primaryTaxonomy}` : ''}. NPI ${p.npi}.`
-  useDocumentMeta(`${name || p.npi} (NPI ${p.npi}) | NPI Registry Lookup`, description)
-  const hasOfficial = p.authorizedOfficialFirstName || p.authorizedOfficialLastName
+  const view = providerView(p)
+  const latest = useLatestImport()
+  const [busy, setBusy] = useState(false)
+  const [pdfError, setPdfError] = useState('')
+  const dataAsOf = latest.data?.finishedTimestamp ?? latest.data?.startedTimestamp ?? ''
+  const description = `${view.name}${view.specialty ? `, ${view.specialty}` : ''}. NPI ${p.npi}.`
+  useDocumentMeta(`${view.name || p.npi} (NPI ${p.npi}) | NPI Registry Lookup`, description)
+
+  const downloadPdf = async () => {
+    setBusy(true)
+    setPdfError('')
+    try {
+      // Loaded on demand: the PDF library is large and most visitors never ask for the PDF.
+      const { downloadProviderPdf } = await import('../lib/providerPdf')
+      await downloadProviderPdf(p, { dataAsOf })
+    } catch {
+      setPdfError('Could not build the PDF. Please try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const city = p.practiceCity ? formatName(p.practiceCity) : ''
+  const related = [
+    p.practiceState && p.practiceCity
+      ? {
+          label: `More providers in ${city}, ${p.practiceState}`,
+          to: searchLink({ stateFilter: [p.practiceState], city: p.practiceCity }),
+        }
+      : null,
+    p.primaryTaxonomyCode && p.practiceState
+      ? {
+          label: `${view.specialty || 'Same specialty'} in ${p.practiceState}`,
+          to: searchLink({
+            stateFilter: [p.practiceState],
+            taxonomyFilter: [p.primaryTaxonomyCode],
+          }),
+        }
+      : null,
+    p.practicePostalCode
+      ? {
+          label: `Providers near ${p.practicePostalCode.slice(0, 5)}`,
+          to: searchLink({ postalCode: p.practicePostalCode.slice(0, 5) }),
+        }
+      : null,
+  ].filter((r): r is { label: string; to: string } => r !== null)
 
   return (
     <article>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(providerJsonLd(p)).replace(/</g, '\\u003c'),
-        }}
+        dangerouslySetInnerHTML={{ __html: structuredDataScript(p) }}
       />
-      <h1>
-        {name || p.npi}
-        {!isOrg && formatCredential(p.credential) ? `, ${formatCredential(p.credential)}` : ''}{' '}
-        <StatusBadge isActive={p.isActive} date={formatDate(p.deactivationDate)} />
-      </h1>
-      <p>
-        NPI <strong>{p.npi}</strong>{' '}
-        <button
-          type="button"
-          className="btn btn-quiet"
-          onClick={() => void navigator.clipboard?.writeText(p.npi)}
-        >
-          Copy NPI
-        </button>{' '}
-        <a href={nppesUrl(p.npi)} rel="noreferrer">
-          View in the CMS NPPES registry
-        </a>
+      <p className="crumbs">
+        <Link to="/search">← Back to search</Link>
       </p>
 
-      <div className="detail-grid">
-        <section className="card">
-          <h2>Overview</h2>
-          <dl>
-            <Row label="Type" value={isOrg ? 'Organization' : 'Individual'} />
-            <Row label="Name suffix" value={p.nameSuffix} />
-            <Row label="Middle name" value={formatName(p.middleName)} />
-            <Row
-              label="Sex"
-              value={
-                p.sex && p.sex !== 'Unknown'
-                  ? p.sex === 'NotSpecified'
-                    ? 'Not specified'
-                    : p.sex
-                  : undefined
-              }
-            />
-            <Row
-              label="Other / former name"
-              value={
-                [formatName(p.otherFirstName), formatName(p.otherLastName)]
-                  .filter(Boolean)
-                  .join(' ') || undefined
-              }
-            />
-            <Row
-              label="Other name type"
-              value={p.otherNameType && p.otherNameType !== 'Unknown' ? p.otherNameType : undefined}
-            />
-            <Row label="NPI since" value={formatDate(p.enumerationDate)} />
-            <Row label="Record updated" value={formatDate(p.lastUpdateDate)} />
-            <Row label="Last certified" value={formatDate(p.certificationDate)} />
-            <Row label="Deactivated" value={formatDate(p.deactivationDate)} />
-            <Row label="Reactivated" value={formatDate(p.reactivationDate)} />
-          </dl>
-        </section>
-        <Address title="Practice location" lines={practice} phone={p.practicePhone} />
-        <Address title="Mailing address" lines={mailing} phone={p.mailingPhone} />
-        {hasOfficial ? (
-          <section className="card">
-            <h2>Authorized official</h2>
-            <dl>
-              <Row
-                label="Name"
-                value={[
-                  formatName(p.authorizedOfficialFirstName),
-                  formatName(p.authorizedOfficialLastName),
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
+      <header className="profile-hero" style={toneStyle(p.npi)}>
+        <div className="profile-head">
+          <span className="avatar avatar-lg" aria-hidden="true">
+            {view.initials}
+          </span>
+          <div className="profile-id">
+            <span className="kicker">
+              {view.isOrg ? 'Healthcare organization' : 'Healthcare provider'}
+            </span>
+            <h1>
+              {view.name || p.npi}
+              {view.credential ? <span className="cred">, {view.credential}</span> : null}
+            </h1>
+            <div className="profile-tags">
+              <StatusBadge
+                isActive={p.isActive}
+                date={view.statusNote.replace('Deactivated ', '')}
               />
-              <Row label="Title" value={formatName(p.authorizedOfficialTitle)} />
-              <Row label="Phone" value={formatPhone(p.authorizedOfficialPhone)} />
-            </dl>
-          </section>
+              <span className="badge badge-violet">
+                {view.isOrg ? 'Organization' : 'Individual'}
+              </span>
+              {view.licensedStates.map((s) => (
+                <span key={s} className="badge badge-sky">
+                  Licensed in {s}
+                </span>
+              ))}
+            </div>
+            {view.specialty ? <p className="profile-specialty">{view.specialty}</p> : null}
+            <p className="npi-big" style={{ margin: '0.4rem 0 0' }}>
+              NPI <strong>{p.npi}</strong>
+            </p>
+          </div>
+        </div>
+
+        <div className="profile-actions">
+          <button
+            type="button"
+            className="btn btn-mint"
+            onClick={() => void downloadPdf()}
+            disabled={busy}
+          >
+            {busy ? 'Building PDF…' : 'Download PDF'}
+          </button>
+          <button
+            type="button"
+            className="btn btn-quiet"
+            onClick={() => void navigator.clipboard?.writeText(p.npi)}
+          >
+            Copy NPI
+          </button>
+          <a className="btn btn-quiet" href={nppesUrl(p.npi)} target="_blank" rel="noreferrer">
+            View in CMS NPPES
+          </a>
+          <a
+            className="btn btn-quiet"
+            href={`/api/v1/provider/${p.npi}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            JSON
+          </a>
+        </div>
+        {pdfError ? (
+          <p className="field-error" role="alert">
+            {pdfError}
+          </p>
+        ) : null}
+
+        <div className="facts">
+          {view.facts.map((f, i) => (
+            <div
+              key={f.label}
+              className="fact"
+              style={
+                {
+                  '--tone': [
+                    'var(--color-violet)',
+                    'var(--color-accent)',
+                    'var(--color-amber)',
+                    'var(--color-pink)',
+                  ][i % 4],
+                } as CSSProperties
+              }
+            >
+              <span className="fact-value">
+                {f.value}
+                {f.unit ? <small> {f.unit}</small> : null}
+              </span>
+              <span className="fact-label">{f.label}</span>
+            </div>
+          ))}
+        </div>
+      </header>
+
+      <div className="detail-grid">
+        <Panel title="Practice location" color="var(--color-accent)">
+          <Location view={view.practice} empty="No practice location on file." />
+        </Panel>
+        <Panel title="Mailing address" color="var(--color-amber)">
+          <Location view={view.mailing} empty="No mailing address on file." />
+        </Panel>
+        <Panel title={view.isOrg ? 'Organization details' : 'Identity'} color="var(--color-violet)">
+          <Rows rows={view.identity} />
+        </Panel>
+
+        {view.otherNames.length > 0 ? (
+          <Panel title="Other names" color="var(--color-pink)">
+            <Rows rows={view.otherNames} />
+          </Panel>
+        ) : null}
+        {view.official.length > 0 ? (
+          <Panel title="Authorized official" color="var(--color-pink)">
+            <Rows rows={view.official} />
+          </Panel>
+        ) : null}
+        <Panel title="Registry history" color="var(--color-sky)">
+          {view.timeline.length > 0 ? (
+            <ol className="timeline">
+              {view.timeline.map((e) => (
+                <li
+                  key={e.label}
+                  style={
+                    {
+                      '--tone':
+                        e.label === 'Deactivated'
+                          ? 'var(--color-danger)'
+                          : e.label === 'Reactivated'
+                            ? 'var(--color-accent)'
+                            : 'var(--color-sky)',
+                    } as CSSProperties
+                  }
+                >
+                  <strong>
+                    {e.label}: {e.date}
+                  </strong>
+                  <span>{e.note}</span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="muted">No dates on file.</p>
+          )}
+        </Panel>
+
+        <Panel
+          title={`Specialties and licenses (${view.taxonomies.length})`}
+          color="var(--color-primary)"
+          className="span-2"
+        >
+          {view.taxonomies.length > 0 ? (
+            <div className="taxonomy-grid">
+              {view.taxonomies.map((t) => (
+                <section
+                  key={t.key}
+                  className={t.isPrimary ? 'taxon is-primary' : 'taxon'}
+                  style={toneStyle(t.code)}
+                  aria-label={t.name}
+                >
+                  <span className="code">{t.code}</span>{' '}
+                  {t.isPrimary ? (
+                    <span className="badge badge-active">Primary</span>
+                  ) : (
+                    <span className="badge badge-violet">Slot {t.slot}</span>
+                  )}
+                  <h3>{t.name}</h3>
+                  {t.grouping || t.classification || t.specialization ? (
+                    <p className="taxon-path">
+                      {[t.grouping, t.classification, t.specialization].filter(Boolean).join(' › ')}
+                    </p>
+                  ) : null}
+                  <div className="taxon-license">
+                    {t.licenseNumber ? (
+                      <>
+                        <span className="muted">License</span>
+                        <span className="lic-state">{t.licenseState}</span>
+                        <span>{t.licenseNumber}</span>
+                      </>
+                    ) : (
+                      <span className="muted">No license number on file</span>
+                    )}
+                  </div>
+                </section>
+              ))}
+            </div>
+          ) : (
+            <p className="muted">No specialties on file.</p>
+          )}
+        </Panel>
+
+        {related.length > 0 ? (
+          <Panel title="Explore related" color="var(--color-amber)" className="span-2">
+            <div className="related">
+              {related.map((r) => (
+                <Link key={r.to} className="chip" to={r.to}>
+                  {r.label}
+                </Link>
+              ))}
+            </div>
+          </Panel>
         ) : null}
       </div>
 
-      {p.taxonomies && p.taxonomies.length > 0 ? (
-        <section className="card" style={{ marginTop: '1rem' }}>
-          <h2>Specialties and licenses</h2>
-          <table className="results-table" style={{ display: 'table' }}>
-            <thead>
-              <tr>
-                <th>Specialty</th>
-                <th>Code</th>
-                <th>License</th>
-              </tr>
-            </thead>
-            <tbody>
-              {p.taxonomies.map((t) => (
-                <tr key={`${t.slot}-${t.taxonomyCode}`}>
-                  <td>
-                    {t.displayName ?? t.classification ?? ''}{' '}
-                    {t.isPrimary ? <span className="badge badge-active">Primary</span> : null}
-                  </td>
-                  <td>{t.taxonomyCode}</td>
-                  <td>{[t.licenseStateCode, t.licenseNumber].filter(Boolean).join(' ')}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-      ) : null}
+      <p className="muted" style={{ marginTop: '1.25rem', fontSize: '0.85rem' }}>
+        Source: CMS NPPES registry. This is a lookup, not a credential verification service.
+      </p>
     </article>
   )
 }

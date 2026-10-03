@@ -1,0 +1,238 @@
+import type { Provider } from './api'
+import { initials, joinParts, yearsSince } from './display'
+import { formatAddress, formatDate, formatName, formatPhone } from './format'
+
+/**
+ * Everything the detail page and the PDF both show, worked out once from the API record so the
+ * two can never disagree. Only fields the API actually returned appear; nothing is invented.
+ */
+export interface Row {
+  label: string
+  value: string
+}
+
+export interface TaxonomyView {
+  key: string
+  slot: number
+  code: string
+  name: string
+  isPrimary: boolean
+  grouping: string
+  classification: string
+  specialization: string
+  licenseState: string
+  licenseNumber: string
+}
+
+export interface TimelineEvent {
+  label: string
+  date: string
+  iso: string
+  note: string
+}
+
+export interface Fact {
+  label: string
+  value: string
+  unit?: string
+}
+
+export interface AddressView {
+  lines: string[]
+  phone: string
+}
+
+export interface ProviderView {
+  npi: string
+  isOrg: boolean
+  /** Hero name: "Bryan R Ferroni" for a person, the legal business name for an organisation. */
+  name: string
+  credential: string
+  initials: string
+  specialty: string
+  specialtyCode: string
+  isActive: boolean
+  statusNote: string
+  practice: AddressView
+  mailing: AddressView
+  identity: Row[]
+  otherNames: Row[]
+  official: Row[]
+  taxonomies: TaxonomyView[]
+  licensedStates: string[]
+  timeline: TimelineEvent[]
+  facts: Fact[]
+}
+
+const OTHER_NAME_LABELS: Record<string, string> = {
+  FormerName: 'Former name',
+  ProfessionalName: 'Professional name',
+  DoingBusinessAs: 'Doing business as',
+  FormerLegalBusinessName: 'Former legal business name',
+  Other: 'Other name',
+}
+
+/** Generational suffixes stay upper case ("III"), others are title cased ("Jr"). */
+function suffix(value: string | null | undefined): string {
+  const v = (value ?? '').trim()
+  return /^[ivx]+$/i.test(v) ? v.toUpperCase() : formatName(v)
+}
+
+export function sexLabel(sex: string | null | undefined): string {
+  if (!sex || sex === 'Unknown') return ''
+  return sex === 'NotSpecified' ? 'Not specified' : sex
+}
+
+function row(label: string, value: string | null | undefined): Row | null {
+  const v = (value ?? '').trim()
+  return v ? { label, value: v } : null
+}
+const rows = (list: (Row | null)[]): Row[] => list.filter((r): r is Row => r !== null)
+
+function address(
+  parts: {
+    line1?: string | null
+    line2?: string | null
+    city?: string | null
+    state?: string | null
+    postalCode?: string | null
+  },
+  country: string | null | undefined,
+): string[] {
+  const lines = formatAddress(parts)
+  const c = (country ?? '').trim().toUpperCase()
+  if (c && c !== 'US' && lines.length > 0) lines.push(c)
+  return lines
+}
+
+export function providerView(p: Provider, now: Date = new Date()): ProviderView {
+  const isOrg = p.entityType === 'Organization'
+  const personName = joinParts(
+    [
+      formatName(p.firstName),
+      formatName(p.middleName),
+      formatName(p.lastName),
+      suffix(p.nameSuffix),
+    ],
+    ' ',
+  )
+  const name = isOrg ? formatName(p.organizationName) : personName || formatName(p.displayName)
+
+  const taxonomies: TaxonomyView[] = (p.taxonomies ?? []).map((t) => ({
+    key: `${t.slot}-${t.taxonomyCode}`,
+    slot: t.slot,
+    code: t.taxonomyCode,
+    name: t.displayName ?? t.classification ?? t.taxonomyCode,
+    isPrimary: t.isPrimary,
+    grouping: t.grouping ?? '',
+    classification: t.classification ?? '',
+    specialization: t.specialization ?? '',
+    licenseState: t.licenseStateCode ?? '',
+    licenseNumber: t.licenseNumber ?? '',
+  }))
+  const licensedStates = [
+    ...new Set(
+      taxonomies.filter((t) => t.licenseNumber && t.licenseState).map((t) => t.licenseState),
+    ),
+  ].sort()
+  const licenseCount = taxonomies.filter((t) => t.licenseNumber).length
+
+  const otherPerson = joinParts([formatName(p.otherFirstName), formatName(p.otherLastName)], ' ')
+  const otherType = p.otherNameType ? (OTHER_NAME_LABELS[p.otherNameType] ?? '') : ''
+  const official = joinParts(
+    [formatName(p.authorizedOfficialFirstName), formatName(p.authorizedOfficialLastName)],
+    ' ',
+  )
+
+  const timeline: TimelineEvent[] = []
+  const add = (label: string, iso: string | null | undefined, note: string) => {
+    if (iso) timeline.push({ label, date: formatDate(iso), iso: iso.slice(0, 10), note })
+  }
+  add('NPI issued', p.enumerationDate, 'Enumerated in NPPES')
+  add('Last certified', p.certificationDate, 'Provider certified the record as accurate')
+  add('Deactivated', p.deactivationDate, 'NPI deactivated by CMS or the provider')
+  add('Reactivated', p.reactivationDate, 'NPI reactivated')
+  add('Record updated', p.lastUpdateDate, 'Most recent change in NPPES')
+  timeline.sort((a, b) => a.iso.localeCompare(b.iso))
+
+  const years = yearsSince(p.enumerationDate, now)
+  const facts: Fact[] = []
+  if (years !== null)
+    facts.push({
+      label: 'With an NPI for',
+      value: String(years),
+      unit: years === 1 ? 'year' : 'years',
+    })
+  if (p.lastUpdateDate)
+    facts.push({ label: 'Record last updated', value: formatDate(p.lastUpdateDate) })
+  facts.push({ label: 'Specialties on file', value: String(taxonomies.length) })
+  facts.push({ label: 'Licenses on file', value: String(licenseCount) })
+
+  const statusNote = p.isActive
+    ? ''
+    : p.deactivationDate
+      ? `Deactivated ${formatDate(p.deactivationDate)}`
+      : 'Deactivated'
+
+  return {
+    npi: p.npi,
+    isOrg,
+    name,
+    credential: isOrg ? '' : (p.credential ?? '').trim(),
+    initials: initials(isOrg ? p.organizationName : p.displayName),
+    specialty: p.primaryTaxonomy ?? '',
+    specialtyCode: p.primaryTaxonomyCode ?? '',
+    isActive: p.isActive,
+    statusNote,
+    practice: {
+      lines: address(
+        {
+          line1: p.practiceAddressLine1,
+          line2: p.practiceAddressLine2,
+          city: p.practiceCity,
+          state: p.practiceState,
+          postalCode: p.practicePostalCode,
+        },
+        p.practiceCountryCode,
+      ),
+      phone: formatPhone(p.practicePhone),
+    },
+    mailing: {
+      lines: address(
+        {
+          line1: p.mailingAddressLine1,
+          line2: p.mailingAddressLine2,
+          city: p.mailingCity,
+          state: p.mailingState,
+          postalCode: p.mailingPostalCode,
+        },
+        null,
+      ),
+      phone: formatPhone(p.mailingPhone),
+    },
+    identity: rows([
+      row('Entity type', isOrg ? 'Organization' : 'Individual'),
+      row(isOrg ? 'Legal business name' : 'Legal name', name),
+      isOrg ? null : row('First name', formatName(p.firstName)),
+      isOrg ? null : row('Middle name', formatName(p.middleName)),
+      isOrg ? null : row('Last name', formatName(p.lastName)),
+      isOrg ? null : row('Name suffix', suffix(p.nameSuffix)),
+      isOrg ? null : row('Credential', p.credential),
+      isOrg ? null : row('Sex', sexLabel(p.sex)),
+      row('NPI', p.npi),
+      row('Primary specialty', p.primaryTaxonomy),
+      row('Primary taxonomy code', p.primaryTaxonomyCode),
+      row('Practice country', (p.practiceCountryCode ?? '').toUpperCase()),
+    ]),
+    otherNames: rows([row(otherType || 'Other name', otherPerson)]),
+    official: rows([
+      row('Name', official),
+      row('Title or position', formatName(p.authorizedOfficialTitle)),
+      row('Phone', formatPhone(p.authorizedOfficialPhone)),
+    ]),
+    taxonomies,
+    licensedStates,
+    timeline,
+    facts,
+  }
+}
