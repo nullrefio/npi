@@ -14,6 +14,7 @@ Master rules: [`../AGENTS.md`](../AGENTS.md). Stack and config copied from `C:\c
 - `src/pages/` lazy-loaded routes, `src/components/` shared UI, `src/index.css` design tokens (dark only, HireHub look: indigo `#5B4CF0`, mint `#36E6A0`, plus amber, pink, sky and violet brights on a near-black `#0A0A11` canvas; Inter Tight display, Inter body, JetBrains Mono kickers; no light theme or toggle).
 - `src/lib/providerView.ts`: turns the API record into everything the detail page and the PDF show (one source, so they cannot disagree). `src/lib/providerPdf.ts`: builds the downloadable profile PDF with jsPDF; loaded on demand by a dynamic import from the Download PDF button. `src/lib/display.ts`: initials, stable avatar tones, years-since.
 - Search filters are collapsible `<details>` sections (`FilterPanel`) with a live count of set filters; results are two-row cards (`ResultsList`) with sort pills instead of table headers.
+- CMS clinician data (plan E2.4): the provider page has **Training and experience** and **Where they practise** panels (individuals only), the `/facility/:ccn` page shows a hospital with its affiliated providers (the normal results list and pager, facility fixed), and the filter panel has a **Training and affiliations** section (school, graduation years, facility type-ahead, telehealth, Medicare assignment; the group PAC ID filter is URL-only, reached from a group's link). `SourceNote` prints "Source: ..., as of <date>" for any section from `GET import-run/by-source/{kind}` (the source's as-of date, else the load date; no date, never a guess, when the source never loaded). Absence is never shown as a negative: an NPI CMS does not list says "CMS has no clinician record for this NPI".
 - `openapi.json`: the committed API contract, written by `RestApi.Tests/ApiSpecTest`.
 
 ## Commands
@@ -38,6 +39,8 @@ npm run api:types    # regenerate src/lib/api-schema.d.ts from openapi.json
 - `e2e/`: Playwright specs; need a running API and a loaded database (see `e2e/README.md`).
 
 ## Known gaps / verification status
+
+- The Windows `node_modules` has no Linux native binaries, so the agent VM runs Vitest, the smoke script and typecheck with the Linux `rollup` / `esbuild` binaries on `NODE_PATH` (a 12 MB overlay outside the repo: `npm pack @rollup/rollup-linux-x64-gnu@4.64.0 @esbuild/linux-x64@0.21.5`, unpacked under `node_modules/@rollup/` and `node_modules/@esbuild/`). That is how E2.4 was tested; jsdom start-up is about 40 s per component test file on the VM's mounted disk.
 
 - The redesign (theme, collapsible filters, two-row results, full detail page, PDF) was verified with typecheck, lint, 100 Vitest tests, smoke renders and headless-Chromium screenshots against a mock API, in a Linux copy. Run `npm install` once (new dependency: `jspdf`). The PDF was checked page by page as images; it uses the built-in Helvetica, so characters outside Latin-1 print as plain approximations.
 - The PDF and detail page show what the API returns. Fields the importer reads but the database does not keep (fax numbers, EIN, name prefixes, sole-proprietor flag, parent organization, other identifiers) are not available to show.

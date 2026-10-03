@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { SourceNote } from '../components/SourceNote'
 import { StatusBadge } from '../components/StatusBadge'
 import { SkeletonRows } from '../components/Skeleton'
 import { ApiError } from '../lib/api'
@@ -11,7 +12,7 @@ import { useLatestImport, useProvider } from '../lib/queries'
 import { searchLink } from '../lib/home'
 import { structuredDataScript } from '../lib/structuredData'
 import { providerView } from '../lib/providerView'
-import type { AddressView, Row } from '../lib/providerView'
+import type { AddressView, GroupView, Row } from '../lib/providerView'
 import { useDocumentMeta } from '../lib/useDocumentMeta'
 
 function Panel({
@@ -81,6 +82,28 @@ function Location({ view, empty }: { view: AddressView; empty: string }) {
         </p>
       ) : null}
     </>
+  )
+}
+
+function Group({ g }: { g: GroupView }) {
+  return (
+    <li className="affil">
+      <strong>{g.to ? <Link to={g.to}>{g.name}</Link> : g.name}</strong>
+      {g.members ? <span className="muted"> · {g.members}</span> : null}
+      {g.lines.length > 0 ? (
+        <address className="address">
+          {g.lines.map((l) => (
+            <div key={l}>{l}</div>
+          ))}
+        </address>
+      ) : null}
+      {g.phone ? (
+        <div>
+          <a href={`tel:${g.phone.replace(/\D/g, '')}`}>{g.phone}</a>
+        </div>
+      ) : null}
+      {g.assignment ? <span className="badge badge-sky">{g.assignment}</span> : null}
+    </li>
   )
 }
 
@@ -163,6 +186,11 @@ function Detail({ p }: { p: Provider }) {
               <span className="badge badge-violet">
                 {view.isOrg ? 'Organization' : 'Individual'}
               </span>
+              {view.clinicianBadges.map((b) => (
+                <span key={b} className="badge badge-active">
+                  {b}
+                </span>
+              ))}
               {view.licensedStates.map((s) => (
                 <span key={s} className="badge badge-sky">
                   Licensed in {s}
@@ -264,6 +292,20 @@ function Detail({ p }: { p: Provider }) {
               <Rows rows={view.official} />
             </Panel>
           ) : null}
+          {!view.isOrg ? (
+            <Panel title="Training and experience" color="var(--color-violet)">
+              {view.training.length > 0 ? (
+                <Rows rows={view.training} />
+              ) : (
+                <p className="muted">
+                  {view.trainingFound
+                    ? 'CMS lists no training details for this clinician.'
+                    : 'CMS has no clinician record for this NPI, so no training details are shown.'}
+                </p>
+              )}
+              <SourceNote kind="CmsClinicians" label="CMS Doctors and Clinicians" />
+            </Panel>
+          ) : null}
           <Panel title="Registry history" color="var(--color-sky)">
             {view.timeline.length > 0 ? (
               <ol className="timeline">
@@ -339,6 +381,44 @@ function Detail({ p }: { p: Provider }) {
               <p className="muted">No specialties on file.</p>
             )}
           </Panel>
+
+          {!view.isOrg ? (
+            <Panel title="Where they practise" color="var(--color-accent)" className="span-2">
+              {view.groups.length > 0 ? (
+                <>
+                  <h3 className="affil-head">Group practices</h3>
+                  <ul className="affil-list">
+                    {view.groups.map((g) => (
+                      <Group key={g.key} g={g} />
+                    ))}
+                  </ul>
+                  <SourceNote kind="CmsClinicians" label="CMS Doctors and Clinicians" />
+                </>
+              ) : null}
+              {view.facilities.length > 0 ? (
+                <>
+                  <h3 className="affil-head">Hospitals and facilities</h3>
+                  <ul className="affil-list">
+                    {view.facilities.map((f) => (
+                      <li key={f.key} className="affil">
+                        <strong>
+                          <Link to={f.to}>{f.name}</Link>
+                        </strong>
+                        {f.typeLabel ? <span className="muted"> · {f.typeLabel}</span> : null}
+                        {f.place ? <div>{f.place}</div> : null}
+                      </li>
+                    ))}
+                  </ul>
+                  <SourceNote kind="CmsFacilityAffiliation" label="CMS Facility Affiliation" />
+                </>
+              ) : null}
+              {view.groups.length === 0 && view.facilities.length === 0 ? (
+                <p className="muted">
+                  CMS lists no group practice or hospital affiliation for this NPI.
+                </p>
+              ) : null}
+            </Panel>
+          ) : null}
 
           {related.length > 0 ? (
             <Panel title="Explore related" color="var(--color-amber)" className="span-2">

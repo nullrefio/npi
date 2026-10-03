@@ -6,6 +6,7 @@ import { Footer } from './components/Footer'
 const HomePage = lazy(() => import('./pages/HomePage'))
 const SearchPage = lazy(() => import('./pages/SearchPage'))
 const ProviderPage = lazy(() => import('./pages/ProviderPage'))
+const FacilityPage = lazy(() => import('./pages/FacilityPage'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
@@ -28,6 +29,7 @@ export function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/search" element={<SearchPage />} />
             <Route path="/provider/:npi" element={<ProviderPage />} />
+            <Route path="/facility/:ccn" element={<FacilityPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>

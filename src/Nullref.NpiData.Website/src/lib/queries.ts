@@ -1,5 +1,13 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { fetchLatestImportRun, fetchProvider, searchProviders, searchTaxonomies } from './api'
+import {
+  fetchFacility,
+  fetchLatestImportRun,
+  fetchProvider,
+  fetchSourceRun,
+  searchFacilities,
+  searchProviders,
+  searchTaxonomies,
+} from './api'
 import type { SearchState } from './searchParams'
 
 export const queryKeys = {
@@ -7,6 +15,9 @@ export const queryKeys = {
   provider: (npi: string) => ['provider', npi] as const,
   taxonomies: (search: string) => ['taxonomy', search] as const,
   latestImport: () => ['import-run', 'latest'] as const,
+  sourceRun: (kind: string) => ['import-run', 'source', kind] as const,
+  facility: (ccn: string) => ['facility', ccn] as const,
+  facilities: (search: string) => ['facility', 'search', search] as const,
 }
 
 /** Always enabled: an empty search is valid and returns the first page of everyone (active providers). */
@@ -30,3 +41,25 @@ export const useTaxonomySearch = (search: string) =>
 
 export const useLatestImport = () =>
   useQuery({ queryKey: queryKeys.latestImport(), queryFn: fetchLatestImportRun, retry: false })
+
+/** The as-of date of one source. A 404 (never loaded) is an ordinary answer, so it is not retried; the section then shows no date. */
+export const useSourceRun = (kind: string) =>
+  useQuery({
+    queryKey: queryKeys.sourceRun(kind),
+    queryFn: () => fetchSourceRun(kind),
+    retry: false,
+  })
+
+export const useFacility = (ccn: string) =>
+  useQuery({
+    queryKey: queryKeys.facility(ccn),
+    queryFn: () => fetchFacility(ccn),
+    enabled: ccn !== '',
+  })
+
+export const useFacilitySearch = (search: string) =>
+  useQuery({
+    queryKey: queryKeys.facilities(search),
+    queryFn: () => searchFacilities(search),
+    enabled: search.trim().length >= 2,
+  })

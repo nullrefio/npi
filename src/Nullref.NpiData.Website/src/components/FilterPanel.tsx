@@ -3,6 +3,7 @@ import type { CSSProperties, FormEvent, ReactNode } from 'react'
 import { STATES } from '../lib/states'
 import { clearedFilters, hasAnyFilter } from '../lib/searchParams'
 import type { AddressType, EntityType, SearchState, Sex, StatusFilter } from '../lib/searchParams'
+import { FacilityPicker } from './FacilityPicker'
 import { TaxonomyPicker } from './TaxonomyPicker'
 
 interface Props {
@@ -19,7 +20,7 @@ function toggle<T>(list: T[], item: T): T[] {
   return list.includes(item) ? list.filter((x) => x !== item) : [...list, item]
 }
 
-type SectionKey = 'name' | 'provider' | 'location' | 'license' | 'status'
+type SectionKey = 'name' | 'provider' | 'location' | 'clinician' | 'license' | 'status'
 
 /** How many filters in each section are set, so a collapsed section still shows it is doing something. */
 function sectionCounts(d: SearchState): Record<SectionKey, number> {
@@ -39,6 +40,15 @@ function sectionCounts(d: SearchState): Record<SectionKey, number> {
       !!d.postalCode,
       !!d.phone,
       d.addressType !== 'PracticeLocation',
+    ),
+    clinician: n(
+      !!d.graduationYearFrom,
+      !!d.graduationYearTo,
+      !!d.medicalSchool,
+      d.facilityCcnFilter.length > 0,
+      !!d.groupPacId,
+      d.offersTelehealth,
+      d.acceptsMedicareAssignment,
     ),
     license: n(!!d.licenseStateCode, !!d.licenseNumber, !!d.authorizedOfficialLastName),
     status: n(
@@ -99,6 +109,7 @@ export function FilterPanel({ value, errors = {}, onSubmit, onReset }: Props) {
       name: true,
       provider: c.provider > 0,
       location: c.location > 0,
+      clinician: c.clinician > 0,
       license: c.license > 0,
       status: c.status > 0,
     }
@@ -293,6 +304,48 @@ export function FilterPanel({ value, errors = {}, onSubmit, onReset }: Props) {
           {text('city', 'City')}
           {text('postalCode', 'ZIP code')}
           {text('phone', 'Phone')}
+        </Section>
+        <Section
+          id="clinician"
+          title="Training and affiliations"
+          color="var(--color-primary)"
+          count={counts.clinician}
+          open={openSections.clinician}
+          onToggle={toggleSection}
+        >
+          {text('medicalSchool', 'Medical school')}
+          <div className="field-row">
+            {text('graduationYearFrom', 'Graduated from', {
+              placeholder: 'e.g. 1995',
+              type: 'number',
+            })}
+            {text('graduationYearTo', 'Graduated to', { placeholder: 'e.g. 2010', type: 'number' })}
+          </div>
+          <FacilityPicker
+            selected={draft.facilityCcnFilter}
+            onChange={(c) => set('facilityCcnFilter', c)}
+          />
+          {text('groupPacId', 'Group PAC ID')}
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={draft.offersTelehealth}
+              onChange={(e) => set('offersTelehealth', e.target.checked)}
+            />
+            Offers telehealth
+          </label>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={draft.acceptsMedicareAssignment}
+              onChange={(e) => set('acceptsMedicareAssignment', e.target.checked)}
+            />
+            Accepts Medicare assignment
+          </label>
+          <p className="muted fine">
+            From CMS Doctors and Clinicians. A clinician CMS does not list is never matched by these
+            filters.
+          </p>
         </Section>
         <Section
           id="license"

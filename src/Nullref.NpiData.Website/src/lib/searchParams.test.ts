@@ -12,6 +12,8 @@ const full: SearchState = {
   addressType: 'Any', phone: '4045551212', taxonomyFilter: ['207Q00000X'], primaryTaxonomyOnly: true,
   licenseStateCode: 'GA', licenseNumber: 'A1', authorizedOfficialLastName: 'Jones',
   status: 'All', enumerationDateFrom: '2001-01-01', enumerationDateTo: '2020-12-31',
+  graduationYearFrom: '1990', graduationYearTo: '2010', medicalSchool: 'Emory', groupPacId: '2222222222',
+  facilityCcnFilter: ['110001', '15A001'], offersTelehealth: true, acceptsMedicareAssignment: true,
   lastUpdateDateFrom: '2021-01-01', lastUpdateDateTo: '2022-01-01', pageNumber: 3, pageSize: 50,
   order: 'LastName,Desc',
 }
@@ -97,5 +99,32 @@ describe('searchParams', () => {
     const ga = chips.find((c) => c.label === 'State: GA')!
     expect(withFilters(s, ga.remove).stateFilter).toEqual(['FL'])
     expect(withFilters(s, chips.find((c) => c.key === 'status')!.remove).status).toBe('Active')
+  })
+
+  it('clinician filters: lists are repeated keys, flags are written only when true, CCNs are upper cased', () => {
+    const q = serializeSearchParams({ ...EMPTY_SEARCH, facilityCcnFilter: ['110001', '15A001'], offersTelehealth: true })
+    expect(q.getAll('facilityCcnFilter')).toEqual(['110001', '15A001'])
+    expect(q.get('offersTelehealth')).toBe('true')
+    expect(q.has('acceptsMedicareAssignment')).toBe(false)
+    expect(parseSearchParams(new URLSearchParams('facilityCcnFilter=15a001&offersTelehealth=nope')).facilityCcnFilter).toEqual(['15A001'])
+    expect(parseSearchParams(new URLSearchParams('offersTelehealth=nope')).offersTelehealth).toBe(false)
+  })
+
+  it('clinician filters count as criteria and as removable chips', () => {
+    const s = { ...EMPTY_SEARCH, medicalSchool: 'Emory', graduationYearFrom: '1990', facilityCcnFilter: ['110001'], acceptsMedicareAssignment: true }
+    expect(hasCriterion(s)).toBe(true)
+    expect(hasAnyFilter({ ...EMPTY_SEARCH, offersTelehealth: true })).toBe(true)
+    const labels = activeFilters(s).map((c) => c.label)
+    expect(labels).toEqual(expect.arrayContaining(['Medical school: Emory', 'Graduated from: 1990', 'Facility: 110001', 'Accepts Medicare assignment']))
+    const chip = activeFilters(s).find((c) => c.key === 'acceptsMedicareAssignment')!
+    expect(withFilters(s, chip.remove).acceptsMedicareAssignment).toBe(false)
+    expect(clearedFilters(s).facilityCcnFilter).toEqual([])
+  })
+
+  it('toApiQuery carries the clinician filters under the API names', () => {
+    const q = toApiQuery({ ...EMPTY_SEARCH, graduationYearTo: '2000', groupPacId: '123', offersTelehealth: true })
+    expect(q.get('graduationYearTo')).toBe('2000')
+    expect(q.get('groupPacId')).toBe('123')
+    expect(q.get('offersTelehealth')).toBe('true')
   })
 })

@@ -1396,3 +1396,81 @@ label {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---- CMS clinician sections (provider page, facility page, filters) ---- */
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.fine {
+  font-size: 0.82rem;
+  margin: 0.6rem 0 0;
+}
+
+.affil-head {
+  margin: 0.9rem 0 0.4rem;
+  font-size: 0.95rem;
+  color: var(--color-ink-muted);
+}
+
+.affil-head:first-of-type {
+  margin-top: 0;
+}
+
+.affil-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.75rem;
+}
+
+.affil {
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: 0.7rem;
+  padding: 0.75rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.affil .badge {
+  align-self: flex-start;
+  margin-top: 0.3rem;
+}
+
+.source-note {
+  margin: 0.8rem 0 0;
+  font-size: 0.82rem;
+}
+
+.facility-facts {
+  margin: 1rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.75rem 1.5rem;
+}
+
+.facility-facts .kv {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.facility-facts dt {
+  font-size: 0.8rem;
+  color: var(--color-ink-muted);
+}
+
+.facility-facts dd {
+  margin: 0;
+}
+
+.stars {
+  color: var(--color-amber);
+  letter-spacing: 0.1em;
+}

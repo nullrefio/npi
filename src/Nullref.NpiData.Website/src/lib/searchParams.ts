@@ -31,6 +31,14 @@ export interface SearchState {
   licenseStateCode: string
   licenseNumber: string
   authorizedOfficialLastName: string
+  /** CMS clinician data: graduation year range (text so a half typed year survives), school, group, facilities, flags. */
+  graduationYearFrom: string
+  graduationYearTo: string
+  medicalSchool: string
+  groupPacId: string
+  facilityCcnFilter: string[]
+  offersTelehealth: boolean
+  acceptsMedicareAssignment: boolean
   status: StatusFilter
   enumerationDateFrom: string
   enumerationDateTo: string
@@ -60,6 +68,13 @@ export const EMPTY_SEARCH: SearchState = {
   licenseStateCode: '',
   licenseNumber: '',
   authorizedOfficialLastName: '',
+  graduationYearFrom: '',
+  graduationYearTo: '',
+  medicalSchool: '',
+  groupPacId: '',
+  facilityCcnFilter: [],
+  offersTelehealth: false,
+  acceptsMedicareAssignment: false,
   status: 'Active',
   enumerationDateFrom: '',
   enumerationDateTo: '',
@@ -81,6 +96,10 @@ const TEXT_KEYS = [
   'licenseStateCode',
   'licenseNumber',
   'authorizedOfficialLastName',
+  'graduationYearFrom',
+  'graduationYearTo',
+  'medicalSchool',
+  'groupPacId',
   'enumerationDateFrom',
   'enumerationDateTo',
   'lastUpdateDateFrom',
@@ -94,11 +113,18 @@ const LIST_KEYS = [
   'sexFilter',
   'stateFilter',
   'taxonomyFilter',
+  'facilityCcnFilter',
 ] as const satisfies readonly (keyof SearchState)[]
 
 const BOOL_KEYS = [
   'includeOtherNames',
   'primaryTaxonomyOnly',
+] as const satisfies readonly (keyof SearchState)[]
+
+/** Yes/no filters that narrow the search, unlike BOOL_KEYS (options). Only `true` is sent: CMS publishes no "no". */
+const FLAG_KEYS = [
+  'offersTelehealth',
+  'acceptsMedicareAssignment',
 ] as const satisfies readonly (keyof SearchState)[]
 
 const ADDRESS_TYPES: AddressType[] = ['PracticeLocation', 'Mailing', 'Any']
@@ -134,9 +160,11 @@ export function parseSearchParams(params: URLSearchParams): SearchState {
     ]
   }
   for (const key of BOOL_KEYS) mutable[key] = params.get(key) === 'true'
+  for (const key of FLAG_KEYS) mutable[key] = params.get(key) === 'true'
   state.entityTypeFilter = onlyAllowed(state.entityTypeFilter, ENTITY_TYPES)
   state.sexFilter = onlyAllowed(state.sexFilter, SEXES)
   state.stateFilter = state.stateFilter.map((s) => s.toUpperCase())
+  state.facilityCcnFilter = state.facilityCcnFilter.map((s) => s.toUpperCase())
   state.addressType = oneOf(params.get('addressType'), ADDRESS_TYPES, 'PracticeLocation')
   state.status = oneOf(params.get('status'), STATUSES, 'Active')
   state.pageNumber = positiveInt(params.get('pageNumber'), 1)
@@ -152,6 +180,7 @@ export function serializeSearchParams(state: SearchState): URLSearchParams {
   for (const key of TEXT_KEYS) if (state[key]) out.set(key, state[key])
   for (const key of LIST_KEYS) for (const v of state[key]) out.append(key, v)
   for (const key of BOOL_KEYS) if (state[key]) out.set(key, 'true')
+  for (const key of FLAG_KEYS) if (state[key]) out.set(key, 'true')
   if (state.addressType !== EMPTY_SEARCH.addressType) out.set('addressType', state.addressType)
   if (state.status !== EMPTY_SEARCH.status) out.set('status', state.status)
   if (state.pageNumber > 1) out.set('pageNumber', String(state.pageNumber))
@@ -182,7 +211,8 @@ export function toApiQuery(state: SearchState): URLSearchParams {
 export function hasCriterion(state: SearchState): boolean {
   return (
     TEXT_KEYS.some((k) => k !== 'order' && state[k] !== '') ||
-    LIST_KEYS.some((k) => state[k].length > 0)
+    LIST_KEYS.some((k) => state[k].length > 0) ||
+    FLAG_KEYS.some((k) => state[k])
   )
 }
 
@@ -250,6 +280,10 @@ export function activeFilters(state: SearchState): ActiveFilter[] {
     ['licenseStateCode', 'License state'],
     ['licenseNumber', 'License no.'],
     ['authorizedOfficialLastName', 'Authorized official'],
+    ['graduationYearFrom', 'Graduated from'],
+    ['graduationYearTo', 'Graduated to'],
+    ['medicalSchool', 'Medical school'],
+    ['groupPacId', 'Group PAC ID'],
     ['enumerationDateFrom', 'Enumerated from'],
     ['enumerationDateTo', 'Enumerated to'],
     ['lastUpdateDateFrom', 'Updated from'],
@@ -265,6 +299,7 @@ export function activeFilters(state: SearchState): ActiveFilter[] {
     ['sexFilter', 'Sex'],
     ['stateFilter', 'State'],
     ['taxonomyFilter', 'Taxonomy'],
+    ['facilityCcnFilter', 'Facility'],
   ]
   for (const [key, label] of lists) {
     for (const v of state[key]) {
@@ -275,6 +310,18 @@ export function activeFilters(state: SearchState): ActiveFilter[] {
       })
     }
   }
+  if (state.offersTelehealth)
+    chips.push({
+      key: 'offersTelehealth',
+      label: 'Offers telehealth',
+      remove: { offersTelehealth: false },
+    })
+  if (state.acceptsMedicareAssignment)
+    chips.push({
+      key: 'acceptsMedicareAssignment',
+      label: 'Accepts Medicare assignment',
+      remove: { acceptsMedicareAssignment: false },
+    })
   if (state.status !== 'Active') {
     chips.push({ key: 'status', label: `Status: ${state.status}`, remove: { status: 'Active' } })
   }

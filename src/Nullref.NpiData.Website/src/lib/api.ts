@@ -11,6 +11,13 @@ export type ProviderTaxonomy = Schemas['ProviderTaxonomyModel']
 export type TaxonomyItem = Schemas['TaxonomyListModel']
 export type TaxonomyPage = Schemas['TaxonomyListModelPaginatedResponseModel']
 export type ImportRun = Schemas['ImportRunListModel']
+export type SourceRun = Schemas['ImportRunModel']
+export type ProviderTraining = Schemas['ProviderTrainingModel']
+export type ProviderGroup = Schemas['ProviderGroupModel']
+export type ProviderFacility = Schemas['ProviderFacilityModel']
+export type Facility = Schemas['FacilityModel']
+export type FacilityList = Schemas['FacilityListModel']
+export type FacilityPage = Schemas['FacilityListModelPaginatedResponseModel']
 
 const BASE = (import.meta.env?.VITE_API_URL as string | undefined) ?? '/api/v1'
 
@@ -86,3 +93,15 @@ export const searchTaxonomies = (search: string) => {
 }
 
 export const fetchLatestImportRun = () => request<ImportRun>('/import-run/latest')
+
+/** The last successful load of one source (`CmsClinicians`, `OigLeie`, ...): the as-of date a profile section shows. 404 when it never ran. */
+export const fetchSourceRun = (kind: string) =>
+  request<SourceRun>(`/import-run/by-source/${encodeURIComponent(kind)}`)
+
+export const fetchFacility = (ccn: string) =>
+  request<Facility>(`/facility/${encodeURIComponent(ccn)}`)
+
+export const searchFacilities = (search: string) => {
+  const q = new URLSearchParams({ search, pageNumber: '1', pageSize: '10' })
+  return request<FacilityPage>(`/facility?${q.toString()}`)
+}

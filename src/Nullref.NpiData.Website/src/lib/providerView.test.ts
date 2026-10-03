@@ -128,4 +128,68 @@ describe('providerView', () => {
     const v = providerView({ ...person, practiceCountryCode: 'MX' } as unknown as Provider, now)
     expect(v.practice.lines[v.practice.lines.length - 1]).toBe('MX')
   })
+
+  describe('CMS clinician sections', () => {
+    const enriched = {
+      ...person,
+      offersTelehealth: true,
+      acceptsMedicareAssignment: 'Yes',
+      training: {
+        medicalSchool: 'EMORY UNIVERSITY SCHOOL OF MEDICINE',
+        graduationYear: 2005,
+        yearsSinceGraduation: 21,
+        cmsPrimarySpecialty: 'FAMILY PRACTICE',
+        cmsSecondarySpecialties: 'GERIATRIC MEDICINE; SPORTS MEDICINE',
+      },
+      groups: [
+        { groupPacId: '2222222222', groupName: 'PEACHTREE FAMILY CARE', groupMemberCount: 1200, addressLine1: '100 PEACHTREE ST', city: 'ATLANTA', state: 'GA', postalCode: '303420001', phone: '4045550100', acceptsMedicareAssignment: 'Maybe' },
+        { groupPacId: null, groupName: null, acceptsMedicareAssignment: 'Unknown' },
+      ],
+      facilities: [
+        { facilityCcn: '110001', facilityType: 'Hospital', facilityName: 'PEACHTREE GENERAL HOSPITAL', city: 'ATLANTA', state: 'GA' },
+        { facilityCcn: '149999', facilityType: 'Hospital', facilityName: null, city: null, state: null },
+      ],
+    } as unknown as Provider
+
+    it('turns training into rows, years included', () => {
+      const v = providerView(enriched, now)
+      expect(v.trainingFound).toBe(true)
+      expect(v.training).toEqual([
+        { label: 'Medical school', value: 'Emory University School Of Medicine' },
+        { label: 'Graduated', value: '2005' },
+        { label: 'Years since graduation', value: '21' },
+        { label: 'Medicare specialty', value: 'Family Practice' },
+        { label: 'Other Medicare specialties', value: 'Geriatric Medicine; Sports Medicine' },
+      ])
+    })
+    it('says only what CMS states in the badges', () => {
+      expect(providerView(enriched, now).clinicianBadges).toEqual(['Offers telehealth', 'Accepts Medicare assignment'])
+      const unknown = { ...enriched, offersTelehealth: null, acceptsMedicareAssignment: 'Unknown' } as unknown as Provider
+      expect(providerView(unknown, now).clinicianBadges).toEqual([])
+      const maybe = { ...enriched, offersTelehealth: false, acceptsMedicareAssignment: 'Maybe' } as unknown as Provider
+      expect(providerView(maybe, now).clinicianBadges).toEqual(['Accepts Medicare assignment case by case'])
+    })
+    it('lists groups with a link to the group, and falls back when CMS gave no group name or ID', () => {
+      const { groups } = providerView(enriched, now)
+      expect(groups[0]).toMatchObject({ name: 'Peachtree Family Care', members: '1,200 clinicians', phone: '(404) 555-0100', assignment: 'Accepts Medicare assignment case by case', to: '/search?groupPacId=2222222222' })
+      expect(groups[0].lines).toEqual(['100 Peachtree St', 'Atlanta, GA 30342-0001'])
+      expect(groups[1]).toMatchObject({ name: 'Group practice', to: '', assignment: '' })
+    })
+    it('links facilities to their page, naming a CCN the lookup does not know by its number', () => {
+      const { facilities } = providerView(enriched, now)
+      expect(facilities[0]).toMatchObject({ name: 'Peachtree General Hospital', typeLabel: 'Hospital', place: 'Atlanta, GA', to: '/facility/110001' })
+      expect(facilities[1]).toMatchObject({ name: 'Facility CCN 149999', place: '' })
+    })
+    it('a clinician CMS has no record of has no training and nothing invented', () => {
+      const v = providerView({ ...person, training: null, groups: [], facilities: [], offersTelehealth: null, acceptsMedicareAssignment: 'Unknown' } as unknown as Provider, now)
+      expect(v.trainingFound).toBe(false)
+      expect(v.training).toEqual([])
+      expect(v.groups).toEqual([])
+      expect(v.facilities).toEqual([])
+      expect(v.clinicianBadges).toEqual([])
+    })
+    it('a record without the new fields at all (an older API) still builds', () => {
+      expect(providerView(person, now).trainingFound).toBe(false)
+    })
+  })
 })

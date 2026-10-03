@@ -1,6 +1,7 @@
 import type { Provider } from './api'
 import { initials, joinParts, yearsSince } from './display'
 import { formatAddress, formatDate, formatName, formatPhone } from './format'
+import { searchLink } from './home'
 
 /**
  * Everything the detail page and the PDF both show, worked out once from the API record so the
@@ -42,6 +43,29 @@ export interface AddressView {
   phone: string
 }
 
+/** One group practice from CMS Doctors and Clinicians. */
+export interface GroupView {
+  key: string
+  name: string
+  members: string
+  lines: string[]
+  phone: string
+  assignment: string
+  /** Search for the group's other clinicians; empty when CMS gave no group ID. */
+  to: string
+}
+
+/** One hospital or other facility the clinician is affiliated with. */
+export interface FacilityView {
+  key: string
+  ccn: string
+  /** The facility's name, or "Facility CCN 110001" when the lookup has no row for it. */
+  name: string
+  typeLabel: string
+  place: string
+  to: string
+}
+
 export interface ProviderView {
   npi: string
   isOrg: boolean
@@ -62,6 +86,31 @@ export interface ProviderView {
   licensedStates: string[]
   timeline: TimelineEvent[]
   facts: Fact[]
+  /** CMS says there is a clinician record for this NPI. False means "no CMS data", never "no training". */
+  trainingFound: boolean
+  training: Row[]
+  groups: GroupView[]
+  facilities: FacilityView[]
+  /** Short plain-language flags: "Offers telehealth", "Accepts Medicare assignment". Only what CMS states. */
+  clinicianBadges: string[]
+}
+
+export const FACILITY_TYPE_LABELS: Record<string, string> = {
+  Hospital: 'Hospital',
+  InpatientRehab: 'Inpatient rehabilitation',
+  LongTermCare: 'Long-term care hospital',
+  Hospice: 'Hospice',
+  HomeHealth: 'Home health agency',
+  Dialysis: 'Dialysis facility',
+  SkilledNursing: 'Skilled nursing facility',
+  Other: 'Other facility',
+}
+
+/** What CMS's assignment code means to a reader. Unknown (not published) says nothing: it is not read as "does not accept". */
+export function assignmentLabel(value: string | null | undefined): string {
+  if (value === 'Yes') return 'Accepts Medicare assignment'
+  if (value === 'Maybe') return 'Accepts Medicare assignment case by case'
+  return ''
 }
 
 const OTHER_NAME_LABELS: Record<string, string> = {
@@ -168,6 +217,52 @@ export function providerView(p: Provider, now: Date = new Date()): ProviderView 
   facts.push({ label: 'Specialties on file', value: String(taxonomies.length) })
   facts.push({ label: 'Licenses on file', value: String(licenseCount) })
 
+  const t = p.training
+  const training: Row[] = t
+    ? rows([
+        row('Medical school', formatName(t.medicalSchool)),
+        row('Graduated', t.graduationYear ? String(t.graduationYear) : ''),
+        row(
+          'Years since graduation',
+          t.yearsSinceGraduation !== null && t.yearsSinceGraduation !== undefined
+            ? String(t.yearsSinceGraduation)
+            : '',
+        ),
+        row('Medicare specialty', formatName(t.cmsPrimarySpecialty)),
+        row('Other Medicare specialties', formatName(t.cmsSecondarySpecialties)),
+      ])
+    : []
+
+  const groups: GroupView[] = (p.groups ?? []).map((g, i) => ({
+    key: `${g.groupPacId ?? 'g'}-${i}`,
+    name: formatName(g.groupName) || (g.groupPacId ? `Group ${g.groupPacId}` : 'Group practice'),
+    members: g.groupMemberCount ? `${g.groupMemberCount.toLocaleString('en-US')} clinicians` : '',
+    lines: formatAddress({
+      line1: g.addressLine1,
+      line2: g.addressLine2,
+      city: g.city,
+      state: g.state,
+      postalCode: g.postalCode,
+    }),
+    phone: formatPhone(g.phone),
+    assignment: assignmentLabel(g.acceptsMedicareAssignment),
+    to: g.groupPacId ? searchLink({ groupPacId: g.groupPacId }) : '',
+  }))
+
+  const facilities: FacilityView[] = (p.facilities ?? []).map((f) => ({
+    key: `${f.facilityCcn}-${f.facilityType}`,
+    ccn: f.facilityCcn,
+    name: formatName(f.facilityName) || `Facility CCN ${f.facilityCcn}`,
+    typeLabel: FACILITY_TYPE_LABELS[f.facilityType] ?? '',
+    place: joinParts([formatName(f.city), f.state]),
+    to: `/facility/${encodeURIComponent(f.facilityCcn)}`,
+  }))
+
+  const clinicianBadges = [
+    p.offersTelehealth ? 'Offers telehealth' : '',
+    assignmentLabel(p.acceptsMedicareAssignment),
+  ].filter(Boolean)
+
   const statusNote = p.isActive
     ? ''
     : p.deactivationDate
@@ -234,5 +329,10 @@ export function providerView(p: Provider, now: Date = new Date()): ProviderView 
     licensedStates,
     timeline,
     facts,
+    trainingFound: !!t,
+    training,
+    groups,
+    facilities,
+    clinicianBadges,
   }
 }

@@ -65,4 +65,22 @@ describe('FilterPanel', () => {
     setup(vi.fn(), { ...EMPTY_SEARCH, licenseNumber: 'A1' }, { licensenumber: ['License state is required.'] })
     expect(screen.getByRole('alert')).toHaveTextContent('License state is required.')
   })
+  it('submits the clinician filters it was given', async () => {
+    const onSubmit = setup()
+    await userEvent.click(screen.getByText('Training and affiliations'))
+    await userEvent.type(screen.getByLabelText('Medical school'), 'Emory')
+    await userEvent.type(screen.getByLabelText('Graduated from'), '1990')
+    await userEvent.click(screen.getByLabelText('Offers telehealth'))
+    await userEvent.click(screen.getByLabelText('Accepts Medicare assignment'))
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }))
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ medicalSchool: 'Emory', graduationYearFrom: '1990', offersTelehealth: true, acceptsMedicareAssignment: true }),
+    )
+  })
+  it('opens the clinician section and shows its count when a filter is already set', () => {
+    setup(vi.fn(), { ...EMPTY_SEARCH, medicalSchool: 'Emory', facilityCcnFilter: ['110001'] })
+    expect(screen.getByLabelText('Medical school')).toHaveValue('Emory')
+    expect(screen.getByLabelText('2 filters set')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Remove facility 110001' })).toBeInTheDocument()
+  })
 })

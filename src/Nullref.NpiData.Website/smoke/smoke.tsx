@@ -10,6 +10,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import HomePage from '../src/pages/HomePage'
 import SearchPage from '../src/pages/SearchPage'
 import ProviderPage from '../src/pages/ProviderPage'
+import FacilityPage from '../src/pages/FacilityPage'
 import AboutPage from '../src/pages/AboutPage'
 import NotFoundPage from '../src/pages/NotFoundPage'
 import { queryKeys } from '../src/lib/queries'
@@ -28,6 +29,17 @@ const detail = {
   mailingState: 'GA', mailingPostalCode: '30301', mailingPhone: '4045550000', certificationDate: '2023-04-05',
   taxonomies: [{ slot: 1, taxonomyCode: '207Q00000X', isPrimary: true, licenseStateCode: 'GA', licenseNumber: 'A1', displayName: 'Family Medicine' }],
 }
+const enriched = {
+  ...detail, offersTelehealth: true, acceptsMedicareAssignment: 'Yes',
+  training: { medicalSchool: 'EMORY UNIVERSITY', graduationYear: 2005, yearsSinceGraduation: 21, cmsPrimarySpecialty: 'FAMILY PRACTICE' },
+  groups: [{ groupPacId: '2222222222', groupName: 'PEACHTREE FAMILY CARE', groupMemberCount: 12, addressLine1: '100 PEACHTREE ST', city: 'ATLANTA', state: 'GA', phone: '4045550100', acceptsMedicareAssignment: 'Maybe' }],
+  facilities: [{ facilityCcn: '110001', facilityType: 'Hospital', facilityName: 'PEACHTREE GENERAL', city: 'ATLANTA', state: 'GA' }, { facilityCcn: '149999', facilityType: 'Other' }],
+}
+const facility = {
+  ccn: '110001', name: 'PEACHTREE GENERAL', facilityType: 'Hospital', hospitalType: 'Acute Care Hospitals', ownership: 'Voluntary non-profit - Private',
+  addressLine1: '1 HOSPITAL WAY', city: 'ATLANTA', state: 'GA', postalCode: '30342', phone: '4045550200', overallStarRating: 4, affiliatedProviderCount: 3,
+}
+const cmsRun = { importRunId: 'r2', fileName: 'dac.csv', fileKind: 'CmsClinicians', status: 'Succeeded', sourceAsOfDate: '2026-09-01', sourceDataYear: null, sourceUrl: 'https://data.cms.gov/provider-data/dataset/mj5m-pzi6' }
 const latestRun = {
   importRunId: 'r1', fileName: 'npidata.csv', status: 'Succeeded', startedTimestamp: '2026-10-03T08:00:00',
   finishedTimestamp: '2026-10-03T12:00:00', totalProviders: 9551447, individualCount: 7280346, organizationCount: 1927780,
@@ -41,7 +53,7 @@ const searches = [
   '?city=Atlanta', '?postalCode=30301', '?addressType=Mailing&stateFilter=GA', '?phone=4045551212', '?taxonomyFilter=207Q00000X&primaryTaxonomyOnly=true',
   '?licenseStateCode=GA&licenseNumber=A1', '?status=Deactivated&lastName=x', '?enumerationDateFrom=2001-01-01&lastName=x',
   '?lastUpdateDateTo=2022-01-01&lastName=x', '?includeOtherNames=true&lastName=x', '?entityTypeFilter=Organization&lastName=x',
-  '?credentialFilter=MD&sexFilter=Female', '?lastName=Smith&stateFilter=GA&taxonomyFilter=207Q00000X&pageNumber=2&pageSize=50&order=LastName,Desc',
+  '?credentialFilter=MD&sexFilter=Female', '?medicalSchool=Emory&graduationYearFrom=1990&graduationYearTo=2010', '?facilityCcnFilter=110001&offersTelehealth=true&acceptsMedicareAssignment=true', '?groupPacId=2222222222', '?lastName=Smith&stateFilter=GA&taxonomyFilter=207Q00000X&pageNumber=2&pageSize=50&order=LastName,Desc',
   '?lastName=Smith&pageNumber=999',
 ]
 
@@ -55,6 +67,7 @@ function render(url: string, seed?: (c: QueryClient) => void): string {
           <Route path="/" element={<HomePage />} />
           <Route path="/search" element={<SearchPage />} />
           <Route path="/provider/:npi" element={<ProviderPage />} />
+          <Route path="/facility/:ccn" element={<FacilityPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
@@ -78,6 +91,20 @@ check('/nope', render('/nope'), 40)
 check('/provider/bad', render('/provider/bad'))
 check('/provider/unknown (loading)', render('/provider/1234567890'))
 check('/provider/person', render('/provider/1508836339', (c) => c.setQueryData(queryKeys.provider('1508836339'), detail)))
+check('/provider/person (CMS data)', render('/provider/1508836339', (c) => {
+  c.setQueryData(queryKeys.provider('1508836339'), enriched)
+  c.setQueryData(queryKeys.sourceRun('CmsClinicians'), cmsRun)
+}), 600)
+check('/facility/bad', render('/facility/12'))
+check('/facility/110001 (loading)', render('/facility/110001'))
+check('/facility/110001', render('/facility/110001', (c) => {
+  c.setQueryData(queryKeys.facility('110001'), facility)
+  c.setQueryData(queryKeys.providerSearch({ ...EMPTY_SEARCH, facilityCcnFilter: ['110001'] }), page([person, org], 1))
+}), 600)
+check('/facility/110001 (no providers)', render('/facility/110001', (c) => {
+  c.setQueryData(queryKeys.facility('110001'), { ...facility, overallStarRating: null, affiliatedProviderCount: 0 })
+  c.setQueryData(queryKeys.providerSearch({ ...EMPTY_SEARCH, facilityCcnFilter: ['110001'] }), page([]))
+}), 300)
 check('/provider/org', render('/provider/1003000126', (c) => c.setQueryData(queryKeys.provider('1003000126'), { ...detail, ...org, taxonomies: [] })))
 
 for (const q of searches) {
@@ -93,4 +120,4 @@ if (failures.length > 0) {
   console.error(failures.join('\n'))
   process.exit(1)
 }
-console.log(`smoke ok: ${searches.length * 3 + 11} renders`)
+console.log(`smoke ok: ${searches.length * 3 + 16} renders`)
