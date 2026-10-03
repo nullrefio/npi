@@ -77,6 +77,16 @@ public class ImportRunListModel : AbstractValidatableModel, IModel
     [Required]
     public int Rejected { get; internal set; }
 
+    /// <summary>Providers in the registry when the run finished. 0 for runs that do not load providers or predate the count.</summary>
+    [Required]
+    public int TotalProviders { get; internal set; }
+
+    [Required]
+    public int IndividualCount { get; internal set; }
+
+    [Required]
+    public int OrganizationCount { get; internal set; }
+
     [MaxLength(ModelMaxLengthValues.ImportRunMessage)]
     public string? Message { get; internal set; }
 }

@@ -23,7 +23,7 @@ public class SecurityHeadersMiddlewareTests : IClassFixture<CustomWebApplication
         { $"{BaseApiUrl}{ProviderController.ControllerMainPath}?lastName=smith", HttpStatusCode.OK },
         { $"{BaseApiUrl}{ProviderController.ControllerMainPath}/{MockNpis.SmithJane}", HttpStatusCode.OK },
         { $"{BaseApiUrl}{ProviderController.ControllerMainPath}/1234567893", HttpStatusCode.NotFound },
-        { $"{BaseApiUrl}{ProviderController.ControllerMainPath}", HttpStatusCode.UnprocessableEntity },
+        { $"{BaseApiUrl}{ProviderController.ControllerMainPath}?lastName=smith&pageSize=101", HttpStatusCode.UnprocessableEntity },
     };
 
     [Theory]

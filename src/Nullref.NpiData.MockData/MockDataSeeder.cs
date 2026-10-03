@@ -29,6 +29,17 @@ public static class MockDataSeeder
         {
             SeedExtraProviders(context, fullRun, extraProviders);
         }
+
+        SeedRunCounts(context, fullRun);
+    }
+
+    /// <summary>The importer stores the registry size on a finished run; do the same for the seeded run so the "latest import" figures are real.</summary>
+    private static void SeedRunCounts(DataContext context, DbEntity.ImportRun run)
+    {
+        run.TotalProviders = context.Provider.Count();
+        run.IndividualCount = context.Provider.Count(x => x.EntityType == NpiEntityTypeConstants.Individual);
+        run.OrganizationCount = context.Provider.Count(x => x.EntityType == NpiEntityTypeConstants.Organization);
+        context.SaveChanges();
     }
 
     private sealed record TaxonomySeed(string Code, string? Grouping, string Classification, string? Specialization, string Section)

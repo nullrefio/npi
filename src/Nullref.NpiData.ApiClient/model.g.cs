@@ -639,7 +639,7 @@ namespace Nullref.NpiData.ApiClient
     public partial interface IProviderClient
     {
         /// <summary>
-        /// Searches providers by name, NPI, location, specialty, licence, status and dates. At least one criterion is required.
+        /// Searches providers by name, NPI, location, specialty, licence, status and dates. No criterion is required: with none, it lists every provider with the chosen status (active by default), by last name.
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
@@ -647,7 +647,7 @@ namespace Nullref.NpiData.ApiClient
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
-        /// Searches providers by name, NPI, location, specialty, licence, status and dates. At least one criterion is required.
+        /// Searches providers by name, NPI, location, specialty, licence, status and dates. No criterion is required: with none, it lists every provider with the chosen status (active by default), by last name.
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
@@ -749,7 +749,7 @@ namespace Nullref.NpiData.ApiClient
         partial void ProcessResponse(System.Net.Http.HttpClient client, System.Net.Http.HttpResponseMessage response);
 
         /// <summary>
-        /// Searches providers by name, NPI, location, specialty, licence, status and dates. At least one criterion is required.
+        /// Searches providers by name, NPI, location, specialty, licence, status and dates. No criterion is required: with none, it lists every provider with the chosen status (active by default), by last name.
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
@@ -760,7 +760,7 @@ namespace Nullref.NpiData.ApiClient
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
-        /// Searches providers by name, NPI, location, specialty, licence, status and dates. At least one criterion is required.
+        /// Searches providers by name, NPI, location, specialty, licence, status and dates. No criterion is required: with none, it lists every provider with the chosen status (active by default), by last name.
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
@@ -1921,6 +1921,15 @@ namespace Nullref.NpiData.ApiClient
         [System.Text.Json.Serialization.JsonPropertyName("rejected")]
         public int Rejected { get; set; }
 
+        [System.Text.Json.Serialization.JsonPropertyName("totalProviders")]
+        public int TotalProviders { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("individualCount")]
+        public int IndividualCount { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("organizationCount")]
+        public int OrganizationCount { get; set; }
+
         [System.Text.Json.Serialization.JsonPropertyName("message")]
         [System.ComponentModel.DataAnnotations.StringLength(2000)]
         public string Message { get; set; }
@@ -2017,6 +2026,15 @@ namespace Nullref.NpiData.ApiClient
 
         [System.Text.Json.Serialization.JsonPropertyName("rejected")]
         public int Rejected { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("totalProviders")]
+        public int TotalProviders { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("individualCount")]
+        public int IndividualCount { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("organizationCount")]
+        public int OrganizationCount { get; set; }
 
         [System.Text.Json.Serialization.JsonPropertyName("message")]
         [System.ComponentModel.DataAnnotations.StringLength(2000)]

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { STATES } from '../lib/states'
-import { hasCriterion } from '../lib/searchParams'
+import { clearedFilters, hasAnyFilter } from '../lib/searchParams'
 import type { AddressType, EntityType, SearchState, Sex, StatusFilter } from '../lib/searchParams'
 import { TaxonomyPicker } from './TaxonomyPicker'
 
@@ -25,7 +25,12 @@ export function FilterPanel({ value, errors = {}, onSubmit, onReset }: Props) {
     setDraft((d) => ({ ...d, [key]: v }))
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (hasCriterion(draft)) onSubmit(draft)
+    onSubmit(draft)
+  }
+  // Resets the form too, because the URL may not change (already everyone) and the panel is only re-keyed on a URL change.
+  const clearAll = () => {
+    setDraft(clearedFilters(value))
+    onReset()
   }
   const err = (field: string) =>
     errors[field.toLowerCase()]?.map((m) => (
@@ -55,6 +60,16 @@ export function FilterPanel({ value, errors = {}, onSubmit, onReset }: Props) {
 
   return (
     <form className="filters card" onSubmit={submit} aria-label="Search filters">
+      <div className="filters-top">
+        <button
+          type="button"
+          className="btn btn-quiet"
+          onClick={clearAll}
+          disabled={!hasAnyFilter(draft)}
+        >
+          Clear all
+        </button>
+      </div>
       <fieldset>
         <legend>Name</legend>
         {text('search', 'NPI or name')}
@@ -202,15 +217,9 @@ export function FilterPanel({ value, errors = {}, onSubmit, onReset }: Props) {
         {text('lastUpdateDateFrom', 'Updated from', { type: 'date' })}
         {text('lastUpdateDateTo', 'Updated to', { type: 'date' })}
       </fieldset>
-      <button type="submit" className="btn" disabled={!hasCriterion(draft)}>
+      <button type="submit" className="btn btn-block">
         Search
-      </button>{' '}
-      <button type="button" className="btn btn-quiet" onClick={onReset}>
-        Clear
       </button>
-      {!hasCriterion(draft) ? (
-        <p className="muted">Enter a name, NPI, location or specialty.</p>
-      ) : null}
     </form>
   )
 }

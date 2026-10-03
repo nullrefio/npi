@@ -14,8 +14,8 @@ Program.cs                    runner: StandardConfig, Serilog, [--Recreate=true]
 SqlScripts.cs                 runs the embedded Scripts/Always/*.sql in file-name order, one transaction each
 DatabaseRecreator.cs          --Recreate=true: DROP DATABASE ... WITH (FORCE) then CREATE DATABASE (local host only)
 DesignTimeDbContextFactory.cs reads POSTGRES_CONNECTION_STRING for `dotnet ef`
-Migrations/                   InitialCreate + DataContextModelSnapshot (generated; never hand-edit the snapshot)
-Scripts/Always/               010_extensions.sql, 020_trigram_indexes.sql, 030_stage_tables.sql
+Migrations/                   InitialCreate, AddImportRunProviderCounts + DataContextModelSnapshot (generated; never hand-edit the snapshot)
+Scripts/Always/               010_extensions.sql, 020_trigram_indexes.sql, 030_stage_tables.sql, 040_import_run_counts.sql (back-fills provider counts on the latest succeeded NPPES run; never run the runner while an import is running, 030 drops the staging tables)
 appsettings.json              Serilog config and an EMPTY ConnectionStrings:Default
 ```
 

@@ -7,11 +7,11 @@ import { ResultsList } from '../components/ResultsList'
 import { SkeletonRows } from '../components/Skeleton'
 import { useProviderSearch } from '../lib/queries'
 import {
-  EMPTY_SEARCH,
   MAX_DEEP_PAGE_ITEMS,
   PAGE_SIZES,
   activeFilters,
-  hasCriterion,
+  clearedFilters,
+  hasAnyFilter,
   parseSearchParams,
   serializeSearchParams,
   withFilters,
@@ -40,7 +40,7 @@ export default function SearchPage() {
         : null
   const data = query.data
   const chips = activeFilters(state)
-  const searched = hasCriterion(state)
+  const filtered = hasAnyFilter(state)
   // The API refuses to page past 10,000 results; stop the pager there instead of offering dead links.
   const reachablePages = data
     ? Math.min(data.totalPages ?? 1, Math.floor(MAX_DEEP_PAGE_ITEMS / state.pageSize))
@@ -63,13 +63,13 @@ export default function SearchPage() {
             value={state}
             errors={error?.status === 422 ? error.fieldErrors : undefined}
             onSubmit={(next) => go(withFilters(state, next))}
-            onReset={() => go({ ...EMPTY_SEARCH })}
+            onReset={() => go(clearedFilters(state))}
           />
         </div>
       </div>
 
       <section aria-label="Results">
-        <h1>Search results</h1>
+        <h1>{filtered ? 'Search results' : 'All active providers'}</h1>
         {chips.length > 0 ? (
           <div className="chips" aria-label="Active filters">
             {chips.map((c) => (
@@ -86,9 +86,7 @@ export default function SearchPage() {
           </div>
         ) : null}
 
-        {!searched ? (
-          <p className="muted">Enter a name, NPI, location or specialty to search.</p>
-        ) : query.isPending ? (
+        {query.isPending ? (
           <SkeletonRows />
         ) : error ? (
           <div className="card" role="alert">
@@ -111,6 +109,14 @@ export default function SearchPage() {
             <p aria-live="polite">
               {(data.totalItems ?? data.items.length).toLocaleString()} result
               {data.totalItems === 1 ? '' : 's'}
+              {filtered ? (
+                <>
+                  {' · '}
+                  <button type="button" className="link-button" onClick={() => go(clearedFilters(state))}>
+                    Clear all filters
+                  </button>
+                </>
+              ) : null}
             </p>
             <ResultsList
               items={data.items}
@@ -128,14 +134,21 @@ export default function SearchPage() {
             />
             {(data.totalPages ?? 1) > reachablePages ? (
               <p className="muted">
-                Only the first {MAX_DEEP_PAGE_ITEMS.toLocaleString()} results can be paged. Narrow
-                your search to see the rest.
+                Showing the first {MAX_DEEP_PAGE_ITEMS.toLocaleString()} results. Narrow your search
+                to see the rest.
               </p>
             ) : null}
           </>
         ) : (
           <div className="card">
             <p>No providers match. Try removing a filter.</p>
+            {filtered ? (
+              <p>
+                <button type="button" className="btn" onClick={() => go(clearedFilters(state))}>
+                  Clear all filters and show everyone
+                </button>
+              </p>
+            ) : null}
             {state.pageNumber > 1 ? (
               <p>
                 <Link to={href(withPage(state, 1))}>Back to page 1</Link>

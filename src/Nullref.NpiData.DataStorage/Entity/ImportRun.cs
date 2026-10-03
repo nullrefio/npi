@@ -55,6 +55,21 @@ public class ImportRun : AuditableEntityBase
     [Required]
     public int Rejected { get; set; }
 
+    /// <summary>
+    /// Providers in the database when the run finished (all of them, not just this file's). Counted once per
+    /// run so the website can show the size of the registry without counting millions of rows per request.
+    /// </summary>
+    [Required]
+    public int TotalProviders { get; set; }
+
+    /// <summary>Of <see cref="TotalProviders"/>, the individuals (entity type 1).</summary>
+    [Required]
+    public int IndividualCount { get; set; }
+
+    /// <summary>Of <see cref="TotalProviders"/>, the organizations (entity type 2).</summary>
+    [Required]
+    public int OrganizationCount { get; set; }
+
     [MaxLengthUnbounded]
     public string? Message { get; set; }
 

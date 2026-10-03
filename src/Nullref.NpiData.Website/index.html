@@ -3,23 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0B0B1A" />
     <meta
       name="description"
       content="Look up any US healthcare provider or organization by NPI number, name, location or specialty. Public data from the CMS NPPES registry."
     />
     <title>NPI Registry Lookup</title>
-    <script>
-      ;(function () {
-        try {
-          var stored = localStorage.getItem('npi.theme')
-          var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-          document.documentElement.dataset.theme =
-            stored === 'light' || stored === 'dark' ? stored : dark ? 'dark' : 'light'
-        } catch (e) {
-          document.documentElement.dataset.theme = 'light'
-        }
-      })()
-    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <div id="root"></div>

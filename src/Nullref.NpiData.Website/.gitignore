@@ -2,6 +2,7 @@ node_modules
 dist/
 coverage/
 smoke/smoke.cjs
+smoke/smoke.mjs
 *.local
 .env
 tsconfig.tsbuildinfo

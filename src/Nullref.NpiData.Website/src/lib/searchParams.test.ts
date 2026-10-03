@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  EMPTY_SEARCH, activeFilters, hasCriterion, parseSearchParams, serializeSearchParams, toApiQuery,
+  EMPTY_SEARCH, activeFilters, clearedFilters, hasAnyFilter, hasCriterion, parseSearchParams, serializeSearchParams, toApiQuery,
   withFilters, withPage, withPageSize, withSort,
 } from './searchParams'
 import type { SearchState } from './searchParams'
@@ -56,6 +56,23 @@ describe('searchParams', () => {
     expect(hasCriterion({ ...EMPTY_SEARCH, status: 'All', pageNumber: 4, order: 'LastName,Asc', includeOtherNames: true })).toBe(false)
     expect(hasCriterion({ ...EMPTY_SEARCH, stateFilter: ['TX'] })).toBe(true)
     expect(hasCriterion({ ...EMPTY_SEARCH, search: '1234567893' })).toBe(true)
+  })
+
+  it('hasAnyFilter counts status, address type and the option toggles too, but not paging or sort', () => {
+    expect(hasAnyFilter(EMPTY_SEARCH)).toBe(false)
+    expect(hasAnyFilter({ ...EMPTY_SEARCH, pageNumber: 4, pageSize: 50, order: 'LastName,Asc' })).toBe(false)
+    expect(hasAnyFilter({ ...EMPTY_SEARCH, status: 'All' })).toBe(true)
+    expect(hasAnyFilter({ ...EMPTY_SEARCH, addressType: 'Mailing' })).toBe(true)
+    expect(hasAnyFilter({ ...EMPTY_SEARCH, includeOtherNames: true })).toBe(true)
+    expect(hasAnyFilter({ ...EMPTY_SEARCH, primaryTaxonomyOnly: true })).toBe(true)
+    expect(hasAnyFilter({ ...EMPTY_SEARCH, city: 'Macon' })).toBe(true)
+  })
+
+  it('clearedFilters removes every filter, keeps page size and sort, and goes back to page 1', () => {
+    const cleared = clearedFilters(full)
+    expect(cleared).toEqual({ ...EMPTY_SEARCH, pageSize: 50, order: 'LastName,Desc' })
+    expect(serializeSearchParams(cleared).toString()).toBe('order=LastName%2CDesc&pageSize=50')
+    expect(serializeSearchParams(clearedFilters(EMPTY_SEARCH)).toString()).toBe('')
   })
 
   it('changing a filter, page size or sort resets to page 1; paging does not', () => {

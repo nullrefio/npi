@@ -62,6 +62,10 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("finished_timestamp");
 
+                    b.Property<int>("IndividualCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("individual_count");
+
                     b.Property<int>("Inserted")
                         .HasColumnType("integer")
                         .HasColumnName("inserted");
@@ -81,6 +85,10 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("modified_timestamp");
 
+                    b.Property<int>("OrganizationCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("organization_count");
+
                     b.Property<int>("Rejected")
                         .HasColumnType("integer")
                         .HasColumnName("rejected");
@@ -96,6 +104,10 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("integer")
                         .HasColumnName("status");
+
+                    b.Property<int>("TotalProviders")
+                        .HasColumnType("integer")
+                        .HasColumnName("total_providers");
 
                     b.Property<int>("Unchanged")
                         .HasColumnType("integer")

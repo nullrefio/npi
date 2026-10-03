@@ -110,7 +110,7 @@ varchar(150)?, `DisplayName` varchar(300), `Section` varchar(20)? (`Individual` 
 
 `ImportRun`: `FileName` varchar(260), `FileKind` enum, `FileSizeBytes` bigint, `StartedTimestamp`,
 `FinishedTimestamp?`, `Status` enum (indexed), `RowsRead`, `Inserted`, `Updated`, `Unchanged`,
-`Rejected` (all int, required), `Message` text?.
+`Rejected`, `TotalProviders`, `IndividualCount`, `OrganizationCount` (all int, required; the three provider counts default to 0, are written by the importer when a run succeeds and back-filled for the latest finished NPPES run by script `040_import_run_counts.sql`; they feed the home-page stats), `Message` text?.
 `ImportRunError`: `ImportRunId` FK (indexed), `RowNumber` int, `Npi` varchar(10)?, `Message` varchar(2000).
 
 ## Enums

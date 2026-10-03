@@ -38,6 +38,9 @@ public static class Extensions
         model.Updated = item.Updated;
         model.Unchanged = item.Unchanged;
         model.Rejected = item.Rejected;
+        model.TotalProviders = item.TotalProviders;
+        model.IndividualCount = item.IndividualCount;
+        model.OrganizationCount = item.OrganizationCount;
         model.Message = item.Message is { Length: > ModelMaxLengthValues.ImportRunMessage } m ? m[..ModelMaxLengthValues.ImportRunMessage] : item.Message;
     }
 }

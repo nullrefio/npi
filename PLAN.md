@@ -253,7 +253,7 @@ Indexes: named composite `MailingLocation(MailingState, MailingCity)`.
 
 **`Taxonomy`** (step 6, NUCC lookup): `Code` 10 (unique), `Grouping`, `Classification`, `Specialization`, `DisplayName`, `Section`. No FK from `ProviderTaxonomy`, because an NPPES code can be missing from a given NUCC version. The service joins on `Code`.
 
-**`ImportRun`**: `FileName`, `FileKind` enum, `FileSizeBytes` (long), `StartedTimestamp`, `FinishedTimestamp?`, `Status` enum, `RowsRead`, `Inserted`, `Updated`, `Unchanged`, `Rejected` (all `[Required]`), `Message` (unbounded).
+**`ImportRun`**: `FileName`, `FileKind` enum, `FileSizeBytes` (long), `StartedTimestamp`, `FinishedTimestamp?`, `Status` enum, `RowsRead`, `Inserted`, `Updated`, `Unchanged`, `Rejected`, `TotalProviders`, `IndividualCount`, `OrganizationCount` (all `[Required]`), `Message` (unbounded). The three counts are the providers in the database when the run finished, counted once by the importer so the home page can show the size of the registry; `Scripts/Always/040_import_run_counts.sql` fills them for a run that finished before they existed, and only touches the big table in that case.
 
 **`ImportRunError`**: `ImportRunId` (FK, Cascade), `RowNumber`, `Npi?`, `Message`. Capped at 1,000 rows per run.
 
@@ -421,7 +421,7 @@ public async Task<PaginatedResponseModel<ProviderListModel>> Get(ProviderListQue
   - `[Sortable]` on `FirstName`, `OrganizationName`, `PracticeState`, `PracticeCity`, `EnumerationDate` and `LastUpdateDate`
   - `[Sortable(AppendLast = true, MappedField = nameof(DbEntity.Provider.Npi))]` on `Npi`, as a stable tie-break
 - **Deep paging is bounded.** `Validate()` rejects `PageNumber * PageSize > 10,000` with a 422 that tells the user to narrow the search. An `OFFSET` into millions of rows is slow, and nobody pages that far.
-- **Count cost.** `ToPagedModel(cacher)` runs an exact count once per distinct query, then caches it for 3 minutes, as in jacksontherapy. Step 11 measures the count for the broadest allowed search (for example `State = CA` alone). If it is over 1 s, switch that method to `ToPagedEstimateModel()` (standard §11) and record the change.
+- **Count cost.** Paging is always `ToPagedModel(cacher)`: an exact count, cached for 3 minutes, as in jacksontherapy. There is no estimated count (`ToPagedEstimateModel` is not in the pinned Nullref packages, and totals are always exact). The empty search is the broadest one (every active provider). Step 11 measures its count on the full database; if it is too slow, speed the count up (an index, a cheaper predicate) rather than switching to an estimate.
 
 #### 8.2 Multi-dimensional search: `ProviderListQueryModel`
 
@@ -455,7 +455,7 @@ Every dimension can be combined with every other, and all of them are ANDed. Mul
 | Parent organisation | `ParentOrganizationName` | contains | trigram |
 
 Validation (`IValidatableObject.Validate`):
-- **At least one criterion is required.** Either `Search` or any filter other than `Status`, or the request is a 422 ("enter a name, NPI, location or specialty"). That stops an accidental full scan of the whole table. The website disables its Search button until something is entered.
+- **No criterion is required.** A request with nothing set is valid and returns every provider with the chosen `Status` (Active by default), sorted by last name. Deep paging is still capped (`PageNumber * PageSize > 10,000` is a 422), so the full list cannot be walked past 10,000 rows. The website runs this empty search when `/search` opens, and its Search button is always enabled.
 - `LicenseNumber` requires `LicenseStateCode`.
 - Each date range must have From ≤ To.
 - No filter list may be longer than 100 entries.
@@ -486,7 +486,7 @@ Validation (`IValidatableObject.Validate`):
 - `TestBase` copied from jacksontherapy: a fresh InMemory database per test, seeded by `MockData` (about 25 providers covering each shape), and `GetService<T>`. There is no `SignInAs`, since there are no users.
 - **One test per search dimension**, plus combinations: name + state + taxonomy, credential + city, licence state + number.
 - Also cover:
-  - the "at least one criterion" 422
+  - the empty search: lists active providers sorted by last name with an exact total, and the same for `Status` = All / Deactivated
   - the deep-paging 422
   - `Search` given 10 digits behaving as an exact NPI lookup
   - `Status` defaulting to Active
@@ -550,6 +550,7 @@ Validation (`IValidatableObject.Validate`):
   - licence
   - organisation contains
   - the broadest allowed count
+  - the empty search: first page and its exact count (every active provider)
 
   Add or adjust indexes until each is under about 300 ms, or record why one isn't.
 
@@ -576,17 +577,17 @@ The website copies `C:\code\jacksontherapy\src\Nullref.JacksonTherapy.Website`: 
    - `generate:test`
 3. The Vite dev server proxies `/api` to the RestApi port.
 4. `src/lib/api.ts` is the transport layer. `src/lib/queries.ts` holds the hooks with a single `queryKeys` factory. Wire types come **only** from the generated `api-schema.d.ts`. No component calls `fetch`.
-5. Design tokens are CSS custom properties on `:root` with a `[data-theme='dark']` override, and components use `var(--color-*)` only. Build it as its own clean, utilitarian "registry lookup" design rather than a copy of jacksontherapy's branding.
+5. **Dark only, indigo and mint.** One theme, defined as CSS custom properties on `:root` (no `[data-theme]` override, no light palette, no toggle; `color-scheme: dark`, `<meta name="theme-color" content="#0B0B1A">`). Components use `var(--color-*)` only. Indigo `#6252F0` (HireHub's brand indigo) is for actions and mint `#5EEAD4` for "good" and "live" things: page `#0B0B1A`, surface `#14142B`, raised `#1D1D3D`, border `#2B2B52`, ink `#EEF0FF`, muted `#A3A6CC`, link `#A99FFF`, danger `#FB7185`, and a `#3B2FC9 → #6252F0 → #5EEAD4` hero gradient. Indigo is too dark for text on a dark surface, so links use the lighter `--color-link`, and the hovered button goes darker, not lighter, to keep white text at 4.5:1. Plus Jakarta Sans for headings, 12px radii, 1px borders instead of shadows, blurred mint/indigo glows for depth, and every animation off under `prefers-reduced-motion`.
 6. Add `AGENTS.md` + `CLAUDE.md` pointer.
 
 ### Step 13: Pages and search UX
 
 | Route | Page | What it does |
 |---|---|---|
-| `/` | `HomePage` | One large box: "NPI number or name". 10 digits go straight to `/provider/{npi}`. Anything else goes to `/search?search=…`. Below it are quick links to common searches and the "data current as of" date (`import-run/latest`). |
-| `/search` | `SearchPage` | **Multi-dimensional search.** A filter panel on the left (a drawer on mobile) with a field for every §8.2 dimension: name / organisation, "include former names", entity type, credential (multi), sex, state (multi-select of the 50 states + DC + territories), city, ZIP, which address (practice / mailing / either), phone or fax, specialty (type-ahead over `GET taxonomy`, multi), primary-only toggle, licence state + number, other identifier (e.g. Medicaid number), authorized official, sole proprietor / subpart, parent organisation, status (Active / Deactivated / All), enumeration and last-updated date ranges. Results show as a table on desktop and cards on mobile, with sortable columns (the `[Sortable]` fields), a result count, and the **`Pager`** with page-size choice (25 / 50 / 100). |
+| `/` | `HomePage` | A marketing page. **Hero** (gradient, ECG pulse line): "Find any U.S. healthcare provider in seconds.", the "NPI number or name" box (10 digits go straight to `/provider/{npi}`, anything else to `/search?search=…`) and a "Browse all providers" link to `/search`. **Live stats** (providers, individuals, organizations, counting up once; hidden when the latest run has no counts) and "data current as of", from `import-run/latest`. **What you can do**: verify an NPI, search by specialty, by place, check a license. **Popular searches**: real `/search` links (family medicine in Texas, nurse practitioners in Florida, pharmacies in California, cardiologists in Texas, physical therapists in Florida, hospitals in New York). A **What is an NPI?** teaser linking to `/about`. An **open API** band with `curl` examples and a link to `api/swagger`. Footer with the data source, links and the not-affiliated-with-CMS disclaimer. |
+| `/search` | `SearchPage` | **Multi-dimensional search.** A filter panel on the left (a drawer on mobile) with a field for every §8.2 dimension: name / organisation, "include former names", entity type, credential (multi), sex, state (multi-select of the 50 states + DC + territories), city, ZIP, which address (practice / mailing / either), phone or fax, specialty (type-ahead over `GET taxonomy`, multi), primary-only toggle, licence state + number, other identifier (e.g. Medicaid number), authorized official, sole proprietor / subpart, parent organisation, status (Active / Deactivated / All), enumeration and last-updated date ranges. Results show as a table on desktop and cards on mobile, with sortable columns (the `[Sortable]` fields), a result count, and the **`Pager`** with page-size choice (25 / 50 / 100). **It runs the empty search on load**, so the first page of providers is shown at once ("All active providers"). Search is always enabled, and **Clear all** (top of the filter panel, and in the no-results and result-count rows) removes every filter, keeps the page size and sort, and shows everyone. |
 | `/provider/:npi` | `ProviderPage` | The full record: name and credential, **every field in the database**: status badge (Active / Deactivated with date), entity type, name prefix/suffix, other/former name, practice and mailing addresses (with map links), phones and faxes, every taxonomy with NUCC names, groups and primary marked, licences by state, all other identifiers (type, state, issuer), the full authorized official, organisation flags and parent organisation, and enumeration, update and certification dates. Includes "Copy NPI" and a link to the official CMS NPPES registry page for the same NPI. |
-| `/about` | `AboutPage` | Data source (CMS NPPES), import date, what the fields mean, and how to request a correction (only through NPPES, not here). |
+| `/about` | `AboutPage` | **What is an NPI?** What the number is (10 digits, issued free by CMS through NPPES under HIPAA), who has one (Type 1 individuals, Type 2 organizations; permanent for life, can be deactivated and reactivated), what the number does and does not tell you (no meaning of its own, the last digit is a check digit), what is in each record, where the data comes from and how fresh it is (import date), and how to request a correction (only through NPPES, not here). |
 | `*` | `NotFoundPage` | |
 
 **Search state lives in the URL.** Every filter, the page, the page size and the sort are query parameters, parsed and serialised in `src/lib/searchParams.ts` (the jacksontherapy pattern, with a `searchParams.test.ts`). As a result:
@@ -599,7 +600,7 @@ The website copies `C:\code\jacksontherapy\src\Nullref.JacksonTherapy.Website`: 
 Every route is lazy-loaded (`React.lazy`).
 
 Behaviour:
-- **Validation:** the Search button stays disabled until at least one criterion is set, mirroring the API rule. A 422 from the API is shown inline next to the field it names.
+- **No required input:** the Search button is always enabled. A 422 from the API (a license number without its state, a bad date range, paging past 10,000) is shown inline next to the field it names. **Clear all** is disabled only when nothing differs from "everyone" (status, address type and the option toggles count too).
 - **States:** explicit loading (skeleton rows), empty ("no providers match — try removing a filter", with one-click chips to remove each active filter), and error states. **Never show stub data on error.** A 429 shows "too many searches, wait a moment".
 - **One `StatusBadge` component** for Active/Deactivated. Enums are compared as strings.
 - **Accessibility:** labelled inputs, keyboard-operable filter panel and pager, and `aria-live` for the result count.
@@ -607,6 +608,7 @@ Behaviour:
 
 ### Step 14: Website tests
 - **Vitest:** `searchParams` round-trips for every dimension, `format` helpers (phone, ZIP+4, names, credential), and component tests for `Pager`, `StatusBadge`, the filter panel (chip removal resets the page) and the NPI box routing.
+- **Dark theme:** a test reads `index.css` and asserts WCAG AA for every text/background token pair, that there is no light palette or toggle, and that components use tokens only. The stat counters show the final value at once under reduced motion. Every popular-search link parses back to its filters. `/search` with no parameters loads people at once, and Clear all brings everyone back (and keeps page size and sort).
 - **`smoke/smoke.tsx`:** server-renders every route with a set of query permutations (empty search, every single filter, combined filters, a bad NPI, an unknown NPI, page beyond the end). It fails on a throw, a literal `undefined`/`NaN`, or a suspiciously short render.
 - **Playwright e2e** against a local API seeded with `--limit 50000`:
   - search by name + state
@@ -666,7 +668,6 @@ Create `Nullref.NpiData.ApiClient` from `swagger.json`, following the risk-gauge
   - a wide `Provider` table (one-per-provider fields flattened rather than split into 1:1 tables)
   - no `MockData.TestHarness`
   - open API (`[HasPermissionSkipValidate]` everywhere, rate-limited per IP, anonymous-access IT tests in place of 401 tests)
-  - `ToPagedEstimateModel` (only if step 11 forced the switch)
 - [ ] Locumfy reads NPI data only through `Nullref.NpiData.ApiClient`.
 
 ## Appendix: NPPES header (V.2, 330 columns, verified against the real file)

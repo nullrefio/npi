@@ -266,7 +266,7 @@
         "tags": [
           "Provider"
         ],
-        "summary": "Searches providers by name, NPI, location, specialty, licence, status and dates. At least one criterion is required.",
+        "summary": "Searches providers by name, NPI, location, specialty, licence, status and dates. No criterion is required: with none, it lists every provider with the chosen status (active by default), by last name.",
         "parameters": [
           {
             "name": "NpiFilter",
@@ -996,11 +996,14 @@
           "fileName",
           "fileSizeBytes",
           "importRunId",
+          "individualCount",
           "inserted",
+          "organizationCount",
           "rejected",
           "rowsRead",
           "startedTimestamp",
           "status",
+          "totalProviders",
           "unchanged",
           "updated"
         ],
@@ -1109,6 +1112,30 @@
             "format": "int32",
             "readOnly": true,
             "displayName": "Rejected",
+            "description": "",
+            "allowSort": false
+          },
+          "totalProviders": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Total Providers",
+            "description": "",
+            "allowSort": false
+          },
+          "individualCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Individual Count",
+            "description": "",
+            "allowSort": false
+          },
+          "organizationCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Organization Count",
             "description": "",
             "allowSort": false
           },
@@ -1197,11 +1224,14 @@
           "fileName",
           "fileSizeBytes",
           "importRunId",
+          "individualCount",
           "inserted",
+          "organizationCount",
           "rejected",
           "rowsRead",
           "startedTimestamp",
           "status",
+          "totalProviders",
           "unchanged",
           "updated"
         ],
@@ -1310,6 +1340,30 @@
             "format": "int32",
             "readOnly": true,
             "displayName": "Rejected",
+            "description": "",
+            "allowSort": false
+          },
+          "totalProviders": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Total Providers",
+            "description": "",
+            "allowSort": false
+          },
+          "individualCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Individual Count",
+            "description": "",
+            "allowSort": false
+          },
+          "organizationCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Organization Count",
             "description": "",
             "allowSort": false
           },

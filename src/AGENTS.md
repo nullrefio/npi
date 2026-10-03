@@ -60,16 +60,16 @@ dotnet run --project Nullref.NpiData.Import -- import  --file <csv> [--limit N] 
 | 2 Solution skeleton | done |
 | 3 Entities, configurations, context | done (5 entities, `SCHEMA.md`, smoke tests) |
 | 4 Migrations project, runner, `rebuild-db.bat` | done (verified on PostgreSQL 16.15) |
-| 5 NPPES importer, 5a importer tests | done (72 tests; first 300k real rows verified; **full 9.55M load not yet run**, see `Import/AGENTS.md`) |
+| 5 NPPES importer, 5a importer tests | done (83 tests; first 300k real rows verified; **full 9.55M load not yet run**, see `Import/AGENTS.md`) |
 | 6 NUCC taxonomy loader | done (`import-taxonomy`; tested on a synthetic sample, **no real NUCC file was available**) |
 | 7 Service foundation | done (`ServiceBase`, `DbExtensions` with `WhereStartsWithCi`/`WhereEqualsCi`, `NpiValidator`) |
 | 8 Feature slices | done (Provider, Taxonomy, ImportRun) |
-| 9 service tests | done (174 tests, in memory) |
+| 9 service tests | done (177 tests, in memory) |
 | 10 REST API | done (113 integration tests, 32 convention tests; open, rate limited, CORS, 422 validation) |
 | 11 API tests | done; EXPLAIN timings on a **300k-row** slice recorded in `RestApi/AGENTS.md` (one slow plan flagged; full scale not measured) |
 | 12 Website scaffold | done |
 | 13 Pages and search UX | done |
-| 14 Website tests | done (34 Vitest, SSR smoke; Playwright specs written, **not run**) |
+| 14 Website tests | done (71 Vitest, SSR smoke; Playwright specs written, **not run**) |
 | 15 Deploy | files written in `../deploy`, **not run** (no Docker in the VM) |
 | 16 ApiClient | done (`Nullref.NpiData.ApiClient`, 12 round-trip tests; packed to a scratch folder only, **not** to the real feed) |
 | 17 Locumfy cutover | not started (needs the Locumfy repo, a loaded production database and a deployed API) |

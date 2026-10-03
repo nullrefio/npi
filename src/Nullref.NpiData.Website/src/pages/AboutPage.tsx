@@ -6,32 +6,64 @@ export default function AboutPage() {
   const latest = useLatestImport()
   const finished = latest.data?.finishedTimestamp ?? latest.data?.startedTimestamp
   useDocumentMeta(
-    'About this data | NPI Registry Lookup',
-    'Where the NPI data comes from and what the fields mean.',
+    'What is an NPI? About this data | NPI Registry Lookup',
+    'What a National Provider Identifier is, what is in a record, where the data comes from and how fresh it is.',
   )
   return (
-    <section className="card">
-      <h1>About this data</h1>
+    <article className="prose">
+      <h1>What is an NPI?</h1>
       <p>
-        Every record comes from the National Plan and Provider Enumeration System (NPPES), the
-        public registry of National Provider Identifiers published by the Centers for Medicare &amp;
-        Medicaid Services. Nothing here is private, and no login is needed.
-        {finished ? ` The data was last loaded on ${formatDate(finished)}.` : ''}
+        A National Provider Identifier (NPI) is a unique 10-digit number that identifies a U.S.
+        healthcare provider. It is issued free by the Centers for Medicare &amp; Medicaid Services
+        (CMS) through the National Plan and Provider Enumeration System (NPPES). It was created under
+        HIPAA so that doctors, hospitals, insurers and software all refer to a provider by the same
+        number on claims, referrals and prescriptions.
       </p>
-      <h2>What the fields mean</h2>
+
+      <h2>Who has one?</h2>
+      <p>
+        Individuals (physicians, nurses, therapists, dentists, pharmacists and other clinicians) are{' '}
+        <strong>Type 1</strong>. Organizations (hospitals, clinics, group practices, labs and
+        pharmacies) are <strong>Type 2</strong>. An NPI is permanent: it stays with the provider for
+        life, even if they move, change jobs or change their name. A provider can be deactivated and
+        later reactivated.
+      </p>
+
+      <h2>What the number does and does not tell you</h2>
+      <p>
+        The number has no meaning of its own. It does not show a provider&rsquo;s location,
+        specialty or license; those come from the details the provider reports. The last digit is a
+        check digit, which is how a mistyped number is caught before it is looked up.
+      </p>
+
+      <h2>What is in each record</h2>
       <ul>
+        <li>Name and credential, and any former or professional name.</li>
         <li>
-          <strong>Practice location</strong> is where the provider works; the mailing address is
-          where the registry sends mail.
+          <strong>Practice location</strong>, where the provider works, and the{' '}
+          <strong>mailing address</strong>, where the registry sends mail, each with a phone number.
         </li>
         <li>
-          <strong>Active</strong> means the NPI has not been deactivated, or was reactivated after
-          its deactivation.
+          One or more specialties (NUCC taxonomy codes), with license numbers by state; the primary
+          specialty is marked.
         </li>
+        <li>The authorized official, for organizations.</li>
         <li>
-          <strong>Taxonomy</strong> is the NUCC specialty code; the primary one is marked.
+          Key dates: when the NPI was issued, when the record was last updated, when it was last
+          certified, and any deactivation or reactivation. <strong>Active</strong> means the NPI has
+          not been deactivated, or was reactivated after its deactivation.
         </li>
       </ul>
+
+      <h2>Where the data comes from, and how fresh it is</h2>
+      <p>
+        Every record comes from the public NPPES registry published by CMS. Nothing here is private,
+        and no login is needed.
+        {finished ? ` The data was last loaded on ${formatDate(finished)}.` : ''} Providers update
+        their own records, so some details can be out of date. This is a lookup tool, not a
+        credential verification service.
+      </p>
+
       <h2>Corrections</h2>
       <p>
         This site only displays the registry. To correct a record, the provider updates it in NPPES
@@ -41,6 +73,6 @@ export default function AboutPage() {
         </a>
         .
       </p>
-    </section>
+    </article>
   )
 }

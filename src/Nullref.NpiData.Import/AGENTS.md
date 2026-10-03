@@ -29,6 +29,11 @@ dotnet run -c Release --project Nullref.NpiData.Import -- import  --File=<csv> [
                                                                 [--StartOffset=N --StartRow=N --MaxSeconds=N]
 ```
 
+`File` (the NPPES CSV) and `TaxonomyFile` (the NUCC CSV) are normal settings: `appsettings.json` leaves them empty,
+the gitignored `appsettings.development.json` holds the local paths (Debug builds), and `--File=<csv>` /
+`--TaxonomyFile=<csv>` on the command line (or `File` / `TaxonomyFile` environment variables) override them, so
+`--File` is optional when the setting is filled in.
+
 The connection string is `ConnectionStrings__Default`. The database must already be migrated (`rebuild-db.bat`
 for a local one). `import` prints `ROWS=... INSERTED=... UPDATED=... UNCHANGED=... REJECTED=...` and then either `DONE`
 or `NEXT_OFFSET=<n> NEXT_ROW=<n>`; pass those as `--StartOffset` and `--StartRow` to resume. Offsets are always at a
@@ -52,6 +57,10 @@ with the EF model, so an entity change that is not mirrored fails a test.
 - `provider.npi` uses the non-deterministic `ci_collation`, which PostgreSQL cannot hash-join. The merge SQL joins
   batch tables under `COLLATE "C"` and touches `public.provider` only through the unique `npi` index. See `BatchMerger`.
 
+## Run counts
+
+When a run succeeds, `NppesImporter` stores `TotalProviders`, `IndividualCount` and `OrganizationCount` on the `ImportRun` (one `count(*) FILTER` query in `BatchMerger.CountProviders`) before marking it Succeeded. The home page reads them.
+
 ## Tests
 
 `Nullref.NpiData.Import.Tests`: unit tests need nothing. The PostgreSQL tests are skipped unless
@@ -64,7 +73,7 @@ with the EF model, so an entity change that is not mirrored fails a test.
   database). **The full 9,551,447 row load has NOT been run yet**: the development sandbox had under 1 GB of disk,
   so it was not possible to load the complete file there. Run it on a real machine, record the time here, and check
   `SELECT count(*) FROM provider` equals the file's row count minus rejects (step 5 "done when").
-- `import-taxonomy --File=nucc_taxonomy_NNN.csv` (download from https://nucc.org, "Code Set" > CSV). Columns are found by name, so
+- `import-taxonomy --TaxonomyFile=nucc_taxonomy_NNN.csv` (or the `TaxonomyFile` setting) (download from https://nucc.org, "Code Set" > CSV). Columns are found by name, so
   added NUCC columns do not matter; `Code` and `Classification` are required, `Display Name` falls back to
   `Classification - Specialization`. The version is read from the file name (`..._250.csv`) and stored in the run's `Message`.
   Codes missing from a newer file are kept. **Tested only on a hand-made sample**: the real NUCC file could not be

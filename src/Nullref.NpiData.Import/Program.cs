@@ -25,8 +25,11 @@ public class Program
                 .Enrich.FromLogContext()
                 .CreateLogger();
 
-            var command = args.FirstOrDefault(x => !x.StartsWith('-'))?.ToLowerInvariant();
+            var command = configuration["Command"];
+            // appsettings.json / appsettings.development.json supply the defaults; --File=<path> and
+            // --TaxonomyFile=<path> (or File / TaxonomyFile environment variables) override them.
             var file = configuration["File"];
+            var taxonomyFile = configuration["TaxonomyFile"];
             switch (command)
             {
                 case "profile":
@@ -34,15 +37,16 @@ public class Program
                 case "import":
                     return await Import(file, configuration);
                 case "import-taxonomy":
-                    return await ImportTaxonomy(file, configuration);
+                    return await ImportTaxonomy(taxonomyFile, configuration);
                 default:
                     Console.Error.WriteLine("""
-                        Usage: Nullref.NpiData.Import <command> --File=<path> [options]
+                        Usage: Nullref.NpiData.Import <command> [--File=<path>] [options]
                           profile          read the file and print what an import would do (no database)
                           import           import an NPPES file
                                            --Limit=N --DryRun=true --BatchSize=50000
                                            --StartOffset=N --StartRow=N --MaxSeconds=N   (resume / time-boxed slices)
-                          import-taxonomy  load the NUCC taxonomy CSV
+                          import-taxonomy  load the NUCC taxonomy CSV (--TaxonomyFile=<path>)
+                        File / TaxonomyFile default to the values in appsettings.json / appsettings.development.json.
                         The connection string is ConnectionStrings__Default.
                         """);
                     return 2;
@@ -116,7 +120,7 @@ public class Program
 
     private static async Task<int> ImportTaxonomy(string? file, IConfiguration configuration)
     {
-        if (!FileExists(file))
+        if (!FileExists(file, "TaxonomyFile"))
         {
             return 2;
         }
@@ -134,14 +138,14 @@ public class Program
         return 0;
     }
 
-    private static bool FileExists(string? file)
+    private static bool FileExists(string? file, string setting = "File")
     {
         if (!string.IsNullOrWhiteSpace(file) && File.Exists(file))
         {
             return true;
         }
 
-        Console.Error.WriteLine($"File not found: '{file}'. Pass --File=<path>.");
+        Console.Error.WriteLine($"File not found: '{file}'. Set \"{setting}\" in appsettings.development.json or pass --{setting}=<path>.");
         return false;
     }
 }

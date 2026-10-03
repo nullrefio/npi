@@ -497,18 +497,60 @@ public class ProviderSearchTests(ITestOutputHelper outputHelper) : TestBase(outp
 
     // ---- validation (422) ----
 
-    [Fact]
-    public async Task Get_NoCriterion_Throws422()
-    {
-        var ex = await Assert.ThrowsAsync<RequestValidationException>(() => ProviderService().Get(new ProviderListQueryModel()));
+    // ---- no criterion: everyone ----
 
-        Assert.NotEmpty(ex.Errors);
+    private int CountProviders(Func<IQueryable<DbEntity.Provider>, IQueryable<DbEntity.Provider>> where)
+        => where(context.Provider.AsNoTracking()).Count();
+
+    [Fact]
+    public async Task Get_NoCriterion_ListsActiveProvidersWithAnExactTotal()
+    {
+        var page = await ProviderService().Get(new ProviderListQueryModel());
+
+        var active = CountProviders(q => q.Where(x => x.DeactivationDate == null || x.ReactivationDate > x.DeactivationDate));
+        Assert.True(active > ProviderListQueryModel.DefaultPageSize - 5);
+        Assert.Equal(active, page.TotalItems);
+        Assert.Equal(Math.Min(active, ProviderListQueryModel.DefaultPageSize), page.Items.Count);
+        Assert.All(page.Items, x => Assert.True(x.IsActive));
     }
 
     [Fact]
-    public async Task Get_OnlyStatusAndPaging_StillThrows422()
+    public async Task Get_NoCriterion_IsSortedByLastNameByDefault()
     {
-        await Assert.ThrowsAsync<RequestValidationException>(() => ProviderService().Get(new ProviderListQueryModel { Status = ProviderStatusFilterConstants.All, PageSize = 50 }));
+        var page = await ProviderService().Get(new ProviderListQueryModel { PageSize = 100 });
+
+        var expected = context.Provider.AsNoTracking()
+            .Where(x => x.DeactivationDate == null || x.ReactivationDate > x.DeactivationDate)
+            .Select(x => x.LastName)
+            .ToList()
+            .OrderBy(x => x)
+            .ToList();
+        Assert.Equal(expected, page.Items.Select(x => x.LastName).ToList());
+    }
+
+    [Theory]
+    [InlineData(ProviderStatusFilterConstants.All)]
+    [InlineData(ProviderStatusFilterConstants.Deactivated)]
+    public async Task Get_OnlyStatusAndPaging_ListsThatStatusWithAnExactTotal(ProviderStatusFilterConstants status)
+    {
+        var page = await ProviderService().Get(new ProviderListQueryModel { Status = status, PageSize = 100 });
+
+        var expected = status == ProviderStatusFilterConstants.All
+            ? CountProviders(q => q)
+            : CountProviders(q => q.Where(x => x.DeactivationDate != null && (x.ReactivationDate == null || x.ReactivationDate <= x.DeactivationDate)));
+        Assert.True(expected > 0);
+        Assert.Equal(expected, page.TotalItems);
+        Assert.Equal(expected, page.Items.Count);
+    }
+
+    [Fact]
+    public async Task Get_NoCriterion_SecondPageContinuesAfterTheFirst()
+    {
+        var first = await ProviderService().Get(new ProviderListQueryModel { PageSize = 10 });
+        var second = await ProviderService().Get(new ProviderListQueryModel { PageSize = 10, PageNumber = 2 });
+
+        Assert.Empty(first.Items.Select(x => x.Npi).Intersect(second.Items.Select(x => x.Npi)));
+        Assert.Equal(first.TotalItems, second.TotalItems);
     }
 
     [Fact]

@@ -236,7 +236,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Searches providers by name, NPI, location, specialty, licence, status and dates. At least one criterion is required. */
+        /** Searches providers by name, NPI, location, specialty, licence, status and dates. No criterion is required: with none, it lists every provider with the chosen status (active by default), by last name. */
         get: {
             parameters: {
                 query: {
@@ -674,6 +674,12 @@ export interface components {
             readonly unchanged: number;
             /** Format: int32 */
             readonly rejected: number;
+            /** Format: int32 */
+            readonly totalProviders: number;
+            /** Format: int32 */
+            readonly individualCount: number;
+            /** Format: int32 */
+            readonly organizationCount: number;
             readonly message?: string | null;
         };
         ImportRunListModelPaginatedResponseModel: {
@@ -716,6 +722,12 @@ export interface components {
             readonly unchanged: number;
             /** Format: int32 */
             readonly rejected: number;
+            /** Format: int32 */
+            readonly totalProviders: number;
+            /** Format: int32 */
+            readonly individualCount: number;
+            /** Format: int32 */
+            readonly organizationCount: number;
             readonly message?: string | null;
             readonly errors: components["schemas"]["ImportRunErrorModel"][];
         };

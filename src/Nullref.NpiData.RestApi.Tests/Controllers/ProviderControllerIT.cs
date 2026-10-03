@@ -154,13 +154,12 @@ public class ProviderControllerIT(CustomWebApplicationFactory factory, ITestOutp
     // ---- validation ----
 
     [Fact]
-    public async Task Get_NoCriterion_Returns422WithFieldErrors()
+    public async Task Get_NoCriterion_ReturnsTheFirstPageOfActiveProviders()
     {
-        var response = await _client.GetAsync(DomainPath);
-        var raw = await response.Content.ReadAsStringAsync();
+        var page = await ReadOk<PagedResponse<ProviderRowDto>>(await _client.GetAsync(DomainPath));
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
-        Assert.Contains("Enter a name, NPI, location or specialty", raw);
+        Assert.NotEmpty(page.Items);
+        Assert.All(page.Items, x => Assert.True(x.IsActive));
     }
 
     [Theory]

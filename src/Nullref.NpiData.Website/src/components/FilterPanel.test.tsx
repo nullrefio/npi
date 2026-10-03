@@ -18,17 +18,42 @@ function setup(onSubmit = vi.fn(), value = EMPTY_SEARCH, errors?: Record<string,
 }
 
 describe('FilterPanel', () => {
-  it('keeps Search disabled until a criterion is set', async () => {
-    setup()
+  it('keeps Search enabled with nothing entered, and submits the empty search', async () => {
+    const onSubmit = setup()
     const button = screen.getByRole('button', { name: 'Search' })
-    expect(button).toBeDisabled()
-    await userEvent.type(screen.getByLabelText('Last name (starts with)'), 'Smith')
     expect(button).toBeEnabled()
+    await userEvent.click(button)
+    expect(onSubmit).toHaveBeenCalledWith(EMPTY_SEARCH)
   })
-  it('does not count status alone as a criterion', async () => {
+  it('disables Clear all when there is nothing to clear', () => {
+    setup()
+    expect(screen.getByRole('button', { name: 'Clear all' })).toBeDisabled()
+  })
+  it('Clear all empties every field and reports the reset', async () => {
+    const onReset = vi.fn()
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter>
+          <FilterPanel
+            value={{ ...EMPTY_SEARCH, lastName: 'Smith', stateFilter: ['TX'], status: 'All' }}
+            onSubmit={vi.fn()}
+            onReset={onReset}
+          />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+    const clear = screen.getByRole('button', { name: 'Clear all' })
+    expect(clear).toBeEnabled()
+    await userEvent.click(clear)
+    expect(onReset).toHaveBeenCalledTimes(1)
+    expect(screen.getByLabelText('Last name (starts with)')).toHaveValue('')
+    expect(screen.getByLabelText('Status')).toHaveValue('Active')
+    expect(screen.getByRole('button', { name: 'Clear all' })).toBeDisabled()
+  })
+  it('enables Clear all for status alone', async () => {
     setup()
     await userEvent.selectOptions(screen.getByLabelText('Status'), 'All')
-    expect(screen.getByRole('button', { name: 'Search' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Clear all' })).toBeEnabled()
   })
   it('submits the draft', async () => {
     const onSubmit = setup()

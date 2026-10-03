@@ -1,14 +1,6 @@
-import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { applyTheme, currentTheme } from '../lib/theme'
 
 export function Header() {
-  const [theme, setTheme] = useState(currentTheme)
-  const toggle = () => {
-    const next = theme === 'dark' ? 'light' : 'dark'
-    applyTheme(next)
-    setTheme(next)
-  }
   return (
     <header className="site-header">
       <div className="container header-row">
@@ -21,14 +13,7 @@ export function Header() {
         <nav aria-label="Main" className="nav">
           <NavLink to="/search">Search</NavLink>
           <NavLink to="/about">About</NavLink>
-          <button
-            type="button"
-            className="btn btn-quiet"
-            onClick={toggle}
-            aria-pressed={theme === 'dark'}
-          >
-            {theme === 'dark' ? 'Light mode' : 'Dark mode'}
-          </button>
+          <a href="/api/swagger">API</a>
         </nav>
       </div>
     </header>

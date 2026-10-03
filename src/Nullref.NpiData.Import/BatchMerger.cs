@@ -6,6 +6,9 @@ namespace Nullref.NpiData.Import;
 /// <summary>What one merge batch did.</summary>
 internal readonly record struct MergeResult(int Inserted, int Updated, int Unchanged);
 
+/// <summary>How many providers the database holds, in total and by kind. Stored on the finished <c>ImportRun</c>.</summary>
+internal readonly record struct ProviderCounts(int Total, int Individuals, int Organizations);
+
 /// <summary>
 /// Loads one batch into the staging tables with binary <c>COPY</c>, then merges it into <c>provider</c> and
 /// <c>provider_taxonomy</c> with set-based SQL, all in one transaction. A new NPI is inserted; a known NPI whose
@@ -101,6 +104,27 @@ internal static class BatchMerger
     {
         await Execute(connection, "ANALYZE public.provider", cancellationToken);
         await Execute(connection, "ANALYZE public.provider_taxonomy", cancellationToken);
+    }
+
+    /// <summary>
+    /// One pass over <c>provider</c> for the figures the website shows without counting per request: the size of
+    /// the registry and the split by entity type (1 and 2).
+    /// </summary>
+    public static async Task<ProviderCounts> CountProviders(NpgsqlConnection connection, CancellationToken cancellationToken)
+    {
+        const string sql = """
+            SELECT count(*),
+                   count(*) FILTER (WHERE entity_type = 1),
+                   count(*) FILTER (WHERE entity_type = 2)
+            FROM public.provider
+            """;
+        await using var command = new NpgsqlCommand(sql, connection) { CommandTimeout = 0 };
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        await reader.ReadAsync(cancellationToken);
+        return new ProviderCounts(
+            (int)Math.Min(reader.GetInt64(0), int.MaxValue),
+            (int)Math.Min(reader.GetInt64(1), int.MaxValue),
+            (int)Math.Min(reader.GetInt64(2), int.MaxValue));
     }
 
     private static async Task<int> Execute(NpgsqlConnection connection, string sql, CancellationToken cancellationToken)

@@ -13,7 +13,7 @@ With dependency injection: `services.AddNpiDataClient(o => o.BaseUrl = "https://
 
 ## Errors
 
-A non-success response throws `ApiException` (an unknown NPI is 404). A failed validation is 422, including a search with no criterion
+A non-success response throws `ApiException` (an unknown NPI is 404). A failed validation is 422, for example a license number without its state
 and a page beyond 10,000 results. The API rate-limits per IP (default 120 requests per minute) and answers 429.
 
 ## Regenerating

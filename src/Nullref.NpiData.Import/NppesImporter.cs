@@ -152,6 +152,14 @@ public sealed class NppesImporter(string connectionString, ILoggerFactory logger
                 await BatchMerger.AnalyzeTables(connection, cancellationToken);
             }
 
+            if (run is not null && context is not null && connection is not null)
+            {
+                var counts = await BatchMerger.CountProviders(connection, cancellationToken);
+                run.TotalProviders = counts.Total;
+                run.IndividualCount = counts.Individuals;
+                run.OrganizationCount = counts.Organizations;
+            }
+
             if (run is not null && context is not null)
             {
                 run.Status = ImportRunStatusConstants.Succeeded;

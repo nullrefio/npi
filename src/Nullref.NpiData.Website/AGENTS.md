@@ -11,7 +11,7 @@ Master rules: [`../AGENTS.md`](../AGENTS.md). Stack and config copied from `C:\c
 - `src/lib/api.ts`: the only code that calls `fetch`. Wire types come from `src/lib/api-schema.d.ts` (generated, do not edit).
 - `src/lib/queries.ts`: TanStack Query hooks and the single `queryKeys` factory.
 - `src/lib/searchParams.ts`: search state <-> URL. Every filter, page, page size and sort is a query parameter, named like the API's.
-- `src/pages/` lazy-loaded routes, `src/components/` shared UI, `src/index.css` design tokens (`:root` + `[data-theme='dark']`).
+- `src/pages/` lazy-loaded routes, `src/components/` shared UI, `src/index.css` design tokens (dark only, indigo `#6252F0` + mint `#5EEAD4` on `:root`; no light theme or toggle).
 - `openapi.json`: the committed API contract, written by `RestApi.Tests/ApiSpecTest`.
 
 ## Commands
@@ -31,11 +31,13 @@ npm run api:types    # regenerate src/lib/api-schema.d.ts from openapi.json
 
 ## Tests
 
-- `npm test`: 34 Vitest tests (searchParams round-trips, format helpers, Pager, StatusBadge, FilterPanel, NPI box routing, JSON-LD).
-- `npm run smoke`: server-renders every route with 20 URL permutations in loading, results and empty states (68 renders); fails on a throw, `undefined`/`NaN` or a too-short render. It bundles with esbuild to `smoke/smoke.cjs` (`--packages=external`).
+- `npm test`: 71 Vitest tests (searchParams round-trips, format helpers, Pager, StatusBadge, FilterPanel, NPI box routing, JSON-LD).
+- `npm run smoke`: server-renders every route with 20 URL permutations in loading, results and empty states (71 renders); fails on a throw, `undefined`/`NaN` or a too-short render. It bundles with esbuild to `smoke/smoke.cjs` (`--packages=external`).
 - `e2e/`: Playwright specs; need a running API and a loaded database (see `e2e/README.md`).
 
 ## Known gaps / verification status
+
+- The search page runs an empty search on load (all active providers); first-load speed of the exact unfiltered count is not measured on the full 9.55M-row database.
 
 - The Playwright e2e specs were written but **not run**: the agent VM has no browser installed for them and no running full stack.
 - `npm run build` was verified once in the VM before the tests were added; `verify` as a whole was not run end to end (the Windows-installed `node_modules` shims broke `.bin` scripts in the VM).

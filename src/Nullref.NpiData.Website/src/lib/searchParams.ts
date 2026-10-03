@@ -174,12 +174,35 @@ export function toApiQuery(state: SearchState): URLSearchParams {
   return out
 }
 
-/** Mirrors the API rule: at least one criterion other than status and paging. */
+/**
+ * True when a text or list filter narrows the search. Status, paging, sorting and the option toggles do not
+ * count. Nothing is required: an empty search is valid and lists every active provider. The API uses this
+ * same notion to decide that the total can be an estimate (see `ProviderService.Get`).
+ */
 export function hasCriterion(state: SearchState): boolean {
   return (
     TEXT_KEYS.some((k) => k !== 'order' && state[k] !== '') ||
     LIST_KEYS.some((k) => state[k].length > 0)
   )
+}
+
+/**
+ * True when anything differs from "everyone": a criterion, or a non-default status, address type or option
+ * toggle. Drives the Clear all button, which is disabled when there is nothing to clear.
+ */
+export function hasAnyFilter(state: SearchState): boolean {
+  return (
+    hasCriterion(state) ||
+    state.status !== EMPTY_SEARCH.status ||
+    state.addressType !== EMPTY_SEARCH.addressType ||
+    state.includeOtherNames ||
+    state.primaryTaxonomyOnly
+  )
+}
+
+/** Every filter removed, so the search lists everyone. Page size and sort order are kept; the page resets. */
+export function clearedFilters(state: SearchState): SearchState {
+  return { ...EMPTY_SEARCH, pageSize: state.pageSize, order: state.order }
 }
 
 /** Changing any filter goes back to page 1; paging and sorting do not. */

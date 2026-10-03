@@ -1,6 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { fetchLatestImportRun, fetchProvider, searchProviders, searchTaxonomies } from './api'
-import { hasCriterion } from './searchParams'
 import type { SearchState } from './searchParams'
 
 export const queryKeys = {
@@ -10,12 +9,11 @@ export const queryKeys = {
   latestImport: () => ['import-run', 'latest'] as const,
 }
 
-/** Disabled until a criterion is set, mirroring the API's "enter a name, NPI, location or specialty" rule. */
+/** Always enabled: an empty search is valid and returns the first page of everyone (active providers). */
 export function useProviderSearch(state: SearchState) {
   return useQuery({
     queryKey: queryKeys.providerSearch(state),
     queryFn: () => searchProviders(state),
-    enabled: hasCriterion(state),
     placeholderData: keepPreviousData,
   })
 }

@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test'
+import type { APIRequestContext } from '@playwright/test'
 
 const API = process.env.E2E_API_URL ?? 'http://localhost:6240/api/v1'
 
-async function firstProvider(request: import('@playwright/test').APIRequestContext) {
+async function firstProvider(request: APIRequestContext) {
   const res = await request.get(
     `${API}/provider?lastName=A&addressType=PracticeLocation&primaryTaxonomyOnly=false&includeOtherNames=false&status=Active&pageNumber=1&pageSize=25`,
   )
@@ -17,7 +18,6 @@ test('search by name and state, open a provider, copy the NPI', async ({ page, r
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   const p = await firstProvider(request)
   await page.goto('/search')
-  await expect(page.getByRole('button', { name: 'Search' })).toBeDisabled()
   await page.getByLabel('Last name (starts with)').fill(p.lastName)
   await page.getByLabel('State').selectOption(p.practiceState)
   await page.getByRole('button', { name: 'Search' }).click()
@@ -45,6 +45,25 @@ test('paging forward and back, and a shared URL reopens the same search', async 
   await second.goto(shared)
   await expect(second.getByRole('heading', { name: 'Search results' })).toBeVisible()
   await expect(second.getByLabel('Last name (starts with)')).toHaveValue('A')
+})
+
+test('the search page shows people from the start, and Clear all brings everyone back', async ({ page, request }) => {
+  const p = await firstProvider(request)
+  await page.goto('/search')
+  await expect(page.getByRole('heading', { name: 'All active providers' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Search' })).toBeEnabled()
+  await expect(page.getByRole('link', { name: /\S/ }).filter({ hasText: /./ }).first()).toBeVisible()
+  await expect(page.locator('.results-table tbody tr, .result-cards article').first()).toBeVisible()
+
+  await page.getByLabel('State').selectOption(p.practiceState)
+  await page.getByRole('button', { name: 'Search' }).click()
+  await expect(page).toHaveURL(new RegExp(`stateFilter=${p.practiceState}`))
+  await expect(page.getByRole('heading', { name: 'Search results' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Clear all', exact: true }).click()
+  await expect(page).toHaveURL(/\/search$/)
+  await expect(page.getByRole('heading', { name: 'All active providers' })).toBeVisible()
+  await expect(page.locator('.results-table tbody tr, .result-cards article').first()).toBeVisible()
 })
 
 test('an unknown NPI shows a clear message', async ({ page }) => {

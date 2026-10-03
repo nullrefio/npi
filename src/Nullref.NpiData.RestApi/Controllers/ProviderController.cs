@@ -21,7 +21,7 @@ public class ProviderController(ILoggerFactory loggerFactory, IMediator mediator
     internal const string BatchPath = "batch";
     internal const string VerifyPath = "verify";
 
-    [SwaggerOperation(Summary = "Searches providers by name, NPI, location, specialty, licence, status and dates. At least one criterion is required.")]
+    [SwaggerOperation(Summary = "Searches providers by name, NPI, location, specialty, licence, status and dates. No criterion is required: with none, it lists every provider with the chosen status (active by default), by last name.")]
     [HttpGet]
     public async Task<ActionResult<PaginatedResponseModel<ProviderListModel>>> Get([Required, FromQuery] ProviderListQueryModel query)
         => Ok(await _mediator.Send(new GetProviderQuery(query)));

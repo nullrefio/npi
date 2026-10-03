@@ -11,9 +11,11 @@ namespace Nullref.NpiData.DataStorage.Services.Core.Features.Provider.Models;
 /// is the one free-text box: exactly 10 digits is an NPI lookup, anything else is matched against names.
 /// </summary>
 /// <remarks>
-/// At least one criterion is required (see <see cref="HasCriteria"/>), so an empty request can never become a
-/// scan of the whole 9.5 million row table. Result paging is bounded to the first
-/// <see cref="MaxResultWindow"/> rows: an <c>OFFSET</c> into the millions is slow and nobody pages that far.
+/// No criterion is required: a request with nothing set is valid and lists every provider with the chosen
+/// <see cref="Status"/> (active by default), sorted by last name. Paging is the same
+/// <c>Mapper / ApplySort / ToPagedModel(cacher)</c> as every other list, so the total is an exact count, cached
+/// for a few minutes. Result paging is bounded to the first <see cref="MaxResultWindow"/> rows: an <c>OFFSET</c>
+/// into the millions is slow and nobody pages that far.
 /// </remarks>
 public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, IModel
 {
@@ -128,36 +130,8 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
     [MaxLength(DbEntity.Provider.MaxLengthValues.AuthorizedOfficialLastName)]
     public string? AuthorizedOfficialLastName { get; set; }
 
-    /// <summary>
-    /// True when at least one criterion narrows the search. <see cref="Status"/>, <see cref="AddressType"/>,
-    /// <see cref="IncludeOtherNames"/> and <see cref="PrimaryTaxonomyOnly"/> do not count: they refine other
-    /// criteria and select nothing on their own.
-    /// </summary>
-    internal bool HasCriteria() =>
-        !string.IsNullOrWhiteSpace(Search)
-        || NpiFilter is { Count: > 0 }
-        || !string.IsNullOrWhiteSpace(LastName)
-        || !string.IsNullOrWhiteSpace(FirstName)
-        || !string.IsNullOrWhiteSpace(OrganizationName)
-        || EntityTypeFilter is { Count: > 0 }
-        || CredentialFilter is { Count: > 0 }
-        || SexFilter is { Count: > 0 }
-        || StateFilter is { Count: > 0 }
-        || !string.IsNullOrWhiteSpace(City)
-        || !string.IsNullOrWhiteSpace(PostalCode)
-        || !string.IsNullOrWhiteSpace(Phone)
-        || TaxonomyFilter is { Count: > 0 }
-        || !string.IsNullOrWhiteSpace(Specialty)
-        || !string.IsNullOrWhiteSpace(LicenseStateCode)
-        || EnumerationDateFrom is not null || EnumerationDateTo is not null
-        || LastUpdateDateFrom is not null || LastUpdateDateTo is not null
-        || !string.IsNullOrWhiteSpace(AuthorizedOfficialLastName);
-
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
-        if (!HasCriteria())
-            yield return new ValidationResult("Enter a name, NPI, location or specialty to search.", [nameof(Search)]);
-
         if (PageNumber < 1)
             yield return new ValidationResult("The page number must be 1 or more.", [nameof(PageNumber)]);
 

@@ -110,14 +110,15 @@ public class ApiClientTests : IClassFixture<CustomWebApplicationFactory>
     }
 
     [Fact]
-    public async Task ProviderGet_SearchWithoutCriterion_ThrowsApiException422()
+    public async Task ProviderGet_SearchWithoutCriterion_ListsEveryActiveProvider()
     {
-        var ex = await Assert.ThrowsAnyAsync<Client.ApiException>(() => _npi.Provider.ProviderGetAsync(
+        var page = await _npi.Provider.ProviderGetAsync(
             null, null, null, null, null, null, null, null, null, null,
             Client.ProviderSearchAddressConstants.PracticeLocation, null, null, false, null, null, null,
-            Client.ProviderStatusFilterConstants.Active, null, null, null, null, false, null, 1, 25, null, null));
+            Client.ProviderStatusFilterConstants.Active, null, null, null, null, false, null, 1, 25, null, null);
 
-        Assert.Equal(422, ex.StatusCode);
+        Assert.NotEmpty(page.Items);
+        Assert.All(page.Items, x => Assert.True(x.IsActive));
     }
 
     [Fact]

@@ -21,5 +21,6 @@ See `…Services.Core.Tests`.
 ## Known gaps / verification status
 
 - Step 9 tests (174) run on the EF Core InMemory provider. The `ILIKE`/trigram path and `Collate(..., "C")` are not exercised there; they are checked against PostgreSQL 16 in step 11.
+- A provider search with no criterion is valid: it lists every active provider (exact count via `ToPagedModel(cacher)`), so the website can show people on load.
 - `PagingCriteriaModel` raises `PageNumber`/`PageSize` below 1 to 1 instead of rejecting them (so only a page size above 100 is a 422).
 - `ProviderModel.Taxonomies` lists the primary slot first, then slot order.

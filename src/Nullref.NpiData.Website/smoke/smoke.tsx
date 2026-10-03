@@ -28,6 +28,10 @@ const detail = {
   mailingState: 'GA', mailingPostalCode: '30301', mailingPhone: '4045550000', certificationDate: '2023-04-05',
   taxonomies: [{ slot: 1, taxonomyCode: '207Q00000X', isPrimary: true, licenseStateCode: 'GA', licenseNumber: 'A1', displayName: 'Family Medicine' }],
 }
+const latestRun = {
+  importRunId: 'r1', fileName: 'npidata.csv', status: 'Succeeded', startedTimestamp: '2026-10-03T08:00:00',
+  finishedTimestamp: '2026-10-03T12:00:00', totalProviders: 9551447, individualCount: 7280346, organizationCount: 1927780,
+}
 const page = (items: unknown[], totalPages = 1) => ({
   items, totalItems: items.length, pageNumber: 1, pageSize: 25, totalPages, sortableFields: ['LastName', 'PracticeCity'], isLastPage: true,
 })
@@ -66,7 +70,10 @@ function check(name: string, html: string, min = 80) {
 }
 
 check('/', render('/'))
+check('/ (with the latest import)', render('/', (c) => c.setQueryData(queryKeys.latestImport(), latestRun)), 400)
+check('/ (run without counts)', render('/', (c) => c.setQueryData(queryKeys.latestImport(), { ...latestRun, totalProviders: 0, individualCount: 0, organizationCount: 0 })))
 check('/about', render('/about'))
+check('/about (with the latest import)', render('/about', (c) => c.setQueryData(queryKeys.latestImport(), latestRun)), 400)
 check('/nope', render('/nope'), 40)
 check('/provider/bad', render('/provider/bad'))
 check('/provider/unknown (loading)', render('/provider/1234567890'))
@@ -86,4 +93,4 @@ if (failures.length > 0) {
   console.error(failures.join('\n'))
   process.exit(1)
 }
-console.log(`smoke ok: ${searches.length * 3 + 8} renders`)
+console.log(`smoke ok: ${searches.length * 3 + 11} renders`)

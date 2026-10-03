@@ -47,6 +47,22 @@ public class PostgresImportTests
     }
 
     [PostgresFact]
+    public async Task Import_Finished_StoresProviderCountsOnTheRun()
+    {
+        await Reset();
+
+        await NewImporter().Run(new ImportOptions { File = Sample.Path });
+
+        // The run's counts must equal what the table holds.
+        Assert.Equal(1, await Scalar(
+            "SELECT count(*) FROM public.import_run WHERE status = 2 AND total_providers = 14 "
+            + "AND total_providers = (SELECT count(*) FROM public.provider) "
+            + "AND individual_count = (SELECT count(*) FROM public.provider WHERE entity_type = 1) "
+            + "AND organization_count = (SELECT count(*) FROM public.provider WHERE entity_type = 2) "
+            + "AND individual_count + organization_count <= total_providers AND individual_count > 0 AND organization_count > 0"));
+    }
+
+    [PostgresFact]
     public async Task Import_SameFileTwice_SecondRunIsAllUnchanged()
     {
         await Reset();
