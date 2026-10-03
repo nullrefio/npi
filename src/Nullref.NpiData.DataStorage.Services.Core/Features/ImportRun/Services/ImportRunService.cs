@@ -1,0 +1,65 @@
+using Nullref.Analyzers.CommandQueryGenerator;
+using Nullref.NpiData.DataStorage.Services.Core.Features.ImportRun.Models;
+using Nullref.NpiData.DataStorage.Services.Core.Features.ImportRun.Utilities;
+
+namespace Nullref.NpiData.DataStorage.Services.Core.Features.ImportRun.Services;
+
+public interface IImportRunService
+{
+    [QueryMethod]
+    Task<PaginatedResponseModel<ImportRunListModel>> Get(ImportRunListQueryModel query);
+
+    [QueryMethod("Find")]
+    Task<ImportRunModel> Get(Guid id);
+
+    /// <summary>The last successful NPPES import (full or weekly): the "data current as of" the website shows.</summary>
+    [QueryMethod("Latest")]
+    Task<ImportRunModel> Get();
+}
+
+/// <summary>Read-only access to the importer's run history.</summary>
+[ScopedLifetime]
+public class ImportRunService : ServiceBase, IImportRunService
+{
+    private static readonly ImportFileKindConstants[] ProviderFileKinds = [ImportFileKindConstants.NppesFull, ImportFileKindConstants.NppesWeekly];
+
+    public ImportRunService(IServiceConfiguration serviceConfiguration)
+        : base(serviceConfiguration)
+    {
+    }
+
+    public async Task<PaginatedResponseModel<ImportRunListModel>> Get(ImportRunListQueryModel query)
+    {
+        query.Validate();
+        var lambda = _context.ImportRun.AsNoTracking()
+            .WhereAnyMatch(query.StatusFilter, x => x.Status)
+            .WhereAnyMatch(query.FileKindFilter, x => x.FileKind);
+        var cacher = lambda.GetQueryCountCache(_serviceConfiguration);
+
+        return await lambda
+            .Mapper(query, x => x.ToListModel())
+            .ApplySort()
+            .ToPagedModel(cacher);
+    }
+
+    public async Task<ImportRunModel> Get(Guid id)
+    {
+        return await _context.ImportRun.AsNoTracking()
+            .Include(x => x.ImportRunErrorList)
+            .FirstOrDefaultAsync(x => x.Id == id)
+            .ThrowIfNotFoundAsync(nameof(_context.ImportRun))
+            .ReturnAsync(x => x.ToModel());
+    }
+
+    public async Task<ImportRunModel> Get()
+    {
+        return await _context.ImportRun.AsNoTracking()
+            .Include(x => x.ImportRunErrorList)
+            .Where(x => x.Status == ImportRunStatusConstants.Succeeded && ProviderFileKinds.Contains(x.FileKind))
+            .OrderByDescending(x => x.FinishedTimestamp)
+            .ThenByDescending(x => x.Id)
+            .FirstOrDefaultAsync()
+            .ThrowIfNotFoundAsync(nameof(_context.ImportRun))
+            .ReturnAsync(x => x.ToModel());
+    }
+}

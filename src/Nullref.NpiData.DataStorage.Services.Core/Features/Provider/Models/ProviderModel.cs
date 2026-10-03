@@ -1,0 +1,141 @@
+using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
+using NodaTime;
+using Nullref.Common.ModelBases.Attributes;
+
+namespace Nullref.NpiData.DataStorage.Services.Core.Features.Provider.Models;
+
+/// <summary>
+/// The full provider record: every field the database stores, a strict superset of
+/// <see cref="ProviderListModel"/>.
+/// </summary>
+[ReadOnly(true)]
+public class ProviderModel : AbstractValidatableModel, IModel
+{
+    [Required]
+    [MaxLength(DbEntity.Provider.MaxLengthValues.Npi)]
+    public string Npi { get; internal set; } = string.Empty;
+
+    [Required]
+    [MaxLength(ModelMaxLengthValues.DisplayName)]
+    public string DisplayName { get; internal set; } = string.Empty;
+
+    [Required]
+    [EnumDataType(typeof(NpiEntityTypeConstants))]
+    public NpiEntityTypeConstants EntityType { get; internal set; }
+
+    [Required]
+    public bool IsActive { get; internal set; }
+
+    [MaxLength(DbEntity.Provider.MaxLengthValues.LastName)]
+    public string? LastName { get; internal set; }
+
+    [MaxLength(DbEntity.Provider.MaxLengthValues.FirstName)]
+    public string? FirstName { get; internal set; }
+
+    [MaxLength(DbEntity.Provider.MaxLengthValues.MiddleName)]
+    public string? MiddleName { get; internal set; }
+
+    [MaxLength(DbEntity.Provider.MaxLengthValues.NameSuffix)]
+    public string? NameSuffix { get; internal set; }
+
+    [MaxLength(DbEntity.Provider.MaxLengthValues.OrganizationName)]
+    public string? OrganizationName { get; internal set; }
+
+    [MaxLength(DbEntity.Provider.MaxLengthValues.Credential)]
+    public string? Credential { get; internal set; }
+
+    [Required]
+    [EnumDataType(typeof(ProviderSexConstants))]
+    public ProviderSexConstants Sex { get; internal set; }
+
+    [MaxLength(DbEntity.Provider.MaxLengthValues.OtherLastName)]
+    public string? OtherLastName { get; internal set; }
+
+    [MaxLength(DbEntity.Provider.MaxLengthValues.OtherFirstName)]
+    public string? OtherFirstName { get; internal set; }
+
+    [EnumDataType(typeof(ProviderOtherNameTypeConstants))]
+    public ProviderOtherNameTypeConstants? OtherNameType { get; internal set; }
+
+    // practice location
+    [MaxLength(DbEntity.Provider.MaxLengthValues.PracticeAddressLine1)]
+    public string? PracticeAddressLine1 { get; internal set; }
+
+    [MaxLength(DbEntity.Provider.MaxLengthValues.PracticeAddressLine2)]
+    public string? PracticeAddressLine2 { get; internal set; }
+
+    [MaxLength(DbEntity.Provider.MaxLengthValues.PracticeCity)]
+    public string? PracticeCity { get; internal set; }
+
+    [MaxLength(DbEntity.Provider.MaxLengthValues.PracticeState)]
+    public string? PracticeState { get; internal set; }
+
+    [MaxLength(DbEntity.Provider.MaxLengthValues.PracticePostalCode)]
+    public string? PracticePostalCode { get; internal set; }
+
+    [MaxLength(DbEntity.Provider.MaxLengthValues.PracticeCountryCode)]
+    public string? PracticeCountryCode { get; internal set; }
+
+    [MaxLength(DbEntity.Provider.MaxLengthValues.PracticePhone)]
+    public string? PracticePhone { get; internal set; }
+
+    // mailing address
+    [MaxLength(DbEntity.Provider.MaxLengthValues.MailingAddressLine1)]
+    public string? MailingAddressLine1 { get; internal set; }
+
+    [MaxLength(DbEntity.Provider.MaxLengthValues.MailingAddressLine2)]
+    public string? MailingAddressLine2 { get; internal set; }
+
+    [MaxLength(DbEntity.Provider.MaxLengthValues.MailingCity)]
+    public string? MailingCity { get; internal set; }
+
+    [MaxLength(DbEntity.Provider.MaxLengthValues.MailingState)]
+    public string? MailingState { get; internal set; }
+
+    [MaxLength(DbEntity.Provider.MaxLengthValues.MailingPostalCode)]
+    public string? MailingPostalCode { get; internal set; }
+
+    [MaxLength(DbEntity.Provider.MaxLengthValues.MailingPhone)]
+    public string? MailingPhone { get; internal set; }
+
+    // authorized official (organisations)
+    [MaxLength(DbEntity.Provider.MaxLengthValues.AuthorizedOfficialFirstName)]
+    public string? AuthorizedOfficialFirstName { get; internal set; }
+
+    [MaxLength(DbEntity.Provider.MaxLengthValues.AuthorizedOfficialLastName)]
+    public string? AuthorizedOfficialLastName { get; internal set; }
+
+    [MaxLength(DbEntity.Provider.MaxLengthValues.AuthorizedOfficialTitle)]
+    public string? AuthorizedOfficialTitle { get; internal set; }
+
+    [MaxLength(DbEntity.Provider.MaxLengthValues.AuthorizedOfficialPhone)]
+    public string? AuthorizedOfficialPhone { get; internal set; }
+
+    // specialty
+    [MaxLength(DbEntity.Provider.MaxLengthValues.PrimaryTaxonomyCode)]
+    public string? PrimaryTaxonomyCode { get; internal set; }
+
+    [MaxLength(DbEntity.Taxonomy.MaxLengthValues.DisplayName)]
+    public string? PrimaryTaxonomy { get; internal set; }
+
+    /// <summary>Every taxonomy slot, primary first, then by slot.</summary>
+    [Required]
+    public List<ProviderTaxonomyModel> Taxonomies { get; internal set; } = [];
+
+    // dates
+    [LocalDateRange]
+    public LocalDate? EnumerationDate { get; internal set; }
+
+    [LocalDateRange]
+    public LocalDate? LastUpdateDate { get; internal set; }
+
+    [LocalDateRange]
+    public LocalDate? CertificationDate { get; internal set; }
+
+    [LocalDateRange]
+    public LocalDate? DeactivationDate { get; internal set; }
+
+    [LocalDateRange]
+    public LocalDate? ReactivationDate { get; internal set; }
+}

@@ -1,0 +1,76 @@
+using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
+using NodaTime;
+using Nullref.Common.ModelBases.Attributes;
+
+namespace Nullref.NpiData.DataStorage.Services.Core.Features.Provider.Models;
+
+/// <summary>One row of a provider search: enough to recognise the provider and open the full record.</summary>
+[ReadOnly(true)]
+public class ProviderListModel : AbstractValidatableModel, IModel
+{
+    [Required]
+    [Sortable(AppendLast = true, MappedField = nameof(DbEntity.Provider.Npi))]
+    [MaxLength(DbEntity.Provider.MaxLengthValues.Npi)]
+    public string Npi { get; internal set; } = string.Empty;
+
+    /// <summary>"LAST, First Middle Suffix" for a person, the legal business name for an organisation.</summary>
+    [Required]
+    [MaxLength(ModelMaxLengthValues.DisplayName)]
+    public string DisplayName { get; internal set; } = string.Empty;
+
+    [Required]
+    [EnumDataType(typeof(NpiEntityTypeConstants))]
+    public NpiEntityTypeConstants EntityType { get; internal set; }
+
+    [Sortable(IsDefault = true)]
+    [MaxLength(DbEntity.Provider.MaxLengthValues.LastName)]
+    public string? LastName { get; internal set; }
+
+    [Sortable]
+    [MaxLength(DbEntity.Provider.MaxLengthValues.FirstName)]
+    public string? FirstName { get; internal set; }
+
+    [Sortable]
+    [MaxLength(DbEntity.Provider.MaxLengthValues.OrganizationName)]
+    public string? OrganizationName { get; internal set; }
+
+    [MaxLength(DbEntity.Provider.MaxLengthValues.Credential)]
+    public string? Credential { get; internal set; }
+
+    [Required]
+    [EnumDataType(typeof(ProviderSexConstants))]
+    public ProviderSexConstants Sex { get; internal set; }
+
+    [MaxLength(DbEntity.Provider.MaxLengthValues.PrimaryTaxonomyCode)]
+    public string? PrimaryTaxonomyCode { get; internal set; }
+
+    /// <summary>The NUCC name of <see cref="PrimaryTaxonomyCode"/>, or null when the code is not in the loaded NUCC set.</summary>
+    [MaxLength(DbEntity.Taxonomy.MaxLengthValues.DisplayName)]
+    public string? PrimaryTaxonomy { get; internal set; }
+
+    [Sortable]
+    [MaxLength(DbEntity.Provider.MaxLengthValues.PracticeCity)]
+    public string? PracticeCity { get; internal set; }
+
+    [Sortable]
+    [MaxLength(DbEntity.Provider.MaxLengthValues.PracticeState)]
+    public string? PracticeState { get; internal set; }
+
+    [MaxLength(DbEntity.Provider.MaxLengthValues.PracticePostalCode)]
+    public string? PracticePostalCode { get; internal set; }
+
+    [MaxLength(DbEntity.Provider.MaxLengthValues.PracticePhone)]
+    public string? PracticePhone { get; internal set; }
+
+    [Required]
+    public bool IsActive { get; internal set; }
+
+    [Sortable]
+    [LocalDateRange]
+    public LocalDate? EnumerationDate { get; internal set; }
+
+    [Sortable]
+    [LocalDateRange]
+    public LocalDate? LastUpdateDate { get; internal set; }
+}
