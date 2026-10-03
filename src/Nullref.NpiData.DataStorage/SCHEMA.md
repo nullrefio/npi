@@ -43,7 +43,7 @@ missing from a given NUCC version, and the provider data must load regardless.
 |---|---|---|---|
 | `Id` | uuid PK | | `pk_provider` |
 | `Npi` | varchar(10) | `NPI` | unique |
-| `EntityType` | int enum | `Entity Type Code` | yes, check constraint |
+| `EntityType` | int enum | `Entity Type Code` | yes |
 | `LastName` | varchar(35)? | `Provider Last Name (Legal Name)` | composite `ProviderName(LastName, FirstName)`; trigram (script) |
 | `FirstName` | varchar(35)? | `Provider First Name` | composite `ProviderName`; trigram (script) |
 | `MiddleName` | varchar(20)? | `Provider Middle Name` | |
@@ -51,7 +51,7 @@ missing from a given NUCC version, and the provider data must load regardless.
 | `OrganizationName` | varchar(100)? | `Provider Organization Name (Legal Business Name)` | yes; trigram (script) |
 | `Credential` | varchar(20)? | `Provider Credential Text` (as written, `M.D.`) | |
 | `CredentialNormalized` | varchar(20)? | **derived** (`M.D.` becomes `MD`) | yes |
-| `Sex` | int enum | `Provider Sex Code` | check constraint |
+| `Sex` | int enum | `Provider Sex Code` | |
 | `OtherLastName` | varchar(35)? | `Provider Other Last Name` | trigram (script) |
 | `OtherFirstName` | varchar(35)? | `Provider Other First Name` | |
 | `OtherNameType` | int enum? | `Provider Other Last Name Type Code` | |
@@ -115,7 +115,7 @@ varchar(150)?, `DisplayName` varchar(300), `Section` varchar(20)? (`Individual` 
 
 ## Enums
 
-Stored as `integer` with a check constraint (`[EnumConstraint]`), defined in `Nullref.NpiData.Domain.Types`.
+Stored as `integer`, defined in `Nullref.NpiData.Domain.Types`. Each carries `[EnumConstraint]`, but `Nullref.EFCore.Extensions` 2026.922.700 emits **no** check constraint (the generated migration has none), so the database does not reject an out-of-range value; the attribute is a declaration of intent.
 
 | Enum | Column | Values |
 |---|---|---|
@@ -129,6 +129,21 @@ Stored as `integer` with a check constraint (`[EnumConstraint]`), defined in `Nu
 
 ## Indexes EF cannot express
 
-Created by the migration runner from `Scripts/Always/*.sql` (step 4): the `pg_trgm` extension, GIN trigram
-indexes on `provider` over `last_name`, `first_name`, `organization_name` and `other_last_name`
-(`COLLATE "C"`), and the unlogged `stage.*` tables the importer loads into.
+Created by the migration runner from `Scripts/Always/*.sql` (embedded, run in file-name order, idempotent):
+
+| Script | Creates |
+|---|---|
+| `010_extensions.sql` | the `pg_trgm` extension |
+| `020_trigram_indexes.sql` | GIN trigram indexes `ix_provider_last_name_trgm`, `ix_provider_first_name_trgm`, `ix_provider_organization_name_trgm`, `ix_provider_other_last_name_trgm`, each over `(column COLLATE "C") gin_trgm_ops` |
+| `030_stage_tables.sql` | schema `stage` with unlogged `stage.provider` (`LIKE public.provider`) and `stage.provider_taxonomy`, dropped and recreated on every run |
+
+The trigram indexes are over `COLLATE "C"` because the columns carry the non-deterministic `ci_collation`, which
+PostgreSQL refuses for `LIKE`/`ILIKE`. The service layer's `WhereContainsCi` / `WhereStartsWithCi` compare
+`Collate(column, 'C') ILIKE pattern`, and only an index over that same expression can serve it.
+
+## Generated indexes you did not ask for
+
+`[PrimaryKeyExtended(clustered: false)]` (the standard's primary-key attribute) makes `Nullref.EFCore.Extensions`
+create an extra non-unique index on every `id` column (`IX_Provider_Id`, `IX_ProviderTaxonomy_Id`, ...) next to
+the primary key. On the two big tables that is about 21 million redundant index entries. They are the standard's
+price, not a choice made here; do not hand-drop them from a migration (the snapshot would disagree).

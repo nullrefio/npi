@@ -46,7 +46,8 @@ covers, plus MockData where it needs data.
 ```
 dotnet build NpiData.slnx
 dotnet test  NpiData.slnx
-dotnet run --project Nullref.NpiData.DataStorage.Migrations   # migration runner (ConnectionStrings__Default)
+dotnet run --project Nullref.NpiData.DataStorage.Migrations   # migration runner (ConnectionStrings__Default); add -- --Recreate=true to drop + create first
+rebuild-db.bat                                                  # (repo root) the same, behind a "type YES" prompt, local host only
 dotnet run --project Nullref.NpiData.Import -- profile --file <csv>
 dotnet run --project Nullref.NpiData.Import -- import  --file <csv> [--limit N] [--dry-run]
 ```
@@ -58,7 +59,8 @@ dotnet run --project Nullref.NpiData.Import -- import  --file <csv> [--limit N] 
 | 1 Profile the real file | done (`docs/npi-profile.md`) |
 | 2 Solution skeleton | done |
 | 3 Entities, configurations, context | done (5 entities, `SCHEMA.md`, smoke tests) |
-| 4 to 17 | not started |
+| 4 Migrations project, runner, `rebuild-db.bat` | done (verified on PostgreSQL 16.15) |
+| 5 to 17 | not started |
 
 ## Deliberate deviations from the standard
 
@@ -83,5 +85,5 @@ Each is recorded here with a "do not fix this back" note once the code exists.
 
 ## Known gaps and verification status
 
-- Steps 4 onward are not implemented yet; see the status table above.
-- The data layer has only been exercised on the InMemory provider; the PostgreSQL schema is generated and reviewed in step 4.
+- Steps 5 onward are not implemented yet; see the status table above.
+- The schema and runner have been applied to an empty PostgreSQL 16.15 database; nothing has been loaded or queried at scale yet.

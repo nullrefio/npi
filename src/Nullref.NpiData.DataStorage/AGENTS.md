@@ -22,7 +22,7 @@ SCHEMA.md        every table, column, index and delete behaviour
 - Entities follow the standard: `AuditableEntityBase`, `[PrimaryKeyExtended(clustered: false)] Guid Id { get; internal set; }`, nested `MaxLengthValues` (observed maxima from the real file, see `docs/npi-profile.md`), `[Required]` on every value type, `[Indexed]` for indexes (named composites for `ProviderName`, `PracticeLocation`, `MailingLocation`, `License`).
 - `ContextBase` forces `Restrict` on every foreign key. The two owned children (`ProviderTaxonomy`, `ImportRunError`) are configured `Cascade` to state the intent, but the generated migration says `Restrict`; the importer deletes a provider's taxonomy rows itself.
 - The four derived search columns are a documented denormalised cache, written by the importer in the same statement as their source (see `SCHEMA.md`). **Do not fix this back** into computed properties.
-- Trigram indexes and the `stage.*` tables are SQL, not EF: see `Scripts/Always/` in the Migrations project.
+- Trigram indexes and the `stage.*` tables are SQL, not EF: see `Scripts/Always/` in the Migrations project and "Indexes EF cannot express" in `SCHEMA.md`.
 - Lazy loading is off in both places; every navigation a mapper reads needs an explicit `Include`.
 - A `ProviderTaxonomy` has no FK to `Taxonomy` on purpose (see `SCHEMA.md`).
 
@@ -36,5 +36,6 @@ None yet; the service layer owns behaviour.
 
 ## Known gaps / verification status
 
-- Verified against the InMemory provider only so far; the PostgreSQL schema is generated and checked in step 4.
-- Trigram index usage (`EXPLAIN`) is recorded here once step 4 and step 11 have run it.
+- The schema was generated and applied to an empty **PostgreSQL 16.15** database (step 4); the model differ reports no pending changes. Index usage under load (`EXPLAIN (ANALYZE)` on the trigram and composite indexes) is recorded here once the data is loaded (step 11).
+- **`[EnumConstraint]` emits no check constraint** in `Nullref.EFCore.Extensions` 2026.922.700, so the database does not reject an out-of-range enum value. Same finding as jacksontherapy.
+- **`[PrimaryKeyExtended]` adds a redundant `IX_*_Id` index** per table (see `SCHEMA.md`). Same as jacksontherapy.
