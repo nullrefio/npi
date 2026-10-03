@@ -89,35 +89,8 @@ internal static class Normalizer
         return DateTime.SpecifyKind(date, DateTimeKind.Utc);
     }
 
-    /// <summary>The credential in upper case with everything but letters and digits removed, so <c>M.D.</c> and <c>MD</c> match.</summary>
-    public static string? CredentialNormalized(string? credential, int maxLength)
-    {
-        if (credential is null)
-        {
-            return null;
-        }
-
-        var sb = new StringBuilder(credential.Length);
-        foreach (var c in credential)
-        {
-            if (char.IsLetterOrDigit(c))
-            {
-                sb.Append(char.ToUpperInvariant(c));
-            }
-        }
-
-        if (sb.Length == 0)
-        {
-            return null;
-        }
-
-        if (sb.Length > maxLength)
-        {
-            sb.Length = maxLength;
-        }
-
-        return sb.ToString();
-    }
+    /// <summary>The credential in upper case with everything but letters and digits removed, so <c>M.D.</c> and <c>MD</c> match. Shared with the search (<see cref="NpiNormalization"/>).</summary>
+    public static string? CredentialNormalized(string? credential, int maxLength) => NpiNormalization.CredentialNormalized(credential, maxLength);
 
     /// <summary>The first five digits of a US postal code (<c>ZIP</c> or <c>ZIP+4</c>, with or without a dash); <c>null</c> for a foreign or malformed one.</summary>
     public static string? PostalCode5(string? postalCode, string? countryCode)

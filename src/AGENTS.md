@@ -62,7 +62,9 @@ dotnet run --project Nullref.NpiData.Import -- import  --file <csv> [--limit N] 
 | 4 Migrations project, runner, `rebuild-db.bat` | done (verified on PostgreSQL 16.15) |
 | 5 NPPES importer, 5a importer tests | done (72 tests; first 300k real rows verified; **full 9.55M load not yet run**, see `Import/AGENTS.md`) |
 | 6 NUCC taxonomy loader | done (`import-taxonomy`; tested on a synthetic sample, **no real NUCC file was available**) |
-| 7 to 17 | not started |
+| 7 Service foundation | done (`ServiceBase`, `DbExtensions` with `WhereStartsWithCi`/`WhereEqualsCi`, `NpiValidator`) |
+| 8 Feature slices | done (Provider, Taxonomy, ImportRun) |
+| 9 to 17 | not started |
 
 ## Deliberate deviations from the standard
 
