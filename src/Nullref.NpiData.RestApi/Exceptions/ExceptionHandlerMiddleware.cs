@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.Mime;
 using System.Text;
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Nullref.Common.Logging;
@@ -111,9 +112,16 @@ public sealed class ExceptionHandlerMiddleware : LoggerContainer
         });
     }
 
+    // Error bodies use the same camelCase as every success body (and as the published OpenAPI schemas),
+    // so the generated clients can deserialise them. Field names in `errors` are camelCased too.
+    private static readonly JsonSerializerOptions ResponseJsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        DictionaryKeyPolicy = JsonNamingPolicy.CamelCase,
+    };
+
     private static Task WriteJsonResponse<TResponseBody>(HttpContext context, TResponseBody body)
     {
-        var json = body.ToJson();
+        var json = JsonSerializer.Serialize(body, ResponseJsonOptions);
         context.Response.ContentType = MediaTypeNames.Application.Json;
         if (!context.Response.HasStarted)
         {

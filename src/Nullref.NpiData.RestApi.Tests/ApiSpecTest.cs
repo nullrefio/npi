@@ -8,7 +8,7 @@ namespace Nullref.NpiData.RestApi.Tests;
 /// <c>api-schema.d.ts</c> (and the ApiClient) are built from, equal to what the API actually serves.
 /// <list type="bullet">
 /// <item><b>Debug</b>: a changed contract is written over <c>openapi.json</c> and <c>npm run generate:test</c>
-/// regenerates <c>src/lib/api-schema.d.ts</c> (when the website project has a <c>package.json</c>). Commit both.</item>
+/// regenerates <c>src/lib/api-schema.d.ts</c> and <c>Nullref.NpiData.ApiClient/model.g.cs</c> (when the website project has a <c>package.json</c>). Commit both.</item>
 /// <item><b>Release</b> (CI): a changed contract fails the test, because the committed file is stale.</item>
 /// </list>
 /// </summary>
@@ -41,6 +41,16 @@ public class ApiSpecTest : IClassFixture<CustomWebApplicationFactory>
 
         // Act
         var result = await new JsonGenerator().Generate(config);
+
+        // The C# client (Nullref.NpiData.ApiClient) is generated from the same committed contract.
+        var clientFile = Path.Combine(GetSolutionDirectory(), "Nullref.NpiData.ApiClient", "model.g.cs");
+        await new ClientGenerator().Generate(new ClientConfig
+        {
+            DefaultNamespace = "Nullref.NpiData.ApiClient",
+            SwaggerFile = config.SwaggerFile,
+            GeneratedFile = clientFile,
+        });
+        Assert.True(File.Exists(clientFile));
 
         // Assert
 #if DEBUG

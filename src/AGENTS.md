@@ -31,7 +31,7 @@ structure; follow the standard and extend this file when it diverges.
 | `Nullref.NpiData.RestApi.Tests` | Controller integration tests, `ApiSpecTest` |
 | `Nullref.NpiData.RestApi.ValidatorTests` | Reflection convention tests |
 | `Nullref.NpiData.Website` | React 18 + Vite public search site (npm, not in the `.slnx`; step 12) |
-| `Nullref.NpiData.ApiClient` | Generated NuGet client for Locumfy (phase 3, step 16) |
+| `Nullref.NpiData.ApiClient` | Generated NuGet client for Locumfy (step 16); `model.g.cs` comes from `ApiSpecTest`, never edit |
 
 Dependency order: **Domain.Types <- Infrastructure <- DataStorage <- DataStorage.Services.Core <- RestApi**.
 Migrations <- DataStorage. Import <- DataStorage + Infrastructure (it does **not** reference
@@ -71,7 +71,8 @@ dotnet run --project Nullref.NpiData.Import -- import  --file <csv> [--limit N] 
 | 13 Pages and search UX | done |
 | 14 Website tests | done (34 Vitest, SSR smoke; Playwright specs written, **not run**) |
 | 15 Deploy | files written in `../deploy`, **not run** (no Docker in the VM) |
-| 16 to 17 | not started |
+| 16 ApiClient | done (`Nullref.NpiData.ApiClient`, 12 round-trip tests; packed to a scratch folder only, **not** to the real feed) |
+| 17 Locumfy cutover | not started (needs the Locumfy repo, a loaded production database and a deployed API) |
 
 ## Deliberate deviations from the standard
 

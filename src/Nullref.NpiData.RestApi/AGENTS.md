@@ -22,6 +22,7 @@ Master rules: [`../AGENTS.md`](../AGENTS.md). The coding standard is `C:\code\st
 - Invalid models answer **422** (not MVC's default 400): `InvalidModelStateResponseFactory` throws `RequestValidationException`, so the middleware writes the same body as service validation.
 - The NPI is the public route key (`{npi:regex(^\d{{10}}$)}`), not a GUID.
 - `ProviderListQueryModel` has `[Required]` on its non-nullable value types (convention test). Swagger therefore lists `addressType`, `primaryTaxonomyOnly`, `status`, `includeOtherNames`, `pageNumber`, `pageSize` as required query parameters, so the website and ApiClient must always send them. The server itself falls back to the defaults if they are missing.
+- Error bodies (404/409/422/500) are written camelCase with System.Text.Json, like every success body and the OpenAPI schemas. Do not switch back to the Nullref `ToJson()` (PascalCase): the generated clients then cannot read `errors`.
 - Page size is clamped by the paging model; values below 1 become 1 (not an error).
 
 ## Tests

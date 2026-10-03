@@ -35,6 +35,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Nullref.NpiData.RestApi\Nullref.NpiData.RestApi.csproj" />
+    <ProjectReference Include="..\Nullref.NpiData.ApiClient\Nullref.NpiData.ApiClient.csproj" />
     <ProjectReference Include="..\Nullref.NpiData.MockData\Nullref.NpiData.MockData.csproj" />
   </ItemGroup>
 

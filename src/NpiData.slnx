@@ -2,6 +2,7 @@
   <Folder Name="/artifacts/">
     <File Path="Directory.Packages.props" />
   </Folder>
+  <Project Path="Nullref.NpiData.ApiClient/Nullref.NpiData.ApiClient.csproj" />
   <Project Path="Nullref.NpiData.DataStorage/Nullref.NpiData.DataStorage.csproj" />
   <Project Path="Nullref.NpiData.DataStorage.Migrations/Nullref.NpiData.DataStorage.Migrations.csproj" />
   <Project Path="Nullref.NpiData.DataStorage.Services.Core/Nullref.NpiData.DataStorage.Services.Core.csproj" />

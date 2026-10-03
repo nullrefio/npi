@@ -1,0 +1,149 @@
+using System.Reflection;
+using Nullref.NpiData.MockData;
+using Client = Nullref.NpiData.ApiClient;
+
+namespace Nullref.NpiData.RestApi.Tests;
+
+/// <summary>Round-trips the generated <c>Nullref.NpiData.ApiClient</c> against the in-memory API.</summary>
+public class ApiClientTests : IClassFixture<CustomWebApplicationFactory>
+{
+    private readonly Client.NpiDataClient _npi;
+
+    public ApiClientTests(CustomWebApplicationFactory factory)
+    {
+        _npi = new Client.NpiDataClient("http://localhost", factory.CreateClient());
+    }
+
+    [Fact]
+    public async Task ProviderGet_ByNpi_ReturnsTheRecord()
+    {
+        var provider = await _npi.Provider.ProviderGetAsync(MockNpis.SmithJane);
+
+        Assert.Equal(MockNpis.SmithJane, provider.Npi);
+        Assert.Equal("SMITH", provider.LastName);
+        Assert.True(provider.IsActive);
+        Assert.NotEmpty(provider.Taxonomies);
+    }
+
+    [Fact]
+    public async Task ProviderGet_Search_BindsEveryRequiredParameterAndPages()
+    {
+        var page = await _npi.Provider.ProviderGetAsync(
+            npiFilter: null, lastName: "Smith", firstName: null, organizationName: null, entityTypeFilter: null,
+            credentialFilter: null, sexFilter: null, stateFilter: null, city: null, postalCode: null,
+            addressType: Client.ProviderSearchAddressConstants.PracticeLocation, phone: null, taxonomyFilter: null,
+            primaryTaxonomyOnly: false, specialty: null, licenseStateCode: null, licenseNumber: null,
+            status: Client.ProviderStatusFilterConstants.Active, enumerationDateFrom: null, enumerationDateTo: null,
+            lastUpdateDateFrom: null, lastUpdateDateTo: null, includeOtherNames: false, authorizedOfficialLastName: null,
+            pageNumber: 1, pageSize: 25, order: null, search: null);
+
+        Assert.NotEmpty(page.Items);
+        Assert.All(page.Items, x => Assert.StartsWith("SMITH", x.LastName));
+        Assert.Equal(1, page.PageNumber);
+    }
+
+    [Fact]
+    public async Task ProviderGet_DateFilter_SerialisesNodaTimeDates()
+    {
+        var page = await _npi.Provider.ProviderGetAsync(
+            null, "Smith", null, null, null, null, null, null, null, null,
+            Client.ProviderSearchAddressConstants.PracticeLocation, null, null, false, null, null, null,
+            Client.ProviderStatusFilterConstants.All, new NodaTime.LocalDate(2001, 1, 1), new NodaTime.LocalDate(2026, 1, 1),
+            null, null, false, null, 1, 25, null, null);
+
+        Assert.NotEmpty(page.Items);
+    }
+
+    [Fact]
+    public async Task ProviderGet_InvalidDate_ThrowsTypedApiExceptionWithFieldErrors()
+    {
+        var ex = await Assert.ThrowsAsync<Client.ApiException<Client.UnprocessableEntityResponseModel>>(() => _npi.Provider.ProviderGetAsync(
+            null, "Smith", null, null, null, null, null, null, null, null,
+            Client.ProviderSearchAddressConstants.PracticeLocation, null, null, false, null, null, null,
+            Client.ProviderStatusFilterConstants.All, new NodaTime.LocalDate(1990, 1, 1), null,
+            null, null, false, null, 1, 25, null, null));
+
+        Assert.Equal(422, ex.StatusCode);
+        Assert.Contains("enumerationDateFrom", ex.Result.Errors.Keys);
+    }
+
+    [Fact]
+    public async Task Verify_MatchAndMismatch()
+    {
+        var match = await _npi.Provider.VerifyAsync(new Client.ProviderVerifyModel { Npi = MockNpis.SmithJane, LastName = "smith" });
+        var mismatch = await _npi.Provider.VerifyAsync(new Client.ProviderVerifyModel { Npi = MockNpis.SmithJane, LastName = "Jones" });
+
+        Assert.True(match.IsMatch);
+        Assert.False(mismatch.IsMatch);
+    }
+
+    [Fact]
+    public async Task Batch_ReturnsOnlyKnownNpis()
+    {
+        var result = await _npi.Provider.BatchAsync([MockNpis.SmithJane, MockNpis.LeeSam]);
+
+        Assert.Equal(2, result.Items.Count);
+    }
+
+    [Fact]
+    public async Task ImportRun_Latest_ReturnsASucceededRun()
+    {
+        var run = await _npi.ImportRun.LatestAsync();
+
+        Assert.Equal(Client.ImportRunStatusConstants.Succeeded, run.Status);
+    }
+
+    [Fact]
+    public async Task Taxonomy_Search_ReturnsPagedItems()
+    {
+        var page = await _npi.Taxonomy.TaxonomyAsync(null, 1, 10, null, "family");
+
+        Assert.NotEmpty(page.Items);
+    }
+
+    [Fact]
+    public async Task ProviderGet_UnknownNpi_ThrowsApiException404()
+    {
+        var ex = await Assert.ThrowsAnyAsync<Client.ApiException>(() => _npi.Provider.ProviderGetAsync("1234567893"));
+
+        Assert.Equal(404, ex.StatusCode);
+    }
+
+    [Fact]
+    public async Task ProviderGet_SearchWithoutCriterion_ThrowsApiException422()
+    {
+        var ex = await Assert.ThrowsAnyAsync<Client.ApiException>(() => _npi.Provider.ProviderGetAsync(
+            null, null, null, null, null, null, null, null, null, null,
+            Client.ProviderSearchAddressConstants.PracticeLocation, null, null, false, null, null, null,
+            Client.ProviderStatusFilterConstants.Active, null, null, null, null, false, null, 1, 25, null, null));
+
+        Assert.Equal(422, ex.StatusCode);
+    }
+
+    [Fact]
+    public void Facade_ExposesOneClientPerApiArea()
+    {
+        Assert.IsAssignableFrom<Client.IProviderClient>(_npi.Provider);
+        Assert.IsAssignableFrom<Client.ITaxonomyClient>(_npi.Taxonomy);
+        Assert.IsAssignableFrom<Client.IImportRunClient>(_npi.ImportRun);
+    }
+
+    [Fact]
+    public void GeneratedClients_AllDeriveFromClientBase()
+    {
+        var clients = typeof(Client.ClientBase).Assembly.GetTypes()
+            .Where(t => t.IsClass && !t.IsAbstract && t.Name.EndsWith("Client") && t.Namespace == "Nullref.NpiData.ApiClient" && t.GetInterfaces().Any(i => i.Name == "I" + t.Name))
+            .ToList();
+
+        Assert.True(clients.Count >= 3);
+        Assert.All(clients, t => Assert.True(t.IsSubclassOf(typeof(Client.ClientBase)), $"{t.Name} must derive from ClientBase"));
+    }
+
+    [Fact]
+    public void ApiClient_ReferencesNoSolutionAssemblies()
+    {
+        var references = typeof(Client.ClientBase).Assembly.GetReferencedAssemblies().Select(a => a.Name!);
+
+        Assert.DoesNotContain(references, n => n.StartsWith("Nullref.NpiData", StringComparison.Ordinal));
+    }
+}

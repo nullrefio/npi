@@ -30,6 +30,8 @@
   </ItemGroup>
   <ItemGroup>
     <!-- Configuration packages (plain console apps that load appsettings.json without the ASP.NET Core shared framework) -->
+    <PackageVersion Include="Microsoft.Extensions.Http" Version="10.0.12" />
+    <PackageVersion Include="System.ComponentModel.Annotations" Version="5.0.0" />
     <PackageVersion Include="Microsoft.Extensions.Configuration" Version="10.0.12" />
     <PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="10.0.12" />
   </ItemGroup>
