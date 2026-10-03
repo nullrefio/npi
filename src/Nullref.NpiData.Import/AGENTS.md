@@ -57,6 +57,18 @@ dotnet run -c Release --project Nullref.NpiData.Import -- import  --Source=<name
 
 `--Source` defaults to `NppesFull`, so the existing `import --File=...` still means NPPES. `--AsOf`, `--DataYear` and `--SourceUrl` are recorded on the run (`SourceAsOfDate`, `SourceDataYear`, `SourceUrl`); the website shows them per section.
 
+### CMS clinician sources (plan E2.2)
+
+| Source (`--Source=`) | File | Tables replaced | Notes |
+|---|---|---|---|
+| `CmsClinicians` | `DAC_NationalDownloadableFile.csv` | `provider_clinician_profile`, `provider_group_affiliation` | One file row per clinician x group x address. Every row is staged (`stage.clinician_row`); `cms-clinicians.sql` collapses to one profile per NPI (first non-empty value in file order wins; telehealth is `bool_or`; assignment is Yes if any row is `Y`, else Maybe if any `M`, else Unknown) and one group row per NPI x group x address. Name, gender and enrolment-ID columns are never mapped. `Med_sch = OTHER` is null; a malformed graduation year is null (counted); an unpublished assignment is Unknown, never "no". A clinician with no `Ind_PAC_ID` gets no profile (the column is required) |
+| `CmsFacilityAffiliation` | `Facility_Affiliation.csv` | `provider_facility_affiliation` | A CCN is exactly six alphanumerics; all-digit values of 4 or 5 characters are zero-padded (a spreadsheet dropped the zeros), anything else rejects the row. Duplicate NPI x CCN x type collapse |
+| `CmsFacility` | Hospital General Information | `facility` | Not keyed by NPI (`MatchTable` is null, so Unmatched is 0). Every row is typed Hospital; the Provider of Services file (other facility types) is a follow-up that needs a profile. A repeated CCN keeps its first row by name. Star rating outside 1 to 5 is null |
+
+`CounterQueries` (new optional member of `ISnapshotImportSource`) are `SELECT` statements that run on the staged data before the merge; their numbers go to the run's `Message` ("Counters: ...") and the result. `CmsClinicians` uses them to count NPIs whose rows disagree on school, year, specialty or PAC ID.
+
+**Known gap:** the three header contracts are written from CMS's published layout, not from a profile of the real files (needs a download, not yet permitted). They are non-strict (`AllowUnknown`, every non-key column optional) so a CMS rename degrades to empty values instead of a failed run; run `profile --Source=...` on the real files and tighten `Expected` before relying on fill rates.
+
 **Deliberate deviations, do not fix back:**
 - NPPES keeps its own pipeline (`NppesImporter`, hash merge, byte-offset resume). `NppesSource` only describes it. Rewriting 9.5M-row merge SQL onto the snapshot path would change a behaviour the plan says must stay unchanged, and a snapshot replace is the wrong shape for the spine.
 - Stage tables for enrichment sources are created by the importer from `StageTable` definitions, not by `Scripts/Always/030_stage_tables.sql`, so the staging shape is defined once, next to the `COPY` list.

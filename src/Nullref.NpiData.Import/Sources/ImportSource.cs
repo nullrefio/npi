@@ -47,6 +47,14 @@ public interface ISnapshotImportSource : IImportSource
     /// </summary>
     IReadOnlyList<string> MergeStatements { get; }
 
+    /// <summary>
+    /// Named <c>SELECT</c> statements, each returning one number, run after staging and before the merge (the stage tables are still
+    /// there). The numbers are logged, returned in the result's <c>Counters</c> and written to the run's <c>Message</c>; <c>profile</c> cannot
+    /// run them (no database). Used for facts about the whole file that a row mapper cannot see, such as how many clinicians
+    /// list two different medical schools.
+    /// </summary>
+    IReadOnlyDictionary<string, string> CounterQueries => new Dictionary<string, string>();
+
     /// <summary>Turns one record into stage rows. Throws <see cref="RowRejectedException"/> for a row that cannot be used.</summary>
     void MapRow(SourceRow row, IStageSink sink);
 

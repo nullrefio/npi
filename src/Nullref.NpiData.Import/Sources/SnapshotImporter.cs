@@ -165,6 +165,12 @@ public sealed class SnapshotImporter(string connectionString, ILoggerFactory log
             var unmatched = 0;
             if (run is not null && context is not null && connection is not null)
             {
+                foreach (var (name, sql) in source.CounterQueries)
+                {
+                    await using var counter = new NpgsqlCommand(sql, connection) { CommandTimeout = 0 };
+                    stats.Count(name, Convert.ToInt64(await counter.ExecuteScalarAsync(cancellationToken)));
+                }
+
                 (inserted, unmatched) = await Merge(connection, source, run.Id, cancellationToken);
 
                 run.Status = ImportRunStatusConstants.Succeeded;
@@ -173,7 +179,8 @@ public sealed class SnapshotImporter(string connectionString, ILoggerFactory log
                 run.Inserted = inserted;
                 run.Unmatched = unmatched;
                 run.Rejected = rejected;
-                run.Message = finished ? null : $"Stopped early after {rowsRead} rows (--Limit); the tables hold only those rows.";
+                var counters = stats.Counters.Count == 0 ? null : "Counters: " + string.Join("; ", stats.Counters.OrderBy(x => x.Key, StringComparer.Ordinal).Select(x => $"{x.Key}={x.Value}"));
+                run.Message = Truncate(finished ? counters : $"Stopped early after {rowsRead} rows (--Limit); the tables hold only those rows." + (counters is null ? null : " " + counters), 2000);
                 context.ImportRunError.AddRange(errors);
                 await context.SaveChangesAsync(cancellationToken);
             }

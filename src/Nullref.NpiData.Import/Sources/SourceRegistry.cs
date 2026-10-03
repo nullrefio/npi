@@ -7,6 +7,9 @@ public static class SourceRegistry
     [
         NppesSource.Full,
         NppesSource.Weekly,
+        CmsCliniciansSource.Instance,
+        CmsFacilityAffiliationSource.Instance,
+        CmsFacilitySource.Instance,
     ];
 
     public static IReadOnlyList<IImportSource> All => Sources;
