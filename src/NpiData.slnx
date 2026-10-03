@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/artifacts/">
+    <File Path="Directory.Packages.props" />
+  </Folder>
+  <Project Path="Nullref.NpiData.DataStorage/Nullref.NpiData.DataStorage.csproj" />
+  <Project Path="Nullref.NpiData.DataStorage.Migrations/Nullref.NpiData.DataStorage.Migrations.csproj" />
+  <Project Path="Nullref.NpiData.DataStorage.Services.Core/Nullref.NpiData.DataStorage.Services.Core.csproj" />
+  <Project Path="Nullref.NpiData.DataStorage.Services.Core.Tests/Nullref.NpiData.DataStorage.Services.Core.Tests.csproj" />
+  <Project Path="Nullref.NpiData.Domain.Types/Nullref.NpiData.Domain.Types.csproj" />
+  <Project Path="Nullref.NpiData.Import/Nullref.NpiData.Import.csproj" />
+  <Project Path="Nullref.NpiData.Import.Tests/Nullref.NpiData.Import.Tests.csproj" />
+  <Project Path="Nullref.NpiData.Infrastructure/Nullref.NpiData.Infrastructure.csproj" />
+  <Project Path="Nullref.NpiData.Infrastructure.Tests/Nullref.NpiData.Infrastructure.Tests.csproj" />
+  <Project Path="Nullref.NpiData.MockData/Nullref.NpiData.MockData.csproj" />
+  <Project Path="Nullref.NpiData.RestApi/Nullref.NpiData.RestApi.csproj" />
+  <Project Path="Nullref.NpiData.RestApi.Tests/Nullref.NpiData.RestApi.Tests.csproj" />
+  <Project Path="Nullref.NpiData.RestApi.ValidatorTests/Nullref.NpiData.RestApi.ValidatorTests.csproj" />
+</Solution>

@@ -1,0 +1,12 @@
+global using Microsoft.EntityFrameworkCore;
+global using Nullref.Common.Caching;
+global using Nullref.Common.DependencyInjection;
+global using Nullref.Common.EFFunctional;
+global using Nullref.Common.Logging;
+global using Nullref.Common.ModelBases;
+global using Nullref.Common.ModelBases.Attributes;
+global using Nullref.Common.ModelBases.Models;
+global using Nullref.Common.TextToQuery;
+global using Nullref.NpiData.Domain.Types;
+global using Nullref.NpiData.Infrastructure;
+// step 3 adds: global using DbEntity = Nullref.NpiData.DataStorage.Entity;

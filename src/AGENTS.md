@@ -1,0 +1,85 @@
+# AGENTS.md
+
+## What this is
+
+`src/` holds **Nullref.NpiData**: a .NET 10 backend (EF Core / PostgreSQL, an importer, a
+feature-sliced service layer and an open versioned REST API) plus a public React + Vite website.
+The data is the CMS NPPES registry. It is public, so nothing in it is treated as sensitive and
+there are no accounts, tokens or logins anywhere.
+
+**The coding standard is `C:\code\standards.md`.** Structure mirrors `C:\code\jacksontherapy\src`
+(same layer and project naming, feature slices, EF and service patterns). Do not invent new
+structure; follow the standard and extend this file when it diverges.
+
+> **Never import a `DataScan.*` package.** Every one has a `Nullref.*` equivalent.
+
+## Projects
+
+| Project | Role |
+|---|---|
+| `Nullref.NpiData.Domain.Types` | No dependencies. The seven `...Constants` enums and `DatabaseConstantValues` |
+| `Nullref.NpiData.Infrastructure` | Cross-cutting, no EF: `StandardConfigExtensions`, `ServiceInstallerBase`, `AutoTrimAttribute`, `Validate()`, NodaTime model binders |
+| `Nullref.NpiData.Infrastructure.Tests` | Unit tests for `Infrastructure` |
+| `Nullref.NpiData.DataStorage` | EF Core entities, configurations, `DataContext`, `SCHEMA.md` |
+| `Nullref.NpiData.DataStorage.Migrations` | Design-time host, EF migrations and the migration runner |
+| `Nullref.NpiData.DataStorage.Services.Core` | Feature-sliced service layer (`Provider`, `Taxonomy`, `ImportRun`) |
+| `Nullref.NpiData.DataStorage.Services.Core.Tests` | Service tests over in-memory `DataContext` |
+| `Nullref.NpiData.Import` | Console importer: `profile`, `import`, `import-taxonomy` (Npgsql binary `COPY`) |
+| `Nullref.NpiData.Import.Tests` | Importer tests with a checked-in sample CSV |
+| `Nullref.NpiData.MockData` | Class library: small deterministic provider fixture for tests |
+| `Nullref.NpiData.RestApi` | Open REST API, `/api/v1` |
+| `Nullref.NpiData.RestApi.Tests` | Controller integration tests, `ApiSpecTest` |
+| `Nullref.NpiData.RestApi.ValidatorTests` | Reflection convention tests |
+| `Nullref.NpiData.Website` | React 18 + Vite public search site (npm, not in the `.slnx`; step 12) |
+| `Nullref.NpiData.ApiClient` | Generated NuGet client for Locumfy (phase 3, step 16) |
+
+Dependency order: **Domain.Types <- Infrastructure <- DataStorage <- DataStorage.Services.Core <- RestApi**.
+Migrations <- DataStorage. Import <- DataStorage + Infrastructure (it does **not** reference
+`Services.Core`). MockData <- DataStorage + Infrastructure. Each `*.Tests` project references what it
+covers, plus MockData where it needs data.
+
+## Commands
+
+`global.json` pins the .NET 10 SDK (`10.0.100`, `rollForward: latestFeature`). The private feed is
+`C:\code\nullref-nuget` (see `nuget.config`).
+
+```
+dotnet build NpiData.slnx
+dotnet test  NpiData.slnx
+dotnet run --project Nullref.NpiData.DataStorage.Migrations   # migration runner (ConnectionStrings__Default)
+dotnet run --project Nullref.NpiData.Import -- profile --file <csv>
+dotnet run --project Nullref.NpiData.Import -- import  --file <csv> [--limit N] [--dry-run]
+```
+
+## Status of PLAN.md
+
+| Step | State |
+|---|---|
+| 1 Profile the real file | done (`docs/npi-profile.md`) |
+| 2 Solution skeleton | done |
+| 3 to 17 | not started |
+
+## Deliberate deviations from the standard
+
+Each is recorded here with a "do not fix this back" note once the code exists.
+
+- Open API: every action `[HasPermissionSkipValidate]`, per-IP rate limiting, no 401/403 documented, anonymous-access ITs instead of 401 tests (step 10/11).
+- Importer uses Npgsql binary `COPY` and set-based SQL, not EF `SaveChanges` (step 5).
+- NPI is the public route key (`{npi:regex(^\d{10}$)}`), not a GUID (step 10).
+- Derived search columns `CredentialNormalized`, `PracticePostalCode5`, `PrimaryTaxonomyCode` and `SourceHash` are written by the importer in the same statement as their source (step 3/5).
+- No `MockData.TestHarness`; the importer with `--limit` and the sample CSV replaces it (step 9).
+- `SecureToken` and the HTML sanitiser were not copied from jacksontherapy (no accounts, no free-text input).
+
+## Environment notes
+
+- Linux builds (the agent VM) use a `nuget.config` override that maps the feed to its Linux mount and
+  an `ArtifactsPath` outside the repo, so no Linux-built `bin/`/`obj/` appears in the Windows tree.
+
+## Rules
+
+- Files are CRLF (`.gitattributes`); `*.sh`, `*.yml`, `*.yaml`, `*.tf` are LF.
+- Update the relevant `AGENTS.md` in the same change as the code. `CLAUDE.md` is a pointer only.
+
+## Known gaps and verification status
+
+- Steps 3 onward are not implemented yet; see the status table above.
