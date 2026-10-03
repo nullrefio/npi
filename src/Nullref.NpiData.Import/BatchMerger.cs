@@ -1,0 +1,157 @@
+using Npgsql;
+using NpgsqlTypes;
+
+namespace Nullref.NpiData.Import;
+
+/// <summary>What one merge batch did.</summary>
+internal readonly record struct MergeResult(int Inserted, int Updated, int Unchanged);
+
+/// <summary>
+/// Loads one batch into the staging tables with binary <c>COPY</c>, then merges it into <c>provider</c> and
+/// <c>provider_taxonomy</c> with set-based SQL, all in one transaction. A new NPI is inserted; a known NPI whose
+/// <c>source_hash</c> differs is updated; one whose hash matches is left alone. The taxonomy slots of every new
+/// or changed provider are deleted and re-inserted.
+/// </summary>
+/// <remarks>
+/// <c>npi</c> uses the non-deterministic <c>ci_collation</c>, which PostgreSQL cannot hash-join. Joins that touch
+/// <c>public.provider</c> are therefore index nested loops from the small side, and joins between batch tables
+/// compare under <c>COLLATE "C"</c> so they can hash. NPIs are digits only, so both collations agree.
+/// </remarks>
+internal static class BatchMerger
+{
+    private static readonly string ProviderColumnList = string.Join(", ", StageColumns.Provider.Select(x => x.Name));
+    private static readonly string StageColumnList = string.Join(", ", StageColumns.Provider.Select(x => "s." + x.Name));
+    private static readonly string UpdateSetList = string.Join(", ", StageColumns.Updatable.Select(x => $"{x} = s.{x}"));
+
+    private const string CreateChangedSql = """
+        CREATE TEMP TABLE batch_changed ON COMMIT DROP AS
+        SELECT s.npi, (p.id IS NULL) AS is_new
+        FROM stage.provider s
+        LEFT JOIN public.provider p ON p.npi = s.npi
+        WHERE p.id IS NULL OR p.source_hash COLLATE "C" <> s.source_hash COLLATE "C"
+        """;
+
+    private static readonly string InsertSql = $"""
+        INSERT INTO public.provider ({ProviderColumnList})
+        SELECT {StageColumnList}
+        FROM stage.provider s
+        JOIN batch_changed c ON c.npi COLLATE "C" = s.npi COLLATE "C"
+        WHERE c.is_new
+        """;
+
+    private static readonly string UpdateSql = $"""
+        UPDATE public.provider p SET {UpdateSetList}
+        FROM stage.provider s
+        JOIN batch_changed c ON c.npi COLLATE "C" = s.npi COLLATE "C" AND NOT c.is_new
+        WHERE p.npi = s.npi
+        """;
+
+    private const string DeleteTaxonomiesSql = """
+        DELETE FROM public.provider_taxonomy t
+        USING batch_changed c, public.provider p
+        WHERE NOT c.is_new AND p.npi = c.npi AND t.provider_id = p.id
+        """;
+
+    private const string InsertTaxonomiesSql = """
+        INSERT INTO public.provider_taxonomy
+            (id, provider_id, slot, taxonomy_code, license_number, license_state_code, is_primary,
+             created_by, created_timestamp, modified_by, modified_timestamp)
+        SELECT gen_random_uuid(), p.id, st.slot, st.taxonomy_code, st.license_number, st.license_state_code, st.is_primary,
+               @by, @now, @by, @now
+        FROM stage.provider_taxonomy st
+        JOIN batch_changed c ON c.npi COLLATE "C" = st.npi COLLATE "C"
+        JOIN public.provider p ON p.npi = c.npi
+        """;
+
+    public static async Task<MergeResult> Merge(NpgsqlConnection connection, IReadOnlyCollection<NppesProvider> batch, BatchContext context, CancellationToken cancellationToken)
+    {
+        if (batch.Count == 0)
+        {
+            return default;
+        }
+
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+
+        await Execute(connection, "TRUNCATE stage.provider, stage.provider_taxonomy", cancellationToken);
+        await CopyProviders(connection, batch, context, cancellationToken);
+        await CopyTaxonomies(connection, batch, cancellationToken);
+
+        // Fresh statistics on the batch tables keep the planner on index nested loops into the 9.5M row
+        // provider table (an empty-stats guess can pick a merge join over the whole index instead).
+        await Execute(connection, "ANALYZE stage.provider", cancellationToken);
+        await Execute(connection, CreateChangedSql, cancellationToken);
+        await Execute(connection, "ANALYZE batch_changed", cancellationToken);
+        var inserted = await Execute(connection, InsertSql, cancellationToken);
+        var updated = await Execute(connection, UpdateSql, cancellationToken);
+        await Execute(connection, DeleteTaxonomiesSql, cancellationToken);
+
+        await using (var command = new NpgsqlCommand(InsertTaxonomiesSql, connection, transaction))
+        {
+            command.Parameters.AddWithValue("by", NpgsqlDbType.Varchar, context.User);
+            command.Parameters.AddWithValue("now", NpgsqlDbType.TimestampTz, context.Now);
+            await command.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+        return new MergeResult(inserted, updated, batch.Count - inserted - updated);
+    }
+
+    /// <summary>Refreshes planner statistics after a complete load, so the first API queries are planned well.</summary>
+    public static async Task AnalyzeTables(NpgsqlConnection connection, CancellationToken cancellationToken)
+    {
+        await Execute(connection, "ANALYZE public.provider", cancellationToken);
+        await Execute(connection, "ANALYZE public.provider_taxonomy", cancellationToken);
+    }
+
+    private static async Task<int> Execute(NpgsqlConnection connection, string sql, CancellationToken cancellationToken)
+    {
+        await using var command = new NpgsqlCommand(sql, connection);
+        command.CommandTimeout = 0;
+        return await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    private static async Task CopyProviders(NpgsqlConnection connection, IReadOnlyCollection<NppesProvider> batch, BatchContext context, CancellationToken cancellationToken)
+    {
+        var sql = $"COPY stage.provider ({ProviderColumnList}) FROM STDIN (FORMAT BINARY)";
+        await using var writer = await connection.BeginBinaryImportAsync(sql, cancellationToken);
+        foreach (var provider in batch)
+        {
+            await writer.StartRowAsync(cancellationToken);
+            foreach (var column in StageColumns.Provider)
+            {
+                var value = column.Get(provider, context);
+                if (value is null)
+                {
+                    await writer.WriteNullAsync(cancellationToken);
+                }
+                else
+                {
+                    await writer.WriteAsync(value, column.Type, cancellationToken);
+                }
+            }
+        }
+
+        await writer.CompleteAsync(cancellationToken);
+    }
+
+    private static async Task CopyTaxonomies(NpgsqlConnection connection, IReadOnlyCollection<NppesProvider> batch, CancellationToken cancellationToken)
+    {
+        const string sql = "COPY stage.provider_taxonomy (npi, slot, taxonomy_code, license_number, license_state_code, is_primary) FROM STDIN (FORMAT BINARY)";
+        await using var writer = await connection.BeginBinaryImportAsync(sql, cancellationToken);
+        foreach (var provider in batch)
+        {
+            foreach (var slot in provider.Taxonomies)
+            {
+                await writer.StartRowAsync(cancellationToken);
+                await writer.WriteAsync(provider.Npi, NpgsqlDbType.Varchar, cancellationToken);
+                await writer.WriteAsync(slot.Slot, NpgsqlDbType.Integer, cancellationToken);
+                await writer.WriteAsync(slot.TaxonomyCode, NpgsqlDbType.Varchar, cancellationToken);
+                if (slot.LicenseNumber is null) await writer.WriteNullAsync(cancellationToken); else await writer.WriteAsync(slot.LicenseNumber, NpgsqlDbType.Varchar, cancellationToken);
+                if (slot.LicenseStateCode is null) await writer.WriteNullAsync(cancellationToken); else await writer.WriteAsync(slot.LicenseStateCode, NpgsqlDbType.Varchar, cancellationToken);
+                await writer.WriteAsync(slot.IsPrimary, NpgsqlDbType.Boolean, cancellationToken);
+            }
+        }
+
+        await writer.CompleteAsync(cancellationToken);
+    }
+}

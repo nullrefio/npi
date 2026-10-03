@@ -1,2 +1,125 @@
-// Placeholder: the importer is written in step 5 of PLAN.md.
-Console.WriteLine("Nullref.NpiData.Import: importer not implemented yet.");
+using System.Globalization;
+using Microsoft.Extensions.Configuration;
+using Serilog;
+using Serilog.Extensions.Logging;
+
+namespace Nullref.NpiData.Import;
+
+/// <summary>
+/// The importer's command line: <c>profile</c>, <c>import</c>, <c>import-taxonomy</c> (see <c>AGENTS.md</c>).
+/// Options use the standard configuration syntax, <c>--Name=value</c>, and are case insensitive; the
+/// connection string comes from <c>ConnectionStrings__Default</c>.
+/// </summary>
+public class Program
+{
+    public static async Task<int> Main(string[] args)
+    {
+        CultureInfo.DefaultThreadCurrentCulture = new CultureInfo("en-US");
+        Log.Logger = new LoggerConfiguration().WriteTo.Console().CreateLogger();
+
+        try
+        {
+            var configuration = new ConfigurationBuilder().StandardConfig(args).Build();
+            Log.Logger = new LoggerConfiguration()
+                .ReadFrom.Configuration(configuration)
+                .Enrich.FromLogContext()
+                .CreateLogger();
+
+            var command = args.FirstOrDefault(x => !x.StartsWith('-'))?.ToLowerInvariant();
+            var file = configuration["File"];
+            switch (command)
+            {
+                case "profile":
+                    return Profile(file, configuration);
+                case "import":
+                    return await Import(file, configuration);
+                default:
+                    Console.Error.WriteLine("""
+                        Usage: Nullref.NpiData.Import <command> --File=<path> [options]
+                          profile          read the file and print what an import would do (no database)
+                          import           import an NPPES file
+                                           --Limit=N --DryRun=true --BatchSize=50000
+                                           --StartOffset=N --StartRow=N --MaxSeconds=N   (resume / time-boxed slices)
+                          import-taxonomy  load the NUCC taxonomy CSV
+                        The connection string is ConnectionStrings__Default.
+                        """);
+                    return 2;
+            }
+        }
+        catch (NppesFormatException ex)
+        {
+            Log.Fatal("{Message}", ex.Message);
+            return 3;
+        }
+        catch (Exception ex)
+        {
+            Log.Fatal(ex, "Importer terminated unexpectedly");
+            return 1;
+        }
+        finally
+        {
+            await Log.CloseAndFlushAsync();
+        }
+    }
+
+    private static int Profile(string? file, IConfiguration configuration)
+    {
+        if (!FileExists(file))
+        {
+            return 2;
+        }
+
+        ProfileCommand.Run(file!, configuration.GetValue<long?>("Limit"), Console.Out);
+        return 0;
+    }
+
+    private static async Task<int> Import(string? file, IConfiguration configuration)
+    {
+        if (!FileExists(file))
+        {
+            return 2;
+        }
+
+        var options = new ImportOptions
+        {
+            File = file!,
+            Limit = configuration.GetValue<long?>("Limit"),
+            DryRun = configuration.GetValue<bool>("DryRun"),
+            StartOffset = configuration.GetValue<long>("StartOffset"),
+            StartRow = configuration.GetValue<long>("StartRow"),
+            MaxSeconds = configuration.GetValue<int?>("MaxSeconds"),
+            BatchSize = configuration.GetValue<int?>("BatchSize") ?? 50_000,
+        };
+
+        var connectionString = configuration.GetConnectionString("Default");
+        if (!options.DryRun && string.IsNullOrWhiteSpace(connectionString))
+        {
+            Log.Fatal("ConnectionStrings:Default is not configured. Set ConnectionStrings__Default.");
+            return 2;
+        }
+
+        using var loggerFactory = new SerilogLoggerFactory(Log.Logger);
+        var importer = new NppesImporter(connectionString ?? string.Empty, loggerFactory, TimeProvider.System);
+        var result = await importer.Run(options);
+
+        foreach (var (column, count) in result.Truncations)
+        {
+            Log.Warning("{Count:N0} value(s) of {Column} were cut to fit the column", count, column);
+        }
+
+        Console.WriteLine($"ROWS={result.RowsRead} INSERTED={result.Inserted} UPDATED={result.Updated} UNCHANGED={result.Unchanged} REJECTED={result.Rejected}");
+        Console.WriteLine(result.Finished ? "DONE" : $"NEXT_OFFSET={result.NextOffset} NEXT_ROW={result.NextRow}");
+        return 0;
+    }
+
+    private static bool FileExists(string? file)
+    {
+        if (!string.IsNullOrWhiteSpace(file) && File.Exists(file))
+        {
+            return true;
+        }
+
+        Console.Error.WriteLine($"File not found: '{file}'. Pass --File=<path>.");
+        return false;
+    }
+}
