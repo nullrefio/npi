@@ -1,4 +1,5 @@
 import { Link, NavLink } from 'react-router-dom'
+import { ExternalLink } from './ExternalLink'
 
 export function Header() {
   return (
@@ -13,7 +14,7 @@ export function Header() {
         <nav aria-label="Main" className="nav">
           <NavLink to="/search">Search</NavLink>
           <NavLink to="/about">About</NavLink>
-          <a href="/api/swagger">API</a>
+          <ExternalLink href="/api/swagger">API</ExternalLink>
           <Link className="nav-cta" to="/search">
             Find a provider
           </Link>

@@ -39,6 +39,52 @@ internal static class Normalizer
         return cleaned;
     }
 
+    /// <summary>
+    /// A person's name with every special character removed, so <c>Melissa /molloy</c> becomes <c>Melissa molloy</c> and
+    /// <c>Zazz -Byrd</c> becomes <c>Zazz Byrd</c> (such values are bad data in NPPES). Letters and spaces are kept. An
+    /// apostrophe (<c>O'Brien</c>) or a hyphen (<c>Smith-Jones</c>) is kept only when it sits between two letters. With
+    /// <paramref name="isSuffix"/> digits and periods are kept as well (<c>Jr.</c>, <c>2nd</c>). Spaces are collapsed;
+    /// an empty result is <c>null</c>. Organization names and addresses do not go through this.
+    /// </summary>
+    public static string? Name(string? value, int maxLength, out bool truncated, bool isSuffix = false)
+    {
+        var cleaned = Clean(value);
+        if (cleaned is null)
+        {
+            truncated = false;
+            return null;
+        }
+
+        var sb = new StringBuilder(cleaned.Length);
+        for (var i = 0; i < cleaned.Length; i++)
+        {
+            var c = cleaned[i];
+            if (char.IsLetter(c))
+            {
+                sb.Append(c);
+            }
+            else if (char.IsWhiteSpace(c))
+            {
+                sb.Append(' ');
+            }
+            else if (c is '\'' or '\u2019' or '-')
+            {
+                var betweenLetters = i > 0 && i < cleaned.Length - 1 && char.IsLetter(cleaned[i - 1]) && char.IsLetter(cleaned[i + 1]);
+                if (betweenLetters)
+                {
+                    sb.Append(c == '\u2019' ? '\'' : c);
+                }
+            }
+            else if (isSuffix && (c == '.' || char.IsDigit(c)))
+            {
+                sb.Append(c);
+            }
+        }
+
+        var singleSpaced = string.Join(' ', sb.ToString().Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        return Clean(singleSpaced, maxLength, out truncated);
+    }
+
     /// <summary>The digits of a phone number, or <c>null</c> when there are none.</summary>
     public static string? Digits(string? value, int maxLength, out bool truncated)
     {

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { ExternalLink } from '../components/ExternalLink'
 import { POPULAR_SEARCHES, routeForQuery, searchLink } from '../lib/home'
 import { formatDate } from '../lib/format'
 import { useLatestImport } from '../lib/queries'
@@ -71,8 +72,7 @@ export default function HomePage() {
   )
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    const to = routeForQuery(text)
-    if (to) navigate(to)
+    navigate(routeForQuery(text))
   }
   const run = latest.data
   const finished = run?.finishedTimestamp ?? run?.startedTimestamp
@@ -119,7 +119,7 @@ export default function HomePage() {
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
-          <button type="submit" className="btn" disabled={!text.trim()}>
+          <button type="submit" className="btn">
             Search
           </button>
         </form>
@@ -192,9 +192,9 @@ export default function HomePage() {
             Every search on this site is a free REST API. No key and no sign-up, so you can look up
             a provider from your own app in one request.
           </p>
-          <a className="btn btn-mint" href="/api/swagger">
+          <ExternalLink className="btn btn-mint" href="/api/swagger">
             Explore the API
-          </a>
+          </ExternalLink>
         </div>
         <pre className="code" aria-label="Example requests">
           <code>{`curl "${origin}/api/v1/provider/1234567893"\ncurl "${origin}/api/v1/provider?lastName=smith&stateFilter=GA"`}</code>

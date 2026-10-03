@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { ExternalLink } from './ExternalLink'
 import { formatDate } from '../lib/format'
 import { useLatestImport } from '../lib/queries'
 
@@ -26,7 +27,7 @@ export function Footer() {
                 <Link to="/about">What is an NPI?</Link>
               </li>
               <li>
-                <a href="/api/swagger">Open API</a>
+                <ExternalLink href="/api/swagger">Open API</ExternalLink>
               </li>
             </ul>
           </div>

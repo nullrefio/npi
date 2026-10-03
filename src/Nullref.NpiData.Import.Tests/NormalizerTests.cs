@@ -14,6 +14,55 @@ public class NormalizerTests
         Assert.Equal(expected, Normalizer.Clean(input));
     }
 
+    [Theory]
+    [InlineData("Melissa /molloy", "Melissa molloy")]
+    [InlineData("Zazz -Byrd", "Zazz Byrd")]
+    [InlineData("-Byrd", "Byrd")]
+    [InlineData("Byrd-", "Byrd")]
+    [InlineData("O'Brien", "O'Brien")]
+    [InlineData("O\u2019Brien", "O'Brien")]
+    [InlineData("'Byrd", "Byrd")]
+    [InlineData("Smith-Jones", "Smith-Jones")]
+    [InlineData("Smith - Jones", "Smith Jones")]
+    [InlineData("Jos\u00e9 M\u00fcller", "Jos\u00e9 M\u00fcller")]
+    [InlineData("  Ann   Marie ", "Ann Marie")]
+    [InlineData("Jo#hn (Jr)", "John Jr")]
+    [InlineData("Smith2", "Smith")]
+    [InlineData("---", null)]
+    [InlineData("/", null)]
+    [InlineData("<UNAVAIL>", null)]
+    [InlineData(null, null)]
+    public void Name_Value_KeepsOnlyLettersSpacesAndInnerApostropheHyphen(string? input, string? expected)
+    {
+        Assert.Equal(expected, Normalizer.Name(input, 50, out _));
+    }
+
+    [Theory]
+    [InlineData("Jr.", "Jr.")]
+    [InlineData("2nd", "2nd")]
+    [InlineData("III", "III")]
+    [InlineData("-Jr", "Jr")]
+    [InlineData("/", null)]
+    public void Name_Suffix_AlsoKeepsPeriodAndDigits(string input, string? expected)
+    {
+        Assert.Equal(expected, Normalizer.Name(input, 20, out _, isSuffix: true));
+    }
+
+    [Fact]
+    public void Name_PeriodOutsideSuffix_IsRemoved()
+    {
+        Assert.Equal("Jr", Normalizer.Name("Jr.", 20, out _));
+    }
+
+    [Fact]
+    public void Name_TooLong_IsCutAndFlagged()
+    {
+        var result = Normalizer.Name("/abcdefghij", 5, out var truncated);
+
+        Assert.Equal("abcde", result);
+        Assert.True(truncated);
+    }
+
     [Fact]
     public void Clean_TooLong_IsCutAndFlagged()
     {

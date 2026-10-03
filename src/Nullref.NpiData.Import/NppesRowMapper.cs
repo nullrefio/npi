@@ -85,6 +85,13 @@ internal sealed class NppesRowMapper(NppesHeader header)
             return value;
         }
 
+        string? Name(string column, bool isSuffix = false)
+        {
+            var value = Normalizer.Name(row[header[column]], TextLimits[column], out var cut, isSuffix);
+            Note(cut, column);
+            return value;
+        }
+
         string? Digits(string column)
         {
             var value = Normalizer.Digits(row[header[column]], TextLimits[column], out var cut);
@@ -163,16 +170,16 @@ internal sealed class NppesRowMapper(NppesHeader header)
         {
             Npi = npi,
             EntityType = entityType,
-            LastName = Text(NppesColumns.LastName),
-            FirstName = Text(NppesColumns.FirstName),
-            MiddleName = Text(NppesColumns.MiddleName),
-            NameSuffix = Text(NppesColumns.NameSuffix),
+            LastName = Name(NppesColumns.LastName),
+            FirstName = Name(NppesColumns.FirstName),
+            MiddleName = Name(NppesColumns.MiddleName),
+            NameSuffix = Name(NppesColumns.NameSuffix, isSuffix: true),
             OrganizationName = Text(NppesColumns.OrganizationName),
             Credential = credential,
             CredentialNormalized = Normalizer.CredentialNormalized(credential, Provider.MaxLengthValues.CredentialNormalized),
             Sex = sex,
-            OtherLastName = Text(NppesColumns.OtherLastName),
-            OtherFirstName = Text(NppesColumns.OtherFirstName),
+            OtherLastName = Name(NppesColumns.OtherLastName),
+            OtherFirstName = Name(NppesColumns.OtherFirstName),
             OtherNameType = otherNameType,
             PracticeAddressLine1 = Text(NppesColumns.PracticeLine1),
             PracticeAddressLine2 = Text(NppesColumns.PracticeLine2),
@@ -188,8 +195,8 @@ internal sealed class NppesRowMapper(NppesHeader header)
             MailingState = Text(NppesColumns.MailingState),
             MailingPostalCode = Text(NppesColumns.MailingPostalCode),
             MailingPhone = Digits(NppesColumns.MailingPhone),
-            AuthorizedOfficialFirstName = Text(NppesColumns.OfficialFirstName),
-            AuthorizedOfficialLastName = Text(NppesColumns.OfficialLastName),
+            AuthorizedOfficialFirstName = Name(NppesColumns.OfficialFirstName),
+            AuthorizedOfficialLastName = Name(NppesColumns.OfficialLastName),
             AuthorizedOfficialTitle = Text(NppesColumns.OfficialTitle),
             AuthorizedOfficialPhone = Digits(NppesColumns.OfficialPhone),
             PrimaryTaxonomyCode = primaryCode,

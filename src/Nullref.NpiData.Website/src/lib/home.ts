@@ -23,10 +23,10 @@ export const POPULAR_SEARCHES: { label: string; filters: Partial<SearchState> }[
   },
 ]
 
-/** 10 digits go straight to the provider page; anything else becomes a search. */
-export function routeForQuery(raw: string): string | null {
+/** 10 digits go straight to the provider page; blank goes to the search screen; anything else becomes a search. */
+export function routeForQuery(raw: string): string {
   const q = raw.trim()
-  if (!q) return null
+  if (!q) return '/search'
   if (/^\d{10}$/.test(q)) return `/provider/${q}`
   return `/search?search=${encodeURIComponent(q)}`
 }

@@ -11,8 +11,9 @@ describe('routeForQuery', () => {
     expect(routeForQuery('jane smith')).toBe('/search?search=jane%20smith')
     expect(routeForQuery('150883633')).toBe('/search?search=150883633')
   })
-  it('ignores blank input', () => {
-    expect(routeForQuery('   ')).toBeNull()
+  it('sends blank input to the search screen', () => {
+    expect(routeForQuery('   ')).toBe('/search')
+    expect(routeForQuery('')).toBe('/search')
   })
 })
 

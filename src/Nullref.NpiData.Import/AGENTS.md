@@ -13,7 +13,7 @@ Master rules: [`../AGENTS.md`](../AGENTS.md). The coding standard is `C:\code\st
 | `Program.cs` | Command line (`--Name=value` options, standard configuration), exit codes |
 | `NppesColumns.cs`, `NppesHeader.cs` | The 330 column names; strict header check (missing, unknown, duplicate columns stop the run; order does not matter) |
 | `NppesFileReader.cs` | Streams records with CsvHelper; reports the byte offset after every record so a run can resume |
-| `Normalizer.cs`, `NppesRowMapper.cs`, `NppesProvider.cs` | Cleaning, derived columns, rejects. `<UNAVAIL>` and empty become null; dates are `MM/dd/yyyy` UTC; phones are digits only |
+| `Normalizer.cs`, `NppesRowMapper.cs`, `NppesProvider.cs` | Cleaning, derived columns, rejects. `<UNAVAIL>` and empty become null; dates are `MM/dd/yyyy` UTC; phones are digits only; person names (`Normalizer.Name`) keep only letters, spaces and an apostrophe or hyphen between letters, so `Melissa /molloy` loads as `Melissa molloy` (suffix also keeps `.` and digits; organization names and addresses are untouched) |
 | `SourceHasher.cs` | `source_hash`. **Changing the field list rewrites every row on the next import**; a golden test pins it |
 | `StageColumns.cs`, `BatchMerger.cs` | Binary `COPY` into `stage.*`, then set-based merge in one transaction per batch |
 | `NppesImporter.cs`, `ImportOptions.cs` | Orchestration and the `import_run` / `import_run_error` bookkeeping |
