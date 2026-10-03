@@ -66,7 +66,7 @@ dotnet run --project Nullref.NpiData.Import -- import  --file <csv> [--limit N] 
 | 8 Feature slices | done (Provider, Taxonomy, ImportRun) |
 | 9 service tests | done (174 tests, in memory) |
 | 10 REST API | done (107 integration tests, 34 convention tests; open, rate limited, CORS, 422 validation) |
-| 11 API tests | done with step 10; EXPLAIN timings pending |
+| 11 API tests | done; EXPLAIN timings on a **300k-row** slice recorded in `RestApi/AGENTS.md` (one slow plan flagged; full scale not measured) |
 | 12 to 17 | not started |
 
 ## Deliberate deviations from the standard

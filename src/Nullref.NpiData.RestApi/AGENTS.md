@@ -30,4 +30,24 @@ See `RestApi.Tests` and `RestApi.ValidatorTests`.
 
 ## Known gaps / verification status
 
-- Query timings at full scale (9.55M rows) are not measured; see the Step 11 notes in `../AGENTS.md`.
+- Timings below are from a **300k-row** slice (first 300,000 records of the real file, PostgreSQL 16.15, `fsync=off`, warm cache, VACUUM ANALYZE). The full 9.55M import was not feasible in the agent VM, so **nothing here is measured at full scale**. Re-run these on the full database before trusting them.
+
+### EXPLAIN (ANALYZE) on 300k rows (Active filter applied in every query)
+
+| Search | Plan | Time |
+|---|---|---|
+| NPI exact | `ix_provider_npi` | 4 ms |
+| Last name prefix `SMIT%`, count | trigram bitmap | 7 ms |
+| Last name prefix `SMIT%`, page 1 sorted by last name | **index scan of `ix_provider_last_name_first_name` + incremental sort** (see below) | **222 ms** |
+| Last name prefix `ZYG%` (rare), page 1 | | 5 ms |
+| Last name `SMITH%` + state TX, page 1 | bitmap AND | 5 ms |
+| State NY + city + primary taxonomy, page 1 | `practice_state, practice_city` index | 13 ms |
+| State NY + city + any-slot taxonomy (EXISTS) | same + semi join | 26 ms |
+| ZIP + credential, page 1 | `practice_postal_code5` | 5 ms |
+| Licence state + number | `ix_provider_taxonomy_license...` | 0.1 ms |
+| Organisation contains `%HEALTH%`, page 1 / count | `ix_provider_organization_name` / trigram bitmap | 6 ms / 13 ms |
+| Broadest allowed: state = TX, count | bitmap | 22 ms |
+| State = TX, page 1 sorted | presorted index scan | 0.6 ms |
+| Last name or other last name `SMIT%`, page 1 | presorted index scan | 96 ms |
+
+**Open problem, not fixed:** for a common prefix late in the alphabet, the planner prefers the presorted `(last_name, first_name)` index and filters `ILIKE` row by row, because it assumes matches are spread evenly. `SMIT%` has to walk most of the index (222 ms at 300k). With the ordering scan disabled the trigram plan answers the same query in 13 ms. The cost grows linearly, so at 9.55M this could be several seconds. Options to try on the full database, in order: (1) check whether the planner still chooses this plan at full scale; (2) extended statistics or a lower `random_page_cost`; (3) make the ordering index `COLLATE "C"`-agnostic so it can no longer presort (costs the fast "state only, sorted by name" case); (4) sort prefix searches in a way the index cannot presort. Estimated-count paging (`ToPagedEstimateModel`) was not needed: the broadest count was 22 ms.
