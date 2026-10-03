@@ -1,0 +1,2394 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "NPI Registry Lookup API",
+    "description": "Open REST API over the public CMS NPPES provider registry: look up an NPI or search providers by name, location, specialty and licence. No authentication; requests are rate limited per IP.",
+    "contact": {
+      "name": "Nullref"
+    },
+    "license": {
+      "name": "License"
+    },
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/import-run": {
+      "get": {
+        "tags": [
+          "ImportRun"
+        ],
+        "summary": "Lists the data loads, newest first",
+        "parameters": [
+          {
+            "name": "StatusFilter",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ImportRunStatusConstants"
+              }
+            }
+          },
+          {
+            "name": "FileKindFilter",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ImportFileKindConstants"
+              }
+            }
+          },
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          },
+          {
+            "name": "Order",
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "Search",
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportRunListModelPaginatedResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/import-run/latest": {
+      "get": {
+        "tags": [
+          "ImportRun"
+        ],
+        "summary": "Gets the last successful provider load, for \"data current as of\"",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportRunModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/import-run/{id}": {
+      "get": {
+        "tags": [
+          "ImportRun"
+        ],
+        "summary": "Gets one data load with its rejected-row errors",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportRunModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/provider": {
+      "get": {
+        "tags": [
+          "Provider"
+        ],
+        "summary": "Searches providers by name, NPI, location, specialty, licence, status and dates. At least one criterion is required.",
+        "parameters": [
+          {
+            "name": "NpiFilter",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "LastName",
+            "in": "query",
+            "schema": {
+              "maxLength": 35,
+              "type": "string"
+            }
+          },
+          {
+            "name": "FirstName",
+            "in": "query",
+            "schema": {
+              "maxLength": 35,
+              "type": "string"
+            }
+          },
+          {
+            "name": "OrganizationName",
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "EntityTypeFilter",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/NpiEntityTypeConstants"
+              }
+            }
+          },
+          {
+            "name": "CredentialFilter",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "SexFilter",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ProviderSexConstants"
+              }
+            }
+          },
+          {
+            "name": "StateFilter",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "City",
+            "in": "query",
+            "schema": {
+              "maxLength": 40,
+              "type": "string"
+            }
+          },
+          {
+            "name": "PostalCode",
+            "in": "query",
+            "schema": {
+              "maxLength": 10,
+              "type": "string"
+            }
+          },
+          {
+            "name": "AddressType",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProviderSearchAddressConstants"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Phone",
+            "in": "query",
+            "schema": {
+              "maxLength": 20,
+              "type": "string"
+            }
+          },
+          {
+            "name": "TaxonomyFilter",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "PrimaryTaxonomyOnly",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "Specialty",
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "LicenseStateCode",
+            "in": "query",
+            "schema": {
+              "maxLength": 2,
+              "type": "string"
+            }
+          },
+          {
+            "name": "LicenseNumber",
+            "in": "query",
+            "schema": {
+              "maxLength": 20,
+              "type": "string"
+            }
+          },
+          {
+            "name": "Status",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProviderStatusFilterConstants"
+                }
+              ]
+            }
+          },
+          {
+            "name": "EnumerationDateFrom",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2018-01-09"
+            }
+          },
+          {
+            "name": "EnumerationDateTo",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2018-01-09"
+            }
+          },
+          {
+            "name": "LastUpdateDateFrom",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2018-01-09"
+            }
+          },
+          {
+            "name": "LastUpdateDateTo",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2018-01-09"
+            }
+          },
+          {
+            "name": "IncludeOtherNames",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "AuthorizedOfficialLastName",
+            "in": "query",
+            "schema": {
+              "maxLength": 35,
+              "type": "string"
+            }
+          },
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          },
+          {
+            "name": "Order",
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "Search",
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderListModelPaginatedResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/provider/{npi}": {
+      "get": {
+        "tags": [
+          "Provider"
+        ],
+        "summary": "Gets one provider by NPI, with every stored field",
+        "parameters": [
+          {
+            "name": "npi",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{10}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/provider/batch": {
+      "get": {
+        "tags": [
+          "Provider"
+        ],
+        "summary": "Gets up to 100 providers by NPI in one call; unknown NPIs are left out",
+        "parameters": [
+          {
+            "name": "NpiFilter",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "displayName": "Npi Filter",
+              "description": "",
+              "allowSort": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderModelListItemsModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/provider/verify": {
+      "post": {
+        "tags": [
+          "Provider"
+        ],
+        "summary": "Checks that an NPI belongs to an active provider with the given last name",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ProviderVerifyModel"
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderVerifyResultModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/taxonomy": {
+      "get": {
+        "tags": [
+          "Taxonomy"
+        ],
+        "summary": "Searches the NUCC taxonomy codes by code, classification or specialization",
+        "parameters": [
+          {
+            "name": "Section",
+            "in": "query",
+            "schema": {
+              "maxLength": 20,
+              "type": "string"
+            }
+          },
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          },
+          {
+            "name": "Order",
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "Search",
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaxonomyListModelPaginatedResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "FieldErrorModel": {
+        "required": [
+          "errorNumber",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "message": {
+            "minLength": 1,
+            "type": "string",
+            "displayName": "Message",
+            "description": "",
+            "allowSort": false
+          },
+          "errorNumber": {
+            "type": "integer",
+            "format": "int32",
+            "displayName": "Error Number",
+            "description": "",
+            "allowSort": false
+          },
+          "attributeType": {
+            "maxLength": 2000,
+            "type": "string",
+            "nullable": true,
+            "displayName": "Attribute Type",
+            "description": "",
+            "allowSort": false
+          },
+          "attributeId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "displayName": "Attribute Id",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "ImportFileKindConstants": {
+        "enum": [
+          "Unknown",
+          "NppesFull",
+          "NppesWeekly",
+          "NuccTaxonomy"
+        ],
+        "type": "string"
+      },
+      "ImportRunErrorModel": {
+        "required": [
+          "message",
+          "rowNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "rowNumber": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Row Number",
+            "description": "",
+            "allowSort": false
+          },
+          "npi": {
+            "maxLength": 10,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Npi",
+            "description": "",
+            "allowSort": false
+          },
+          "message": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Message",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "ImportRunListModel": {
+        "required": [
+          "fileKind",
+          "fileName",
+          "fileSizeBytes",
+          "importRunId",
+          "inserted",
+          "rejected",
+          "rowsRead",
+          "startedTimestamp",
+          "status",
+          "unchanged",
+          "updated"
+        ],
+        "type": "object",
+        "properties": {
+          "importRunId": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true,
+            "displayName": "Import Run Id",
+            "description": "",
+            "allowSort": true
+          },
+          "fileName": {
+            "maxLength": 260,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "File Name",
+            "description": "",
+            "allowSort": true
+          },
+          "fileKind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ImportFileKindConstants"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "File Kind",
+            "description": "",
+            "allowSort": false
+          },
+          "fileSizeBytes": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "displayName": "File Size Bytes",
+            "description": "",
+            "allowSort": false
+          },
+          "startedTimestamp": {
+            "type": "string",
+            "readOnly": true,
+            "example": "2018-01-09T14:04:06Z",
+            "displayName": "Started Timestamp",
+            "description": "",
+            "allowSort": true,
+            "specialType": "LocalDateTime"
+          },
+          "finishedTimestamp": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09T14:04:06Z",
+            "displayName": "Finished Timestamp",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDateTime"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ImportRunStatusConstants"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "Status",
+            "description": "",
+            "allowSort": true
+          },
+          "rowsRead": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Rows Read",
+            "description": "",
+            "allowSort": false
+          },
+          "inserted": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Inserted",
+            "description": "",
+            "allowSort": false
+          },
+          "updated": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Updated",
+            "description": "",
+            "allowSort": false
+          },
+          "unchanged": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Unchanged",
+            "description": "",
+            "allowSort": false
+          },
+          "rejected": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Rejected",
+            "description": "",
+            "allowSort": false
+          },
+          "message": {
+            "maxLength": 2000,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Message",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "ImportRunListModelPaginatedResponseModel": {
+        "required": [
+          "isLastPage",
+          "items",
+          "noCount",
+          "noCountLookAhead",
+          "pageNumber",
+          "pageSize",
+          "sortableFields",
+          "totalItems",
+          "totalPages"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportRunListModel"
+            }
+          },
+          "search": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "order": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          },
+          "sortableFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "noCount": {
+            "type": "boolean"
+          },
+          "noCountLookAhead": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isLastPage": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ImportRunModel": {
+        "required": [
+          "errors",
+          "fileKind",
+          "fileName",
+          "fileSizeBytes",
+          "importRunId",
+          "inserted",
+          "rejected",
+          "rowsRead",
+          "startedTimestamp",
+          "status",
+          "unchanged",
+          "updated"
+        ],
+        "type": "object",
+        "properties": {
+          "importRunId": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true,
+            "displayName": "Import Run Id",
+            "description": "",
+            "allowSort": true
+          },
+          "fileName": {
+            "maxLength": 260,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "File Name",
+            "description": "",
+            "allowSort": true
+          },
+          "fileKind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ImportFileKindConstants"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "File Kind",
+            "description": "",
+            "allowSort": false
+          },
+          "fileSizeBytes": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "displayName": "File Size Bytes",
+            "description": "",
+            "allowSort": false
+          },
+          "startedTimestamp": {
+            "type": "string",
+            "readOnly": true,
+            "example": "2018-01-09T14:04:06Z",
+            "displayName": "Started Timestamp",
+            "description": "",
+            "allowSort": true,
+            "specialType": "LocalDateTime"
+          },
+          "finishedTimestamp": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09T14:04:06Z",
+            "displayName": "Finished Timestamp",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDateTime"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ImportRunStatusConstants"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "Status",
+            "description": "",
+            "allowSort": true
+          },
+          "rowsRead": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Rows Read",
+            "description": "",
+            "allowSort": false
+          },
+          "inserted": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Inserted",
+            "description": "",
+            "allowSort": false
+          },
+          "updated": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Updated",
+            "description": "",
+            "allowSort": false
+          },
+          "unchanged": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Unchanged",
+            "description": "",
+            "allowSort": false
+          },
+          "rejected": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Rejected",
+            "description": "",
+            "allowSort": false
+          },
+          "message": {
+            "maxLength": 2000,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Message",
+            "description": "",
+            "allowSort": false
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportRunErrorModel"
+            },
+            "readOnly": true,
+            "displayName": "Errors",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "ImportRunStatusConstants": {
+        "enum": [
+          "Unknown",
+          "Running",
+          "Succeeded",
+          "Failed"
+        ],
+        "type": "string"
+      },
+      "NpiEntityTypeConstants": {
+        "enum": [
+          "Unknown",
+          "Individual",
+          "Organization"
+        ],
+        "type": "string"
+      },
+      "ProviderListModel": {
+        "required": [
+          "displayName",
+          "entityType",
+          "isActive",
+          "npi",
+          "sex"
+        ],
+        "type": "object",
+        "properties": {
+          "npi": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Npi",
+            "description": "",
+            "allowSort": true
+          },
+          "displayName": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Display Name",
+            "description": "",
+            "allowSort": false
+          },
+          "entityType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NpiEntityTypeConstants"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "Entity Type",
+            "description": "",
+            "allowSort": false
+          },
+          "lastName": {
+            "maxLength": 35,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Last Name",
+            "description": "",
+            "allowSort": true
+          },
+          "firstName": {
+            "maxLength": 35,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "First Name",
+            "description": "",
+            "allowSort": true
+          },
+          "organizationName": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Organization Name",
+            "description": "",
+            "allowSort": true
+          },
+          "credential": {
+            "maxLength": 20,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Credential",
+            "description": "",
+            "allowSort": false
+          },
+          "sex": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProviderSexConstants"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "Sex",
+            "description": "",
+            "allowSort": false
+          },
+          "primaryTaxonomyCode": {
+            "maxLength": 10,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Primary Taxonomy Code",
+            "description": "",
+            "allowSort": false
+          },
+          "primaryTaxonomy": {
+            "maxLength": 300,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Primary Taxonomy",
+            "description": "",
+            "allowSort": false
+          },
+          "practiceCity": {
+            "maxLength": 40,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Practice City",
+            "description": "",
+            "allowSort": true
+          },
+          "practiceState": {
+            "maxLength": 40,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Practice State",
+            "description": "",
+            "allowSort": true
+          },
+          "practicePostalCode": {
+            "maxLength": 20,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Practice Postal Code",
+            "description": "",
+            "allowSort": false
+          },
+          "practicePhone": {
+            "maxLength": 20,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Practice Phone",
+            "description": "",
+            "allowSort": false
+          },
+          "isActive": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Is Active",
+            "description": "",
+            "allowSort": false
+          },
+          "enumerationDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Enumeration Date",
+            "description": "",
+            "allowSort": true,
+            "specialType": "LocalDate"
+          },
+          "lastUpdateDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Last Update Date",
+            "description": "",
+            "allowSort": true,
+            "specialType": "LocalDate"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProviderListModelPaginatedResponseModel": {
+        "required": [
+          "isLastPage",
+          "items",
+          "noCount",
+          "noCountLookAhead",
+          "pageNumber",
+          "pageSize",
+          "sortableFields",
+          "totalItems",
+          "totalPages"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProviderListModel"
+            }
+          },
+          "search": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "order": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          },
+          "sortableFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "noCount": {
+            "type": "boolean"
+          },
+          "noCountLookAhead": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isLastPage": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProviderModel": {
+        "required": [
+          "displayName",
+          "entityType",
+          "isActive",
+          "npi",
+          "sex",
+          "taxonomies"
+        ],
+        "type": "object",
+        "properties": {
+          "npi": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Npi",
+            "description": "",
+            "allowSort": false
+          },
+          "displayName": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Display Name",
+            "description": "",
+            "allowSort": false
+          },
+          "entityType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NpiEntityTypeConstants"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "Entity Type",
+            "description": "",
+            "allowSort": false
+          },
+          "isActive": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Is Active",
+            "description": "",
+            "allowSort": false
+          },
+          "lastName": {
+            "maxLength": 35,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Last Name",
+            "description": "",
+            "allowSort": false
+          },
+          "firstName": {
+            "maxLength": 35,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "First Name",
+            "description": "",
+            "allowSort": false
+          },
+          "middleName": {
+            "maxLength": 20,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Middle Name",
+            "description": "",
+            "allowSort": false
+          },
+          "nameSuffix": {
+            "maxLength": 5,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Name Suffix",
+            "description": "",
+            "allowSort": false
+          },
+          "organizationName": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Organization Name",
+            "description": "",
+            "allowSort": false
+          },
+          "credential": {
+            "maxLength": 20,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Credential",
+            "description": "",
+            "allowSort": false
+          },
+          "sex": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProviderSexConstants"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "Sex",
+            "description": "",
+            "allowSort": false
+          },
+          "otherLastName": {
+            "maxLength": 35,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Other Last Name",
+            "description": "",
+            "allowSort": false
+          },
+          "otherFirstName": {
+            "maxLength": 35,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Other First Name",
+            "description": "",
+            "allowSort": false
+          },
+          "otherNameType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProviderOtherNameTypeConstants"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Other Name Type",
+            "description": "",
+            "allowSort": false
+          },
+          "practiceAddressLine1": {
+            "maxLength": 55,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Practice Address Line1",
+            "description": "",
+            "allowSort": false
+          },
+          "practiceAddressLine2": {
+            "maxLength": 55,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Practice Address Line2",
+            "description": "",
+            "allowSort": false
+          },
+          "practiceCity": {
+            "maxLength": 40,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Practice City",
+            "description": "",
+            "allowSort": false
+          },
+          "practiceState": {
+            "maxLength": 40,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Practice State",
+            "description": "",
+            "allowSort": false
+          },
+          "practicePostalCode": {
+            "maxLength": 20,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Practice Postal Code",
+            "description": "",
+            "allowSort": false
+          },
+          "practiceCountryCode": {
+            "maxLength": 2,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Practice Country Code",
+            "description": "",
+            "allowSort": false
+          },
+          "practicePhone": {
+            "maxLength": 20,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Practice Phone",
+            "description": "",
+            "allowSort": false
+          },
+          "mailingAddressLine1": {
+            "maxLength": 55,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Mailing Address Line1",
+            "description": "",
+            "allowSort": false
+          },
+          "mailingAddressLine2": {
+            "maxLength": 55,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Mailing Address Line2",
+            "description": "",
+            "allowSort": false
+          },
+          "mailingCity": {
+            "maxLength": 40,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Mailing City",
+            "description": "",
+            "allowSort": false
+          },
+          "mailingState": {
+            "maxLength": 40,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Mailing State",
+            "description": "",
+            "allowSort": false
+          },
+          "mailingPostalCode": {
+            "maxLength": 20,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Mailing Postal Code",
+            "description": "",
+            "allowSort": false
+          },
+          "mailingPhone": {
+            "maxLength": 20,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Mailing Phone",
+            "description": "",
+            "allowSort": false
+          },
+          "authorizedOfficialFirstName": {
+            "maxLength": 35,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Authorized Official First Name",
+            "description": "",
+            "allowSort": false
+          },
+          "authorizedOfficialLastName": {
+            "maxLength": 35,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Authorized Official Last Name",
+            "description": "",
+            "allowSort": false
+          },
+          "authorizedOfficialTitle": {
+            "maxLength": 35,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Authorized Official Title",
+            "description": "",
+            "allowSort": false
+          },
+          "authorizedOfficialPhone": {
+            "maxLength": 20,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Authorized Official Phone",
+            "description": "",
+            "allowSort": false
+          },
+          "primaryTaxonomyCode": {
+            "maxLength": 10,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Primary Taxonomy Code",
+            "description": "",
+            "allowSort": false
+          },
+          "primaryTaxonomy": {
+            "maxLength": 300,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Primary Taxonomy",
+            "description": "",
+            "allowSort": false
+          },
+          "taxonomies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProviderTaxonomyModel"
+            },
+            "readOnly": true,
+            "displayName": "Taxonomies",
+            "description": "",
+            "allowSort": false
+          },
+          "enumerationDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Enumeration Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "lastUpdateDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Last Update Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "certificationDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Certification Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "deactivationDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Deactivation Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "reactivationDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Reactivation Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProviderModelListItemsModel": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProviderModel"
+            }
+          },
+          "search": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "order": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProviderOtherNameTypeConstants": {
+        "enum": [
+          "Unknown",
+          "FormerName",
+          "ProfessionalName",
+          "DoingBusinessAs",
+          "FormerLegalBusinessName",
+          "Other"
+        ],
+        "type": "string"
+      },
+      "ProviderSearchAddressConstants": {
+        "enum": [
+          "Unknown",
+          "PracticeLocation",
+          "Mailing",
+          "Any"
+        ],
+        "type": "string"
+      },
+      "ProviderSexConstants": {
+        "enum": [
+          "Unknown",
+          "Male",
+          "Female",
+          "NotSpecified"
+        ],
+        "type": "string"
+      },
+      "ProviderStatusFilterConstants": {
+        "enum": [
+          "Unknown",
+          "Active",
+          "Deactivated",
+          "All"
+        ],
+        "type": "string"
+      },
+      "ProviderTaxonomyModel": {
+        "required": [
+          "isPrimary",
+          "slot",
+          "taxonomyCode"
+        ],
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Slot",
+            "description": "",
+            "allowSort": false
+          },
+          "taxonomyCode": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Taxonomy Code",
+            "description": "",
+            "allowSort": false
+          },
+          "isPrimary": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Is Primary",
+            "description": "",
+            "allowSort": false
+          },
+          "licenseNumber": {
+            "maxLength": 20,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "License Number",
+            "description": "",
+            "allowSort": false
+          },
+          "licenseStateCode": {
+            "maxLength": 2,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "License State Code",
+            "description": "",
+            "allowSort": false
+          },
+          "displayName": {
+            "maxLength": 300,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Display Name",
+            "description": "",
+            "allowSort": false
+          },
+          "grouping": {
+            "maxLength": 150,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Grouping",
+            "description": "",
+            "allowSort": false
+          },
+          "classification": {
+            "maxLength": 150,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Classification",
+            "description": "",
+            "allowSort": false
+          },
+          "specialization": {
+            "maxLength": 150,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Specialization",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProviderVerifyModel": {
+        "required": [
+          "lastName",
+          "npi"
+        ],
+        "type": "object",
+        "properties": {
+          "npi": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string",
+            "displayName": "Npi",
+            "description": "",
+            "allowSort": false
+          },
+          "lastName": {
+            "maxLength": 35,
+            "minLength": 1,
+            "type": "string",
+            "displayName": "Last Name",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProviderVerifyResultModel": {
+        "required": [
+          "isMatch"
+        ],
+        "type": "object",
+        "properties": {
+          "isMatch": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Is Match",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "TaxonomyListModel": {
+        "required": [
+          "classification",
+          "code",
+          "displayName"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Code",
+            "description": "",
+            "allowSort": true
+          },
+          "grouping": {
+            "maxLength": 150,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Grouping",
+            "description": "",
+            "allowSort": true
+          },
+          "classification": {
+            "maxLength": 150,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Classification",
+            "description": "",
+            "allowSort": true
+          },
+          "specialization": {
+            "maxLength": 150,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Specialization",
+            "description": "",
+            "allowSort": false
+          },
+          "displayName": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Display Name",
+            "description": "",
+            "allowSort": true
+          },
+          "section": {
+            "maxLength": 20,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Section",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "TaxonomyListModelPaginatedResponseModel": {
+        "required": [
+          "isLastPage",
+          "items",
+          "noCount",
+          "noCountLookAhead",
+          "pageNumber",
+          "pageSize",
+          "sortableFields",
+          "totalItems",
+          "totalPages"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaxonomyListModel"
+            }
+          },
+          "search": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "order": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          },
+          "sortableFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "noCount": {
+            "type": "boolean"
+          },
+          "noCountLookAhead": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isLastPage": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UnprocessableEntityResponseModel": {
+        "required": [
+          "errors",
+          "status",
+          "title",
+          "traceId",
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "minLength": 1,
+            "type": "string",
+            "displayName": "Title",
+            "description": "",
+            "allowSort": false
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "displayName": "Status",
+            "description": "",
+            "allowSort": false
+          },
+          "type": {
+            "minLength": 1,
+            "type": "string",
+            "displayName": "Type",
+            "description": "",
+            "allowSort": false
+          },
+          "traceId": {
+            "minLength": 1,
+            "type": "string",
+            "displayName": "Trace Id",
+            "description": "",
+            "allowSort": false
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/FieldErrorModel"
+              }
+            },
+            "displayName": "Errors",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "ValidationResponseModel": {
+        "required": [
+          "status",
+          "title",
+          "traceId",
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "minLength": 1,
+            "type": "string",
+            "displayName": "Title",
+            "description": "",
+            "allowSort": false
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "displayName": "Status",
+            "description": "",
+            "allowSort": false
+          },
+          "type": {
+            "minLength": 1,
+            "type": "string",
+            "displayName": "Type",
+            "description": "",
+            "allowSort": false
+          },
+          "traceId": {
+            "minLength": 1,
+            "type": "string",
+            "displayName": "Trace Id",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

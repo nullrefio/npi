@@ -8,16 +8,16 @@ Master rules: [`../AGENTS.md`](../AGENTS.md). The coding standard is `C:\code\st
 
 ## Layout
 
-Copied from jacksontherapy and pointed at this assembly.
+Copied from jacksontherapy and pointed at this assembly (`ControllerValidationTests`, `ModelValidationTests`, `ServiceValidationTests`).
 
 ## Conventions
 
-The "IT has a 401 test" convention is replaced by "IT has an anonymous-access test".
+The jacksontherapy "AllowAnonymous" test is replaced by two: every action has `[HasPermissionSkipValidate]`, and no controller requires authentication or carries `[AllowAnonymous]`. The "IT has a 401 test" convention is replaced by "IT has an anonymous-access test" (in `RestApi.Tests`).
 
 ## Tests
 
-Run with `dotnet test`.
+34 tests, all passing. Run with `dotnet test`.
 
 ## Known gaps / verification status
 
-- Empty until step 11.
+- None known.

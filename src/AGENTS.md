@@ -65,7 +65,9 @@ dotnet run --project Nullref.NpiData.Import -- import  --file <csv> [--limit N] 
 | 7 Service foundation | done (`ServiceBase`, `DbExtensions` with `WhereStartsWithCi`/`WhereEqualsCi`, `NpiValidator`) |
 | 8 Feature slices | done (Provider, Taxonomy, ImportRun) |
 | 9 service tests | done (174 tests, in memory) |
-| 10 to 17 | not started |
+| 10 REST API | done (107 integration tests, 34 convention tests; open, rate limited, CORS, 422 validation) |
+| 11 API tests | done with step 10; EXPLAIN timings pending |
+| 12 to 17 | not started |
 
 ## Deliberate deviations from the standard
 

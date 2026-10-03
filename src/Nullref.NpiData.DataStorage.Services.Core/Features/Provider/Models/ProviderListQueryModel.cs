@@ -72,6 +72,7 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
     public string? PostalCode { get; set; }
 
     /// <summary>Which address <see cref="StateFilter"/>, <see cref="City"/> and <see cref="PostalCode"/> apply to. Practice location by default.</summary>
+    [Required]
     [EnumDataType(typeof(ProviderSearchAddressConstants))]
     public ProviderSearchAddressConstants AddressType { get; set; } = ProviderSearchAddressConstants.PracticeLocation;
 
@@ -84,6 +85,7 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
     public List<string>? TaxonomyFilter { get; set; }
 
     /// <summary>Only the primary taxonomy counts for <see cref="TaxonomyFilter"/> and <see cref="Specialty"/>.</summary>
+    [Required]
     public bool PrimaryTaxonomyOnly { get; set; }
 
     /// <summary>Specialty text such as <c>cardio</c>; resolved to NUCC codes, then applied like <see cref="TaxonomyFilter"/>.</summary>
@@ -101,6 +103,7 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
     public string? LicenseNumber { get; set; }
 
     /// <summary>Active by default. Active means not deactivated, or reactivated after the deactivation.</summary>
+    [Required]
     [EnumDataType(typeof(ProviderStatusFilterConstants))]
     public ProviderStatusFilterConstants Status { get; set; } = ProviderStatusFilterConstants.Active;
 
@@ -117,6 +120,7 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
     public LocalDate? LastUpdateDateTo { get; set; }
 
     /// <summary>Let the name filters and the free text also match the former / other name.</summary>
+    [Required]
     public bool IncludeOtherNames { get; set; }
 
     /// <summary>Starts with, case-insensitive; organisations only.</summary>
