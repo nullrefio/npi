@@ -61,11 +61,12 @@ public class ProviderService : ServiceBase, IProviderService
         var cacher = lambda.GetQueryCountCache(_serviceConfiguration);
         var names = await _taxonomyService.GetDisplayNames();
 
-        return await lambda
+        var page = await lambda
             .WithProviderListIncludes()
             .Mapper(query, x => x.ToListModel(names))
             .ApplySort()
             .ToPagedModel(cacher);
+        return await MarkExcluded(page);
     }
 
     public async Task<ProviderModel> Get(string npi)
@@ -103,6 +104,28 @@ public class ProviderService : ServiceBase, IProviderService
         };
     }
 
+    /// <summary>Sets <see cref="ProviderListModel.IsExcluded"/> for one page of results: one query on the page's NPIs, never one per row.</summary>
+    private async Task<PaginatedResponseModel<ProviderListModel>> MarkExcluded(PaginatedResponseModel<ProviderListModel> page)
+    {
+        var npis = page.Items.Select(x => x.Npi).ToList();
+        if (npis.Count == 0)
+        {
+            return page;
+        }
+
+        var excluded = (await _context.ProviderExclusion.AsNoTracking()
+            .Where(x => x.ReinstatementDate == null && npis.Contains(x.Provider.Npi))
+            .Select(x => x.Provider.Npi)
+            .Distinct()
+            .ToListAsync()).ToHashSet(StringComparer.Ordinal);
+        foreach (var item in page.Items)
+        {
+            item.IsExcluded = excluded.Contains(item.Npi);
+        }
+
+        return page;
+    }
+
     /// <summary>The facility lookup rows for every CCN the providers are affiliated with (one query). A CCN with no row is simply absent.</summary>
     private async Task<IReadOnlyDictionary<string, DbEntity.Facility>> FacilityLookup(IEnumerable<DbEntity.Provider> providers)
     {
@@ -120,13 +143,16 @@ public class ProviderService : ServiceBase, IProviderService
         model.Validate();
         var npi = model.Npi.Trim();
 
-        var isMatch = await _context.Provider.AsNoTracking()
+        var matches = _context.Provider.AsNoTracking()
             .Where(x => x.Npi == npi)
             .WhereActive()
-            .WhereEqualsCi(_context.Database, model.LastName.Trim(), x => x.LastName)
-            .AnyAsync();
+            .WhereEqualsCi(_context.Database, model.LastName.Trim(), x => x.LastName);
+        var isMatch = await matches.AnyAsync();
 
-        return new ProviderVerifyResultModel { IsMatch = isMatch };
+        // Only for a verified NPI + name: a mismatch answers false to both, so nothing is revealed about an NPI that was not named correctly.
+        var isExcluded = isMatch && await matches.AnyAsync(x => x.ExclusionList.Any(e => e.ReinstatementDate == null));
+
+        return new ProviderVerifyResultModel { IsMatch = isMatch, IsExcluded = isExcluded };
     }
 
     /// <summary>
@@ -190,6 +216,12 @@ public class ProviderService : ServiceBase, IProviderService
         }
 
         source = WhereEnrichment(source, query);
+        source = query.ExclusionStatus switch
+        {
+            ExclusionFilterConstants.ExcludedOnly => source.Where(x => x.ExclusionList.Any(e => e.ReinstatementDate == null)),
+            ExclusionFilterConstants.NotExcluded => source.Where(x => !x.ExclusionList.Any(e => e.ReinstatementDate == null)),
+            _ => source,
+        };
 
         // The columns carry a time component; each "From" is that date's midnight (UTC) and each "To" is
         // exclusive of the next midnight, so a record stamped later on the boundary date is still included.

@@ -14,7 +14,11 @@ Master rules: [`../AGENTS.md`](../AGENTS.md). The coding standard is `C:\code\st
 
 - `ProviderModel` gains `Training` (`ProviderTrainingModel`: school, graduation year, `YearsSinceGraduation` from `IDateService.CurrentDate`, CMS specialty text), `Groups`, `Facilities` (name, city and state from the facility lookup; null when the CCN is not in the lookup), `OffersTelehealth` and `AcceptsMedicareAssignment`. **Absence is never negative:** an NPI CMS has no record of has `Training = null`, empty lists, `OffersTelehealth = null` and assignment `Unknown`; the website must say "no data", not "no".
 - Filters on `ProviderListQueryModel`: `GraduationYearFrom/To`, `MedicalSchool` (contains) and the telehealth / assignment flags narrow one profile query used as a single `EXISTS`; `FacilityCcnFilter` (list, at most 100) and `GroupPacId` are `EXISTS` on the child tables, so a clinician with several affiliations is still one row. `OffersTelehealth` and `AcceptsMedicareAssignment` filter only when `true` (`Yes` only for assignment, as the plan says; `Maybe` is not matched); `false` is the same as unset because CMS publishes no "no".
-- Detail loading is a split query over taxonomy, profile, groups and facility affiliations, then one lookup query for the facility names (`FindMany` does it once for the whole batch).
+### HHS-OIG exclusions (plan E3.2)
+
+- `ProviderModel.Exclusions` lists every OIG entry for the NPI (`ProviderExclusionModel`: code, `ExclusionTypeDisplay` text, dates, listed category; `IsCurrent` = no reinstatement date) and `IsExcluded` is true when any is current. Linked by exact NPI only (plan E-D3). A reinstated entry is kept in the list but is not "excluded".
+- `ProviderListModel.IsExcluded` is filled for the page after paging, with one query on the page's NPIs. `ProviderListQueryModel.ExclusionStatus` (`ExclusionFilterConstants`, default Any) is an `EXISTS` on `provider_exclusion` (current entries only). `ProviderVerifyResultModel.IsExcluded` is true only when `IsMatch` is true, so a wrong NPI or name reveals nothing.
+- Detail loading is a split query over taxonomy, profile, groups, facility affiliations and exclusions, then one lookup query for the facility names (`FindMany` does it once for the whole batch).
 
 ## Conventions
 

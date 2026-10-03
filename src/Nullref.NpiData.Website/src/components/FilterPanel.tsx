@@ -2,7 +2,14 @@ import { useState } from 'react'
 import type { CSSProperties, FormEvent, ReactNode } from 'react'
 import { STATES } from '../lib/states'
 import { clearedFilters, hasAnyFilter } from '../lib/searchParams'
-import type { AddressType, EntityType, SearchState, Sex, StatusFilter } from '../lib/searchParams'
+import type {
+  AddressType,
+  EntityType,
+  ExclusionFilter,
+  SearchState,
+  Sex,
+  StatusFilter,
+} from '../lib/searchParams'
 import { FacilityPicker } from './FacilityPicker'
 import { TaxonomyPicker } from './TaxonomyPicker'
 
@@ -53,6 +60,7 @@ function sectionCounts(d: SearchState): Record<SectionKey, number> {
     license: n(!!d.licenseStateCode, !!d.licenseNumber, !!d.authorizedOfficialLastName),
     status: n(
       d.status !== 'Active',
+      d.exclusionStatus !== 'Any',
       !!d.enumerationDateFrom,
       !!d.enumerationDateTo,
       !!d.lastUpdateDateFrom,
@@ -377,6 +385,18 @@ export function FilterPanel({ value, errors = {}, onSubmit, onReset }: Props) {
               <option value="Active">Active</option>
               <option value="Deactivated">Deactivated</option>
               <option value="All">All</option>
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="f-exclusion">HHS-OIG exclusion list</label>
+            <select
+              id="f-exclusion"
+              value={draft.exclusionStatus}
+              onChange={(e) => set('exclusionStatus', e.target.value as ExclusionFilter)}
+            >
+              <option value="Any">Any</option>
+              <option value="ExcludedOnly">Listed (exclusion in effect)</option>
+              <option value="NotExcluded">Not listed</option>
             </select>
           </div>
           {text('enumerationDateFrom', 'Enumerated from', { type: 'date' })}

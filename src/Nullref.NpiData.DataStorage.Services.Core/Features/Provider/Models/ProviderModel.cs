@@ -143,6 +143,15 @@ public class ProviderModel : AbstractValidatableModel, IModel
     [EnumDataType(typeof(MedicareAssignmentConstants))]
     public MedicareAssignmentConstants AcceptsMedicareAssignment { get; internal set; }
 
+    // enrichment: HHS-OIG exclusion list
+    /// <summary>True when at least one <see cref="Exclusions"/> entry is in effect (no reinstatement date).</summary>
+    [Required]
+    public bool IsExcluded { get; internal set; }
+
+    /// <summary>Every OIG list entry for the NPI, current first. Empty for nearly every provider. Linked by exact NPI only.</summary>
+    [Required]
+    public List<ProviderExclusionModel> Exclusions { get; internal set; } = [];
+
     // dates
     [LocalDateRange]
     public LocalDate? EnumerationDate { get; internal set; }

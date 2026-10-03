@@ -169,6 +169,23 @@ describe('providerView', () => {
       const maybe = { ...enriched, offersTelehealth: false, acceptsMedicareAssignment: 'Maybe' } as unknown as Provider
       expect(providerView(maybe, now).clinicianBadges).toEqual(['Accepts Medicare assignment case by case'])
     })
+    it('shows only exclusions in effect, with OIG wording and no judgement', () => {
+      const listed = {
+        ...enriched,
+        exclusions: [
+          { exclusionTypeCode: '1128b4', exclusionTypeText: '1128(b)(4): licence revocation, suspension or surrender', exclusionDate: '2024-03-12', isCurrent: true, listedGeneral: 'PHYSICIAN (MD)', listedSpecialty: 'FAMILY PRACTICE' },
+          { exclusionTypeCode: '1128a1', exclusionTypeText: '1128(a)(1): conviction of program-related crimes', exclusionDate: '2019-01-01', reinstatementDate: '2023-06-01', isCurrent: false },
+        ],
+      } as unknown as Provider
+      expect(providerView(listed, now).currentExclusions).toEqual([
+        { since: 'Mar 12, 2024', authority: '1128(b)(4)', description: 'licence revocation, suspension or surrender', listedAs: 'PHYSICIAN (MD), FAMILY PRACTICE' },
+      ])
+      expect(providerView(enriched, now).currentExclusions).toEqual([])
+    })
+    it('falls back to the raw code for an authority we have no text for', () => {
+      const odd = { ...enriched, exclusions: [{ exclusionTypeCode: '1128x9', exclusionTypeText: '1128x9', exclusionDate: '2024-03-12', isCurrent: true }] } as unknown as Provider
+      expect(providerView(odd, now).currentExclusions[0]).toMatchObject({ authority: '1128x9', description: '', listedAs: '' })
+    })
     it('lists groups with a link to the group, and falls back when CMS gave no group name or ID', () => {
       const { groups } = providerView(enriched, now)
       expect(groups[0]).toMatchObject({ name: 'Peachtree Family Care', members: '1,200 clinicians', phone: '(404) 555-0100', assignment: 'Accepts Medicare assignment case by case', to: '/search?groupPacId=2222222222' })

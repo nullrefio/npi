@@ -115,7 +115,7 @@ export function ResultsList({ items, state, sortableFields, onSort }: Props) {
                   <small>{isOrg ? 'Organization' : 'Individual'}</small>
                 </div>
                 <span className="result-npi">NPI {p.npi}</span>
-                <StatusBadge isActive={p.isActive} />
+                <StatusBadge isActive={p.isActive} isExcluded={p.isExcluded} />
               </div>
               <div className="result-bottom">
                 {specialty ? (

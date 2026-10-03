@@ -36,4 +36,8 @@ public class ProviderVerifyResultModel : AbstractValidatableModel, IModel
 {
     [Required]
     public bool IsMatch { get; internal set; }
+
+    /// <summary>True only when <see cref="IsMatch"/> is true and the NPI has an HHS-OIG exclusion in effect. Always false for a mismatch, so it never reveals anything about an NPI the caller did not name correctly.</summary>
+    [Required]
+    public bool IsExcluded { get; internal set; }
 }

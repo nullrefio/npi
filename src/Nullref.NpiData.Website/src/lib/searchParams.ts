@@ -5,6 +5,8 @@
  */
 export type AddressType = 'PracticeLocation' | 'Mailing' | 'Any'
 export type StatusFilter = 'Active' | 'Deactivated' | 'All'
+/** HHS-OIG exclusion list: no filter, only providers with an exclusion in effect, or none. */
+export type ExclusionFilter = 'Any' | 'ExcludedOnly' | 'NotExcluded'
 export type EntityType = 'Individual' | 'Organization'
 export type Sex = 'Male' | 'Female' | 'NotSpecified' | 'Unknown'
 
@@ -40,6 +42,7 @@ export interface SearchState {
   offersTelehealth: boolean
   acceptsMedicareAssignment: boolean
   status: StatusFilter
+  exclusionStatus: ExclusionFilter
   enumerationDateFrom: string
   enumerationDateTo: string
   lastUpdateDateFrom: string
@@ -76,6 +79,7 @@ export const EMPTY_SEARCH: SearchState = {
   offersTelehealth: false,
   acceptsMedicareAssignment: false,
   status: 'Active',
+  exclusionStatus: 'Any',
   enumerationDateFrom: '',
   enumerationDateTo: '',
   lastUpdateDateFrom: '',
@@ -129,6 +133,7 @@ const FLAG_KEYS = [
 
 const ADDRESS_TYPES: AddressType[] = ['PracticeLocation', 'Mailing', 'Any']
 const STATUSES: StatusFilter[] = ['Active', 'Deactivated', 'All']
+const EXCLUSION_STATUSES: ExclusionFilter[] = ['Any', 'ExcludedOnly', 'NotExcluded']
 const ENTITY_TYPES: EntityType[] = ['Individual', 'Organization']
 const SEXES: Sex[] = ['Male', 'Female', 'NotSpecified', 'Unknown']
 
@@ -167,6 +172,7 @@ export function parseSearchParams(params: URLSearchParams): SearchState {
   state.facilityCcnFilter = state.facilityCcnFilter.map((s) => s.toUpperCase())
   state.addressType = oneOf(params.get('addressType'), ADDRESS_TYPES, 'PracticeLocation')
   state.status = oneOf(params.get('status'), STATUSES, 'Active')
+  state.exclusionStatus = oneOf(params.get('exclusionStatus'), EXCLUSION_STATUSES, 'Any')
   state.pageNumber = positiveInt(params.get('pageNumber'), 1)
   state.pageSize = positiveInt(params.get('pageSize'), DEFAULT_PAGE_SIZE)
   if (!(PAGE_SIZES as readonly number[]).includes(state.pageSize))
@@ -183,6 +189,8 @@ export function serializeSearchParams(state: SearchState): URLSearchParams {
   for (const key of FLAG_KEYS) if (state[key]) out.set(key, 'true')
   if (state.addressType !== EMPTY_SEARCH.addressType) out.set('addressType', state.addressType)
   if (state.status !== EMPTY_SEARCH.status) out.set('status', state.status)
+  if (state.exclusionStatus !== EMPTY_SEARCH.exclusionStatus)
+    out.set('exclusionStatus', state.exclusionStatus)
   if (state.pageNumber > 1) out.set('pageNumber', String(state.pageNumber))
   if (state.pageSize !== DEFAULT_PAGE_SIZE) out.set('pageSize', String(state.pageSize))
   return out
@@ -224,6 +232,7 @@ export function hasAnyFilter(state: SearchState): boolean {
   return (
     hasCriterion(state) ||
     state.status !== EMPTY_SEARCH.status ||
+    state.exclusionStatus !== EMPTY_SEARCH.exclusionStatus ||
     state.addressType !== EMPTY_SEARCH.addressType ||
     state.includeOtherNames ||
     state.primaryTaxonomyOnly
@@ -324,6 +333,13 @@ export function activeFilters(state: SearchState): ActiveFilter[] {
     })
   if (state.status !== 'Active') {
     chips.push({ key: 'status', label: `Status: ${state.status}`, remove: { status: 'Active' } })
+  }
+  if (state.exclusionStatus !== 'Any') {
+    chips.push({
+      key: 'exclusionStatus',
+      label: state.exclusionStatus === 'ExcludedOnly' ? 'On OIG exclusion list' : 'Not on OIG exclusion list',
+      remove: { exclusionStatus: 'Any' },
+    })
   }
   return chips
 }

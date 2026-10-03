@@ -93,6 +93,19 @@ export interface ProviderView {
   facilities: FacilityView[]
   /** Short plain-language flags: "Offers telehealth", "Accepts Medicare assignment". Only what CMS states. */
   clinicianBadges: string[]
+  /** HHS-OIG exclusion entries in effect (no reinstatement). Empty means "not on the list", which is all the list can say. */
+  currentExclusions: ExclusionView[]
+}
+
+export interface ExclusionView {
+  /** "Mar 12, 2024" */
+  since: string
+  /** The authority as OIG writes it, e.g. "1128(b)(4)". */
+  authority: string
+  /** The plain text for the authority, e.g. "licence revocation, suspension or surrender"; empty when unknown. */
+  description: string
+  /** How OIG lists the provider, e.g. "PHYSICIAN (MD), FAMILY PRACTICE". */
+  listedAs: string
 }
 
 export const FACILITY_TYPE_LABELS: Record<string, string> = {
@@ -263,6 +276,18 @@ export function providerView(p: Provider, now: Date = new Date()): ProviderView 
     assignmentLabel(p.acceptsMedicareAssignment),
   ].filter(Boolean)
 
+  const currentExclusions: ExclusionView[] = (p.exclusions ?? [])
+    .filter((x) => x.isCurrent)
+    .map((x) => {
+      const colon = x.exclusionTypeText.indexOf(':')
+      return {
+        since: formatDate(x.exclusionDate),
+        authority: colon > 0 ? x.exclusionTypeText.slice(0, colon) : x.exclusionTypeCode,
+        description: colon > 0 ? x.exclusionTypeText.slice(colon + 1).trim() : '',
+        listedAs: [x.listedGeneral, x.listedSpecialty].filter(Boolean).join(', '),
+      }
+    })
+
   const statusNote = p.isActive
     ? ''
     : p.deactivationDate
@@ -334,5 +359,6 @@ export function providerView(p: Provider, now: Date = new Date()): ProviderView 
     groups,
     facilities,
     clinicianBadges,
+    currentExclusions,
   }
 }

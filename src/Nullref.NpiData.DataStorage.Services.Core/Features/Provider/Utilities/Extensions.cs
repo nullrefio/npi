@@ -121,6 +121,13 @@ public static class Extensions
                 .Select(x => x.ToModel(facilities))
                 .ToList(),
             OffersTelehealth = profile?.OffersTelehealth,
+            IsExcluded = item.ExclusionList.Any(x => x.ReinstatementDate == null),
+            Exclusions = item.ExclusionList
+                .OrderBy(x => x.ReinstatementDate != null)
+                .ThenByDescending(x => x.ExclusionDate)
+                .ThenBy(x => x.ExclusionTypeCode, StringComparer.Ordinal)
+                .Select(x => x.ToModel())
+                .ToList(),
             AcceptsMedicareAssignment = profile?.AcceptsMedicareAssignment ?? MedicareAssignmentConstants.Unknown,
             EnumerationDate = item.EnumerationDate.ToLocalDate(),
             LastUpdateDate = item.LastUpdateDate.ToLocalDate(),
@@ -156,6 +163,22 @@ public static class Extensions
             YearsSinceGraduation = item.GraduationYear is { } year && currentYear is { } now && year <= now ? now - year : null,
             CmsPrimarySpecialty = item.PrimarySpecialty,
             CmsSecondarySpecialties = item.SecondarySpecialties,
+        };
+    }
+
+    public static ProviderExclusionModel ToModel(this DbEntity.ProviderExclusion item)
+    {
+        return new ProviderExclusionModel
+        {
+            ExclusionTypeCode = item.ExclusionTypeCode,
+            ExclusionTypeText = ExclusionTypeDisplay.For(item.ExclusionTypeCode),
+            ExclusionDate = item.ExclusionDate.ToLocalDate(),
+            ReinstatementDate = item.ReinstatementDate.ToLocalDate(),
+            WaiverDate = item.WaiverDate.ToLocalDate(),
+            WaiverState = item.WaiverState,
+            ListedGeneral = item.ListedGeneral,
+            ListedSpecialty = item.ListedSpecialty,
+            IsCurrent = item.ReinstatementDate is null,
         };
     }
 
@@ -209,6 +232,7 @@ public static class Extensions
             .Include(x => x.ClinicianProfile)
             .Include(x => x.GroupAffiliationList)
             .Include(x => x.FacilityAffiliationList)
+            .Include(x => x.ExclusionList)
             .AsSplitQuery();
 
     /// <summary>

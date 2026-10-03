@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { ExclusionBanner } from '../components/ExclusionBanner'
 import { SourceNote } from '../components/SourceNote'
 import { StatusBadge } from '../components/StatusBadge'
 import { SkeletonRows } from '../components/Skeleton'
@@ -165,6 +166,8 @@ function Detail({ p }: { p: Provider }) {
         <Link to="/search">← Back to search</Link>
       </p>
 
+      <ExclusionBanner exclusions={view.currentExclusions} />
+
       <header className="profile-hero" style={toneStyle(p.npi)}>
         <div className="profile-head">
           <span className="avatar avatar-lg" aria-hidden="true">
@@ -181,6 +184,7 @@ function Detail({ p }: { p: Provider }) {
             <div className="profile-tags">
               <StatusBadge
                 isActive={p.isActive}
+                isExcluded={view.currentExclusions.length > 0}
                 date={view.statusNote.replace('Deactivated ', '')}
               />
               <span className="badge badge-violet">

@@ -53,7 +53,7 @@ const searches = [
   '?city=Atlanta', '?postalCode=30301', '?addressType=Mailing&stateFilter=GA', '?phone=4045551212', '?taxonomyFilter=207Q00000X&primaryTaxonomyOnly=true',
   '?licenseStateCode=GA&licenseNumber=A1', '?status=Deactivated&lastName=x', '?enumerationDateFrom=2001-01-01&lastName=x',
   '?lastUpdateDateTo=2022-01-01&lastName=x', '?includeOtherNames=true&lastName=x', '?entityTypeFilter=Organization&lastName=x',
-  '?credentialFilter=MD&sexFilter=Female', '?medicalSchool=Emory&graduationYearFrom=1990&graduationYearTo=2010', '?facilityCcnFilter=110001&offersTelehealth=true&acceptsMedicareAssignment=true', '?groupPacId=2222222222', '?lastName=Smith&stateFilter=GA&taxonomyFilter=207Q00000X&pageNumber=2&pageSize=50&order=LastName,Desc',
+  '?credentialFilter=MD&sexFilter=Female', '?medicalSchool=Emory&graduationYearFrom=1990&graduationYearTo=2010', '?facilityCcnFilter=110001&offersTelehealth=true&acceptsMedicareAssignment=true', '?groupPacId=2222222222', '?exclusionStatus=ExcludedOnly', '?lastName=Smith&stateFilter=GA&taxonomyFilter=207Q00000X&pageNumber=2&pageSize=50&order=LastName,Desc',
   '?lastName=Smith&pageNumber=999',
 ]
 
@@ -95,6 +95,16 @@ check('/provider/person (CMS data)', render('/provider/1508836339', (c) => {
   c.setQueryData(queryKeys.provider('1508836339'), enriched)
   c.setQueryData(queryKeys.sourceRun('CmsClinicians'), cmsRun)
 }), 600)
+const excludedDetail = {
+  ...enriched,
+  isExcluded: true,
+  exclusions: [{ exclusionTypeCode: '1128b4', exclusionTypeText: '1128(b)(4): licence revocation, suspension or surrender', exclusionDate: '2024-03-12', isCurrent: true, listedGeneral: 'PHYSICIAN (MD)', listedSpecialty: null }],
+}
+check('/provider/person (excluded)', render('/provider/1508836339', (c) => {
+  c.setQueryData(queryKeys.provider('1508836339'), excludedDetail)
+  c.setQueryData(queryKeys.sourceRun('OigLeie'), { importRunId: 'r3', fileName: 'UPDATED.csv', fileKind: 'OigLeie', status: 'Succeeded', sourceAsOfDate: '2026-09-01', sourceDataYear: null, sourceUrl: null })
+}), 800)
+check('/provider/person (reinstated)', render('/provider/1508836339', (c) => c.setQueryData(queryKeys.provider('1508836339'), { ...enriched, exclusions: [{ exclusionTypeCode: '1128a1', exclusionTypeText: '1128(a)(1): x', exclusionDate: '2019-01-01', reinstatementDate: '2023-06-01', isCurrent: false }] })), 600)
 check('/facility/bad', render('/facility/12'))
 check('/facility/110001 (loading)', render('/facility/110001'))
 check('/facility/110001', render('/facility/110001', (c) => {
@@ -120,4 +130,4 @@ if (failures.length > 0) {
   console.error(failures.join('\n'))
   process.exit(1)
 }
-console.log(`smoke ok: ${searches.length * 3 + 16} renders`)
+console.log(`smoke ok: ${searches.length * 3 + 18} renders`)

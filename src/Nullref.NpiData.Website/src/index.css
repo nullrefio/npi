@@ -398,6 +398,31 @@ label {
   background: var(--color-danger-soft);
   color: var(--color-danger);
 }
+.badge-excluded {
+  background: var(--color-danger);
+  color: #fff;
+}
+.exclusion-banner {
+  background: var(--color-danger-soft);
+  border: 1px solid var(--color-danger);
+  border-left-width: 4px;
+  border-radius: var(--radius);
+  color: var(--color-ink);
+  margin: 0 0 1rem;
+  padding: 1rem 1.25rem;
+}
+.exclusion-banner h2 {
+  color: var(--color-danger);
+  font-size: 1.1rem;
+  margin: 0 0 0.4rem;
+}
+.exclusion-banner ul {
+  margin: 0 0 0.5rem;
+  padding-left: 1.2rem;
+}
+.exclusion-banner p {
+  margin: 0.25rem 0;
+}
 .badge-violet {
   background: var(--color-violet-soft);
   color: var(--color-violet);

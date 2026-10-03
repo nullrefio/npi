@@ -11,7 +11,7 @@ const full: SearchState = {
   sexFilter: ['Female'], stateFilter: ['GA', 'FL'], city: 'Atlanta', postalCode: '30301',
   addressType: 'Any', phone: '4045551212', taxonomyFilter: ['207Q00000X'], primaryTaxonomyOnly: true,
   licenseStateCode: 'GA', licenseNumber: 'A1', authorizedOfficialLastName: 'Jones',
-  status: 'All', enumerationDateFrom: '2001-01-01', enumerationDateTo: '2020-12-31',
+  status: 'All', exclusionStatus: 'ExcludedOnly', enumerationDateFrom: '2001-01-01', enumerationDateTo: '2020-12-31',
   graduationYearFrom: '1990', graduationYearTo: '2010', medicalSchool: 'Emory', groupPacId: '2222222222',
   facilityCcnFilter: ['110001', '15A001'], offersTelehealth: true, acceptsMedicareAssignment: true,
   lastUpdateDateFrom: '2021-01-01', lastUpdateDateTo: '2022-01-01', pageNumber: 3, pageSize: 50,
@@ -43,6 +43,13 @@ describe('searchParams', () => {
     expect(s.pageSize).toBe(25)
     expect(s.entityTypeFilter).toEqual([])
     expect(s.stateFilter).toEqual(['GA'])
+  })
+
+  it('the exclusion filter defaults to Any, is omitted then, and ignores junk', () => {
+    expect(serializeSearchParams(EMPTY_SEARCH).has('exclusionStatus')).toBe(false)
+    expect(parseSearchParams(new URLSearchParams('exclusionStatus=Nope')).exclusionStatus).toBe('Any')
+    expect(serializeSearchParams({ ...EMPTY_SEARCH, exclusionStatus: 'NotExcluded' }).get('exclusionStatus')).toBe('NotExcluded')
+    expect(hasAnyFilter({ ...EMPTY_SEARCH, exclusionStatus: 'ExcludedOnly' })).toBe(true)
   })
 
   it('toApiQuery always sends the fields the API marks required', () => {

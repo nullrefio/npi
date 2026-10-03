@@ -112,6 +112,11 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
     [EnumDataType(typeof(ProviderStatusFilterConstants))]
     public ProviderStatusFilterConstants Status { get; set; } = ProviderStatusFilterConstants.Active;
 
+    /// <summary>Any (no filter) by default. ExcludedOnly keeps providers with an HHS-OIG exclusion in effect; NotExcluded drops them. Matching is by exact NPI.</summary>
+    [Required]
+    [EnumDataType(typeof(ExclusionFilterConstants))]
+    public ExclusionFilterConstants ExclusionStatus { get; set; } = ExclusionFilterConstants.Any;
+
     [LocalDateRange]
     public LocalDate? EnumerationDateFrom { get; set; }
 

@@ -756,6 +756,18 @@
             }
           },
           {
+            "name": "ExclusionStatus",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ExclusionFilterConstants"
+                }
+              ]
+            }
+          },
+          {
             "name": "EnumerationDateFrom",
             "in": "query",
             "schema": {
@@ -1284,6 +1296,15 @@
   },
   "components": {
     "schemas": {
+      "ExclusionFilterConstants": {
+        "enum": [
+          "Unknown",
+          "Any",
+          "ExcludedOnly",
+          "NotExcluded"
+        ],
+        "type": "string"
+      },
       "FacilityListModel": {
         "required": [
           "ccn",
@@ -2224,6 +2245,102 @@
         ],
         "type": "string"
       },
+      "ProviderExclusionModel": {
+        "required": [
+          "exclusionDate",
+          "exclusionTypeCode",
+          "exclusionTypeText",
+          "isCurrent"
+        ],
+        "type": "object",
+        "properties": {
+          "exclusionTypeCode": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Exclusion Type Code",
+            "description": "",
+            "allowSort": false
+          },
+          "exclusionTypeText": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Exclusion Type Text",
+            "description": "",
+            "allowSort": false
+          },
+          "exclusionDate": {
+            "type": "string",
+            "format": "date",
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Exclusion Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "reinstatementDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Reinstatement Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "waiverDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Waiver Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "waiverState": {
+            "maxLength": 2,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Waiver State",
+            "description": "",
+            "allowSort": false
+          },
+          "listedGeneral": {
+            "maxLength": 50,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Listed General",
+            "description": "",
+            "allowSort": false
+          },
+          "listedSpecialty": {
+            "maxLength": 50,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Listed Specialty",
+            "description": "",
+            "allowSort": false
+          },
+          "isCurrent": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Is Current",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
       "ProviderFacilityModel": {
         "required": [
           "facilityCcn",
@@ -2396,6 +2513,7 @@
           "displayName",
           "entityType",
           "isActive",
+          "isExcluded",
           "npi",
           "sex"
         ],
@@ -2538,6 +2656,13 @@
             "description": "",
             "allowSort": false
           },
+          "isExcluded": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Is Excluded",
+            "description": "",
+            "allowSort": false
+          },
           "enumerationDate": {
             "type": "string",
             "format": "date",
@@ -2634,9 +2759,11 @@
           "acceptsMedicareAssignment",
           "displayName",
           "entityType",
+          "exclusions",
           "facilities",
           "groups",
           "isActive",
+          "isExcluded",
           "npi",
           "sex",
           "taxonomies"
@@ -3006,6 +3133,23 @@
             "description": "",
             "allowSort": false
           },
+          "isExcluded": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Is Excluded",
+            "description": "",
+            "allowSort": false
+          },
+          "exclusions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProviderExclusionModel"
+            },
+            "readOnly": true,
+            "displayName": "Exclusions",
+            "description": "",
+            "allowSort": false
+          },
           "enumerationDate": {
             "type": "string",
             "format": "date",
@@ -3295,6 +3439,7 @@
       },
       "ProviderVerifyResultModel": {
         "required": [
+          "isExcluded",
           "isMatch"
         ],
         "type": "object",
@@ -3303,6 +3448,13 @@
             "type": "boolean",
             "readOnly": true,
             "displayName": "Is Match",
+            "description": "",
+            "allowSort": false
+          },
+          "isExcluded": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Is Excluded",
             "description": "",
             "allowSort": false
           }

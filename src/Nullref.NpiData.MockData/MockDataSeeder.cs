@@ -288,6 +288,18 @@ public static class MockDataSeeder
         Affiliation(MockNpis.OkaforChidiRecent, MockEnrichment.UnlistedCcn, FacilityTypeConstants.Hospital);
         Affiliation(MockNpis.OkaforChidiRecent, MockEnrichment.HoustonRehabCcn, FacilityTypeConstants.InpatientRehab);
 
+        // HHS-OIG exclusion list: SMITHERS Alan is excluded now; BAKER Dana was excluded and reinstated, so no banner and no filter match
+        context.ProviderExclusion.Add(new DbEntity.ProviderExclusion
+        {
+            ProviderId = ids[MockNpis.SmithersAlan], ExclusionTypeCode = "1128b4", ExclusionDate = new DateTime(2024, 3, 12, 0, 0, 0, DateTimeKind.Utc),
+            ListedGeneral = "PHYSICIAN (MD)", ListedSpecialty = "FAMILY PRACTICE",
+        });
+        context.ProviderExclusion.Add(new DbEntity.ProviderExclusion
+        {
+            ProviderId = ids[MockNpis.BakerDanaReactivated], ExclusionTypeCode = "1128a1", ExclusionDate = new DateTime(2019, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            ReinstatementDate = new DateTime(2023, 6, 1, 0, 0, 0, DateTimeKind.Utc), ListedGeneral = "NURSE/NURSES AIDE",
+        });
+
         context.SaveChanges();
     }
 

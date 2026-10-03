@@ -107,7 +107,8 @@ Each is recorded here with a "do not fix this back" note once the code exists.
 | E2.3 | done: `ProviderModel` training / groups / facilities, seven new search filters, `Features/Facility`, `FacilityController`, mock enrichment fixtures |
 | E2.4 | done: provider page sections, `/facility/:ccn`, filter section, `SourceNote`, tests and smoke renders (Playwright specs not added or run) |
 | E3.1 | done: `ProviderExclusion` table, `OigLeie` importer, `ExclusionFilterConstants`, `ExclusionTypeDisplay` |
-| E3.2 to E9 | not started |
+| E3.2 | done: `ProviderModel.Exclusions` / `IsExcluded`, list flag, `ExclusionStatus` filter, verify flag, exclusion banner, badge, filter, About text (Playwright specs not added or run) |
+| E4 to E9 | not started |
 
 ## Known gaps and verification status
 

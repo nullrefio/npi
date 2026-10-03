@@ -66,6 +66,10 @@ public class ProviderListModel : AbstractValidatableModel, IModel
     [Required]
     public bool IsActive { get; internal set; }
 
+    /// <summary>True when the NPI is on the HHS-OIG exclusion list with no reinstatement (exact NPI match only).</summary>
+    [Required]
+    public bool IsExcluded { get; internal set; }
+
     [Sortable]
     [LocalDateRange]
     public LocalDate? EnumerationDate { get; internal set; }

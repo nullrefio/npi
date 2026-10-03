@@ -64,6 +64,21 @@ export default function AboutPage() {
         credential verification service.
       </p>
 
+      <h2>The HHS-OIG exclusion list</h2>
+      <p>
+        The HHS Office of Inspector General publishes a list of individuals and entities excluded
+        from federal health care programs. When a provider&rsquo;s NPI appears on that list with no
+        reinstatement date, the provider page shows a notice with the date and the exclusion type,
+        and the search results show an <strong>Excluded</strong> badge. Entries are matched by{' '}
+        <strong>exact NPI only</strong>. The list carries an NPI for only some entries, so an entry
+        without one is never linked to anyone by name, and a provider who is not flagged here has
+        not been shown to be absent from the list. To check a person or organization, use{' '}
+        <a href="https://exclusions.oig.hhs.gov/" target="_blank" rel="noreferrer">
+          OIG&rsquo;s own search
+        </a>
+        . The notice states what the list says and nothing more.
+      </p>
+
       <h2>Corrections</h2>
       <p>
         This site only displays the registry. To correct a record, the provider updates it in NPPES

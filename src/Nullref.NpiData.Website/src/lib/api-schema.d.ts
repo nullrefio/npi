@@ -557,6 +557,7 @@ export interface paths {
                     LicenseStateCode?: string;
                     LicenseNumber?: string;
                     Status: components["schemas"]["ProviderStatusFilterConstants"];
+                    ExclusionStatus: components["schemas"]["ExclusionFilterConstants"];
                     EnumerationDateFrom?: string;
                     EnumerationDateTo?: string;
                     LastUpdateDateFrom?: string;
@@ -942,6 +943,8 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @enum {string} */
+        ExclusionFilterConstants: "Unknown" | "Any" | "ExcludedOnly" | "NotExcluded";
         FacilityListModel: {
             readonly ccn: string;
             readonly name: string;
@@ -1118,6 +1121,29 @@ export interface components {
         MedicareAssignmentConstants: "Unknown" | "Yes" | "Maybe";
         /** @enum {string} */
         NpiEntityTypeConstants: "Unknown" | "Individual" | "Organization";
+        ProviderExclusionModel: {
+            readonly exclusionTypeCode: string;
+            readonly exclusionTypeText: string;
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly exclusionDate: string;
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly reinstatementDate?: string | null;
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly waiverDate?: string | null;
+            readonly waiverState?: string | null;
+            readonly listedGeneral?: string | null;
+            readonly listedSpecialty?: string | null;
+            readonly isCurrent: boolean;
+        };
         ProviderFacilityModel: {
             readonly facilityCcn: string;
             readonly facilityType: components["schemas"]["FacilityTypeConstants"];
@@ -1155,6 +1181,7 @@ export interface components {
             readonly practicePostalCode?: string | null;
             readonly practicePhone?: string | null;
             readonly isActive: boolean;
+            readonly isExcluded: boolean;
             /**
              * Format: date
              * @example 2018-01-09
@@ -1224,6 +1251,8 @@ export interface components {
             readonly facilities: components["schemas"]["ProviderFacilityModel"][];
             readonly offersTelehealth?: boolean | null;
             readonly acceptsMedicareAssignment: components["schemas"]["MedicareAssignmentConstants"];
+            readonly isExcluded: boolean;
+            readonly exclusions: components["schemas"]["ProviderExclusionModel"][];
             /**
              * Format: date
              * @example 2018-01-09
@@ -1290,6 +1319,7 @@ export interface components {
         };
         ProviderVerifyResultModel: {
             readonly isMatch: boolean;
+            readonly isExcluded: boolean;
         };
         TaxonomyListModel: {
             readonly code: string;
