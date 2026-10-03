@@ -57,7 +57,8 @@ dotnet run --project Nullref.NpiData.Import -- import  --file <csv> [--limit N] 
 |---|---|
 | 1 Profile the real file | done (`docs/npi-profile.md`) |
 | 2 Solution skeleton | done |
-| 3 to 17 | not started |
+| 3 Entities, configurations, context | done (5 entities, `SCHEMA.md`, smoke tests) |
+| 4 to 17 | not started |
 
 ## Deliberate deviations from the standard
 
@@ -82,4 +83,5 @@ Each is recorded here with a "do not fix this back" note once the code exists.
 
 ## Known gaps and verification status
 
-- Steps 3 onward are not implemented yet; see the status table above.
+- Steps 4 onward are not implemented yet; see the status table above.
+- The data layer has only been exercised on the InMemory provider; the PostgreSQL schema is generated and reviewed in step 4.

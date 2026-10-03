@@ -7,5 +7,6 @@ global using Nullref.EFCore.Extensions;
 global using Nullref.NpiData.Domain.Types;
 global using Xunit;
 global using Xunit.Abstractions;
+global using DbEntity = Nullref.NpiData.DataStorage.Entity;
 
 [assembly: System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]

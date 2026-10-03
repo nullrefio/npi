@@ -1,0 +1,86 @@
+using Nullref.Common.EFFunctional;
+
+namespace Nullref.NpiData.DataStorage;
+
+public class DataContext : Nullref.EFCore.Extensions.ContextBase
+{
+#if DEBUG
+    private static readonly bool ValidateData = true;
+#else
+    private static readonly bool ValidateData = false;
+#endif
+
+    public DataContext(IContextStartup startup, DbContextOptions options) : base(startup, options)
+    {
+        ChangeTracker.LazyLoadingEnabled = false;
+    }
+
+    public virtual DbSet<Provider> Provider { get; protected set; } = null!;
+    public virtual DbSet<ProviderTaxonomy> ProviderTaxonomy { get; protected set; } = null!;
+    public virtual DbSet<Taxonomy> Taxonomy { get; protected set; } = null!;
+    public virtual DbSet<ImportRun> ImportRun { get; protected set; } = null!;
+    public virtual DbSet<ImportRunError> ImportRunError { get; protected set; } = null!;
+
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    {
+        optionsBuilder.UseLazyLoadingProxies(false);
+        optionsBuilder.UseSnakeCaseNamingConvention();
+        base.OnConfiguring(optionsBuilder);
+    }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.HasCollation(DatabaseConstantValues.CollationName, locale: "en-u-ks-primary", provider: "icu", deterministic: false);
+        modelBuilder.UseCollation(DatabaseConstantValues.CollationName);
+
+        modelBuilder.ApplyIgnoreConfigurations([System.Reflection.Assembly.GetExecutingAssembly()]);
+        modelBuilder.ApplyConfigurationsFromAssembly(System.Reflection.Assembly.GetExecutingAssembly());
+
+        base.OnModelCreating(modelBuilder);
+    }
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        configurationBuilder.Properties<string>().UseCollation(DatabaseConstantValues.CollationName);
+
+        // Set all floating point precision to numeric(18,4). The NPI model has no such columns today;
+        // the convention stays so one added later cannot silently become double precision.
+        const string NumericSetting = "numeric(18,4)";
+        configurationBuilder.Properties<decimal>().HaveColumnType(NumericSetting);
+        configurationBuilder.Properties<decimal?>().HaveColumnType(NumericSetting);
+        configurationBuilder.Properties<double>().HaveColumnType(NumericSetting);
+        configurationBuilder.Properties<double?>().HaveColumnType(NumericSetting);
+        configurationBuilder.Properties<Single>().HaveColumnType(NumericSetting);
+        configurationBuilder.Properties<Single?>().HaveColumnType(NumericSetting);
+        configurationBuilder.Properties<float>().HaveColumnType(NumericSetting);
+        configurationBuilder.Properties<float?>().HaveColumnType(NumericSetting);
+    }
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        Validate();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        Validate();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    /// <summary>
+    /// Debug builds refuse to save <see cref="DateTime.MinValue"/>, an unspecified-kind
+    /// <see cref="DateTime"/> or <see cref="Guid.Empty"/> on any tracked entity.
+    /// </summary>
+    private void Validate()
+    {
+        if (!ValidateData)
+        {
+            return;
+        }
+
+        var list = ChangeTracker.Entries().Select(x => x.Entity).Cast<IEntity>().ToList();
+        EntityDebugValidator.ValidateDates(list);
+        EntityDebugValidator.ValidateGuids(list);
+    }
+}

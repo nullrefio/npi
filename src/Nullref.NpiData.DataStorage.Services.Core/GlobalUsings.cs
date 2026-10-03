@@ -9,4 +9,4 @@ global using Nullref.Common.ModelBases.Models;
 global using Nullref.Common.TextToQuery;
 global using Nullref.NpiData.Domain.Types;
 global using Nullref.NpiData.Infrastructure;
-// step 3 adds: global using DbEntity = Nullref.NpiData.DataStorage.Entity;
+global using DbEntity = Nullref.NpiData.DataStorage.Entity;
