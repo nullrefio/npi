@@ -14,11 +14,10 @@ Mirrors `RestApi`. `CustomWebApplicationFactory` seeds `MockDataSeeder` into an 
 
 - Test parallelisation is disabled (Serilog static logger).
 - `ApiSpecTest` writes `Nullref.NpiData.Website/openapi.json` (the website's source of truth). On Linux set `NPI_SRC_DIR` to the `src` folder. It runs `npm run generate:test` only once the website has a `package.json`.
-- Anonymous-access convention replaces the 401 convention: every IT class proves an unauthenticated request succeeds.
 
 ## Tests
 
-107 tests, all passing at step 10/11.
+113 tests, all passing (includes 12 generated-client round trips).
 
 ## Known gaps / verification status
 

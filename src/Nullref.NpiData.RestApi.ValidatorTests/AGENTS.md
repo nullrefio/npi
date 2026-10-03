@@ -12,11 +12,11 @@ Copied from jacksontherapy and pointed at this assembly (`ControllerValidationTe
 
 ## Conventions
 
-The jacksontherapy "AllowAnonymous" test is replaced by two: every action has `[HasPermissionSkipValidate]`, and no controller requires authentication or carries `[AllowAnonymous]`. The "IT has a 401 test" convention is replaced by "IT has an anonymous-access test" (in `RestApi.Tests`).
+The jacksontherapy authorisation conventions (AllowAnonymous, 401 tests) were removed: this API has no accounts.
 
 ## Tests
 
-34 tests, all passing. Run with `dotnet test`.
+32 tests, all passing. Run with `dotnet test`.
 
 ## Known gaps / verification status
 

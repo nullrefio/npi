@@ -13,7 +13,7 @@ public class ImportRunControllerIT(CustomWebApplicationFactory factory, ITestOut
     private record RunDto(Guid ImportRunId, string FileName, string FileKind, string Status, int Rejected, List<ErrorDto>? Errors);
 
     [Fact]
-    public async Task Get_AnonymousRequest_Succeeds()
+    public async Task Get_ReturnsPage()
     {
         var page = await ReadOk<PagedResponse<RunDto>>(await _client.GetAsync(DomainPath));
 

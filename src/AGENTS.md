@@ -65,7 +65,7 @@ dotnet run --project Nullref.NpiData.Import -- import  --file <csv> [--limit N] 
 | 7 Service foundation | done (`ServiceBase`, `DbExtensions` with `WhereStartsWithCi`/`WhereEqualsCi`, `NpiValidator`) |
 | 8 Feature slices | done (Provider, Taxonomy, ImportRun) |
 | 9 service tests | done (174 tests, in memory) |
-| 10 REST API | done (107 integration tests, 34 convention tests; open, rate limited, CORS, 422 validation) |
+| 10 REST API | done (113 integration tests, 32 convention tests; open, rate limited, CORS, 422 validation) |
 | 11 API tests | done; EXPLAIN timings on a **300k-row** slice recorded in `RestApi/AGENTS.md` (one slow plan flagged; full scale not measured) |
 | 12 Website scaffold | done |
 | 13 Pages and search UX | done |
@@ -78,7 +78,7 @@ dotnet run --project Nullref.NpiData.Import -- import  --file <csv> [--limit N] 
 
 Each is recorded here with a "do not fix this back" note once the code exists.
 
-- Open API: every action `[HasPermissionSkipValidate]`, per-IP rate limiting, no 401/403 documented, anonymous-access ITs instead of 401 tests (step 10/11).
+- Open API: no accounts or authentication of any kind; abuse protection is per-IP rate limiting and capped page sizes (step 10/11).
 - Importer uses Npgsql binary `COPY` and set-based SQL, not EF `SaveChanges` (step 5).
 - NPI is the public route key (`{npi:regex(^\d{10}$)}`), not a GUID (step 10).
 - Derived search columns `CredentialNormalized`, `PracticePostalCode5`, `PrimaryTaxonomyCode` and `SourceHash` are written by the importer in the same statement as their source (step 3/5).

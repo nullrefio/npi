@@ -20,7 +20,7 @@ public class Program
             var builder = WebApplication.CreateBuilder(args);
 
             // appsettings.json, appsettings.development.json (Debug builds only), command line,
-            // then environment variables (ConnectionStrings__Default, Jwt__SigningKey, ...).
+            // then environment variables (ConnectionStrings__Default, ...).
             builder.Configuration.StandardConfig(builder.Environment.ContentRootPath, args);
 
             // Replace the default logging with Serilog, configured from appsettings. The static

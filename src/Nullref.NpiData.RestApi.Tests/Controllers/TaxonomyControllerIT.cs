@@ -9,7 +9,7 @@ public class TaxonomyControllerIT(CustomWebApplicationFactory factory, ITestOutp
     private record TaxonomyDto(string Code, string Classification, string? Specialization, string DisplayName, string? Section);
 
     [Fact]
-    public async Task Get_AnonymousRequest_Succeeds()
+    public async Task Get_ReturnsPage()
     {
         var page = await ReadOk<PagedResponse<TaxonomyDto>>(await _client.GetAsync(DomainPath));
 

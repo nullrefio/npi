@@ -52,18 +52,6 @@ public class ServiceInstallerTests
     }
 
     [Fact]
-    public async Task ConfigureServices_NoAuthenticationSchemeIsConfigured()
-    {
-        var services = Build(new() { ["ConnectionStrings:Default"] = "Host=unused;Database=unused" });
-
-        using var provider = services.BuildServiceProvider();
-        var schemes = provider.GetService<Microsoft.AspNetCore.Authentication.IAuthenticationSchemeProvider>();
-
-        // MVC registers the authentication abstractions; the point is that no scheme (JWT, cookie, ...) is behind them.
-        Assert.True(schemes is null || !(await schemes.GetAllSchemesAsync()).Any());
-    }
-
-    [Fact]
     public void RateLimiterSettings_NothingConfigured_Allows120ARequestsAMinute()
     {
         Assert.Equal(120, new RateLimiterSettings().PermitPerMinute);

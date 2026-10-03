@@ -9,4 +9,3 @@ tsconfig.tsbuildinfo
 test-results/
 playwright-report/
 playwright/.cache/
-_stale_node_modules/

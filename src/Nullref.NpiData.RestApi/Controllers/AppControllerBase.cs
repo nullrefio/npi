@@ -9,9 +9,7 @@ namespace Nullref.NpiData.RestApi.Controllers;
 /// — one <c>_mediator.Send</c>, no service injected directly, no business logic, no try/catch.
 /// </summary>
 /// <remarks>
-/// The API is open: there is no authentication and no caller identity. Every action carries
-/// <see cref="HasPermissionSkipValidateAttribute"/>, the marker for a deliberately public endpoint, and the
-/// abuse protection is the per-IP rate limiter plus the capped page sizes.
+/// Abuse protection is the per-IP rate limiter plus the capped page sizes.
 /// </remarks>
 [ApiController]
 [ApiVersion("1")]

@@ -22,25 +22,21 @@ public class ProviderController(ILoggerFactory loggerFactory, IMediator mediator
     internal const string VerifyPath = "verify";
 
     [SwaggerOperation(Summary = "Searches providers by name, NPI, location, specialty, licence, status and dates. At least one criterion is required.")]
-    [HasPermissionSkipValidate]
     [HttpGet]
     public async Task<ActionResult<PaginatedResponseModel<ProviderListModel>>> Get([Required, FromQuery] ProviderListQueryModel query)
         => Ok(await _mediator.Send(new GetProviderQuery(query)));
 
     [SwaggerOperation(Summary = "Gets one provider by NPI, with every stored field")]
-    [HasPermissionSkipValidate]
     [HttpGet(NpiPath)]
     public async Task<ActionResult<ProviderModel>> GetProvider([Required, FromRoute] string npi)
         => Ok(await _mediator.Send(new FindProviderQuery(npi)));
 
     [SwaggerOperation(Summary = "Gets up to 100 providers by NPI in one call; unknown NPIs are left out")]
-    [HasPermissionSkipValidate]
     [HttpGet(BatchPath)]
     public async Task<ActionResult<ListItemsModel<ProviderModel>>> GetBatch([Required, FromQuery] ProviderBatchQueryModel query)
         => Ok(await _mediator.Send(new FindManyProviderQuery(query)));
 
     [SwaggerOperation(Summary = "Checks that an NPI belongs to an active provider with the given last name")]
-    [HasPermissionSkipValidate]
     [HttpPost(VerifyPath)]
     public async Task<ActionResult<ProviderVerifyResultModel>> ExecuteVerify([Required, FromBody] ProviderVerifyModel model)
         => Ok(await _mediator.Send(new VerifyProviderQuery(model)));

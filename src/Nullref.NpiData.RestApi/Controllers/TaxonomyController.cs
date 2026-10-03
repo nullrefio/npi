@@ -13,7 +13,6 @@ public class TaxonomyController(ILoggerFactory loggerFactory, IMediator mediator
     internal const string ControllerMainPath = "taxonomy";
 
     [SwaggerOperation(Summary = "Searches the NUCC taxonomy codes by code, classification or specialization")]
-    [HasPermissionSkipValidate]
     [HttpGet]
     public async Task<ActionResult<PaginatedResponseModel<TaxonomyListModel>>> Get([Required, FromQuery] TaxonomyListQueryModel query)
         => Ok(await _mediator.Send(new GetTaxonomyQuery(query)));

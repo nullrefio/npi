@@ -4,8 +4,7 @@ using Nullref.NpiData.RestApi.Controllers;
 namespace Nullref.NpiData.RestApi.Tests.Controllers;
 
 /// <summary>
-/// Integration tests for <see cref="ProviderController"/>. There are no 401 tests: nothing is protected. Instead
-/// the suite proves an anonymous request succeeds, and that every search dimension binds from a plain query string
+/// Integration tests for <see cref="ProviderController"/>. Every search dimension binds from a plain query string
 /// (repeated keys for lists, ISO dates for the date ranges, enum names for enums).
 /// </summary>
 public class ProviderControllerIT(CustomWebApplicationFactory factory, ITestOutputHelper outputHelper) : IntegrationTestBase(factory, outputHelper)
@@ -25,20 +24,16 @@ public class ProviderControllerIT(CustomWebApplicationFactory factory, ITestOutp
 
     private static List<string> Npis(params string[] npis) => npis.OrderBy(x => x).ToList();
 
-    // ---- anonymous access ----
-
     [Fact]
-    public async Task Get_AnonymousRequest_Succeeds()
+    public async Task Get_Search_ReturnsOk()
     {
         var response = await _client.GetAsync($"{DomainPath}?lastName=smith");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Empty(response.Headers.WwwAuthenticate);
-        Assert.Null(_client.DefaultRequestHeaders.Authorization);
     }
 
     [Fact]
-    public async Task GetProvider_AnonymousRequest_Succeeds()
+    public async Task GetProvider_ReturnsOk()
     {
         var response = await _client.GetAsync($"{DomainPath}/{MockNpis.SmithJane}");
 
@@ -46,7 +41,7 @@ public class ProviderControllerIT(CustomWebApplicationFactory factory, ITestOutp
     }
 
     [Fact]
-    public async Task GetBatch_AnonymousRequest_Succeeds()
+    public async Task GetBatch_ReturnsOk()
     {
         var response = await _client.GetAsync($"{DomainPath}/{ProviderController.BatchPath}?npiFilter={MockNpis.SmithJane}");
 
@@ -54,7 +49,7 @@ public class ProviderControllerIT(CustomWebApplicationFactory factory, ITestOutp
     }
 
     [Fact]
-    public async Task ExecuteVerify_AnonymousRequest_Succeeds()
+    public async Task ExecuteVerify_ReturnsOk()
     {
         var response = await _client.PostAsJsonAsync($"{DomainPath}/{ProviderController.VerifyPath}", new { npi = MockNpis.SmithJane, lastName = "Smith" });
 

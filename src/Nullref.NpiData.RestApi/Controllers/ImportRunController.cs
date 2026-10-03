@@ -15,19 +15,16 @@ public class ImportRunController(ILoggerFactory loggerFactory, IMediator mediato
     internal const string IdPath = "{id:guid}";
 
     [SwaggerOperation(Summary = "Lists the data loads, newest first")]
-    [HasPermissionSkipValidate]
     [HttpGet]
     public async Task<ActionResult<PaginatedResponseModel<ImportRunListModel>>> Get([Required, FromQuery] ImportRunListQueryModel query)
         => Ok(await _mediator.Send(new GetImportRunQuery(query)));
 
     [SwaggerOperation(Summary = "Gets the last successful provider load, for \"data current as of\"")]
-    [HasPermissionSkipValidate]
     [HttpGet(LatestPath)]
     public async Task<ActionResult<ImportRunModel>> GetLatest()
         => Ok(await _mediator.Send(new LatestImportRunQuery()));
 
     [SwaggerOperation(Summary = "Gets one data load with its rejected-row errors")]
-    [HasPermissionSkipValidate]
     [HttpGet(IdPath)]
     public async Task<ActionResult<ImportRunModel>> GetImportRun([Required, FromRoute] Guid id)
         => Ok(await _mediator.Send(new FindImportRunQuery(id)));

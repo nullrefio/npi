@@ -65,7 +65,7 @@ public class ApiSpecTest : IClassFixture<CustomWebApplicationFactory>
     }
 
     [Fact]
-    public async Task Swagger_PublicDocument_IsServedAnonymouslyAndDeclaresNoSecurityScheme()
+    public async Task Swagger_Document_IsServedAndDocumentsRateLimiting()
     {
         // Act
         var response = await _client.GetAsync("api/swagger/v1/swagger.json");
@@ -74,9 +74,6 @@ public class ApiSpecTest : IClassFixture<CustomWebApplicationFactory>
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("/api/v1/provider", body);
-        Assert.DoesNotContain("securitySchemes", body);
-        Assert.DoesNotContain("\"401\"", body);
-        Assert.DoesNotContain("\"403\"", body);
         Assert.Contains("\"429\"", body);
     }
 

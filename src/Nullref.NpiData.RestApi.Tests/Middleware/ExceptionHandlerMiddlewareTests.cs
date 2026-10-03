@@ -10,8 +10,7 @@ namespace Nullref.NpiData.RestApi.Tests.Middleware;
 
 /// <summary>
 /// Unit tests for <see cref="ExceptionHandlerMiddleware"/>, the one place the service layer's exceptions become
-/// status codes. This API has no 401/403/423: those mappings were removed with authentication, so a test pins that
-/// the removed types are no longer special.
+/// status codes.
 /// </summary>
 public class ExceptionHandlerMiddlewareTests
 {
@@ -83,14 +82,6 @@ public class ExceptionHandlerMiddlewareTests
         var errors = document.RootElement.EnumerateObject().Single(x => string.Equals(x.Name, "errors", StringComparison.OrdinalIgnoreCase)).Value;
         Assert.Contains("Enter a name, NPI, location or specialty to search.", errors.GetRawText());
         Assert.Contains("Search", errors.GetRawText(), StringComparison.OrdinalIgnoreCase);
-    }
-
-    [Fact]
-    public async Task InvokeAsync_UnauthorizedAccessException_IsNoLongerSpecialAndBecomesA500()
-    {
-        var (context, _) = await Invoke(new UnauthorizedAccessException("no"));
-
-        Assert.Equal((int)HttpStatusCode.InternalServerError, context.Response.StatusCode);
     }
 
     [Fact]

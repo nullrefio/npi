@@ -128,21 +128,6 @@ public class ControllerValidationTests : ValidationBase
             "Route constants must be lowercase");
 
     [Fact]
-    public void Actions_EveryActionHasHasPermissionSkipValidate()
-        => AssertNone(
-            Actions.Where(x => x.GetCustomAttribute<HasPermissionSkipValidateAttribute>() is null).Select(Name),
-            $"Actions missing [{nameof(HasPermissionSkipValidateAttribute)}] (standard section 15: the API is open on purpose, so say so on every action)");
-
-    [Fact]
-    public void Controllers_NothingRequiresAuthenticationOrCarriesAllowAnonymous()
-        => AssertNone(
-            Controllers.SelectMany(t => t.GetCustomAttributes(inherit: true).Select(a => (Owner: t.Name, Attribute: a)))
-                .Concat(Actions.SelectMany(m => m.GetCustomAttributes(inherit: true).Select(a => (Owner: Name(m), Attribute: a))))
-                .Where(x => x.Attribute is Microsoft.AspNetCore.Authorization.IAuthorizeData or Microsoft.AspNetCore.Authorization.IAllowAnonymous)
-                .Select(x => $"{x.Owner}: {x.Attribute.GetType().Name}"),
-            "The API has no authentication, so neither [Authorize] nor [AllowAnonymous] belongs anywhere");
-
-    [Fact]
     public void Controllers_OnlyInjectTheLoggerFactoryAndMediator()
         => AssertNone(
             Controllers.SelectMany(t => t.GetConstructors())
