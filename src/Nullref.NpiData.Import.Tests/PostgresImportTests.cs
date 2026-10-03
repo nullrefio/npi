@@ -6,6 +6,7 @@ using Nullref.NpiData.DataStorage;
 namespace Nullref.NpiData.Import.Tests;
 
 /// <summary>The importer against a real database: first load, repeat load, change, resume, bad rows.</summary>
+[Collection(PostgresFactAttribute.CollectionName)]
 public class PostgresImportTests
 {
     private static NppesImporter NewImporter() => new(PostgresFactAttribute.ConnectionString!, NullLoggerFactory.Instance, TimeProvider.System);

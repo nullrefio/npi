@@ -18,6 +18,7 @@ Master rules: [`../AGENTS.md`](../AGENTS.md). The coding standard is `C:\code\st
 | `StageColumns.cs`, `BatchMerger.cs` | Binary `COPY` into `stage.*`, then set-based merge in one transaction per batch |
 | `NppesImporter.cs`, `ImportOptions.cs` | Orchestration and the `import_run` / `import_run_error` bookkeeping |
 | `ProfileCommand.cs` | `profile`: what an import would do, with no database |
+| `NuccTaxonomyImporter.cs` | `import-taxonomy`: NUCC CSV into `taxonomy`, upsert by `Code` through EF |
 
 ## Commands
 
@@ -63,4 +64,8 @@ with the EF model, so an entity change that is not mirrored fails a test.
   database). **The full 9,551,447 row load has NOT been run yet**: the development sandbox had under 1 GB of disk,
   so it was not possible to load the complete file there. Run it on a real machine, record the time here, and check
   `SELECT count(*) FROM provider` equals the file's row count minus rejects (step 5 "done when").
-- `import-taxonomy` is step 6.
+- `import-taxonomy --File=nucc_taxonomy_NNN.csv` (download from https://nucc.org, "Code Set" > CSV). Columns are found by name, so
+  added NUCC columns do not matter; `Code` and `Classification` are required, `Display Name` falls back to
+  `Classification - Specialization`. The version is read from the file name (`..._250.csv`) and stored in the run's `Message`.
+  Codes missing from a newer file are kept. **Tested only on a hand-made sample**: the real NUCC file could not be
+  downloaded in the development sandbox. Run it once on the real file and check `Rejected` is 0.

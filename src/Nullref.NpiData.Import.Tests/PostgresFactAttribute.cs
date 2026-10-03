@@ -9,6 +9,9 @@ public sealed class PostgresFactAttribute : FactAttribute
 {
     public const string VariableName = "NPI_TEST_CONNECTION";
 
+    /// <summary>Classes with a database test share this xunit collection, so they never run in parallel against one database.</summary>
+    public const string CollectionName = "Postgres";
+
     public PostgresFactAttribute()
     {
         if (string.IsNullOrWhiteSpace(ConnectionString))

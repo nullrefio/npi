@@ -42,7 +42,7 @@ public class NppesFileReaderTests
         var path = Path.Combine(Path.GetTempPath(), $"nppes-bom-{Guid.NewGuid():N}.csv");
         try
         {
-            var text = File.ReadAllText(Sample.Path).Replace("\n", "\r\n");
+            var text = File.ReadAllText(Sample.Path).Replace("\r\n", "\n").Replace("\n", "\r\n");
             File.WriteAllText(path, text, new System.Text.UTF8Encoding(true));
 
             var all = NppesFileReader.Read(path).ToList();

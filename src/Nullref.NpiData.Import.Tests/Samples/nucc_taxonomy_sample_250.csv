@@ -1,0 +1,9 @@
+Code,Grouping,Classification,Specialization,Definition,Effective Date,Deactivation Date,Last Modified Date,Notes,Display Name,Section
+207Q00000X,Allopathic & Osteopathic Physicians,Family Medicine,,"A physician who is trained in family medicine, including care of the whole family.",,,07/01/2008,,Family Medicine Physician,Individual
+207RC0000X,Allopathic & Osteopathic Physicians,Internal Medicine,Cardiovascular Disease,,,,07/01/2008,,Cardiovascular Disease Physician,Individual
+363L00000X,Nursing Service Related Providers,Nurse Practitioner,,,,,07/01/2008,,Nurse Practitioner,Individual
+261QP2300X,Ambulatory Health Care Facilities,Clinic/Center,Primary Care,,,,07/01/2008,,Primary Care Clinic/Center,Non-Individual
+208D00000X,Allopathic & Osteopathic Physicians,General Practice,,,,,07/01/2008,,General Practice Physician,Individual
+,Allopathic & Osteopathic Physicians,Missing Code,,,,,,,Nothing,Individual
+207Q00000X,Allopathic & Osteopathic Physicians,Family Medicine,,,,,,,Duplicate Of First,Individual
+174400000X,Other Service Providers,Specialist,,,,,,,,Individual

@@ -33,6 +33,8 @@ public class Program
                     return Profile(file, configuration);
                 case "import":
                     return await Import(file, configuration);
+                case "import-taxonomy":
+                    return await ImportTaxonomy(file, configuration);
                 default:
                     Console.Error.WriteLine("""
                         Usage: Nullref.NpiData.Import <command> --File=<path> [options]
@@ -109,6 +111,26 @@ public class Program
 
         Console.WriteLine($"ROWS={result.RowsRead} INSERTED={result.Inserted} UPDATED={result.Updated} UNCHANGED={result.Unchanged} REJECTED={result.Rejected}");
         Console.WriteLine(result.Finished ? "DONE" : $"NEXT_OFFSET={result.NextOffset} NEXT_ROW={result.NextRow}");
+        return 0;
+    }
+
+    private static async Task<int> ImportTaxonomy(string? file, IConfiguration configuration)
+    {
+        if (!FileExists(file))
+        {
+            return 2;
+        }
+
+        var connectionString = configuration.GetConnectionString("Default");
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            Log.Fatal("ConnectionStrings:Default is not configured. Set ConnectionStrings__Default.");
+            return 2;
+        }
+
+        using var loggerFactory = new SerilogLoggerFactory(Log.Logger);
+        var result = await new NuccTaxonomyImporter(connectionString, loggerFactory, TimeProvider.System).Run(file!);
+        Console.WriteLine($"VERSION={result.Version} INSERTED={result.Inserted} UPDATED={result.Updated} UNCHANGED={result.Unchanged} REJECTED={result.Rejected}");
         return 0;
     }
 
