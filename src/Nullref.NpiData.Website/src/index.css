@@ -851,12 +851,34 @@ label {
   font-size: 0.82rem;
   color: var(--color-ink-muted);
 }
-.detail-grid {
+.detail-layout {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+  grid-template-areas: 'main aside';
   gap: 1rem;
   margin-top: 1rem;
   align-items: start;
+}
+.detail-aside {
+  grid-area: aside;
+  position: sticky;
+  top: 4.5rem;
+}
+.detail-grid {
+  grid-area: main;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'aside' 'main';
+  }
+  .detail-aside {
+    position: static;
+  }
 }
 .detail-grid .span-2 {
   grid-column: 1 / -1;

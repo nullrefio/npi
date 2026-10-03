@@ -236,112 +236,122 @@ function Detail({ p }: { p: Provider }) {
         </div>
       </header>
 
-      <div className="detail-grid">
-        <Panel title="Practice location" color="var(--color-accent)">
-          <Location view={view.practice} empty="No practice location on file." />
-        </Panel>
-        <Panel title="Mailing address" color="var(--color-amber)">
-          <Location view={view.mailing} empty="No mailing address on file." />
-        </Panel>
-        <Panel title={view.isOrg ? 'Organization details' : 'Identity'} color="var(--color-violet)">
-          <Rows rows={view.identity} />
-        </Panel>
-
-        {view.otherNames.length > 0 ? (
-          <Panel title="Other names" color="var(--color-pink)">
-            <Rows rows={view.otherNames} />
+      <div className="detail-layout">
+        <aside className="detail-aside">
+          <Panel
+            title={view.isOrg ? 'Organization details' : 'Identity'}
+            color="var(--color-violet)"
+          >
+            <Rows rows={view.identity} />
           </Panel>
-        ) : null}
-        {view.official.length > 0 ? (
-          <Panel title="Authorized official" color="var(--color-pink)">
-            <Rows rows={view.official} />
-          </Panel>
-        ) : null}
-        <Panel title="Registry history" color="var(--color-sky)">
-          {view.timeline.length > 0 ? (
-            <ol className="timeline">
-              {view.timeline.map((e) => (
-                <li
-                  key={e.label}
-                  style={
-                    {
-                      '--tone':
-                        e.label === 'Deactivated'
-                          ? 'var(--color-danger)'
-                          : e.label === 'Reactivated'
-                            ? 'var(--color-accent)'
-                            : 'var(--color-sky)',
-                    } as CSSProperties
-                  }
-                >
-                  <strong>
-                    {e.label}: {e.date}
-                  </strong>
-                  <span>{e.note}</span>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <p className="muted">No dates on file.</p>
-          )}
-        </Panel>
+        </aside>
 
-        <Panel
-          title={`Specialties and licenses (${view.taxonomies.length})`}
-          color="var(--color-primary)"
-          className="span-2"
-        >
-          {view.taxonomies.length > 0 ? (
-            <div className="taxonomy-grid">
-              {view.taxonomies.map((t) => (
-                <section
-                  key={t.key}
-                  className={t.isPrimary ? 'taxon is-primary' : 'taxon'}
-                  style={toneStyle(t.code)}
-                  aria-label={t.name}
-                >
-                  <span className="code">{t.code}</span>{' '}
-                  {t.isPrimary ? (
-                    <span className="badge badge-active">Primary</span>
-                  ) : (
-                    <span className="badge badge-violet">Slot {t.slot}</span>
-                  )}
-                  <h3>{t.name}</h3>
-                  {t.grouping || t.classification || t.specialization ? (
-                    <p className="taxon-path">
-                      {[t.grouping, t.classification, t.specialization].filter(Boolean).join(' › ')}
-                    </p>
-                  ) : null}
-                  <div className="taxon-license">
-                    {t.licenseNumber ? (
-                      <>
-                        <span className="muted">License</span>
-                        <span className="lic-state">{t.licenseState}</span>
-                        <span>{t.licenseNumber}</span>
-                      </>
+        <div className="detail-grid">
+          <Panel title="Practice location" color="var(--color-accent)">
+            <Location view={view.practice} empty="No practice location on file." />
+          </Panel>
+          <Panel title="Mailing address" color="var(--color-amber)">
+            <Location view={view.mailing} empty="No mailing address on file." />
+          </Panel>
+
+          {view.otherNames.length > 0 ? (
+            <Panel title="Other names" color="var(--color-pink)">
+              <Rows rows={view.otherNames} />
+            </Panel>
+          ) : null}
+          {view.official.length > 0 ? (
+            <Panel title="Authorized official" color="var(--color-pink)">
+              <Rows rows={view.official} />
+            </Panel>
+          ) : null}
+          <Panel title="Registry history" color="var(--color-sky)">
+            {view.timeline.length > 0 ? (
+              <ol className="timeline">
+                {view.timeline.map((e) => (
+                  <li
+                    key={e.label}
+                    style={
+                      {
+                        '--tone':
+                          e.label === 'Deactivated'
+                            ? 'var(--color-danger)'
+                            : e.label === 'Reactivated'
+                              ? 'var(--color-accent)'
+                              : 'var(--color-sky)',
+                      } as CSSProperties
+                    }
+                  >
+                    <strong>
+                      {e.label}: {e.date}
+                    </strong>
+                    <span>{e.note}</span>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="muted">No dates on file.</p>
+            )}
+          </Panel>
+
+          <Panel
+            title={`Specialties and licenses (${view.taxonomies.length})`}
+            color="var(--color-primary)"
+            className="span-2"
+          >
+            {view.taxonomies.length > 0 ? (
+              <div className="taxonomy-grid">
+                {view.taxonomies.map((t) => (
+                  <section
+                    key={t.key}
+                    className={t.isPrimary ? 'taxon is-primary' : 'taxon'}
+                    style={toneStyle(t.code)}
+                    aria-label={t.name}
+                  >
+                    <span className="code">{t.code}</span>{' '}
+                    {t.isPrimary ? (
+                      <span className="badge badge-active">Primary</span>
                     ) : (
-                      <span className="muted">No license number on file</span>
+                      <span className="badge badge-violet">Slot {t.slot}</span>
                     )}
-                  </div>
-                </section>
-              ))}
-            </div>
-          ) : (
-            <p className="muted">No specialties on file.</p>
-          )}
-        </Panel>
-
-        {related.length > 0 ? (
-          <Panel title="Explore related" color="var(--color-amber)" className="span-2">
-            <div className="related">
-              {related.map((r) => (
-                <Link key={r.to} className="chip" to={r.to}>
-                  {r.label}
-                </Link>
-              ))}
-            </div>
+                    <h3>{t.name}</h3>
+                    {t.grouping || t.classification || t.specialization ? (
+                      <p className="taxon-path">
+                        {[t.grouping, t.classification, t.specialization]
+                          .filter(Boolean)
+                          .join(' › ')}
+                      </p>
+                    ) : null}
+                    <div className="taxon-license">
+                      {t.licenseNumber ? (
+                        <>
+                          <span className="muted">License</span>
+                          <span className="lic-state">{t.licenseState}</span>
+                          <span>{t.licenseNumber}</span>
+                        </>
+                      ) : (
+                        <span className="muted">No license number on file</span>
+                      )}
+                    </div>
+                  </section>
+                ))}
+              </div>
+            ) : (
+              <p className="muted">No specialties on file.</p>
+            )}
           </Panel>
-        ) : null}
+
+          {related.length > 0 ? (
+            <Panel title="Explore related" color="var(--color-amber)" className="span-2">
+              <div className="related">
+                {related.map((r) => (
+                  <Link key={r.to} className="chip" to={r.to}>
+                    {r.label}
+                  </Link>
+                ))}
+              </div>
+            </Panel>
+          ) : null}
+        </div>
       </div>
 
       <p className="muted" style={{ marginTop: '1.25rem', fontSize: '0.85rem' }}>
