@@ -65,6 +65,12 @@ dotnet run -c Release --project Nullref.NpiData.Import -- import  --Source=<name
 | `CmsFacilityAffiliation` | `Facility_Affiliation.csv` | `provider_facility_affiliation` | A CCN is exactly six alphanumerics; all-digit values of 4 or 5 characters are zero-padded (a spreadsheet dropped the zeros), anything else rejects the row. Duplicate NPI x CCN x type collapse |
 | `CmsFacility` | Hospital General Information | `facility` | Not keyed by NPI (`MatchTable` is null, so Unmatched is 0). Every row is typed Hospital; the Provider of Services file (other facility types) is a follow-up that needs a profile. A repeated CCN keeps its first row by name. Star rating outside 1 to 5 is null |
 
+### OIG LEIE (plan E3.1)
+
+| Source (`--Source=`) | File | Table replaced | Notes |
+|---|---|---|---|
+| `OigLeie` | `UPDATED.csv` (full database) | `provider_exclusion` | **Exact NPI only** (plan E-D3). A blank or all-zero NPI is staged with a NULL npi and counted as Unmatched (counter `no_npi`); a malformed NPI rejects the row; an NPI not in `provider` is Unmatched. Only `GENERAL, SPECIALTY, NPI, EXCLTYPE, EXCLDATE, REINDATE, WAIVERDATE, WVRSTATE` are mapped, so names, UPIN, DOB and address cannot be read. Dates are `yyyyMMdd`; `00000000` means none; `EXCLDATE` and `EXCLTYPE` are required. Duplicates (provider x type x date) collapse |
+
 `CounterQueries` (new optional member of `ISnapshotImportSource`) are `SELECT` statements that run on the staged data before the merge; their numbers go to the run's `Message` ("Counters: ...") and the result. `CmsClinicians` uses them to count NPIs whose rows disagree on school, year, specialty or PAC ID.
 
 **Known gap:** the three header contracts are written from CMS's published layout, not from a profile of the real files (needs a download, not yet permitted). They are non-strict (`AllowUnknown`, every non-key column optional) so a CMS rename degrades to empty values instead of a failed run; run `profile --Source=...` on the real files and tighten `Expected` before relying on fill rates.

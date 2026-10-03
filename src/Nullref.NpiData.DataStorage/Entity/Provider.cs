@@ -226,6 +226,9 @@ public class Provider : AuditableEntityBase
     public virtual List<ProviderGroupAffiliation> GroupAffiliationList { get; set; } = [];
     public virtual List<ProviderFacilityAffiliation> FacilityAffiliationList { get; set; } = [];
 
+    /// <summary>OIG LEIE entries matched by exact NPI. Empty for nearly every provider.</summary>
+    public virtual List<ProviderExclusion> ExclusionList { get; set; } = [];
+
     /// <summary>Active unless deactivated and not reactivated after that deactivation.</summary>
     [NotMapped]
     public bool IsActive => DeactivationDate == null || ReactivationDate > DeactivationDate;

@@ -698,6 +698,87 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.HasAnnotation("PrimaryKeyClustered", false);
                 });
 
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderExclusion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<DateTime>("ExclusionDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("exclusion_date");
+
+                    b.Property<string>("ExclusionTypeCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("exclusion_type_code")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("ListedGeneral")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("listed_general")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("ListedSpecialty")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("listed_specialty")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<Guid>("ProviderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("provider_id");
+
+                    b.Property<DateTime?>("ReinstatementDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reinstatement_date");
+
+                    b.Property<DateTime?>("WaiverDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("waiver_date");
+
+                    b.Property<string>("WaiverState")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("waiver_state")
+                        .UseCollation("ci_collation");
+
+                    b.HasKey("Id")
+                        .HasName("pk_provider_exclusion");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_ProviderExclusion_Id");
+
+                    b.HasIndex("ProviderId")
+                        .HasDatabaseName("ix_provider_exclusion_provider_id");
+
+                    b.ToTable("provider_exclusion", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderFacilityAffiliation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1058,6 +1139,18 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.Navigation("Provider");
                 });
 
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderExclusion", b =>
+                {
+                    b.HasOne("Nullref.NpiData.DataStorage.Entity.Provider", "Provider")
+                        .WithMany("ExclusionList")
+                        .HasForeignKey("ProviderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_provider_exclusion_provider_provider_id");
+
+                    b.Navigation("Provider");
+                });
+
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderFacilityAffiliation", b =>
                 {
                     b.HasOne("Nullref.NpiData.DataStorage.Entity.Provider", "Provider")
@@ -1104,6 +1197,8 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.Provider", b =>
                 {
                     b.Navigation("ClinicianProfile");
+
+                    b.Navigation("ExclusionList");
 
                     b.Navigation("FacilityAffiliationList");
 

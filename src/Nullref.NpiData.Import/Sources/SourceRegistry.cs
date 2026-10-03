@@ -9,6 +9,7 @@ public static class SourceRegistry
         NppesSource.Weekly,
         CmsCliniciansSource.Instance,
         CmsFacilityAffiliationSource.Instance,
+        OigLeieSource.Instance,
         CmsFacilitySource.Instance,
     ];
 

@@ -27,6 +27,7 @@ rates and maximum lengths from a scan of all 9,551,447 rows, is in `docs/npi-pro
 | `ProviderGroupAffiliation` | `Entity/ProviderGroupAffiliation.cs` | a few million | A clinician's group practice and the address CMS lists for it (E2) |
 | `ProviderFacilityAffiliation` | `Entity/ProviderFacilityAffiliation.cs` | about 2.3 M | A clinician's hospital or other facility affiliation, by CCN (E2) |
 | `Facility` | `Entity/Facility.cs` | tens of thousands | Lookup: CCN to facility name, type, address (E2) |
+| `ProviderExclusion` | `Entity/ProviderExclusion.cs` | under 100 k | HHS-OIG exclusion list entries, matched by exact NPI only (E3) |
 
 Nine tables so far (the first five are the NPPES spine); the enrichment tables are listed in **Enrichment tables** below. There is no user or API-client table: the API is open.
 
@@ -43,6 +44,7 @@ Five of the nine tables, five of the entities, three configurations are the orig
 | `ProviderClinicianProfile.ProviderId` | `Provider` | Cascade | Restrict | 1:1 owned child; the importer replaces the table as a snapshot |
 | `ProviderGroupAffiliation.ProviderId` | `Provider` | Cascade | Restrict | Owned child, same reason |
 | `ProviderFacilityAffiliation.ProviderId` | `Provider` | Cascade | Restrict | Owned child, same reason |
+| `ProviderExclusion.ProviderId` | `Provider` | Cascade | Restrict | Owned child, same reason |
 
 `ProviderFacilityAffiliation.FacilityCcn` has **no** foreign key to `Facility` on purpose (a CCN can be missing from a given lookup version), the same way `ProviderTaxonomy.TaxonomyCode` has none to `Taxonomy`.
 
@@ -155,6 +157,12 @@ with no row in a source's table has **no data from that source**, which the API 
 `ProviderId` FK (indexed), `FacilityType` enum (`FacilityTypeConstants`), `FacilityCcn` varchar(6), `ParentCcn` varchar(6)?. Composite index `FacilityLink(FacilityCcn, FacilityType)`:
 `FacilityCcn` leads it, so a CCN-only lookup (providers at a facility) uses it too, and no separate single-column index is kept.
 
+### `ProviderExclusion` (source `OigLeie`)
+
+`ProviderId` FK (indexed), `ExclusionTypeCode` varchar(10) (OIG authority, lower case, e.g. `1128b4`; display text from `ExclusionTypeDisplay`, not a lookup table), `ExclusionDate` timestamptz,
+`ReinstatementDate` timestamptz? (set means no longer in effect), `WaiverDate` timestamptz?, `WaiverState` varchar(2)?, `ListedGeneral` / `ListedSpecialty` varchar(50)? (as OIG lists them).
+Linked by **exact NPI only**. Never imported: names, UPIN, date of birth, address. Unique per provider x type x exclusion date.
+
 ### `Facility` (source `CmsFacility`)
 
 `Ccn` varchar(6) unique, `Name` varchar(200) (trigram, script), `FacilityType` enum (indexed), `HospitalType` varchar(100)?, `Ownership` varchar(100)?, `AddressLine1` varchar(55)?, `City` varchar(40)?,
@@ -171,6 +179,7 @@ Stored as `integer`, defined in `Nullref.NpiData.Domain.Types`. Each carries `[E
 | `ProviderOtherNameTypeConstants` | `provider.other_name_type` | Unknown 0, FormerName 1, ProfessionalName 2, DoingBusinessAs 3, FormerLegalBusinessName 4, Other 5 |
 | `MedicareAssignmentConstants` | `provider_clinician_profile.accepts_medicare_assignment`, `provider_group_affiliation.accepts_medicare_assignment` | Unknown 0, Yes 1, Maybe 2 |
 | `FacilityTypeConstants` | `provider_facility_affiliation.facility_type`, `facility.facility_type` | Unknown 0, Hospital 1, InpatientRehab 2, LongTermCare 3, Hospice 4, HomeHealth 5, Dialysis 6, SkilledNursing 7, Other 8 |
+| `ExclusionFilterConstants` | search filter only, never stored | Unknown 0, Any 1, ExcludedOnly 2, NotExcluded 3 |
 | `ImportRunStatusConstants` | `import_run.status` | Unknown 0, Running 1, Succeeded 2, Failed 3 |
 | `ImportFileKindConstants` | `import_run.file_kind` | Unknown 0, NppesFull 1, NppesWeekly 2, NuccTaxonomy 3, then the enrichment sources of PLAN-provider-enrichment.md: CmsClinicians 4, CmsFacilityAffiliation 5, CmsFacility 6, OigLeie 7, CmsPublicEnrollment 8, CmsOrderReferring 9, CmsOptOut 10, CmsRevoked 11, CmsUtilizationByProvider 12, CmsUtilizationByService 13, CmsPartDByProvider 14, NullrefGeolocation 15, HrsaHpsa 16, CmsOpenPayments 17, StateBoardTx 18, StateBoardCa 19, CensusZctaCounty 20 (append-only; no database check constraint, so a new value needs no migration) |
 
