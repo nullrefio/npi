@@ -8,7 +8,7 @@ import type { SearchState } from './searchParams'
 const full: SearchState = {
   search: 'smith', lastName: 'SMITH', firstName: 'JANE', organizationName: 'Clinic',
   includeOtherNames: true, entityTypeFilter: ['Individual'], credentialFilter: ['MD', 'DO'],
-  sexFilter: ['Female'], stateFilter: ['GA', 'FL'], city: 'Atlanta', postalCode: '30301',
+  sexFilter: ['Female'], stateFilter: ['GA', 'FL'], city: 'Atlanta', postalCode: '30301', nearPostalCode: '30303', radiusMiles: '50',
   addressType: 'Any', phone: '4045551212', taxonomyFilter: ['207Q00000X'], primaryTaxonomyOnly: true,
   licenseStateCode: 'GA', licenseNumber: 'A1', authorizedOfficialLastName: 'Jones',
   status: 'All', exclusionStatus: 'ExcludedOnly', enumerationDateFrom: '2001-01-01', enumerationDateTo: '2020-12-31',
@@ -140,5 +140,22 @@ describe('searchParams', () => {
     expect(q.get('graduationYearTo')).toBe('2000')
     expect(q.get('groupPacId')).toBe('123')
     expect(q.get('offersTelehealth')).toBe('true')
+  })
+
+  it('distance search: the radius only counts with a ZIP, and the chip removes both', () => {
+    expect(parseSearchParams(new URLSearchParams('radiusMiles=50')).radiusMiles).toBe('')
+    expect(parseSearchParams(new URLSearchParams('nearPostalCode=30303&radiusMiles=abc')).radiusMiles).toBe('')
+    const s = parseSearchParams(new URLSearchParams('nearPostalCode=30303&radiusMiles=50'))
+    expect(s.radiusMiles).toBe('50')
+    expect(hasCriterion(s)).toBe(true)
+    expect(toApiQuery(s).get('nearPostalCode')).toBe('30303')
+    expect(toApiQuery(s).get('radiusMiles')).toBe('50')
+    const chip = activeFilters(s).find((c) => c.key === 'nearPostalCode')!
+    expect(chip.label).toBe('Within 50 miles of 30303')
+    const removed = withFilters(s, chip.remove)
+    expect(removed.nearPostalCode).toBe('')
+    expect(removed.radiusMiles).toBe('')
+    expect(withFilters(s, { nearPostalCode: '' }).radiusMiles).toBe('')
+    expect(activeFilters({ ...EMPTY_SEARCH, nearPostalCode: '30303' })[0].label).toBe('Within 25 miles of 30303')
   })
 })

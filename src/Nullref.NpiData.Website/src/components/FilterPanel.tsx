@@ -1,7 +1,12 @@
 import { useState } from 'react'
 import type { CSSProperties, FormEvent, ReactNode } from 'react'
 import { STATES } from '../lib/states'
-import { clearedFilters, hasAnyFilter } from '../lib/searchParams'
+import {
+  DEFAULT_RADIUS_MILES,
+  RADIUS_MILES,
+  clearedFilters,
+  hasAnyFilter,
+} from '../lib/searchParams'
 import type {
   AddressType,
   EntityType,
@@ -46,6 +51,7 @@ function sectionCounts(d: SearchState): Record<SectionKey, number> {
       d.stateFilter.length > 0,
       !!d.city,
       !!d.postalCode,
+      !!d.nearPostalCode,
       !!d.phone,
       d.addressType !== 'PracticeLocation',
     ),
@@ -135,7 +141,7 @@ export function FilterPanel({ value, errors = {}, onSubmit, onReset }: Props) {
     setDraft((d) => ({ ...d, [key]: v }))
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    onSubmit(draft)
+    onSubmit(draft.nearPostalCode ? draft : { ...draft, radiusMiles: '' })
   }
   // Resets the form too, because the URL may not change (already everyone) and the panel is only re-keyed on a URL change.
   const clearAll = () => {
@@ -317,6 +323,27 @@ export function FilterPanel({ value, errors = {}, onSubmit, onReset }: Props) {
           </div>
           {text('city', 'City')}
           {text('postalCode', 'ZIP code')}
+          {text('nearPostalCode', 'Near ZIP code', { placeholder: 'e.g. 30303' })}
+          <div className="field">
+            <label htmlFor="f-radiusMiles">Within</label>
+            <select
+              id="f-radiusMiles"
+              value={draft.radiusMiles}
+              disabled={!draft.nearPostalCode}
+              onChange={(e) => set('radiusMiles', e.target.value)}
+              aria-invalid={errors.radiusmiles ? true : undefined}
+            >
+              {RADIUS_MILES.map((m) => (
+                <option key={m} value={m === DEFAULT_RADIUS_MILES ? '' : String(m)}>
+                  {m} miles
+                </option>
+              ))}
+            </select>
+            {err('radiusMiles')}
+            <p className="muted fine">
+              Practice locations only, measured from ZIP centre to ZIP centre, so distances are approximate.
+            </p>
+          </div>
           {text('phone', 'Phone')}
         </Section>
         <Section

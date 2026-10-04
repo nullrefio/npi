@@ -97,6 +97,17 @@ export default function AboutPage() {
         &ldquo;fewer than 11&rdquo;), and they are not a measure of quality.
       </p>
 
+      <h2>Searching by distance</h2>
+      <p>
+        &ldquo;Near ZIP code&rdquo; lists providers whose <em>practice</em> ZIP code is within the
+        chosen number of miles of the ZIP you enter. Distances are measured from the centre of one
+        ZIP code to the centre of the other, so they are approximate: a ZIP code is an area, not a
+        point. Only providers whose practice ZIP code our location service could place appear, so
+        the list can be shorter than the real number of providers nearby; providers with a
+        foreign or incomplete practice address never appear. Distance is not a measure of how easy
+        a provider is to reach.
+      </p>
+
       <h2>Corrections</h2>
       <p>
         This site only displays the registry. To correct a record, the provider updates it in NPPES

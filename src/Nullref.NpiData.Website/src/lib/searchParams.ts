@@ -10,6 +10,10 @@ export type ExclusionFilter = 'Any' | 'ExcludedOnly' | 'NotExcluded'
 export type EntityType = 'Individual' | 'Organization'
 export type Sex = 'Male' | 'Female' | 'NotSpecified' | 'Unknown'
 
+/** The radii the filter offers; the API accepts 1 to 100 and defaults to 25. */
+export const RADIUS_MILES = [5, 10, 25, 50, 100] as const
+export const DEFAULT_RADIUS_MILES = 25
+
 export const PAGE_SIZES = [25, 50, 100] as const
 export const DEFAULT_PAGE_SIZE = 25
 export const MAX_DEEP_PAGE_ITEMS = 10_000
@@ -26,6 +30,9 @@ export interface SearchState {
   stateFilter: string[]
   city: string
   postalCode: string
+  /** Distance search: miles from a ZIP's centre to the practice ZIP's centre. The radius only counts with a ZIP (empty = the API's default of 25). */
+  nearPostalCode: string
+  radiusMiles: string
   addressType: AddressType
   phone: string
   taxonomyFilter: string[]
@@ -71,6 +78,8 @@ export const EMPTY_SEARCH: SearchState = {
   stateFilter: [],
   city: '',
   postalCode: '',
+  nearPostalCode: '',
+  radiusMiles: '',
   addressType: 'PracticeLocation',
   phone: '',
   taxonomyFilter: [],
@@ -108,6 +117,8 @@ const TEXT_KEYS = [
   'organizationName',
   'city',
   'postalCode',
+  'nearPostalCode',
+  'radiusMiles',
   'phone',
   'licenseStateCode',
   'licenseNumber',
@@ -188,6 +199,7 @@ export function parseSearchParams(params: URLSearchParams): SearchState {
   state.stateFilter = state.stateFilter.map((s) => s.toUpperCase())
   state.facilityCcnFilter = state.facilityCcnFilter.map((s) => s.toUpperCase())
   state.performsHcpcsFilter = state.performsHcpcsFilter.map((s) => s.toUpperCase())
+  if (!state.nearPostalCode || !/^\d{1,3}$/.test(state.radiusMiles)) state.radiusMiles = ''
   state.addressType = oneOf(params.get('addressType'), ADDRESS_TYPES, 'PracticeLocation')
   state.status = oneOf(params.get('status'), STATUSES, 'Active')
   state.exclusionStatus = oneOf(params.get('exclusionStatus'), EXCLUSION_STATUSES, 'Any')
@@ -264,7 +276,9 @@ export function clearedFilters(state: SearchState): SearchState {
 
 /** Changing any filter goes back to page 1; paging and sorting do not. */
 export function withFilters(state: SearchState, change: Partial<SearchState>): SearchState {
-  return { ...state, ...change, pageNumber: 1 }
+  const next = { ...state, ...change, pageNumber: 1 }
+  if (!next.nearPostalCode) next.radiusMiles = ''
+  return next
 }
 
 export function withPage(state: SearchState, pageNumber: number): SearchState {
@@ -320,6 +334,12 @@ export function activeFilters(state: SearchState): ActiveFilter[] {
     const v = state[key] as string
     if (v) chips.push({ key, label: `${label}: ${v}`, remove: { [key]: '' } })
   }
+  if (state.nearPostalCode)
+    chips.push({
+      key: 'nearPostalCode',
+      label: `Within ${state.radiusMiles || DEFAULT_RADIUS_MILES} miles of ${state.nearPostalCode}`,
+      remove: { nearPostalCode: '', radiusMiles: '' },
+    })
   const lists: [(typeof LIST_KEYS)[number], string][] = [
     ['entityTypeFilter', 'Type'],
     ['credentialFilter', 'Credential'],

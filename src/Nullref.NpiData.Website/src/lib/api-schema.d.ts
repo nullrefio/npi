@@ -549,6 +549,8 @@ export interface paths {
                     StateFilter?: string[];
                     City?: string;
                     PostalCode?: string;
+                    NearPostalCode?: string;
+                    RadiusMiles?: number;
                     AddressType: components["schemas"]["ProviderSearchAddressConstants"];
                     Phone?: string;
                     TaxonomyFilter?: string[];
@@ -621,6 +623,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Service Unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorMessageResponseModel"];
                     };
                 };
                 /** @description Error */
@@ -948,6 +959,14 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ErrorMessageResponseModel: {
+            title: string;
+            /** Format: int32 */
+            status: number;
+            type: string;
+            traceId: string;
+            errorMessage: string;
+        };
         /** @enum {string} */
         ExclusionFilterConstants: "Unknown" | "Any" | "ExcludedOnly" | "NotExcluded";
         FacilityListModel: {
@@ -1270,6 +1289,8 @@ export interface components {
             readonly practiceCity?: string | null;
             readonly practiceState?: string | null;
             readonly practicePostalCode?: string | null;
+            /** Format: double */
+            readonly distanceMiles?: number | null;
             readonly practicePhone?: string | null;
             readonly isActive: boolean;
             readonly isExcluded: boolean;

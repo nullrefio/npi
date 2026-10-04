@@ -69,9 +69,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       ) as {
         title?: string
         detail?: string
+        errormessage?: string
         errors?: unknown
       }
-      if (body.detail ?? body.title) message = (body.detail ?? body.title) as string
+      // 409 and 503 carry their text in errorMessage, the problem-style bodies in detail/title.
+      const text = body.detail ?? body.errormessage ?? body.title
+      if (text) message = text
       fieldErrors = parseFieldErrors(body.errors)
     } catch {
       // not JSON: keep the status message

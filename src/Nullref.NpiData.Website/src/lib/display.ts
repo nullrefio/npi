@@ -60,5 +60,6 @@ export const joinParts = (parts: (string | null | undefined)[], sep = ', ') =>
 export function sortLabel(field: string): string {
   const spaced = field.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()
   const label = spaced.charAt(0).toUpperCase() + spaced.slice(1)
+  if (field === 'DistanceMiles') return 'Distance'
   return label === 'Npi' ? 'NPI' : label.replace(/\bnpi\b/i, 'NPI')
 }

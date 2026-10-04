@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatAddress, formatCredential, formatDate, formatName, formatPhone, formatPostalCode, mapLink } from './format'
+import { formatAddress, formatCredential, formatDate, formatMiles, formatName, formatPhone, formatPostalCode, mapLink } from './format'
 
 describe('format', () => {
   it('formats phones', () => {
@@ -7,6 +7,12 @@ describe('format', () => {
     expect(formatPhone('14045551212')).toBe('(404) 555-1212')
     expect(formatPhone('555')).toBe('555')
     expect(formatPhone(null)).toBe('')
+  })
+  it('formats distances', () => {
+    expect(formatMiles(0)).toBe('same ZIP')
+    expect(formatMiles(2.46)).toBe('2.5 mi')
+    expect(formatMiles(9.04)).toBe('9.0 mi')
+    expect(formatMiles(24.6)).toBe('25 mi')
   })
   it('formats ZIP+4', () => {
     expect(formatPostalCode('303421234')).toBe('30342-1234')

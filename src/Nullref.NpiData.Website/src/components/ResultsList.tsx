@@ -5,6 +5,7 @@ import { initials, joinParts, sortLabel, toneStyle } from '../lib/display'
 import {
   formatCredential,
   formatDate,
+  formatMiles,
   formatName,
   formatPhone,
   formatPostalCode,
@@ -67,8 +68,11 @@ const PhoneIcon = () => (
 )
 
 /** Sort controls: the table headers used to do this, the two-row items have no columns. */
-function SortBar({ state, sortableFields, onSort }: Omit<Props, 'items'>) {
-  const sort = sortOf(state)
+function SortBar({ state, sortableFields: allFields, onSort }: Omit<Props, 'items'>) {
+  // Distance only means something when searching near a ZIP, and then it is the order the API uses unless another is chosen.
+  const near = !!state.nearPostalCode
+  const sortableFields = allFields.filter((f) => near || f !== 'DistanceMiles')
+  const sort = sortOf(state) ?? (near ? { field: 'DistanceMiles', direction: 'Asc' as const } : null)
   if (sortableFields.length === 0) return null
   return (
     <div className="sortbar" role="group" aria-label="Sort results">
@@ -128,6 +132,7 @@ export function ResultsList({ items, state, sortableFields, onSort }: Props) {
                   <span className="result-meta">
                     <PinIcon />
                     {where}
+                    {p.distanceMiles != null ? ` · ${formatMiles(p.distanceMiles)}` : ''}
                   </span>
                 ) : null}
                 {phone ? (
