@@ -756,6 +756,23 @@
             }
           },
           {
+            "name": "PerformsHcpcsFilter",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "PrescribesInPartD",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "MedicareEnrolled",
             "in": "query",
             "schema": {
@@ -2514,6 +2531,192 @@
         ],
         "type": "string"
       },
+      "PracticeActivityModel": {
+        "required": [
+          "topServices"
+        ],
+        "type": "object",
+        "properties": {
+          "medicare": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PracticeMedicareModel"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Medicare",
+            "description": "",
+            "allowSort": false
+          },
+          "topServicesDataYear": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Top Services Data Year",
+            "description": "",
+            "allowSort": false
+          },
+          "topServices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PracticeTopServiceModel"
+            },
+            "readOnly": true,
+            "displayName": "Top Services",
+            "description": "",
+            "allowSort": false
+          },
+          "partD": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PracticePartDModel"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Part D",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "PracticeMedicareModel": {
+        "required": [
+          "dataYear"
+        ],
+        "type": "object",
+        "properties": {
+          "dataYear": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Data Year",
+            "description": "",
+            "allowSort": false
+          },
+          "beneficiaries": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Beneficiaries",
+            "description": "",
+            "allowSort": false
+          },
+          "services": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Services",
+            "description": "",
+            "allowSort": false
+          },
+          "paymentDollars": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Payment Dollars",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "PracticePartDModel": {
+        "required": [
+          "dataYear"
+        ],
+        "type": "object",
+        "properties": {
+          "dataYear": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Data Year",
+            "description": "",
+            "allowSort": false
+          },
+          "claims": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Claims",
+            "description": "",
+            "allowSort": false
+          },
+          "beneficiaries": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Beneficiaries",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "PracticeTopServiceModel": {
+        "required": [
+          "description",
+          "hcpcsCode",
+          "rank"
+        ],
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Rank",
+            "description": "",
+            "allowSort": false
+          },
+          "hcpcsCode": {
+            "maxLength": 5,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Hcpcs Code",
+            "description": "",
+            "allowSort": false
+          },
+          "description": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Description",
+            "description": "",
+            "allowSort": false
+          },
+          "services": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Services",
+            "description": "",
+            "allowSort": false
+          },
+          "beneficiaries": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Beneficiaries",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
       "ProviderExclusionModel": {
         "required": [
           "exclusionDate",
@@ -3399,6 +3602,18 @@
             ],
             "readOnly": true,
             "displayName": "Accepts Medicare Assignment",
+            "description": "",
+            "allowSort": false
+          },
+          "practiceActivity": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PracticeActivityModel"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Practice Activity",
             "description": "",
             "allowSort": false
           },

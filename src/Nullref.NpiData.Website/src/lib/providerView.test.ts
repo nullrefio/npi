@@ -213,6 +213,43 @@ describe('providerView', () => {
       ])
       expect(v.sources).toEqual(['CmsPublicEnrollment', 'CmsOrderReferring', 'CmsOptOut', 'CmsRevoked'])
     })
+    it('shows no activity section when none of the three files has the NPI', () => {
+      expect(providerView({ ...enriched, practiceActivity: null } as unknown as Provider, now).activity.found).toBe(false)
+    })
+    it('prints activity with one year in the title, "fewer than 11" for suppressed counts and a link per code', () => {
+      const practiceActivity = {
+        medicare: { dataYear: 2023, beneficiaries: null, services: 1980, paymentDollars: 123457 },
+        topServicesDataYear: 2023,
+        topServices: [
+          { rank: 1, hcpcsCode: '99213', description: 'Office visit', services: 1200, beneficiaries: 350 },
+          { rank: 2, hcpcsCode: '99214', description: 'Office visit, longer', services: 600, beneficiaries: null },
+        ],
+        partD: { dataYear: 2023, claims: 2450, beneficiaries: 310 },
+      }
+      const a = providerView({ ...enriched, practiceActivity } as unknown as Provider, now).activity
+      expect(a.year).toBe('2023')
+      expect(a.rows).toEqual([
+        { label: 'Medicare patients', value: 'fewer than 11' },
+        { label: 'Medicare services', value: '1,980' },
+        { label: 'Medicare payments', value: '$123,457' },
+        { label: 'Part D prescription claims', value: '2,450' },
+        { label: 'Part D patients', value: '310' },
+      ])
+      expect(a.topServices[0]).toMatchObject({ code: '99213', services: '1,200', patients: '350', to: '/search?performsHcpcsFilter=99213' })
+      expect(a.topServices[1].patients).toBe('')
+      expect(a.sources).toEqual(['CmsUtilizationByProvider', 'CmsPartDByProvider', 'CmsUtilizationByService'])
+    })
+    it('puts the year on each row when the files are from different years', () => {
+      const practiceActivity = {
+        medicare: { dataYear: 2023, beneficiaries: 10, services: 1, paymentDollars: 1 },
+        topServicesDataYear: null,
+        topServices: [],
+        partD: { dataYear: 2022, claims: 20, beneficiaries: 15 },
+      }
+      const a = providerView({ ...enriched, practiceActivity } as unknown as Provider, now).activity
+      expect(a.year).toBe('')
+      expect(a.rows.map((r) => r.label)).toContain('Part D prescription claims (2022)')
+    })
     it('says an opt-out in effect plainly, with or without an end date', () => {
       const base = { enrolled: false, enrollmentStates: [], optedOut: true, revoked: false, revocations: [] }
       const withEnd = { ...base, optOuts: [{ effectiveDate: '2020-01-01', endDate: '2028-01-31', isCurrent: true }] }

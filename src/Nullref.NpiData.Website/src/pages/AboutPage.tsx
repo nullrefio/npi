@@ -88,6 +88,15 @@ export default function AboutPage() {
         which is not the same as &ldquo;not enrolled&rdquo;.
       </p>
 
+      <h2>Medicare practice activity</h2>
+      <p>
+        For providers who bill Medicare, the provider page can show totals and the ten services they
+        billed most often, and Part D prescribing totals, from CMS&rsquo;s public utilization
+        files for the latest year CMS has published. These cover Medicare fee-for-service only: they
+        say nothing about a provider&rsquo;s other patients, CMS hides counts under 11 (shown as
+        &ldquo;fewer than 11&rdquo;), and they are not a measure of quality.
+      </p>
+
       <h2>Corrections</h2>
       <p>
         This site only displays the registry. To correct a record, the provider updates it in NPPES

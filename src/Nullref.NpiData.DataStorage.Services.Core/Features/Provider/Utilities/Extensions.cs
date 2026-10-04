@@ -123,6 +123,7 @@ public static class Extensions
                 .ToList(),
             OffersTelehealth = profile?.OffersTelehealth,
             Medicare = item.ToMedicareModel(today),
+            PracticeActivity = item.ToPracticeActivityModel(),
             IsExcluded = item.ExclusionList.Any(x => x.ReinstatementDate == null),
             Exclusions = item.ExclusionList
                 .OrderBy(x => x.ReinstatementDate != null)
@@ -165,6 +166,36 @@ public static class Extensions
             YearsSinceGraduation = item.GraduationYear is { } year && currentYear is { } now && year <= now ? now - year : null,
             CmsPrimarySpecialty = item.PrimarySpecialty,
             CmsSecondarySpecialties = item.SecondarySpecialties,
+        };
+    }
+
+    /// <summary>The practice activity section, or null when none of the three CMS utilisation files has the provider.</summary>
+    public static PracticeActivityModel? ToPracticeActivityModel(this DbEntity.Provider item)
+    {
+        var summary = item.PracticeSummary;
+        var partD = item.PartDSummary;
+        if (summary is null && partD is null && item.TopServiceList.Count == 0)
+        {
+            return null;
+        }
+
+        var top = item.TopServiceList.OrderBy(x => x.Rank).ToList();
+        return new PracticeActivityModel
+        {
+            Medicare = summary is null
+                ? null
+                : new PracticeMedicareModel
+                {
+                    DataYear = summary.DataYear,
+                    Beneficiaries = summary.MedicareBeneficiaries,
+                    Services = summary.MedicareServices,
+                    PaymentDollars = summary.MedicarePaymentDollars,
+                },
+            TopServicesDataYear = top.Count == 0 ? null : top[0].DataYear,
+            TopServices = top
+                .Select(x => new PracticeTopServiceModel { Rank = x.Rank, HcpcsCode = x.HcpcsCode, Description = x.Description, Services = x.Services, Beneficiaries = x.Beneficiaries })
+                .ToList(),
+            PartD = partD is null ? null : new PracticePartDModel { DataYear = partD.DataYear, Claims = partD.Claims, Beneficiaries = partD.Beneficiaries },
         };
     }
 
@@ -298,6 +329,9 @@ public static class Extensions
             .Include(x => x.OrderReferring)
             .Include(x => x.OptOutList)
             .Include(x => x.RevocationList)
+            .Include(x => x.PracticeSummary)
+            .Include(x => x.PartDSummary)
+            .Include(x => x.TopServiceList)
             .AsSplitQuery();
 
     /// <summary>

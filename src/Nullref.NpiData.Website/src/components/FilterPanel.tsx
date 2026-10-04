@@ -11,6 +11,7 @@ import type {
   StatusFilter,
 } from '../lib/searchParams'
 import { FacilityPicker } from './FacilityPicker'
+import { HcpcsInput } from './HcpcsInput'
 import { TaxonomyPicker } from './TaxonomyPicker'
 
 interface Props {
@@ -53,6 +54,8 @@ function sectionCounts(d: SearchState): Record<SectionKey, number> {
       !!d.graduationYearTo,
       !!d.medicalSchool,
       d.facilityCcnFilter.length > 0,
+      d.performsHcpcsFilter.length > 0,
+      d.prescribesInPartD,
       !!d.groupPacId,
       d.offersTelehealth,
       d.acceptsMedicareAssignment,
@@ -337,6 +340,10 @@ export function FilterPanel({ value, errors = {}, onSubmit, onReset }: Props) {
             onChange={(c) => set('facilityCcnFilter', c)}
           />
           {text('groupPacId', 'Group PAC ID')}
+          <HcpcsInput
+            codes={draft.performsHcpcsFilter}
+            onChange={(c) => set('performsHcpcsFilter', c)}
+          />
           <label className="check">
             <input
               type="checkbox"
@@ -376,6 +383,14 @@ export function FilterPanel({ value, errors = {}, onSubmit, onReset }: Props) {
               onChange={(e) => set('medicareOptedOut', e.target.checked)}
             />
             Opted out of Medicare
+          </label>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={draft.prescribesInPartD}
+              onChange={(e) => set('prescribesInPartD', e.target.checked)}
+            />
+            Prescribes in Medicare Part D
           </label>
           <p className="muted fine">
             From CMS Doctors and Clinicians and the CMS Medicare enrollment files. A provider a file

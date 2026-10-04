@@ -557,6 +557,8 @@ export interface paths {
                     LicenseStateCode?: string;
                     LicenseNumber?: string;
                     Status: components["schemas"]["ProviderStatusFilterConstants"];
+                    PerformsHcpcsFilter?: string[];
+                    PrescribesInPartD?: boolean;
                     MedicareEnrolled?: boolean;
                     MedicareOptedOut?: boolean;
                     CanOrderAndRefer?: boolean;
@@ -1175,6 +1177,41 @@ export interface components {
         };
         /** @enum {string} */
         NpiEntityTypeConstants: "Unknown" | "Individual" | "Organization";
+        PracticeActivityModel: {
+            readonly medicare?: components["schemas"]["PracticeMedicareModel"] | null;
+            /** Format: int32 */
+            readonly topServicesDataYear?: number | null;
+            readonly topServices: components["schemas"]["PracticeTopServiceModel"][];
+            readonly partD?: components["schemas"]["PracticePartDModel"] | null;
+        };
+        PracticeMedicareModel: {
+            /** Format: int32 */
+            readonly dataYear: number;
+            /** Format: int32 */
+            readonly beneficiaries?: number | null;
+            /** Format: int64 */
+            readonly services?: number | null;
+            /** Format: int64 */
+            readonly paymentDollars?: number | null;
+        };
+        PracticePartDModel: {
+            /** Format: int32 */
+            readonly dataYear: number;
+            /** Format: int32 */
+            readonly claims?: number | null;
+            /** Format: int32 */
+            readonly beneficiaries?: number | null;
+        };
+        PracticeTopServiceModel: {
+            /** Format: int32 */
+            readonly rank: number;
+            readonly hcpcsCode: string;
+            readonly description: string;
+            /** Format: int64 */
+            readonly services?: number | null;
+            /** Format: int32 */
+            readonly beneficiaries?: number | null;
+        };
         ProviderExclusionModel: {
             readonly exclusionTypeCode: string;
             readonly exclusionTypeText: string;
@@ -1305,6 +1342,7 @@ export interface components {
             readonly facilities: components["schemas"]["ProviderFacilityModel"][];
             readonly offersTelehealth?: boolean | null;
             readonly acceptsMedicareAssignment: components["schemas"]["MedicareAssignmentConstants"];
+            readonly practiceActivity?: components["schemas"]["PracticeActivityModel"] | null;
             readonly medicare?: components["schemas"]["MedicareStatusModel"] | null;
             readonly isExcluded: boolean;
             readonly exclusions: components["schemas"]["ProviderExclusionModel"][];

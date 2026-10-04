@@ -96,7 +96,37 @@ export interface ProviderView {
   /** HHS-OIG exclusion entries in effect (no reinstatement). Empty means "not on the list", which is all the list can say. */
   currentExclusions: ExclusionView[]
   medicare: MedicareView
+  /** Medicare utilisation and Part D (not the practice address, which is `practice`). */
+  activity: ActivityView
 }
+
+/** One of the ten most frequent Medicare services, ready to print. */
+export interface TopServiceView {
+  key: string
+  rank: number
+  code: string
+  description: string
+  services: string
+  patients: string
+  /** Search for others with this code among their top services. */
+  to: string
+}
+
+/**
+ * Medicare utilisation and Part D, in plain language. `found` false means none of the three CMS files has the NPI. A count that is null inside
+ * a section CMS did publish was suppressed (under 11) and prints as "fewer than 11".
+ */
+export interface ActivityView {
+  found: boolean
+  /** "2023" when every section is the same year, otherwise empty (each row then carries its own year). */
+  year: string
+  rows: Row[]
+  topServices: TopServiceView[]
+  topServicesYear: string
+  sources: string[]
+}
+
+export const SUPPRESSED = 'fewer than 11'
 
 /** The Medicare section in plain language. `found` false means none of the four CMS files has the NPI: "no data", never "not enrolled". */
 export interface MedicareView {
@@ -301,6 +331,7 @@ export function providerView(p: Provider, now: Date = new Date()): ProviderView 
     })
 
   const medicare = medicareView(p)
+  const activity = activityView(p)
 
   const statusNote = p.isActive
     ? ''
@@ -375,6 +406,7 @@ export function providerView(p: Provider, now: Date = new Date()): ProviderView 
     clinicianBadges,
     currentExclusions,
     medicare,
+    activity,
   }
 }
 
@@ -435,4 +467,58 @@ function medicareView(p: Provider): MedicareView {
   })
   if (revocations.length > 0) sources.push('CmsRevoked')
   return { found: true, lines, revocations, sources }
+}
+
+function count(value: number | null | undefined): string {
+  return value === null || value === undefined ? SUPPRESSED : value.toLocaleString('en-US')
+}
+
+function activityView(p: Provider): ActivityView {
+  const a = p.practiceActivity
+  if (!a) return { found: false, year: '', rows: [], topServices: [], topServicesYear: '', sources: [] }
+  const years = [a.medicare?.dataYear, a.topServicesDataYear, a.partD?.dataYear].filter(
+    (y): y is number => typeof y === 'number',
+  )
+  const single = new Set(years).size === 1
+  const tag = (y: number) => (single ? '' : ` (${y})`)
+  const rows: Row[] = []
+  const sources: string[] = []
+  if (a.medicare) {
+    const m = a.medicare
+    sources.push('CmsUtilizationByProvider')
+    rows.push(
+      { label: `Medicare patients${tag(m.dataYear)}`, value: count(m.beneficiaries) },
+      { label: `Medicare services${tag(m.dataYear)}`, value: count(m.services) },
+      {
+        label: `Medicare payments${tag(m.dataYear)}`,
+        value: m.paymentDollars === null || m.paymentDollars === undefined ? SUPPRESSED : `$${m.paymentDollars.toLocaleString('en-US')}`,
+      },
+    )
+  }
+  if (a.partD) {
+    sources.push('CmsPartDByProvider')
+    rows.push(
+      { label: `Part D prescription claims${tag(a.partD.dataYear)}`, value: count(a.partD.claims) },
+      { label: `Part D patients${tag(a.partD.dataYear)}`, value: count(a.partD.beneficiaries) },
+    )
+  }
+  const topServices = a.topServices.map((s) => ({
+    key: `${s.rank}-${s.hcpcsCode}`,
+    rank: s.rank,
+    code: s.hcpcsCode,
+    description: s.description,
+    services: count(s.services),
+    // Not additive across places of service: absent here means "not shown", not "suppressed" - but CMS suppression looks the same, so say neither.
+    patients: s.beneficiaries === null || s.beneficiaries === undefined ? '' : count(s.beneficiaries),
+    to: `/search?performsHcpcsFilter=${encodeURIComponent(s.hcpcsCode)}`,
+  }))
+  if (topServices.length > 0) sources.push('CmsUtilizationByService')
+  return {
+    found: true,
+    year: single ? String(years[0]) : '',
+    rows,
+    topServices,
+    topServicesYear: a.topServicesDataYear ? String(a.topServicesDataYear) : '',
+    sources,
+  }
 }

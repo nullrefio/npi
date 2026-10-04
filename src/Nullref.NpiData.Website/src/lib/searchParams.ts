@@ -39,12 +39,15 @@ export interface SearchState {
   medicalSchool: string
   groupPacId: string
   facilityCcnFilter: string[]
+  /** HCPCS codes (five characters): providers with one of them among their ten most frequent Medicare services. */
+  performsHcpcsFilter: string[]
   offersTelehealth: boolean
   acceptsMedicareAssignment: boolean
   /** CMS Medicare enrolment files. Only `true` is sent: not being in a file is not a "no". */
   medicareEnrolled: boolean
   medicareOptedOut: boolean
   canOrderAndRefer: boolean
+  prescribesInPartD: boolean
   status: StatusFilter
   exclusionStatus: ExclusionFilter
   enumerationDateFrom: string
@@ -80,11 +83,13 @@ export const EMPTY_SEARCH: SearchState = {
   medicalSchool: '',
   groupPacId: '',
   facilityCcnFilter: [],
+  performsHcpcsFilter: [],
   offersTelehealth: false,
   acceptsMedicareAssignment: false,
   medicareEnrolled: false,
   medicareOptedOut: false,
   canOrderAndRefer: false,
+  prescribesInPartD: false,
   status: 'Active',
   exclusionStatus: 'Any',
   enumerationDateFrom: '',
@@ -125,6 +130,7 @@ const LIST_KEYS = [
   'stateFilter',
   'taxonomyFilter',
   'facilityCcnFilter',
+  'performsHcpcsFilter',
 ] as const satisfies readonly (keyof SearchState)[]
 
 const BOOL_KEYS = [
@@ -139,6 +145,7 @@ const FLAG_KEYS = [
   'medicareEnrolled',
   'medicareOptedOut',
   'canOrderAndRefer',
+  'prescribesInPartD',
 ] as const satisfies readonly (keyof SearchState)[]
 
 const ADDRESS_TYPES: AddressType[] = ['PracticeLocation', 'Mailing', 'Any']
@@ -180,6 +187,7 @@ export function parseSearchParams(params: URLSearchParams): SearchState {
   state.sexFilter = onlyAllowed(state.sexFilter, SEXES)
   state.stateFilter = state.stateFilter.map((s) => s.toUpperCase())
   state.facilityCcnFilter = state.facilityCcnFilter.map((s) => s.toUpperCase())
+  state.performsHcpcsFilter = state.performsHcpcsFilter.map((s) => s.toUpperCase())
   state.addressType = oneOf(params.get('addressType'), ADDRESS_TYPES, 'PracticeLocation')
   state.status = oneOf(params.get('status'), STATUSES, 'Active')
   state.exclusionStatus = oneOf(params.get('exclusionStatus'), EXCLUSION_STATUSES, 'Any')
@@ -358,6 +366,18 @@ export function activeFilters(state: SearchState): ActiveFilter[] {
       key: 'canOrderAndRefer',
       label: 'Can order and refer',
       remove: { canOrderAndRefer: false },
+    })
+  if (state.performsHcpcsFilter.length > 0)
+    chips.push({
+      key: 'performsHcpcsFilter',
+      label: `Performs ${state.performsHcpcsFilter.join(', ')}`,
+      remove: { performsHcpcsFilter: [] },
+    })
+  if (state.prescribesInPartD)
+    chips.push({
+      key: 'prescribesInPartD',
+      label: 'Prescribes in Medicare Part D',
+      remove: { prescribesInPartD: false },
     })
   if (state.status !== 'Active') {
     chips.push({ key: 'status', label: `Status: ${state.status}`, remove: { status: 'Active' } })

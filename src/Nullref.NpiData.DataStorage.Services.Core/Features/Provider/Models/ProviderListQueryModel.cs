@@ -28,6 +28,9 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
     /// <summary>The longest list any filter accepts.</summary>
     public const int MaxFilterItems = 100;
 
+    /// <summary>The most HCPCS codes one search may ask for.</summary>
+    public const int MaxHcpcsFilterItems = 20;
+
     public const int MaxSearchTokens = 5;
 
     public const int MinGraduationYear = 1900;
@@ -111,6 +114,12 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
     [Required]
     [EnumDataType(typeof(ProviderStatusFilterConstants))]
     public ProviderStatusFilterConstants Status { get; set; } = ProviderStatusFilterConstants.Active;
+
+    /// <summary>HCPCS codes (five characters, at most 20). A provider matches when one of the codes is among their ten most frequent Medicare services of the latest data year.</summary>
+    public List<string>? PerformsHcpcsFilter { get; set; }
+
+    /// <summary><c>true</c> keeps providers in the CMS Part D prescribers file. <c>false</c> or unset applies no filter: not being in the file is not a "no".</summary>
+    public bool? PrescribesInPartD { get; set; }
 
     /// <summary><c>true</c> keeps providers with a Medicare enrolment in the CMS Public Provider Enrollment file. <c>false</c> or unset applies no filter: not being in the file is not a "no".</summary>
     public bool? MedicareEnrolled { get; set; }
@@ -223,6 +232,12 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
 
         if (GraduationYearFrom is { } gf && GraduationYearTo is { } gt && gf > gt)
             yield return new ValidationResult("The graduation year range must start on or before its end.", [nameof(GraduationYearFrom), nameof(GraduationYearTo)]);
+
+        if (PerformsHcpcsFilter is { Count: > MaxHcpcsFilterItems })
+            yield return new ValidationResult($"PerformsHcpcsFilter can have at most {MaxHcpcsFilterItems} entries.", [nameof(PerformsHcpcsFilter)]);
+
+        if (PerformsHcpcsFilter is not null && PerformsHcpcsFilter.Any(x => string.IsNullOrWhiteSpace(x) || x.Trim().Length != DbEntity.ProviderTopService.MaxLengthValues.HcpcsCode || !x.Trim().All(char.IsAsciiLetterOrDigit)))
+            yield return new ValidationResult("Every PerformsHcpcsFilter entry must be a 5 character HCPCS code.", [nameof(PerformsHcpcsFilter)]);
 
         foreach (var error in CheckList(FacilityCcnFilter, nameof(FacilityCcnFilter), x => x.Length == DbEntity.Facility.MaxLengthValues.Ccn && x.All(char.IsAsciiLetterOrDigit), "must be a 6 character CCN"))
             yield return error;

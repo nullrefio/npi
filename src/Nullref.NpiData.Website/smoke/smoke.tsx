@@ -53,7 +53,7 @@ const searches = [
   '?city=Atlanta', '?postalCode=30301', '?addressType=Mailing&stateFilter=GA', '?phone=4045551212', '?taxonomyFilter=207Q00000X&primaryTaxonomyOnly=true',
   '?licenseStateCode=GA&licenseNumber=A1', '?status=Deactivated&lastName=x', '?enumerationDateFrom=2001-01-01&lastName=x',
   '?lastUpdateDateTo=2022-01-01&lastName=x', '?includeOtherNames=true&lastName=x', '?entityTypeFilter=Organization&lastName=x',
-  '?credentialFilter=MD&sexFilter=Female', '?medicalSchool=Emory&graduationYearFrom=1990&graduationYearTo=2010', '?facilityCcnFilter=110001&offersTelehealth=true&acceptsMedicareAssignment=true', '?groupPacId=2222222222', '?exclusionStatus=ExcludedOnly', '?medicareEnrolled=true&canOrderAndRefer=true&medicareOptedOut=true', '?lastName=Smith&stateFilter=GA&taxonomyFilter=207Q00000X&pageNumber=2&pageSize=50&order=LastName,Desc',
+  '?credentialFilter=MD&sexFilter=Female', '?medicalSchool=Emory&graduationYearFrom=1990&graduationYearTo=2010', '?facilityCcnFilter=110001&offersTelehealth=true&acceptsMedicareAssignment=true', '?groupPacId=2222222222', '?exclusionStatus=ExcludedOnly', '?performsHcpcsFilter=27447&performsHcpcsFilter=99214&prescribesInPartD=true', '?medicareEnrolled=true&canOrderAndRefer=true&medicareOptedOut=true', '?lastName=Smith&stateFilter=GA&taxonomyFilter=207Q00000X&pageNumber=2&pageSize=50&order=LastName,Desc',
   '?lastName=Smith&pageNumber=999',
 ]
 
@@ -114,6 +114,15 @@ check('/provider/person (Medicare)', render('/provider/1508836339', (c) => c.set
     revoked: true, revocations: [{ revocationDate: '2023-03-15', reasonDescription: 'x', reenrollmentBarEndDate: null }],
   },
 })), 800)
+check('/provider/person (activity)', render('/provider/1508836339', (c) => c.setQueryData(queryKeys.provider('1508836339'), {
+  ...enriched,
+  practiceActivity: {
+    medicare: { dataYear: 2023, beneficiaries: null, services: 1980, paymentDollars: 123457 },
+    topServicesDataYear: 2023,
+    topServices: [{ rank: 1, hcpcsCode: '99213', description: 'Office visit', services: 1200, beneficiaries: null }],
+    partD: { dataYear: 2022, claims: 14, beneficiaries: null },
+  },
+})), 800)
 check('/provider/person (no Medicare data)', render('/provider/1508836339', (c) => c.setQueryData(queryKeys.provider('1508836339'), { ...enriched, medicare: null })), 600)
 check('/facility/bad', render('/facility/12'))
 check('/facility/110001 (loading)', render('/facility/110001'))
@@ -140,4 +149,4 @@ if (failures.length > 0) {
   console.error(failures.join('\n'))
   process.exit(1)
 }
-console.log(`smoke ok: ${searches.length * 3 + 20} renders`)
+console.log(`smoke ok: ${searches.length * 3 + 21} renders`)

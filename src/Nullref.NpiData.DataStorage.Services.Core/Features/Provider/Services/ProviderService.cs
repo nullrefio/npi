@@ -219,6 +219,17 @@ public class ProviderService : ServiceBase, IProviderService
         }
 
         source = WhereEnrichment(source, query);
+        if (query.PerformsHcpcsFilter is { Count: > 0 } hcpcs)
+        {
+            var codes = hcpcs.Select(x => x.Trim().ToUpperInvariant()).Distinct().ToList();
+            source = source.Where(x => x.TopServiceList.Any(t => codes.Contains(t.HcpcsCode)));
+        }
+
+        if (query.PrescribesInPartD == true)
+        {
+            source = source.Where(x => x.PartDSummary != null);
+        }
+
         if (query.MedicareEnrolled == true)
         {
             source = source.Where(x => x.MedicareEnrollmentList.Any());

@@ -301,6 +301,20 @@ public static class MockDataSeeder
         context.ProviderOptOut.Add(new DbEntity.ProviderOptOut { ProviderId = ids[MockNpis.JonesMaria], OptOutEffectiveDate = Utc(2015, 1, 1), OptOutEndDate = Utc(2017, 1, 1), Specialty = "Nurse Practitioner" });
         context.ProviderRevocation.Add(new DbEntity.ProviderRevocation { ProviderId = ids[MockNpis.PatelAnilMd], RevocationDate = Utc(2023, 3, 15), ReasonCode = "A", ReasonDescription = "Felony conviction", ReenrollmentBarEndDate = Utc(2026, 3, 15) });
 
+        // CMS practice activity (data year 2023). SMITH Jane: totals, three top services (99213 and 99214 among them) and Part D. SMITH John: Part D only,
+        // the beneficiary count suppressed. PATEL Anil: totals with a suppressed beneficiary count and a top service of 27447. Others: none.
+        context.ProviderPracticeSummary.Add(new DbEntity.ProviderPracticeSummary { ProviderId = ids[MockNpis.SmithJane], DataYear = 2023, MedicareBeneficiaries = 412, MedicareServices = 1980, MedicarePaymentDollars = 123457 });
+        context.ProviderPracticeSummary.Add(new DbEntity.ProviderPracticeSummary { ProviderId = ids[MockNpis.PatelAnilMd], DataYear = 2023, MedicareBeneficiaries = null, MedicareServices = 300, MedicarePaymentDollars = 5000 });
+        void Top(string npi, int rank, string code, string description, long? services, int? beneficiaries) =>
+            context.ProviderTopService.Add(new DbEntity.ProviderTopService { ProviderId = ids[npi], DataYear = 2023, Rank = rank, HcpcsCode = code, Description = description, Services = services, Beneficiaries = beneficiaries });
+        Top(MockNpis.SmithJane, 1, "99213", "Established patient office or other outpatient visit, 20-29 minutes", 1200, 350);
+        Top(MockNpis.SmithJane, 2, "99214", "Established patient office or other outpatient visit, 30-39 minutes", 600, null);
+        Top(MockNpis.SmithJane, 3, "G0439", "Annual wellness visit, subsequent", 180, 170);
+        Top(MockNpis.PatelAnilMd, 1, "27447", "Total knee arthroplasty", 50, 50);
+        Top(MockNpis.PatelAnilMd, 2, "99214", "Established patient office or other outpatient visit, 30-39 minutes", 40, null);
+        context.ProviderPartDSummary.Add(new DbEntity.ProviderPartDSummary { ProviderId = ids[MockNpis.SmithJane], DataYear = 2023, Claims = 2450, Beneficiaries = 310 });
+        context.ProviderPartDSummary.Add(new DbEntity.ProviderPartDSummary { ProviderId = ids[MockNpis.SmithJohn], DataYear = 2023, Claims = 14, Beneficiaries = null });
+
         // HHS-OIG exclusion list: SMITHERS Alan is excluded now; BAKER Dana was excluded and reinstated, so no banner and no filter match
         context.ProviderExclusion.Add(new DbEntity.ProviderExclusion
         {

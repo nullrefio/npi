@@ -338,6 +338,62 @@ function Detail({ p }: { p: Provider }) {
               </p>
             )}
           </Panel>
+          <Panel
+            title={`Practice activity (Medicare${view.activity.year ? `, ${view.activity.year}` : ''})`}
+            color="var(--color-pink)"
+            className="span-2"
+          >
+            {view.activity.found ? (
+              <>
+                {view.activity.rows.length > 0 ? <Rows rows={view.activity.rows} /> : null}
+                {view.activity.topServices.length > 0 ? (
+                  <>
+                    <h3 className="affil-head">
+                      Most frequent services
+                      {view.activity.year ? '' : ` (${view.activity.topServicesYear})`}
+                    </h3>
+                    <table className="top-services">
+                      <thead>
+                        <tr>
+                          <th scope="col">#</th>
+                          <th scope="col">Code</th>
+                          <th scope="col">Service</th>
+                          <th scope="col">Services</th>
+                          <th scope="col">Patients</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {view.activity.topServices.map((s) => (
+                          <tr key={s.key}>
+                            <td>{s.rank}</td>
+                            <td>
+                              <Link to={s.to} title="Providers with this among their top services">
+                                {s.code}
+                              </Link>
+                            </td>
+                            <td>{s.description}</td>
+                            <td>{s.services}</td>
+                            <td>{s.patients}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </>
+                ) : null}
+                <p className="muted fine">
+                  Medicare fee-for-service only. CMS hides counts under 11. This is not a measure of
+                  quality.
+                </p>
+                {view.activity.sources.map((kind) => (
+                  <SourceNote key={kind} kind={kind} label={PRACTICE_SOURCE_LABELS[kind] ?? kind} />
+                ))}
+              </>
+            ) : (
+              <p className="muted">
+                No Medicare practice activity data. The CMS files do not list this NPI.
+              </p>
+            )}
+          </Panel>
           <Panel title="Registry history" color="var(--color-sky)">
             {view.timeline.length > 0 ? (
               <ol className="timeline">
@@ -471,6 +527,12 @@ function Detail({ p }: { p: Provider }) {
       </p>
     </article>
   )
+}
+
+const PRACTICE_SOURCE_LABELS: Record<string, string> = {
+  CmsUtilizationByProvider: 'CMS Medicare Physician & Other Practitioners: by Provider',
+  CmsUtilizationByService: 'CMS Medicare Physician & Other Practitioners: by Provider and Service',
+  CmsPartDByProvider: 'CMS Medicare Part D Prescribers: by Provider',
 }
 
 const MEDICARE_SOURCE_LABELS: Record<string, string> = {
