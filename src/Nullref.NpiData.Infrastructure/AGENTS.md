@@ -8,7 +8,7 @@ Master rules: [`../AGENTS.md`](../AGENTS.md). The coding standard is `C:\code\st
 
 ## Layout
 
-`StandardConfigExtensions`, `ServiceInstallerBase`, `AutoTrimAttribute`, `ValidatableObjectExtensions`, `NodaTimeModelBinders`.
+`StandardConfigExtensions`, `ServiceInstallerBase`, `AutoTrimAttribute`, `ValidatableObjectExtensions`, `NodaTimeModelBinders`, `Geolocation/` (`IZipGeolocationService`, the only class that touches the Nullref Geolocation client; see `Import/AGENTS.md`).
 
 ## Conventions
 

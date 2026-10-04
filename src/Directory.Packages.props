@@ -17,6 +17,7 @@
     <PackageVersion Include="Nullref.Common.SwaggerGeneration" Version="2026.922.700" />
     <PackageVersion Include="Nullref.Common.SwaggerConfiguration" Version="2026.922.700" />
     <PackageVersion Include="Nullref.Common.TextToQuery" Version="2026.922.700" />
+    <PackageVersion Include="Nullref.Geolocation.ApiGateway.ApiClient" Version="2026.914.1757" />
     <PackageVersion Include="Nullref.EFCore.Extensions" Version="2026.922.700" />
   </ItemGroup>
   <ItemGroup>
@@ -75,4 +76,4 @@
     <PackageVersion Include="xunit.runner.console" Version="2.9.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.0" />
   </ItemGroup>
-</Project>
+</Project>

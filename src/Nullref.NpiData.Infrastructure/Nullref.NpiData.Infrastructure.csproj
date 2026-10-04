@@ -9,6 +9,7 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="NodaTime" />
+    <PackageReference Include="Nullref.Geolocation.ApiGateway.ApiClient" />
     <PackageReference Include="Nullref.Common.DependencyInjection" />
     <PackageReference Include="Nullref.Common.ModelBases" />
     <PackageReference Include="Nullref.Common.Serialization" />

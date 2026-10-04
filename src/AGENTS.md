@@ -112,7 +112,8 @@ Each is recorded here with a "do not fix this back" note once the code exists.
 | E4.2 | done: `ProviderModel.Medicare`, three Medicare filters, Medicare panel, About text (Playwright specs not added or run) |
 | E5.1 | done: three tables, `CmsUtilizationByProvider` / `CmsUtilizationByService` / `CmsPartDByProvider` importers, `RequiresDataYear`, per-run `SourceStats.State` |
 | E5.2 | done: `ProviderModel.PracticeActivity`, `PerformsHcpcsFilter`, `PrescribesInPartD`, activity panel, HCPCS input, About text (Playwright specs not added or run) |
-| E6 to E9 | not started |
+| E6.0 | done: client pin, `Geolocation` settings, `IZipGeolocationService` (Infrastructure), stubbed-HTTP tests |
+| E6.1 to E9 | not started |
 
 ## Known gaps and verification status
 

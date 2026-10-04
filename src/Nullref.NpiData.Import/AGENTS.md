@@ -104,6 +104,15 @@ All three are yearly datasets whose files do not state their year: `RequiresData
 - The SSN guard covers free text only (`SourceRow.Text`); the plan's pattern would reject every ZIP+4 written without a hyphen.
 - `--Source` uses the repo's `--Name=value` syntax (the standard configuration also accepts `--Source value`).
 
+## Geolocation client (plan E6.0)
+
+`Nullref.Geolocation.ApiGateway.ApiClient` 2026.914.1757 (exact pin; a newer 2026.927.515 is in the feed, upgrade on purpose). Facts read from the package:
+- `ILocationClient` / `LocationClient(string baseUrl, HttpClient)`; no DI helper (one dependency, `System.ComponentModel.Annotations`). Registered by `GeolocationRegistration.AddZipGeolocation` (Infrastructure).
+- Methods (all with `CancellationToken` overloads): `ZipAsync(term)` -> `ZipInfo {Id, Name, City, State, Latitude, Longitude, Country}` (404 when unknown), `CoordinatesAsync`, `CityStateAsync`, `ValidateAsync(zip)`, `StateAsync`, `StatesAsync`, `LookupAsync`, `RadiusAsync(lat, lon, miles)`.
+- **No batch call and no county FIPS.** `ZipGeolocationService` fans out one `ZipAsync` per distinct ZIP (bounded by `Geolocation:MaxConcurrency`) and county comes from the Census ZCTA file (`CensusZctaCounty`, kind 20) for county only.
+- Config section `Geolocation` (`BaseUrl`, `TimeoutSeconds`, `MaxConcurrency`, `MaxAttempts`); empty `BaseUrl` = not configured, lookups report `Unavailable`. No secrets.
+- Not verified here: the real gateway was not reachable, so only stubbed HTTP responses are tested.
+
 ## Commands
 
 ```
