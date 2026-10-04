@@ -23,6 +23,34 @@ export interface TaxonomyView {
   specialization: string
   licenseState: string
   licenseNumber: string
+  /** What the state board's own file says about this licence; null for a state with no board file loaded (nothing is said then). */
+  board: BoardView | null
+}
+
+/** A licence checked against a state board's public file, in the board's own words. */
+export interface BoardView {
+  /** The import source that dates this section, for `SourceNote`. */
+  kind: string
+  /** What the data is called, for `SourceNote`. */
+  label: string
+  found: boolean
+  /** "Texas Medical Board: Physician and Surgeon, Active, expires Jun 30, 2027", or "Not found in ..." when `found` is false. */
+  summary: string
+  /** True when the board's file says there is a public disciplinary action. The board's flag, never our judgement. */
+  hasDiscipline: boolean
+  /** The board's own text, verbatim. */
+  disciplineText: string
+  /** The board's own look-up page, for the licence holder's full record. */
+  boardUrl: string
+}
+
+const BOARDS: Record<string, { kind: string; label: string; url: string }> = {
+  TX: { kind: 'StateBoardTx', label: 'Texas Medical Board', url: 'https://public.tmb.state.tx.us/' },
+  CA: {
+    kind: 'StateBoardCa',
+    label: 'California Department of Consumer Affairs licence data',
+    url: 'https://search.dca.ca.gov/',
+  },
 }
 
 export interface TimelineEvent {
@@ -257,6 +285,7 @@ export function providerView(p: Provider, now: Date = new Date()): ProviderView 
     specialization: t.specialization ?? '',
     licenseState: t.licenseStateCode ?? '',
     licenseNumber: t.licenseNumber ?? '',
+    board: boardView(p, t.licenseStateCode, t.licenseNumber),
   }))
   const licensedStates = [
     ...new Set(
@@ -511,6 +540,41 @@ const HPSA_TYPE_LABELS: Record<string, string> = {
   Geographic: 'geographic designation',
   Population: 'population group designation',
   Facility: 'facility designation',
+}
+
+function boardView(
+  p: Provider,
+  state: string | null | undefined,
+  number: string | null | undefined,
+): BoardView | null {
+  if (!state || !number) return null
+  const entry = (p.stateLicenses ?? []).find(
+    (l) => l.licenseStateCode === state.toUpperCase() && l.licenseNumber === number,
+  )
+  const board = BOARDS[state.toUpperCase()]
+  if (!entry || !board) return null
+  if (!entry.found) {
+    return {
+      kind: board.kind,
+      label: board.label,
+      found: false,
+      summary: `Not found in ${state.toUpperCase()} board data. NPPES numbers are self-reported and boards format numbers differently, so this does not mean the licence is invalid.`,
+      hasDiscipline: false,
+      disciplineText: '',
+      boardUrl: board.url,
+    }
+  }
+  const parts = [entry.licenseType, entry.status]
+  if (entry.expirationDate) parts.push(`expires ${formatDate(entry.expirationDate)}`)
+  return {
+    kind: board.kind,
+    label: board.label,
+    found: true,
+    summary: `${entry.board ?? board.label}: ${parts.filter(Boolean).join(', ')}`,
+    hasDiscipline: entry.hasPublicDiscipline === true,
+    disciplineText: entry.disciplineSummary ?? '',
+    boardUrl: board.url,
+  }
 }
 
 const PAYMENT_LABELS: Record<string, string> = {

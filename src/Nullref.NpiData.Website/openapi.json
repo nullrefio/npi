@@ -3797,6 +3797,17 @@
             "description": "",
             "allowSort": false
           },
+          "stateLicenses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StateLicenseModel"
+            },
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "State Licenses",
+            "description": "",
+            "allowSort": false
+          },
           "industryPayments": {
             "type": "array",
             "items": {
@@ -4244,6 +4255,116 @@
             "type": "string",
             "readOnly": true,
             "displayName": "County Fips",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "StateLicenseModel": {
+        "required": [
+          "found",
+          "licenseNumber",
+          "licenseStateCode"
+        ],
+        "type": "object",
+        "properties": {
+          "licenseStateCode": {
+            "maxLength": 2,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "License State Code",
+            "description": "",
+            "allowSort": false
+          },
+          "licenseNumber": {
+            "maxLength": 20,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "License Number",
+            "description": "",
+            "allowSort": false
+          },
+          "found": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Found",
+            "description": "",
+            "allowSort": false
+          },
+          "board": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Board",
+            "description": "",
+            "allowSort": false
+          },
+          "licenseType": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "License Type",
+            "description": "",
+            "allowSort": false
+          },
+          "status": {
+            "maxLength": 50,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Status",
+            "description": "",
+            "allowSort": false
+          },
+          "isCurrent": {
+            "type": "boolean",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Is Current",
+            "description": "",
+            "allowSort": false
+          },
+          "issueDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Issue Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "expirationDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Expiration Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "hasPublicDiscipline": {
+            "type": "boolean",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Has Public Discipline",
+            "description": "",
+            "allowSort": false
+          },
+          "disciplineSummary": {
+            "maxLength": 500,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Discipline Summary",
             "description": "",
             "allowSort": false
           }

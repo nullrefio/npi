@@ -77,4 +77,29 @@ public class NpiNormalizationTests
     {
         Assert.Equal(expected, NpiNormalization.PhoneDigits(input));
     }
+
+    [Theory]
+    [InlineData("A 012345", "A12345")]
+    [InlineData("a12345", "A12345")]
+    [InlineData("0050505", "50505")]
+    [InlineData("000", "0")]
+    [InlineData("0", "0")]
+    [InlineData("G-98765", "G98765")]
+    [InlineData("12-345", "12345")]
+    [InlineData("A1B0023", "A1B0023")]
+    [InlineData("A0", "A0")]
+    [InlineData("--", null)]
+    [InlineData("", null)]
+    [InlineData(null, null)]
+    public void LicenseNumberNormalized_Value_SameFormOnBothSides(string? input, string? expected)
+    {
+        Assert.Equal(expected, NpiNormalization.LicenseNumberNormalized(input));
+    }
+
+    [Fact]
+    public void LicenseNumberNormalized_NeverJoinsDifferentNumbers()
+    {
+        Assert.NotEqual(NpiNormalization.LicenseNumberNormalized("A12345"), NpiNormalization.LicenseNumberNormalized("12345"));
+        Assert.NotEqual(NpiNormalization.LicenseNumberNormalized("12345"), NpiNormalization.LicenseNumberNormalized("123450"));
+    }
 }

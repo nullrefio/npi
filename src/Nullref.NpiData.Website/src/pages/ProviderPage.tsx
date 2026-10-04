@@ -483,6 +483,21 @@ function Detail({ p }: { p: Provider }) {
                         <span className="muted">No license number on file</span>
                       )}
                     </div>
+                    {t.board ? (
+                      <div className="taxon-board">
+                        <p>{t.board.summary}</p>
+                        {t.board.hasDiscipline ? (
+                          <p>
+                            The board&rsquo;s file lists a public disciplinary action
+                            {t.board.disciplineText ? `: ${t.board.disciplineText}` : '.'}{' '}
+                            <a href={t.board.boardUrl} target="_blank" rel="noreferrer">
+                              See the board&rsquo;s own record
+                            </a>
+                          </p>
+                        ) : null}
+                        <SourceNote kind={t.board.kind} label={t.board.label} />
+                      </div>
+                    ) : null}
                   </section>
                 ))}
               </div>

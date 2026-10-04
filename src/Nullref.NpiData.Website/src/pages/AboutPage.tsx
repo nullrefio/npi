@@ -118,6 +118,18 @@ export default function AboutPage() {
         providers. A provider page that shows nothing here says nothing about the area.
       </p>
 
+      <h2>State licence boards</h2>
+      <p>
+        For licences in Texas and California, a provider page can show what the state board&rsquo;s
+        own public file says about the licence number NPPES lists: the licence type, the status as
+        the board writes it, the expiry date and, when the board publishes one, whether it records
+        a public disciplinary action, in the board&rsquo;s own words. Boards do not collect NPIs,
+        so the match is by state and licence number only. NPPES numbers are self-reported and
+        boards format numbers differently, so a number the board file does not contain is shown as
+        &ldquo;not found&rdquo;, which does not mean the licence is invalid. This is not a
+        credential verification; the board&rsquo;s own site is the authority.
+      </p>
+
       <h2>Industry payments</h2>
       <p>
         When CMS Open Payments data is loaded, a provider page can show, in a section that starts

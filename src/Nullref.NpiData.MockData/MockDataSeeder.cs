@@ -287,9 +287,31 @@ public static class MockDataSeeder
         context.SaveChanges();
     }
 
+    /// <summary>
+    /// Texas and California board rows (fixture data). Texas has the licences of three fixture providers, one stored with a leading zero; the others
+    /// listed in Texas by NPPES are not in the board data on purpose ("not found"). California has one row nobody lists. No other state has board data.
+    /// </summary>
+    private static void SeedStateLicenses(DataContext context)
+    {
+        void License(string state, string number, string board, string type, string status, DateTime? issued, DateTime? expires, bool? discipline, string? summary) =>
+            context.StateLicense.Add(new DbEntity.StateLicense
+            {
+                StateCode = state, LicenseNumber = number, LicenseNumberNormalized = Nullref.NpiData.Infrastructure.NpiNormalization.LicenseNumberNormalized(number)!, Board = board,
+                LicenseType = type, Status = status, IssueDate = issued, ExpirationDate = expires, HasPublicDiscipline = discipline, DisciplineSummary = summary,
+            });
+
+        const string tx = "Texas Medical Board";
+        License("TX", "0050505", tx, "Physician and Surgeon", "Active", new DateTime(2001, 5, 1, 0, 0, 0, DateTimeKind.Utc), new DateTime(2027, 6, 30, 0, 0, 0, DateTimeKind.Utc), false, null);
+        License("TX", "70707", tx, "Physician and Surgeon", "Active", new DateTime(2010, 3, 15, 0, 0, 0, DateTimeKind.Utc), new DateTime(2026, 1, 31, 0, 0, 0, DateTimeKind.Utc), true, "Board order: reprimand and fine");
+        License("TX", "11111", tx, "Physician and Surgeon", "Inactive", new DateTime(1999, 1, 1, 0, 0, 0, DateTimeKind.Utc), null, false, null);
+        License("CA", "A12345", "Medical Board of California", "Physician and Surgeon", "Current", new DateTime(2001, 5, 1, 0, 0, 0, DateTimeKind.Utc), new DateTime(2026, 12, 31, 0, 0, 0, DateTimeKind.Utc), null, null);
+        context.SaveChanges();
+    }
+
     private static void SeedEnrichment(DataContext context)
     {
         SeedZipGeo(context);
+        SeedStateLicenses(context);
         SeedShortageAreas(context);
 
         void Facility(string ccn, string name, FacilityTypeConstants type, string? hospitalType, string city, string state, int? stars) =>

@@ -267,6 +267,24 @@ public static class Extensions
     public static bool IsCurrent(this DbEntity.ProviderOptOut item, LocalDate today)
         => item.OptOutEffectiveDate.ToLocalDate() <= today && (item.OptOutEndDate is null || item.OptOutEndDate.ToLocalDate() >= today);
 
+    public static StateLicenseModel ToModel(this DbEntity.StateLicense item, string state, string listedNumber)
+    {
+        return new StateLicenseModel
+        {
+            LicenseStateCode = state,
+            LicenseNumber = listedNumber,
+            Found = true,
+            Board = item.Board,
+            LicenseType = item.LicenseType,
+            Status = item.Status,
+            IsCurrent = item.IsCurrent,
+            IssueDate = item.IssueDate.ToLocalDate(),
+            ExpirationDate = item.ExpirationDate.ToLocalDate(),
+            HasPublicDiscipline = item.HasPublicDiscipline,
+            DisciplineSummary = item.DisciplineSummary,
+        };
+    }
+
     public static ShortageAreaModel ToModel(this DbEntity.ShortageArea item)
     {
         return new ShortageAreaModel

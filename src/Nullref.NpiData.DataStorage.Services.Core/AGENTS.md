@@ -37,6 +37,10 @@ Master rules: [`../AGENTS.md`](../AGENTS.md). The coding standard is `C:\code\st
 - `ProviderModel.ShortageAreas` (also on the batch endpoint) lists the geographic and population HRSA designations in the county of the practice ZIP (`zip_county` then `shortage_area`; one query for all providers, `AttachShortageAreas`). **Null** when the ZIP has no county or the county has none, so absence is never a statement about the area. Facility designations are not linked.
 - Filter `InShortageCountyFilter` (at most three `HpsaDisciplineConstants`, any-of) is a correlated `EXISTS` over `zip_county` and `shortage_area`; `ProposedForWithdrawal` counts as designated. Approximate by design (tract-level designations, ZIPs that cross counties); never word it as "in a shortage area".
 
+### State licence boards (plan E8)
+
+- `ProviderModel.StateLicenses` (also on the batch endpoint): one entry per licence NPPES lists in a state **whose board file is loaded** (`AttachStateLicenses`, two queries for all providers). `Found` true carries the board's own type, status, dates, discipline flag and text; `Found` false means "not in that board's data", never "invalid". A state with no board data (everything except TX and CA) produces no entry, and the list is null when no entry applies. The number shown is the one NPPES lists; the match uses `NpiNormalization.LicenseNumberNormalized` on both sides. Several board rows for one number: the latest expiry.
+
 ### Open Payments (plan E7)
 
 - `ProviderModel.IndustryPayments` (also on the batch endpoint): totals per category with the program year, loaded with the provider's other child rows. **Null** when the NPI is in none of the files. There is deliberately no filter, no sort and no list-model field for payments (`ProviderIndustryPaymentTests.QueryModel_HasNoPaymentFilterOrSort` guards it); do not add one.

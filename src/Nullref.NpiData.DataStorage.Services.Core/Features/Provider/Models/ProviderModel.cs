@@ -147,6 +147,10 @@ public class ProviderModel : AbstractValidatableModel, IModel
     /// <summary>Medicare activity, top services and Part D prescribing, each with its data year. <c>null</c> when none of the three CMS files has the NPI.</summary>
     public PracticeActivityModel? PracticeActivity { get; internal set; }
 
+    // enrichment: state licence boards
+    /// <summary>What the TX and CA boards' public files say about the licences NPPES lists, one entry per licence in a state whose board file is loaded. <c>null</c> when none applies: a licence in another state, or a board not loaded, says nothing.</summary>
+    public List<StateLicenseModel>? StateLicenses { get; internal set; }
+
     // enrichment: CMS Open Payments
     /// <summary>Open Payments totals per category (general, research, ownership), each with its program year. <c>null</c> when the NPI is in none of the files: not being listed says nothing about payments. Never searchable or sortable.</summary>
     public List<IndustryPaymentModel>? IndustryPayments { get; internal set; }

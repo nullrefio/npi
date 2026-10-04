@@ -3904,6 +3904,9 @@ namespace Nullref.NpiData.ApiClient
         [System.Text.Json.Serialization.JsonPropertyName("practiceActivity")]
         public PracticeActivityModel PracticeActivity { get; set; }
 
+        [System.Text.Json.Serialization.JsonPropertyName("stateLicenses")]
+        public System.Collections.ObjectModel.Collection<StateLicenseModel> StateLicenses { get; set; }
+
         [System.Text.Json.Serialization.JsonPropertyName("industryPayments")]
         public System.Collections.ObjectModel.Collection<IndustryPaymentModel> IndustryPayments { get; set; }
 
@@ -4165,6 +4168,53 @@ namespace Nullref.NpiData.ApiClient
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(5, MinimumLength = 1)]
         public string CountyFips { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class StateLicenseModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("licenseStateCode")]
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 1)]
+        public string LicenseStateCode { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("licenseNumber")]
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.StringLength(20, MinimumLength = 1)]
+        public string LicenseNumber { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("found")]
+        public bool Found { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("board")]
+        [System.ComponentModel.DataAnnotations.StringLength(100)]
+        public string Board { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("licenseType")]
+        [System.ComponentModel.DataAnnotations.StringLength(100)]
+        public string LicenseType { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("status")]
+        [System.ComponentModel.DataAnnotations.StringLength(50)]
+        public string Status { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("isCurrent")]
+        public bool? IsCurrent { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("issueDate")]
+        public NodaTime.LocalDate? IssueDate { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("expirationDate")]
+        public NodaTime.LocalDate? ExpirationDate { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("hasPublicDiscipline")]
+        public bool? HasPublicDiscipline { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("disciplineSummary")]
+        [System.ComponentModel.DataAnnotations.StringLength(500)]
+        public string DisciplineSummary { get; set; }
 
     }
 

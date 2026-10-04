@@ -38,6 +38,7 @@ rates and maximum lengths from a scan of all 9,551,447 rows, is in `docs/npi-pro
 | `ZipGeo` | `Entity/ZipGeo.cs` | about 40 k | ZIP5 to latitude/longitude, a cache filled from the Nullref Geolocation gateway (E6.1) |
 | `ZipCounty` | `Entity/ZipCounty.cs` | about 33 k | ZIP5 to the county holding most of the ZCTA, from the Census relationship file (E6.1) |
 | `ProviderIndustryPayment` | `Entity/ProviderIndustryPayment.cs` | up to 1.5 M | Open Payments totals per provider and category (E7) |
+| `StateLicense` | `Entity/StateLicense.cs` | up to 1 M | State board licences, keyed by state and licence number, TX and CA (E8) |
 | `ShortageArea` | `Entity/ShortageArea.cs` | about 70 k | HRSA shortage designations, one row per HPSA and county (E6.3) |
 
 Nine tables so far (the first five are the NPPES spine); the enrichment tables are listed in **Enrichment tables** below. There is no user or API-client table: the API is open.
@@ -217,6 +218,10 @@ Linked by **exact NPI only**. Never imported: names, UPIN, date of birth, addres
 ### `ProviderIndustryPayment` (sources `CmsOpenPaymentsGeneral`, `CmsOpenPaymentsResearch`, `CmsOpenPaymentsOwnership`)
 
 `ProviderId` (FK, cascade intended; the importer deletes), `Category` enum, `ProgramYear` int, `TotalDollars` bigint (whole dollars, rounded once from the sum of the cents; negative possible), `PaymentCount` int, `TopNatureOfPayment` varchar(100)? (general only). Composite non-unique index `(provider_id, category)`; at most one row per provider and category (the merge keeps one). **Totals only: no individual payment, payer, product or date is stored or mappable.** A provider without a row is not in the file. Never searched or sorted. The three file sources share import kind 17 and each replaces only its own category (deviation from "one source, one snapshot": one table, three files, three sources).
+
+### `StateLicense` (sources `StateBoardTx`, `StateBoardCa`)
+
+`StateCode` varchar(2), `LicenseNumber` varchar(30) (as the board writes it), `LicenseNumberNormalized` varchar(30) (`NpiNormalization.LicenseNumberNormalized`), `Board` varchar(100), `LicenseType` varchar(100)?, `Status` varchar(50)? (the board's words), `IsCurrent` bool? (the board's own flag; no file read so far has one, so it is null), `IssueDate`/`ExpirationDate` timestamptz?, `HasPublicDiscipline` bool?, `DisciplineSummary` varchar(500)? (the board's text, never paraphrased). Composite **non-unique** index `StateLicenseKey (state_code, license_number_normalized)`; the merge keeps one row per state, normalised number and licence type (latest expiry). **Keyed by licence, not NPI:** no NPI, name, address or date of birth is stored or mappable. Providers link at read time: `provider_taxonomy.license_state_code` plus the normalised `license_number`. Each source replaces only its own state's rows. String columns use `ci_collation`, so the merge's `IN (subquery)` casts the stage side with `COLLATE "ci_collation"` (without it PostgreSQL cannot hash the comparison).
 
 ### `ShortageArea` (source `HrsaHpsa`)
 

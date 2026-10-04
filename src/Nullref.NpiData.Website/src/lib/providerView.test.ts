@@ -329,4 +329,50 @@ describe('providerView', () => {
       expect(providerView(person, now).payments.found).toBe(false)
     })
   })
+
+  describe('state board licences', () => {
+    const withBoard = (stateLicenses: unknown) =>
+      providerView(
+        {
+          ...person,
+          taxonomies: [
+            { slot: 1, taxonomyCode: '207Q00000X', isPrimary: true, licenseStateCode: 'TX', licenseNumber: '50505' },
+            { slot: 2, taxonomyCode: '207Q00000X', isPrimary: false, licenseStateCode: 'GA', licenseNumber: 'A1' },
+          ],
+          stateLicenses,
+        } as unknown as Provider,
+        now,
+      ).taxonomies
+    it('prints the board status and expiry in the board’s words and flags a public action only when the board does', () => {
+      const t = withBoard([
+        {
+          licenseStateCode: 'TX', licenseNumber: '50505', found: true, board: 'Texas Medical Board',
+          licenseType: 'Physician and Surgeon', status: 'Active', expirationDate: '2027-06-30',
+          hasPublicDiscipline: true, disciplineSummary: 'Board order: reprimand',
+        },
+      ])
+      expect(t[0].board?.summary).toBe('Texas Medical Board: Physician and Surgeon, Active, expires Jun 30, 2027')
+      expect(t[0].board?.hasDiscipline).toBe(true)
+      expect(t[0].board?.disciplineText).toBe('Board order: reprimand')
+      expect(t[0].board?.kind).toBe('StateBoardTx')
+      expect(t[1].board).toBeNull()
+    })
+    it('a null discipline flag is not a clean record: it shows no discipline line at all', () => {
+      const t = withBoard([
+        { licenseStateCode: 'TX', licenseNumber: '50505', found: true, licenseType: 'Physician and Surgeon', status: 'Active', hasPublicDiscipline: null },
+      ])
+      expect(t[0].board?.hasDiscipline).toBe(false)
+      expect(t[0].board?.summary).toBe('Texas Medical Board: Physician and Surgeon, Active')
+    })
+    it('a number the board does not have is "not found", never "invalid"', () => {
+      const t = withBoard([{ licenseStateCode: 'TX', licenseNumber: '50505', found: false }])
+      expect(t[0].board?.found).toBe(false)
+      expect(t[0].board?.summary).toMatch(/^Not found in TX board data/)
+      expect(t[0].board?.summary).toContain('does not mean the licence is invalid')
+    })
+    it('shows nothing for a state with no board entry or an older API', () => {
+      expect(withBoard(null)[0].board).toBeNull()
+      expect(withBoard(undefined)[0].board).toBeNull()
+    })
+  })
 })

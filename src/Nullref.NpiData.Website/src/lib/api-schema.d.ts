@@ -1383,6 +1383,7 @@ export interface components {
             readonly offersTelehealth?: boolean | null;
             readonly acceptsMedicareAssignment: components["schemas"]["MedicareAssignmentConstants"];
             readonly practiceActivity?: components["schemas"]["PracticeActivityModel"] | null;
+            readonly stateLicenses?: components["schemas"]["StateLicenseModel"][] | null;
             readonly industryPayments?: components["schemas"]["IndustryPaymentModel"][] | null;
             readonly shortageAreas?: components["schemas"]["ShortageAreaModel"][] | null;
             readonly medicare?: components["schemas"]["MedicareStatusModel"] | null;
@@ -1466,6 +1467,27 @@ export interface components {
             readonly isRural?: boolean | null;
             readonly name: string;
             readonly countyFips: string;
+        };
+        StateLicenseModel: {
+            readonly licenseStateCode: string;
+            readonly licenseNumber: string;
+            readonly found: boolean;
+            readonly board?: string | null;
+            readonly licenseType?: string | null;
+            readonly status?: string | null;
+            readonly isCurrent?: boolean | null;
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly issueDate?: string | null;
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly expirationDate?: string | null;
+            readonly hasPublicDiscipline?: boolean | null;
+            readonly disciplineSummary?: string | null;
         };
         TaxonomyListModel: {
             readonly code: string;

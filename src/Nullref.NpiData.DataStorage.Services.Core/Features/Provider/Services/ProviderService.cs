@@ -264,6 +264,7 @@ public class ProviderService : ServiceBase, IProviderService
         var facilities = await FacilityLookup([provider]);
         var model = provider.ToModel(names, facilities, Today());
         await AttachShortageAreas([provider], [model]);
+        await AttachStateLicenses([provider], [model]);
         return model;
     }
 
@@ -283,7 +284,70 @@ public class ProviderService : ServiceBase, IProviderService
 
         var items = providers.Select(x => x.ToModel(names, facilities, today)).ToList();
         await AttachShortageAreas(providers, items);
+        await AttachStateLicenses(providers, items);
         return new ListItemsModel<ProviderModel> { Items = items };
+    }
+
+    /// <summary>
+    /// Sets <see cref="ProviderModel.StateLicenses"/>: for each licence NPPES lists in a state whose board file is loaded, the board's row when the
+    /// normalised number matches (<see cref="NpiNormalization.LicenseNumberNormalized"/>, the importer's rule) or "not found". Two queries for all the
+    /// providers. States with no board data produce no entry. Several board rows for one number (different licence types): the one with the latest expiry.
+    /// </summary>
+    private async Task AttachStateLicenses(IReadOnlyList<DbEntity.Provider> providers, IReadOnlyList<ProviderModel> models)
+    {
+        var wanted = providers
+            .SelectMany(p => p.ProviderTaxonomyList)
+            .Where(t => t.LicenseStateCode != null && t.LicenseNumber != null)
+            .Select(t => (State: t.LicenseStateCode!.ToUpperInvariant(), Number: NpiNormalization.LicenseNumberNormalized(t.LicenseNumber)))
+            .Where(x => x.Number != null)
+            .Distinct()
+            .ToList();
+        if (wanted.Count == 0)
+        {
+            return;
+        }
+
+        var states = wanted.Select(x => x.State).Distinct().ToList();
+        var loaded = (await _context.StateLicense.AsNoTracking().Where(x => states.Contains(x.StateCode)).Select(x => x.StateCode).Distinct().ToListAsync())
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (loaded.Count == 0)
+        {
+            return;
+        }
+
+        var numbers = wanted.Where(x => loaded.Contains(x.State)).Select(x => x.Number!).Distinct().ToList();
+        var rows = await _context.StateLicense.AsNoTracking()
+            .Where(x => loaded.Contains(x.StateCode) && numbers.Contains(x.LicenseNumberNormalized))
+            .ToListAsync();
+        var byKey = rows
+            .GroupBy(x => (x.StateCode.ToUpperInvariant(), x.LicenseNumberNormalized))
+            .ToDictionary(g => g.Key, g => g.OrderByDescending(x => x.ExpirationDate).ThenBy(x => x.LicenseType, StringComparer.Ordinal).First());
+
+        for (var i = 0; i < providers.Count; i++)
+        {
+            var list = new List<StateLicenseModel>();
+            foreach (var t in providers[i].ProviderTaxonomyList.OrderBy(x => x.Slot))
+            {
+                if (t.LicenseStateCode is null || t.LicenseNumber is null || !loaded.Contains(t.LicenseStateCode))
+                {
+                    continue;
+                }
+
+                var state = t.LicenseStateCode.ToUpperInvariant();
+                var key = (state, NpiNormalization.LicenseNumberNormalized(t.LicenseNumber) ?? string.Empty);
+                if (list.Any(x => x.LicenseStateCode == state && NpiNormalization.LicenseNumberNormalized(x.LicenseNumber) == key.Item2))
+                {
+                    continue;
+                }
+
+                list.Add(byKey.TryGetValue(key, out var row) ? row.ToModel(state, t.LicenseNumber) : new StateLicenseModel { LicenseStateCode = state, LicenseNumber = t.LicenseNumber, Found = false });
+            }
+
+            if (list.Count > 0)
+            {
+                models[i].StateLicenses = list;
+            }
+        }
     }
 
     /// <summary>
