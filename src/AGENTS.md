@@ -110,7 +110,8 @@ Each is recorded here with a "do not fix this back" note once the code exists.
 | E3.2 | done: `ProviderModel.Exclusions` / `IsExcluded`, list flag, `ExclusionStatus` filter, verify flag, exclusion banner, badge, filter, About text (Playwright specs not added or run) |
 | E4.1 | done: four tables, `CmsPublicEnrollment`, `CmsOrderReferring`, `CmsOptOut`, `CmsRevoked` importers |
 | E4.2 | done: `ProviderModel.Medicare`, three Medicare filters, Medicare panel, About text (Playwright specs not added or run) |
-| E5 to E9 | not started |
+| E5.1 | done: three tables, `CmsUtilizationByProvider` / `CmsUtilizationByService` / `CmsPartDByProvider` importers, `RequiresDataYear`, per-run `SourceStats.State` |
+| E5.2 to E9 | not started |
 
 ## Known gaps and verification status
 

@@ -237,6 +237,13 @@ public class Provider : AuditableEntityBase
     public virtual List<ProviderOptOut> OptOutList { get; set; } = [];
     public virtual List<ProviderRevocation> RevocationList { get; set; } = [];
 
+    /// <summary>Medicare activity of the latest data year. Null when the NPI is not in the CMS utilisation file.</summary>
+    public virtual ProviderPracticeSummary? PracticeSummary { get; set; }
+
+    /// <summary>Part D prescribing of the latest data year. Null when the NPI is not in the CMS Part D file.</summary>
+    public virtual ProviderPartDSummary? PartDSummary { get; set; }
+    public virtual List<ProviderTopService> TopServiceList { get; set; } = [];
+
     /// <summary>Active unless deactivated and not reactivated after that deactivation.</summary>
     [NotMapped]
     public bool IsActive => DeactivationDate == null || ReactivationDate > DeactivationDate;

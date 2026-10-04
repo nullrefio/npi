@@ -59,6 +59,11 @@ public sealed class SnapshotImporter(string connectionString, ILoggerFactory log
 
     public async Task<SnapshotImportResult> Run(ISnapshotImportSource source, SnapshotImportOptions options, CancellationToken cancellationToken = default)
     {
+        if (source.RequiresDataYear && options.SourceDataYear is null && !options.DryRun)
+        {
+            throw new SourceFormatException($"{source.Name} needs --DataYear=yyyy: the file does not state which year it covers.");
+        }
+
         var header = CsvSourceReader.ReadHeader(options.File, source);
         var stats = new SourceStats();
         var stopwatch = Stopwatch.StartNew();

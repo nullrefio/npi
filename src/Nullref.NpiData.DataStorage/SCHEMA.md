@@ -32,6 +32,9 @@ rates and maximum lengths from a scan of all 9,551,447 rows, is in `docs/npi-pro
 | `ProviderOrderReferring` | `Entity/ProviderOrderReferring.cs` | about 2 M | What a provider may order or refer for Medicare patients, 1:1 (E4) |
 | `ProviderOptOut` | `Entity/ProviderOptOut.cs` | under 100 k | Medicare opt-out affidavits: dates and specialty only (E4) |
 | `ProviderRevocation` | `Entity/ProviderRevocation.cs` | under 20 k | Medicare revocations as the file states them (E4) |
+| `ProviderPracticeSummary` | `Entity/ProviderPracticeSummary.cs` | about 1.3 M | Medicare fee-for-service totals, latest data year, 1:1 (E5) |
+| `ProviderPartDSummary` | `Entity/ProviderPartDSummary.cs` | about 1.1 M | Medicare Part D prescribing totals, latest data year, 1:1 (E5) |
+| `ProviderTopService` | `Entity/ProviderTopService.cs` | up to 13 M | A provider's ten most frequent Medicare services (E5) |
 
 Nine tables so far (the first five are the NPPES spine); the enrichment tables are listed in **Enrichment tables** below. There is no user or API-client table: the API is open.
 
@@ -51,6 +54,8 @@ Five of the nine tables, five of the entities, three configurations are the orig
 | `ProviderExclusion.ProviderId` | `Provider` | Cascade | Restrict | Owned child, same reason |
 | `ProviderMedicareEnrollment.ProviderId`, `ProviderOptOut.ProviderId`, `ProviderRevocation.ProviderId` | `Provider` | Cascade | Restrict | Owned children, same reason |
 | `ProviderOrderReferring.ProviderId` | `Provider` | Cascade | Restrict | 1:1 owned child (unique index), same reason |
+| `ProviderPracticeSummary.ProviderId`, `ProviderPartDSummary.ProviderId` | `Provider` | Cascade | Restrict | 1:1 owned children (unique index), same reason |
+| `ProviderTopService.ProviderId` | `Provider` | Cascade | Restrict | Owned child, same reason |
 
 `ProviderFacilityAffiliation.FacilityCcn` has **no** foreign key to `Facility` on purpose (a CCN can be missing from a given lookup version), the same way `ProviderTaxonomy.TaxonomyCode` has none to `Taxonomy`.
 
@@ -184,6 +189,18 @@ Linked by **exact NPI only**. Never imported: names, UPIN, date of birth, addres
 ### `ProviderRevocation` (source `CmsRevoked`)
 
 `ProviderId` FK (indexed), `RevocationDate` timestamptz?, `ReasonCode` varchar(20)?, `ReasonDescription` varchar(200)?, `ReenrollmentBarEndDate` timestamptz?. Every field but the provider is nullable: the file layout is unconfirmed (plan E4.0), so nothing is invented.
+
+### `ProviderPracticeSummary` (source `CmsUtilizationByProvider`)
+
+`ProviderId` FK (unique), `DataYear` int (the run's `--DataYear`), `MedicareBeneficiaries` int?, `MedicareServices` bigint?, `MedicarePaymentDollars` bigint? (whole dollars, plan E-D8). Latest year only (plan E-D4). A null count inside an existing row is a count CMS suppressed (fewer than 11).
+
+### `ProviderPartDSummary` (source `CmsPartDByProvider`)
+
+`ProviderId` FK (unique), `DataYear` int, `Claims` int?, `Beneficiaries` int?. **Deviation from the plan, on purpose:** the plan put the Part D columns in `ProviderPracticeSummary`, but two files cannot own one table as snapshots (plan principle 2) and may state different years, so Part D has its own table. The API still presents both under `PracticeActivity`. The plan's optional `PartDBrandSharePercent` is not stored (unverified, and easy to misread on a person's page).
+
+### `ProviderTopService` (source `CmsUtilizationByService`)
+
+`ProviderId` FK (indexed), `DataYear` int, `Rank` int (1 to 10 by services), `HcpcsCode` varchar(5) (indexed), `Description` varchar(300), `Services` bigint?, `Beneficiaries` int? (null when the code appears at more than one place of service: the counts cannot be added). At most ten rows per provider; the importer reduces the 9.8 M file rows before staging.
 
 ### `Facility` (source `CmsFacility`)
 

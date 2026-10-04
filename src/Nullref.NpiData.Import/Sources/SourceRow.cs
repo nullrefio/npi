@@ -144,6 +144,20 @@ public sealed class SourceRow
             : throw new RowRejectedException($"Column '{column}': '{Short(cleaned)}' is not a whole number.", NpiOrNull());
     }
 
+    /// <summary>A count that CMS may write as <c>15</c> or <c>15.0</c> (rounded to a whole number); empty is null (suppressed), malformed rejects the row.</summary>
+    public long? Count(string column)
+    {
+        var cleaned = Normalizer.Clean(Raw(column));
+        if (cleaned is null)
+        {
+            return null;
+        }
+
+        return decimal.TryParse(cleaned, NumberStyles.Number, CultureInfo.InvariantCulture, out var value) && value >= 0
+            ? (long)Math.Round(value, MidpointRounding.AwayFromZero)
+            : throw new RowRejectedException($"Column '{column}': '{Short(cleaned)}' is not a count.", NpiOrNull());
+    }
+
     /// <summary>A whole number of dollars from <c>1234</c>, <c>1,234.56</c> or <c>$1,234.56</c> (rounded to the nearest dollar).</summary>
     public long? Dollars(string column)
     {

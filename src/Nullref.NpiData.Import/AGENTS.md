@@ -82,6 +82,18 @@ dotnet run -c Release --project Nullref.NpiData.Import -- import  --Source=<name
 
 **Known gap:** all four header contracts are written from CMS's published layouts, not from a profile of real files (needs a download, not yet permitted); they are non-strict like the clinician sources. `CmsRevoked` is the least certain.
 
+### Practice activity sources (plan E5.1)
+
+All three are yearly datasets whose files do not state their year: `RequiresDataYear` is true, so `import --Source=... --DataYear=2023` is required (a run without it stops before creating a run) and the merge reads the year from `import_run.source_data_year`. Latest year only (plan E-D4).
+
+| Source (`--Source=`) | File | Table replaced | Notes |
+|---|---|---|---|
+| `CmsUtilizationByProvider` | Medicare Physician & Other Practitioners: by Provider | `provider_practice_summary` | Mapped: `Rndrng_NPI, Tot_Benes, Tot_Srvcs, Tot_Mdcr_Pymt_Amt`. A suppressed (empty) count is null (counter `beneficiaries_suppressed`). Counts may be written `15.0`: `SourceRow.Count` rounds them. Names and addresses cannot be read |
+| `CmsUtilizationByService` | ...: by Provider and Service (about 9.8 M rows) | `provider_top_service` | **Reduced in the importer**: rows of one NPI are buffered (per-run state in `SourceStats.State`, because the source objects are shared singletons), the services of a code are added across places of service (beneficiaries become null: not additive), and the top ten are staged when the NPI changes. If the file is not sorted by NPI an NPI is staged again later and the merge adds the codes up again and ranks the lot, so the result is the same (counter `service_codes_staged_more_than_once`). A row without a service count is skipped (`services_missing`). Everything that can reject a row is parsed before the previous NPI's rows are emitted, so a rejected row never loses them |
+| `CmsPartDByProvider` | Medicare Part D Prescribers: by Provider | `provider_part_d_summary` | Mapped: `PRSCRBR_NPI, Tot_Clms, Tot_Benes` only; opioid and per-drug columns cannot be read (kept out of the first release by the plan) |
+
+**Known gap:** the three header contracts are written from CMS's published layouts, not profiled on real files (no download permitted yet), and the full-scale behaviour (9.8 M rows through the by-service reducer, merge timing) is untested.
+
 `CounterQueries` (new optional member of `ISnapshotImportSource`) are `SELECT` statements that run on the staged data before the merge; their numbers go to the run's `Message` ("Counters: ...") and the result. `CmsClinicians` uses them to count NPIs whose rows disagree on school, year, specialty or PAC ID.
 
 **Known gap:** the three header contracts are written from CMS's published layout, not from a profile of the real files (needs a download, not yet permitted). They are non-strict (`AllowUnknown`, every non-key column optional) so a CMS rename degrades to empty values instead of a failed run; run `profile --Source=...` on the real files and tighten `Expected` before relying on fill rates.

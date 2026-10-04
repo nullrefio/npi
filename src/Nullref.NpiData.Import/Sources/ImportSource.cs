@@ -55,6 +55,9 @@ public interface ISnapshotImportSource : IImportSource
     /// </summary>
     IReadOnlyDictionary<string, string> CounterQueries => new Dictionary<string, string>();
 
+    /// <summary>True for a yearly dataset whose file does not state its year: the run needs <c>--DataYear</c> (the merge reads it from the run).</summary>
+    bool RequiresDataYear => false;
+
     /// <summary>Turns one record into stage rows. Throws <see cref="RowRejectedException"/> for a row that cannot be used.</summary>
     void MapRow(SourceRow row, IStageSink sink);
 
@@ -74,6 +77,22 @@ public sealed class SourceStats
     public IReadOnlyDictionary<string, int> Truncations => _truncations;
 
     public void Count(string name, long by = 1) => _counters[name] = _counters.GetValueOrDefault(name) + by;
+
+    private readonly Dictionary<string, object> _state = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Per-run state of a source that aggregates across rows (the source objects are shared singletons, so they must not hold it themselves).
+    /// </summary>
+    public T State<T>(string key, Func<T> create) where T : class
+    {
+        if (!_state.TryGetValue(key, out var value))
+        {
+            value = create();
+            _state[key] = value;
+        }
+
+        return (T)value;
+    }
 
     internal void Truncated(string column) => _truncations[column] = _truncations.GetValueOrDefault(column) + 1;
 }

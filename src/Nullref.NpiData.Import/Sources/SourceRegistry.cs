@@ -14,6 +14,9 @@ public static class SourceRegistry
         CmsOrderReferringSource.Instance,
         CmsOptOutSource.Instance,
         CmsRevokedSource.Instance,
+        CmsUtilizationByProviderSource.Instance,
+        CmsUtilizationByServiceSource.Instance,
+        CmsPartDByProviderSource.Instance,
         CmsFacilitySource.Instance,
     ];
 
