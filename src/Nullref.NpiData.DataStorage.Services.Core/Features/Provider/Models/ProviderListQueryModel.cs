@@ -33,6 +33,12 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
 
     public const int MaxSearchTokens = 5;
 
+    /// <summary>The radius used when <see cref="NearPostalCode"/> is given without <see cref="RadiusMiles"/>.</summary>
+    public const int DefaultRadiusMiles = 25;
+
+    /// <summary>The largest radius a distance search accepts.</summary>
+    public const int MaxRadiusMiles = 100;
+
     public const int MinGraduationYear = 1900;
     public const int MaxGraduationYear = 2100;
 
@@ -78,6 +84,18 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
     [AutoTrim]
     [MaxLength(ModelMaxLengthValues.PostalCodeFilter)]
     public string? PostalCode { get; set; }
+
+    /// <summary>
+    /// Distance search: a US ZIP (or ZIP+4) whose centre the practice locations are measured from. Combines with every other filter. Only
+    /// providers whose practice ZIP has coordinates can match, and the distance is from ZIP centre to ZIP centre (a ZIP is not a point). Needs
+    /// the geolocation gateway for a ZIP not seen before: 503 when it is down, 422 when it does not know the ZIP.
+    /// </summary>
+    [AutoTrim]
+    [MaxLength(ModelMaxLengthValues.PostalCodeFilter)]
+    public string? NearPostalCode { get; set; }
+
+    /// <summary>Miles from <see cref="NearPostalCode"/> (1 to <see cref="MaxRadiusMiles"/>); <see cref="DefaultRadiusMiles"/> when not given. Needs <see cref="NearPostalCode"/>.</summary>
+    public int? RadiusMiles { get; set; }
 
     /// <summary>Which address <see cref="StateFilter"/>, <see cref="City"/> and <see cref="PostalCode"/> apply to. Practice location by default.</summary>
     [Required]
@@ -214,6 +232,15 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
 
         if (!string.IsNullOrWhiteSpace(PostalCode) && !IsPostalCode(PostalCode))
             yield return new ValidationResult("The ZIP code must be 5 digits, optionally followed by 4 more (30342 or 30342-1234).", [nameof(PostalCode)]);
+
+        if (!string.IsNullOrWhiteSpace(NearPostalCode) && !IsPostalCode(NearPostalCode))
+            yield return new ValidationResult("The ZIP code to search near must be 5 digits, optionally followed by 4 more (30342 or 30342-1234).", [nameof(NearPostalCode)]);
+
+        if (RadiusMiles is { } radius && (radius < 1 || radius > MaxRadiusMiles))
+            yield return new ValidationResult($"The radius must be between 1 and {MaxRadiusMiles} miles.", [nameof(RadiusMiles)]);
+
+        if (RadiusMiles is not null && string.IsNullOrWhiteSpace(NearPostalCode))
+            yield return new ValidationResult("A radius needs the ZIP code to search near.", [nameof(RadiusMiles)]);
 
         if (!string.IsNullOrWhiteSpace(Phone) && (NpiNormalization.PhoneDigits(Phone)?.Length ?? 0) < 7)
             yield return new ValidationResult("A phone number needs at least 7 digits.", [nameof(Phone)]);

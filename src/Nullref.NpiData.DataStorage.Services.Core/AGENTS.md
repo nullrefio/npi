@@ -25,6 +25,13 @@ Master rules: [`../AGENTS.md`](../AGENTS.md). The coding standard is `C:\code\st
 - An opt-out is current when today (`IDateService.CurrentDate`, as a `LocalDate`) is on or after the effective date and not after the end date; **no end date is treated as open-ended**.
 - Filters `MedicareEnrolled`, `MedicareOptedOut`, `CanOrderAndRefer` (`bool?`) filter only when `true` (`EXISTS` on the child tables); `false` is the same as unset.
 
+### Distance search (plan E6.2)
+
+- `ProviderListQueryModel.NearPostalCode` + `RadiusMiles` (1 to 100, default 25, needs the ZIP) keep providers whose **practice** ZIP centre is within the radius; combine with every other filter. `ProviderListModel.DistanceMiles` (one decimal, centre to centre, null without a distance search) is filled after paging.
+- How: `ResolveNear` takes the centre from `zip_geo` (a ZIP not cached is resolved once through `IZipGeolocationService` and stored, an unknown one stored as unresolved for 90 days), selects the ZIPs in the bounding box (btree indexes on `zip_geo.latitude` / `.longitude`), computes the haversine on those few hundred rows in C#, and filters the providers with `practice_postal_code5 = ANY(zips)`. **Deviation from the plan's wording:** the haversine is in C# on the ZIP rows, not in SQL per provider, so the provider query is an index lookup. Sorting by distance does use SQL: a correlated lookup on `zip_geo(zip5)` with `sin/cos/asin/sqrt/least`, then last name, then NPI (`mapper.ApplyQuery` + `HasAppliedSort`; the framework's `ApplySort(keySelector)` only takes a model column). Distance is the default sort of a distance search; `Order=DistanceMiles,Asc|Desc` is explicit; any other `Order` is honoured. Without a distance search `DistanceMiles` sorts by practice ZIP (its `MappedField`), which is only a stand-in.
+- Errors: unknown ZIP is `RequestValidationException` on `NearPostalCode` (422); the gateway being unavailable is `GeolocationUnavailableException` (503, `Retry-After: 60`). A cached ZIP works while the gateway is down. Providers whose ZIP has no coordinates are simply not in the results.
+- Verified on PostgreSQL (`PostgresDistanceTests`, needs `NPI_TEST_CONNECTION`; it TRUNCATES): the order key translates and pages are stable. **Not verified:** planner behaviour and timing at 9.5 M providers (a 3 000 ZIP `ANY` list on `practice_postal_code5` should use its index; run `EXPLAIN` there).
+
 ### HHS-OIG exclusions (plan E3.2)
 
 - `ProviderModel.Exclusions` lists every OIG entry for the NPI (`ProviderExclusionModel`: code, `ExclusionTypeDisplay` text, dates, listed category; `IsCurrent` = no reinstatement date) and `IsExcluded` is true when any is current. Linked by exact NPI only (plan E-D3). A reinstated entry is kept in the list but is not "excluded".

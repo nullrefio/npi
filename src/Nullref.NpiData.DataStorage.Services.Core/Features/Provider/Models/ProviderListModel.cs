@@ -60,6 +60,13 @@ public class ProviderListModel : AbstractValidatableModel, IModel
     [MaxLength(DbEntity.Provider.MaxLengthValues.PracticePostalCode)]
     public string? PracticePostalCode { get; internal set; }
 
+    /// <summary>
+    /// Miles from the searched ZIP (<c>NearPostalCode</c>) to the practice ZIP, centre to centre, to one decimal; null when no distance search
+    /// was made. Sorting by it needs a distance search; without one it sorts by practice ZIP (the same ordering of places, not of distance).
+    /// </summary>
+    [Sortable(MappedField = nameof(DbEntity.Provider.PracticePostalCode5))]
+    public double? DistanceMiles { get; internal set; }
+
     [MaxLength(DbEntity.Provider.MaxLengthValues.PracticePhone)]
     public string? PracticePhone { get; internal set; }
 

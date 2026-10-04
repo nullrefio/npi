@@ -30,7 +30,7 @@ public class ApiClientTests : IClassFixture<CustomWebApplicationFactory>
     {
         var page = await _npi.Provider.ProviderGetAsync(
             npiFilter: null, lastName: "Smith", firstName: null, organizationName: null, entityTypeFilter: null,
-            credentialFilter: null, sexFilter: null, stateFilter: null, city: null, postalCode: null,
+            credentialFilter: null, sexFilter: null, stateFilter: null, city: null, postalCode: null, nearPostalCode: null, radiusMiles: null,
             addressType: Client.ProviderSearchAddressConstants.PracticeLocation, phone: null, taxonomyFilter: null,
             primaryTaxonomyOnly: false, specialty: null, licenseStateCode: null, licenseNumber: null,
             status: Client.ProviderStatusFilterConstants.Active, performsHcpcsFilter: null, prescribesInPartD: null, medicareEnrolled: null, medicareOptedOut: null, canOrderAndRefer: null, exclusionStatus: Client.ExclusionFilterConstants.Any, enumerationDateFrom: null, enumerationDateTo: null,
@@ -47,7 +47,7 @@ public class ApiClientTests : IClassFixture<CustomWebApplicationFactory>
     public async Task ProviderGet_DateFilter_SerialisesNodaTimeDates()
     {
         var page = await _npi.Provider.ProviderGetAsync(
-            null, "Smith", null, null, null, null, null, null, null, null,
+            null, "Smith", null, null, null, null, null, null, null, null, null, null,
             Client.ProviderSearchAddressConstants.PracticeLocation, null, null, false, null, null, null,
             Client.ProviderStatusFilterConstants.All, null, null, null, null, null, Client.ExclusionFilterConstants.Any, new NodaTime.LocalDate(2001, 1, 1), new NodaTime.LocalDate(2026, 1, 1),
             null, null, false, null, null, null, null, null, null, null, null, 1, 25, null, null);
@@ -59,7 +59,7 @@ public class ApiClientTests : IClassFixture<CustomWebApplicationFactory>
     public async Task ProviderGet_InvalidDate_ThrowsTypedApiExceptionWithFieldErrors()
     {
         var ex = await Assert.ThrowsAsync<Client.ApiException<Client.UnprocessableEntityResponseModel>>(() => _npi.Provider.ProviderGetAsync(
-            null, "Smith", null, null, null, null, null, null, null, null,
+            null, "Smith", null, null, null, null, null, null, null, null, null, null,
             Client.ProviderSearchAddressConstants.PracticeLocation, null, null, false, null, null, null,
             Client.ProviderStatusFilterConstants.All, null, null, null, null, null, Client.ExclusionFilterConstants.Any, new NodaTime.LocalDate(1990, 1, 1), null,
             null, null, false, null, null, null, null, null, null, null, null, 1, 25, null, null));
@@ -114,7 +114,7 @@ public class ApiClientTests : IClassFixture<CustomWebApplicationFactory>
     public async Task ProviderGet_SearchWithoutCriterion_ListsEveryActiveProvider()
     {
         var page = await _npi.Provider.ProviderGetAsync(
-            null, null, null, null, null, null, null, null, null, null,
+            null, null, null, null, null, null, null, null, null, null, null, null,
             Client.ProviderSearchAddressConstants.PracticeLocation, null, null, false, null, null, null,
             Client.ProviderStatusFilterConstants.Active, null, null, null, null, null, Client.ExclusionFilterConstants.Any, null, null, null, null, false, null, null, null, null, null, null, null, null, 1, 25, null, null);
 

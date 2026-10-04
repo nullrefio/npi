@@ -34,6 +34,59 @@ public class ProviderControllerIT(CustomWebApplicationFactory factory, ITestOutp
         Assert.Equal(Npis(MockNpis.SmithJane, MockNpis.PatelAnilMd), await SearchNpis("acceptsMedicareAssignment=true"));
     }
 
+    private record DistanceRowDto(string Npi, double? DistanceMiles);
+
+    [Fact]
+    public async Task Get_NearPostalCode_ReturnsDistancesNearestFirst()
+    {
+        var page = await ReadOk<PagedResponse<DistanceRowDto>>(await _client.GetAsync($"{DomainPath}?nearPostalCode=30303&radiusMiles=25&status=All&pageSize=100"));
+
+        Assert.Contains(page.Items, x => x.Npi == MockNpis.SmithJohn && x.DistanceMiles == 0);
+        Assert.Contains(page.Items, x => x.Npi == MockNpis.SmithJane && x.DistanceMiles > 5);
+        Assert.DoesNotContain(page.Items, x => x.Npi == MockNpis.JonesMaria);
+        Assert.Equal(page.Items.Select(x => x.DistanceMiles).Order().ToList(), page.Items.Select(x => x.DistanceMiles).ToList());
+    }
+
+    [Fact]
+    public async Task Get_NearPostalCode_BadInput_Returns422()
+    {
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.GetAsync($"{DomainPath}?nearPostalCode=303")).StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.GetAsync($"{DomainPath}?nearPostalCode=30303&radiusMiles=101")).StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.GetAsync($"{DomainPath}?radiusMiles=10")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Get_NearUnknownZip_Returns422OnTheField()
+    {
+        var response = await _client.GetAsync($"{DomainPath}?nearPostalCode=00001");
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Contains("nearPostalCode", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Get_NearZipWhileTheGatewayIsDown_Returns503WithAMessage()
+    {
+        _factory.Geolocation.Down = true;
+        try
+        {
+            var response = await _client.GetAsync($"{DomainPath}?nearPostalCode=00002");
+            var body = await response.Content.ReadAsStringAsync();
+
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+            Assert.Equal("60", response.Headers.RetryAfter?.Delta?.TotalSeconds.ToString());
+            Assert.Contains("\"errorMessage\":\"The location service is not available right now", body);
+            Assert.Contains("\"status\":503", body);
+
+            // a ZIP already cached still works while the gateway is down
+            Assert.Equal(HttpStatusCode.OK, (await _client.GetAsync($"{DomainPath}?nearPostalCode=30303")).StatusCode);
+        }
+        finally
+        {
+            _factory.Geolocation.Down = false;
+        }
+    }
+
     [Fact]
     public async Task Get_BadEnrichmentFilters_Return422()
     {

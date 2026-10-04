@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Nullref.Common.Logging;
 using Nullref.Common.ModelBases.Exceptions;
+using Nullref.NpiData.Infrastructure.Geolocation;
 using Nullref.NpiData.RestApi.Controllers;
 
 namespace Nullref.NpiData.RestApi.Exceptions;
@@ -51,6 +52,10 @@ public sealed class ExceptionHandlerMiddleware : LoggerContainer
         {
             await ProcessException(context, e);
         }
+        catch (GeolocationUnavailableException e)
+        {
+            await ProcessException(context, e);
+        }
         catch (Exception e) when (e is ArgumentException or SystemException)
         {
             await ProcessException(context, e, HttpStatusCode.InternalServerError);
@@ -76,6 +81,21 @@ public sealed class ExceptionHandlerMiddleware : LoggerContainer
             Status = context.Response.StatusCode,
             TraceId = Activity.Current?.Id ?? context.TraceIdentifier,
             ErrorMessage = exception.Message
+        });
+    }
+
+    private Task ProcessException(HttpContext context, GeolocationUnavailableException exception)
+    {
+        _logger.LogWarning(exception, "Handled {ExceptionType}", exception.GetType().Name);
+        context.Response.StatusCode = (int)HttpStatusCode.ServiceUnavailable;
+        context.Response.Headers.RetryAfter = "60";
+        return WriteJsonResponse(context, new ErrorMessageResponseModel
+        {
+            Title = "Service Unavailable",
+            Type = "https://tools.ietf.org/html/rfc9110#section-15.6.4",
+            Status = context.Response.StatusCode,
+            TraceId = Activity.Current?.Id ?? context.TraceIdentifier,
+            ErrorMessage = exception.Message,
         });
     }
 

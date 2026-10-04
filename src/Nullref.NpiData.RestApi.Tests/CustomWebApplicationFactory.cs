@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Nullref.NpiData.DataStorage;
+using Nullref.NpiData.Infrastructure.Geolocation;
 using Nullref.NpiData.MockData;
 
 namespace Nullref.NpiData.RestApi.Tests;
@@ -19,6 +20,9 @@ namespace Nullref.NpiData.RestApi.Tests;
 public class CustomWebApplicationFactory : WebApplicationFactory<Program>
 {
     private readonly string _databaseName = Guid.NewGuid().ToString();
+
+    /// <summary>The geolocation gateway every request resolves ZIP codes through (a fake: no test calls the network). Tests set what it answers.</summary>
+    public FakeZipGeolocation Geolocation { get; } = new();
 
     /// <summary>Very high by default (every TestServer request shares one remote IP); the rate-limit test lowers it.</summary>
     protected virtual int PermitPerMinute => 100_000;
@@ -49,6 +53,8 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
             services.RemoveAll<IDbContextOptionsConfiguration<DataContext>>();
             services.RemoveAll<DbContextOptions<DataContext>>();
             services.AddDbContext<DataContext>(options => options.UseInMemoryDatabase(_databaseName));
+            services.RemoveAll<IZipGeolocationService>();
+            services.AddSingleton<IZipGeolocationService>(Geolocation);
         });
     }
 }
@@ -59,4 +65,20 @@ public class RateLimitedWebApplicationFactory : CustomWebApplicationFactory
     public const int Permits = 3;
 
     protected override int PermitPerMinute => Permits;
+}
+
+/// <summary>A gateway that answers from a dictionary (a ZIP it has no entry for is "not found") or reports itself down.</summary>
+public sealed class FakeZipGeolocation : IZipGeolocationService
+{
+    public Dictionary<string, ZipLocation> Answers { get; } = new();
+
+    public bool Down { get; set; }
+
+    public Task<IReadOnlyList<ZipLocation>> Resolve(IReadOnlyCollection<string> zip5s, CancellationToken cancellationToken = default)
+    {
+        IReadOnlyList<ZipLocation> result = zip5s.Select(z => Down
+            ? new ZipLocation(z, ZipLookupOutcome.Unavailable, Error: "down")
+            : Answers.TryGetValue(z, out var a) ? a : new ZipLocation(z, ZipLookupOutcome.NotFound)).ToList();
+        return Task.FromResult(result);
+    }
 }

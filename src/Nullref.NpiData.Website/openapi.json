@@ -682,6 +682,22 @@
             }
           },
           {
+            "name": "NearPostalCode",
+            "in": "query",
+            "schema": {
+              "maxLength": 10,
+              "type": "string"
+            }
+          },
+          {
+            "name": "RadiusMiles",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
             "name": "AddressType",
             "in": "query",
             "required": true,
@@ -987,6 +1003,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorMessageResponseModel"
                 }
               }
             }
@@ -1334,6 +1360,54 @@
   },
   "components": {
     "schemas": {
+      "ErrorMessageResponseModel": {
+        "required": [
+          "errorMessage",
+          "status",
+          "title",
+          "traceId",
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "minLength": 1,
+            "type": "string",
+            "displayName": "Title",
+            "description": "",
+            "allowSort": false
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "displayName": "Status",
+            "description": "",
+            "allowSort": false
+          },
+          "type": {
+            "minLength": 1,
+            "type": "string",
+            "displayName": "Type",
+            "description": "",
+            "allowSort": false
+          },
+          "traceId": {
+            "minLength": 1,
+            "type": "string",
+            "displayName": "Trace Id",
+            "description": "",
+            "allowSort": false
+          },
+          "errorMessage": {
+            "minLength": 1,
+            "type": "string",
+            "displayName": "Error Message",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
       "ExclusionFilterConstants": {
         "enum": [
           "Unknown",
@@ -3111,6 +3185,15 @@
             "displayName": "Practice Postal Code",
             "description": "",
             "allowSort": false
+          },
+          "distanceMiles": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Distance Miles",
+            "description": "",
+            "allowSort": true
           },
           "practicePhone": {
             "maxLength": 20,

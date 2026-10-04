@@ -229,8 +229,40 @@ public static class MockDataSeeder
                 Taxonomy = [("2084N0400X", "GA", "99001", true)] },
     ];
 
+    /// <summary>
+    /// ZIP centres for the distance search (approximate public ZIP centroids). Marietta 30060 (a mailing ZIP) and Toronto have no row, and Miami 33130
+    /// is stored as unresolved, so tests see providers whose ZIP has no coordinates. 98109 (LEE Sam) is absent on purpose too.
+    /// </summary>
+    private static void SeedZipGeo(DataContext context)
+    {
+        var now = new DateTime(2026, 9, 1, 0, 0, 0, DateTimeKind.Utc);
+        (string Zip, double? Lat, double? Lng, string State)[] zips =
+        [
+            ("30342", 33.8800, -84.3770, "GA"), ("30303", 33.7510, -84.3920, "GA"), ("78701", 30.2700, -97.7420, "TX"), ("60601", 41.8860, -87.6220, "IL"),
+            ("98101", 47.6100, -122.3330, "WA"), ("33101", 25.7750, -80.1940, "FL"), ("85001", 33.4480, -112.0740, "AZ"), ("97201", 45.4980, -122.6890, "OR"),
+            ("80202", 39.7520, -104.9990, "CO"), ("75201", 32.7880, -96.8000, "TX"), ("77002", 29.7570, -95.3660, "TX"), ("77030", 29.7070, -95.3980, "TX"),
+            ("02101", 42.3600, -71.0590, "MA"), ("33130", null, null, ""),
+        ];
+        foreach (var (zip, lat, lng, state) in zips)
+        {
+            if (context.ZipGeo.Any(x => x.Zip5 == zip))
+            {
+                continue;
+            }
+
+            context.ZipGeo.Add(new DbEntity.ZipGeo
+            {
+                Zip5 = zip, Latitude = lat, Longitude = lng, StateCode = state.Length == 0 ? null : state, IsResolved = lat is not null, ResolvedTimestamp = now,
+            });
+        }
+
+        context.SaveChanges();
+    }
+
     private static void SeedEnrichment(DataContext context)
     {
+        SeedZipGeo(context);
+
         void Facility(string ccn, string name, FacilityTypeConstants type, string? hospitalType, string city, string state, int? stars) =>
             context.Facility.Add(new DbEntity.Facility
             {

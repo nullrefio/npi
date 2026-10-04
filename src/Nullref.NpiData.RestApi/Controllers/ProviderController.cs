@@ -22,6 +22,13 @@ public class ProviderController(ILoggerFactory loggerFactory, IMediator mediator
     internal const string VerifyPath = "verify";
 
     [SwaggerOperation(Summary = "Searches providers by name, NPI, location, specialty, licence, status and dates. No criterion is required: with none, it lists every provider with the chosen status (active by default), by last name.")]
+    // Explicit because the default conventions (DefaultApiResponses.Get) have no 503; naming any response replaces them all, so they are repeated here.
+    [ProducesResponseType(typeof(PaginatedResponseModel<ProviderListModel>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationResponseModel), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(UnprocessableEntityResponseModel), StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType(typeof(ValidationResponseModel), StatusCodes.Status429TooManyRequests)]
+    [ProducesResponseType(typeof(ErrorMessageResponseModel), StatusCodes.Status503ServiceUnavailable)]
+    [ProducesDefaultResponseType(typeof(ValidationResponseModel))]
     [HttpGet]
     public async Task<ActionResult<PaginatedResponseModel<ProviderListModel>>> Get([Required, FromQuery] ProviderListQueryModel query)
         => Ok(await _mediator.Send(new GetProviderQuery(query)));

@@ -5,6 +5,7 @@ using Nullref.Common.ModelBases.Exceptions;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Provider.Models;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Provider.Utilities;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Taxonomy.Services;
+using Nullref.NpiData.Infrastructure.Geolocation;
 
 namespace Nullref.NpiData.DataStorage.Services.Core.Features.Provider.Services;
 
@@ -48,26 +49,205 @@ public interface IProviderService
 public class ProviderService : ServiceBase, IProviderService
 {
     private readonly ITaxonomyService _taxonomyService;
+    private readonly IZipGeolocationService _geolocation;
 
-    public ProviderService(IServiceConfiguration serviceConfiguration, ITaxonomyService taxonomyService)
+    public ProviderService(IServiceConfiguration serviceConfiguration, ITaxonomyService taxonomyService, IZipGeolocationService geolocation)
         : base(serviceConfiguration)
     {
         _taxonomyService = taxonomyService;
+        _geolocation = geolocation;
     }
 
     public async Task<PaginatedResponseModel<ProviderListModel>> Get(ProviderListQueryModel query)
     {
         query.Validate();
+        var near = string.IsNullOrWhiteSpace(query.NearPostalCode) ? null : await ResolveNear(query);
         var lambda = await ProviderBaseQuery(query);
+        if (near is not null)
+        {
+            var zips = near.Zips.Keys.ToList();
+            lambda = lambda.Where(x => x.PracticePostalCode5 != null && zips.Contains(x.PracticePostalCode5));
+        }
+
         var cacher = lambda.GetQueryCountCache(_serviceConfiguration);
         var names = await _taxonomyService.GetDisplayNames();
 
-        var page = await lambda
+        var mapper = lambda
             .WithProviderListIncludes()
-            .Mapper(query, x => x.ToListModel(names))
-            .ApplySort()
-            .ToPagedModel(cacher);
+            .Mapper(query, x => x.ToListModel(names));
+        if (near is not null && SortsByDistance(query.Order, out var ascending))
+        {
+            mapper.ApplyQuery(OrderByDistance(mapper.AsQueryable(), near, ascending));
+            mapper.HasAppliedSort = true;
+            query.Order = "DistanceMiles," + (ascending ? "Asc" : "Desc");
+        }
+        else
+        {
+            mapper.ApplySort();
+        }
+
+        var page = await mapper.ToPagedModel(cacher);
+        if (near is not null)
+        {
+            foreach (var item in page.Items)
+            {
+                item.DistanceMiles = item.PracticePostalCode is { Length: >= 5 } zip && near.Zips.TryGetValue(zip[..5], out var miles) ? Math.Round(miles, 1) : null;
+            }
+        }
+
         return await MarkExcluded(page);
+    }
+
+    // ---- distance search (plan E6.2) ----
+
+    /// <summary>The ZIP codes within the radius and their distance in miles, plus the centre the sort orders by.</summary>
+    private sealed record NearArea(double Latitude, double Longitude, Dictionary<string, double> Zips);
+
+    /// <summary>Mean earth radius in miles.</summary>
+    private const double EarthRadiusMiles = 3958.8;
+
+    private const double MilesPerDegreeLatitude = 69.0;
+
+    /// <summary>
+    /// Resolves the centre of a distance search, then finds the ZIP codes inside the radius: a bounding box on the btree indexes of
+    /// <c>zip_geo(latitude)</c> and <c>(longitude)</c>, then the haversine distance on the few hundred rows it returns. The provider
+    /// query is then an index lookup on the practice ZIP, never a distance calculation per provider.
+    /// </summary>
+    private async Task<NearArea> ResolveNear(ProviderListQueryModel query)
+    {
+        var centreZip = new string(query.NearPostalCode!.Where(char.IsAsciiDigit).ToArray())[..5];
+        var radius = query.RadiusMiles ?? ProviderListQueryModel.DefaultRadiusMiles;
+        var (lat, lng) = await ResolveCentre(centreZip);
+
+        var dLat = radius / MilesPerDegreeLatitude;
+        var cosLat = Math.Cos(lat * Math.PI / 180);
+        var dLng = cosLat < 0.01 ? 180 : radius / (MilesPerDegreeLatitude * cosLat);
+        double minLat = lat - dLat, maxLat = lat + dLat, minLng = lng - dLng, maxLng = lng + dLng;
+
+        var candidates = await _context.ZipGeo.AsNoTracking()
+            .Where(z => z.IsResolved && z.Latitude >= minLat && z.Latitude <= maxLat && z.Longitude >= minLng && z.Longitude <= maxLng)
+            .Select(z => new { z.Zip5, z.Latitude, z.Longitude })
+            .ToListAsync();
+
+        var zips = new Dictionary<string, double>(StringComparer.Ordinal);
+        foreach (var c in candidates)
+        {
+            var miles = HaversineMiles(lat, lng, c.Latitude!.Value, c.Longitude!.Value);
+            if (miles <= radius)
+            {
+                zips[c.Zip5] = miles;
+            }
+        }
+
+        zips[centreZip] = 0;
+        return new NearArea(lat, lng, zips);
+    }
+
+    /// <summary>
+    /// The coordinates of the ZIP the search starts from. A ZIP the importer has not seen is resolved through the gateway once and cached (an
+    /// unknown one too, so it is not asked again for 90 days). 422 for a ZIP the gateway does not know; 503 when it cannot answer.
+    /// </summary>
+    private async Task<(double Latitude, double Longitude)> ResolveCentre(string zip5)
+    {
+        var cached = await _context.ZipGeo.AsNoTracking().FirstOrDefaultAsync(z => z.Zip5 == zip5);
+        if (cached is { IsResolved: true, Latitude: { } cLat, Longitude: { } cLng })
+        {
+            return (cLat, cLng);
+        }
+
+        const string unknown = "The ZIP code is not known to the location service, so a distance search cannot start from it.";
+        if (cached is not null && cached.ResolvedTimestamp > DateTime.UtcNow.AddDays(-90))
+        {
+            throw new RequestValidationException(nameof(ProviderListQueryModel.NearPostalCode), unknown);
+        }
+
+        var result = (await _geolocation.Resolve([zip5])).Single();
+        if (result.Outcome == ZipLookupOutcome.Unavailable)
+        {
+            throw new GeolocationUnavailableException("The location service is not available right now, so a distance search cannot be run. Try again later, or search by state, city or ZIP code.");
+        }
+
+        var resolved = result.Outcome == ZipLookupOutcome.Resolved;
+        try
+        {
+            var row = cached is null ? new DbEntity.ZipGeo { Zip5 = zip5 } : await _context.ZipGeo.FirstAsync(z => z.Zip5 == zip5);
+            row.IsResolved = resolved;
+            row.Latitude = resolved ? result.Latitude : null;
+            row.Longitude = resolved ? result.Longitude : null;
+            row.StateCode = resolved && result.StateCode is { Length: 2 } state ? state.ToUpperInvariant() : null;
+            row.ResolvedTimestamp = DateTime.UtcNow;
+            if (cached is null)
+            {
+                _context.ZipGeo.Add(row);
+            }
+
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            // Another request cached the same ZIP first, or the database is read-only for the API: the answer is still good for this search.
+        }
+        finally
+        {
+            _context.ChangeTracker.Clear();
+        }
+
+        if (!resolved)
+        {
+            throw new RequestValidationException(nameof(ProviderListQueryModel.NearPostalCode), unknown);
+        }
+
+        return (result.Latitude!.Value, result.Longitude!.Value);
+    }
+
+    /// <summary>True when the list is to be ordered by distance: nothing asked for (the default of a distance search) or <c>DistanceMiles</c>.</summary>
+    private static bool SortsByDistance(string? order, out bool ascending)
+    {
+        ascending = true;
+        if (string.IsNullOrWhiteSpace(order))
+        {
+            return true;
+        }
+
+        var parts = order.Split(',', StringSplitOptions.TrimEntries);
+        if (!parts[0].Equals("DistanceMiles", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        ascending = parts.Length < 2 || !parts[1].Equals("desc", StringComparison.OrdinalIgnoreCase);
+        return true;
+    }
+
+    /// <summary>
+    /// Orders by the haversine distance to the practice ZIP's coordinates (a correlated lookup on the unique <c>zip_geo(zip5)</c> index), then
+    /// last name and NPI so paging is stable. Written with <c>Math</c> calls the PostgreSQL provider translates to <c>sin</c>, <c>cos</c>,
+    /// <c>asin</c>, <c>sqrt</c> and <c>least</c>.
+    /// </summary>
+    private IQueryable<DbEntity.Provider> OrderByDistance(IQueryable<DbEntity.Provider> source, NearArea near, bool ascending)
+    {
+        const double rad = Math.PI / 180;
+        double lat = near.Latitude, lng = near.Longitude, cosLat = Math.Cos(lat * rad);
+        var zipGeo = _context.ZipGeo;
+
+        Expression<Func<DbEntity.Provider, double>> distance = x => zipGeo
+            .Where(z => z.Zip5 == x.PracticePostalCode5)
+            .Select(z => 2 * EarthRadiusMiles * Math.Asin(Math.Min(1.0,
+                Math.Sqrt(
+                    Math.Sin((z.Latitude!.Value - lat) * rad / 2) * Math.Sin((z.Latitude!.Value - lat) * rad / 2)
+                    + cosLat * Math.Cos(z.Latitude!.Value * rad) * Math.Sin((z.Longitude!.Value - lng) * rad / 2) * Math.Sin((z.Longitude!.Value - lng) * rad / 2)))))
+            .FirstOrDefault();
+
+        var ordered = ascending ? source.OrderBy(distance) : source.OrderByDescending(distance);
+        return ordered.ThenBy(x => x.LastName).ThenBy(x => x.Npi);
+    }
+
+    /// <summary>Great-circle distance in miles between two points given in degrees.</summary>
+    internal static double HaversineMiles(double lat1, double lng1, double lat2, double lng2)
+    {
+        const double rad = Math.PI / 180;
+        var a = Math.Pow(Math.Sin((lat2 - lat1) * rad / 2), 2) + Math.Cos(lat1 * rad) * Math.Cos(lat2 * rad) * Math.Pow(Math.Sin((lng2 - lng1) * rad / 2), 2);
+        return 2 * EarthRadiusMiles * Math.Asin(Math.Min(1.0, Math.Sqrt(a)));
     }
 
     public async Task<ProviderModel> Get(string npi)
