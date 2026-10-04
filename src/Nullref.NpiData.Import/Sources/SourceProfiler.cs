@@ -34,7 +34,7 @@ public static class SourceProfiler
         foreach (var record in CsvSourceReader.Read(file, source))
         {
             rows++;
-            if (record.Fields.Length == header.ColumnCount)
+            if (header.AcceptsRowLength(record.Fields.Length))
             {
                 foreach (var column in mapped)
                 {
@@ -64,7 +64,7 @@ public static class SourceProfiler
 
             try
             {
-                if (record.Fields.Length != header.ColumnCount)
+                if (!header.AcceptsRowLength(record.Fields.Length))
                 {
                     throw new RowRejectedException($"The row has {record.Fields.Length} columns, expected {header.ColumnCount}.");
                 }

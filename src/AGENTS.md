@@ -122,7 +122,7 @@ Each is recorded here with a "do not fix this back" note once the code exists.
 
 ## Known gaps and verification status
 
-- Nothing enrichment-related has been run against real data. Header contracts for every CMS, Census, HRSA, Open Payments and state board source were written from published layouts and tested on hand-made samples; profile each real file first (research and ownership NPI columns of Open Payments, the `CmsRevoked` layout and the TX and CA board headers are the least certain).
+- **Verified on real files (2026-10-04, header and parse only, scratch DB):** HRSA HPSA primary-care file (80,201 rows, 48.8 MB): after a fix for its trailing-comma header, 0 rejects, 48,840 withdrawn skipped, 113 without county, 9,146 (HPSA, county) rows stored. OIG LEIE `UPDATED.csv` (84,001 rows, 15.6 MB): 0 rejects, 75,120 rows without an NPI (counted, as designed). The Census ZCTA file was blocked (HTTP 403) from the build VM. Nothing else has been run against real data. Header contracts for every CMS, Census, HRSA, Open Payments and state board source were written from published layouts and tested on hand-made samples; profile each real file first (research and ownership NPI columns of Open Payments, the `CmsRevoked` layout and the TX and CA board headers are the least certain).
 - Not measured at full scale (about 9.5M providers): loads, `EXPLAIN` timings (including the new filters, the `= ANY(zips)` plan and the distance sort), the 9.8M-row by-service reducer, Open Payments in-memory aggregation size, About-page distance coverage.
 - Not checked against external references: HPSA labels (HRSA lookup), Open Payments totals.
 - Geolocation client: the real gateway was not reachable (stubbed HTTP only); a newer client version (2026.927.515) exists.

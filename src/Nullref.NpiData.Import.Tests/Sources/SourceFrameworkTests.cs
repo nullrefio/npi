@@ -336,4 +336,19 @@ public class SourceFrameworkTests
         Assert.Equal(NppesColumns.Count, header.ColumnCount);
         Assert.Equal(NppesColumns.Npi, NppesSource.Full.Columns.NpiColumn);
     }
+
+    [Fact]
+    public void Header_WithTrailingEmptyName_AcceptsRowsOfEitherWidth()
+    {
+        // HRSA's file ends its header line with a comma (66 header names, 65 values per row).
+        var columns = new SourceColumns(["A", "B"], ["A"], allowUnknown: true);
+        var header = SourceHeader.Resolve(columns, ["A", "B", ""]);
+
+        Assert.Equal(2, header.ColumnCount);
+        Assert.Equal(3, header.FileColumnCount);
+        Assert.True(header.AcceptsRowLength(2));
+        Assert.True(header.AcceptsRowLength(3));
+        Assert.False(header.AcceptsRowLength(4));
+        Assert.False(header.AcceptsRowLength(1));
+    }
 }

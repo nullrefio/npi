@@ -62,8 +62,9 @@ public sealed class SourceHeader
 {
     private readonly Dictionary<string, int> _index;
 
-    private SourceHeader(SourceColumns columns, Dictionary<string, int> index, int columnCount)
+    private SourceHeader(SourceColumns columns, Dictionary<string, int> index, int columnCount, int fileColumnCount)
     {
+        FileColumnCount = fileColumnCount;
         Columns = columns;
         _index = index;
         ColumnCount = columnCount;
@@ -71,7 +72,14 @@ public sealed class SourceHeader
 
     public SourceColumns Columns { get; }
 
+    /// <summary>Columns up to the last named one. A header with trailing empty names (HRSA ends its header with a comma) is shorter here than in the file.</summary>
     public int ColumnCount { get; }
+
+    /// <summary>Columns in the header record as written, trailing empty names included.</summary>
+    public int FileColumnCount { get; }
+
+    /// <summary>True when a data record has the named columns, or the full header width.</summary>
+    public bool AcceptsRowLength(int fieldCount) => fieldCount == ColumnCount || fieldCount == FileColumnCount;
 
     public bool Contains(string column) => _index.ContainsKey(column);
 
@@ -123,7 +131,13 @@ public sealed class SourceHeader
             throw new SourceFormatException($"The file header does not match the expected layout ({headerRecord.Count} columns, expected {columns.Expected.Count}): {string.Join("; ", parts)}.");
         }
 
-        return new SourceHeader(columns, index, headerRecord.Count);
+        var named = headerRecord.Count;
+        while (named > 0 && string.IsNullOrWhiteSpace(headerRecord[named - 1]))
+        {
+            named--;
+        }
+
+        return new SourceHeader(columns, index, named, headerRecord.Count);
     }
 
     private static string Preview(List<string> names)

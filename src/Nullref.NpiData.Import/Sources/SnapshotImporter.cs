@@ -136,7 +136,7 @@ public sealed class SnapshotImporter(string connectionString, ILoggerFactory log
                 var scope = new RowScope(sink);
                 try
                 {
-                    if (record.Fields.Length != header.ColumnCount)
+                    if (!header.AcceptsRowLength(record.Fields.Length))
                     {
                         throw new RowRejectedException($"The row has {record.Fields.Length} columns, expected {header.ColumnCount}.");
                     }

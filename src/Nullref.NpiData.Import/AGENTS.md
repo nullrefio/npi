@@ -242,3 +242,5 @@ When a run succeeds, `NppesImporter` stores `TotalProviders`, `IndividualCount` 
   `Classification - Specialization`. The version is read from the file name (`..._250.csv`) and stored in the run's `Message`.
   Codes missing from a newer file are kept. **Tested only on a hand-made sample**: the real NUCC file could not be
   downloaded in the development sandbox. Run it once on the real file and check `Rejected` is 0.
+
+- **Real-file check, HRSA HPSA and OIG LEIE (2026-10-04):** the HRSA file's header ends with a comma (66 names, 65 values per row), which rejected every row; `SourceHeader` now ignores trailing empty header names (`ColumnCount` vs `FileColumnCount`, `AcceptsRowLength`). HRSA's separate `HPSA Discipline Class` file per discipline was not downloaded: only the primary-care file was seen. Designation types in the real file include more kinds than the three we map (rural health clinics, FQHCs, correctional, tribal), all mapped to Facility.
