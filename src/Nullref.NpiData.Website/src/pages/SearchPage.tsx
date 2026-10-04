@@ -39,6 +39,8 @@ export default function SearchPage() {
         ? new ApiError(0, 'Something went wrong.')
         : null
   const data = query.data
+  // keepPreviousData leaves the old results on screen while a new search loads; say so.
+  const refreshing = query.isFetching && !query.isPending
   const chips = activeFilters(state)
   const filtered = hasAnyFilter(state)
   // The API refuses to page past 10,000 results; stop the pager there instead of offering dead links.
@@ -91,6 +93,13 @@ export default function SearchPage() {
           </div>
         ) : null}
 
+        {refreshing ? (
+          <div className="refresh-bar" role="status">
+            <span className="refresh-bar-track" aria-hidden="true" />
+            <span className="refresh-bar-label">Updating results…</span>
+          </div>
+        ) : null}
+
         {query.isPending ? (
           <SkeletonRows />
         ) : error ? (
@@ -110,7 +119,7 @@ export default function SearchPage() {
               : null}
           </div>
         ) : data && data.items && data.items.length > 0 ? (
-          <>
+          <div className={refreshing ? 'results-body is-refreshing' : 'results-body'} aria-busy={refreshing}>
             <p aria-live="polite" className="results-count">
               {(data.totalItems ?? data.items.length).toLocaleString()} result
               {data.totalItems === 1 ? '' : 's'}
@@ -147,7 +156,7 @@ export default function SearchPage() {
                 to see the rest.
               </p>
             ) : null}
-          </>
+          </div>
         ) : (
           <div className="card">
             <p>No providers match. Try removing a filter.</p>

@@ -387,7 +387,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Gets the last successful load of one source (for example OigLeie) */
+        /** Gets the last successful load of one source (for example OigLeie); 204 when the source has never loaded */
         get: {
             parameters: {
                 query?: never;

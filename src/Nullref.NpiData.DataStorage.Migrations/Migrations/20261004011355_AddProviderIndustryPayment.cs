@@ -1,5 +1,4 @@
-﻿using System;
-using Microsoft.EntityFrameworkCore.Infrastructure;
+﻿using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -48,11 +47,5 @@ public partial class AddProviderIndustryPayment : Migration
             name: "IX_ProviderIndustryPayment_Id",
             table: "provider_industry_payment",
             column: "id");
-    }
-
-    protected override void Down(MigrationBuilder migrationBuilder)
-    {
-        migrationBuilder.DropTable(
-            name: "provider_industry_payment");
     }
 }

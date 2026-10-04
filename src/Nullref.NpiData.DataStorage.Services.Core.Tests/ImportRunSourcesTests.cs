@@ -45,9 +45,9 @@ public class ImportRunSourcesTests(ITestOutputHelper outputHelper) : TestBase(ou
     }
 
     [Fact]
-    public async Task LatestBySource_NeverLoaded_ThrowsNotFound()
+    public async Task LatestBySource_NeverLoaded_ReturnsNull()
     {
-        await Assert.ThrowsAsync<EntityNotFoundException>(() => Service().Get(ImportFileKindConstants.CmsClinicians));
+        Assert.Null(await Service().Get(ImportFileKindConstants.CmsClinicians));
     }
 
     [Theory]

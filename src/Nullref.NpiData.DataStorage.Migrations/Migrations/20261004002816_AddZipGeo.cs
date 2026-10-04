@@ -1,5 +1,4 @@
-﻿using System;
-using Microsoft.EntityFrameworkCore.Infrastructure;
+﻿using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -88,14 +87,5 @@ public partial class AddZipGeo : Migration
             name: "IX_ZipGeo_Id",
             table: "zip_geo",
             column: "id");
-    }
-
-    protected override void Down(MigrationBuilder migrationBuilder)
-    {
-        migrationBuilder.DropTable(
-            name: "zip_county");
-
-        migrationBuilder.DropTable(
-            name: "zip_geo");
     }
 }

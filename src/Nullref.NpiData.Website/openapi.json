@@ -444,7 +444,7 @@
         "tags": [
           "ImportRun"
         ],
-        "summary": "Gets the last successful load of one source (for example OigLeie)",
+        "summary": "Gets the last successful load of one source (for example OigLeie); 204 when the source has never loaded",
         "parameters": [
           {
             "name": "kind",
@@ -4597,4 +4597,4 @@
       }
     }
   }
-}
+}

@@ -551,7 +551,7 @@ namespace Nullref.NpiData.ApiClient
         System.Threading.Tasks.Task<ImportRunListModelListItemsModel> SourcesAsync(System.Threading.CancellationToken cancellationToken);
 
         /// <summary>
-        /// Gets the last successful load of one source (for example OigLeie)
+        /// Gets the last successful load of one source (for example OigLeie); 204 when the source has never loaded
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
@@ -559,7 +559,7 @@ namespace Nullref.NpiData.ApiClient
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
-        /// Gets the last successful load of one source (for example OigLeie)
+        /// Gets the last successful load of one source (for example OigLeie); 204 when the source has never loaded
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
@@ -1011,7 +1011,7 @@ namespace Nullref.NpiData.ApiClient
         }
 
         /// <summary>
-        /// Gets the last successful load of one source (for example OigLeie)
+        /// Gets the last successful load of one source (for example OigLeie); 204 when the source has never loaded
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
@@ -1022,7 +1022,7 @@ namespace Nullref.NpiData.ApiClient
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
-        /// Gets the last successful load of one source (for example OigLeie)
+        /// Gets the last successful load of one source (for example OigLeie); 204 when the source has never loaded
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
@@ -4393,4 +4393,4 @@ namespace Nullref.NpiData.ApiClient
 #pragma warning restore 8603
 #pragma warning restore 8604
 #pragma warning restore 8625
-#pragma warning restore 8765
+#pragma warning restore 8765

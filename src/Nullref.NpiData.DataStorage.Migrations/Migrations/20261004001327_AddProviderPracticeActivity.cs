@@ -1,5 +1,4 @@
-﻿using System;
-using Microsoft.EntityFrameworkCore.Infrastructure;
+﻿using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -127,17 +126,5 @@ public partial class AddProviderPracticeActivity : Migration
             name: "IX_ProviderTopService_Id",
             table: "provider_top_service",
             column: "id");
-    }
-
-    protected override void Down(MigrationBuilder migrationBuilder)
-    {
-        migrationBuilder.DropTable(
-            name: "provider_part_d_summary");
-
-        migrationBuilder.DropTable(
-            name: "provider_practice_summary");
-
-        migrationBuilder.DropTable(
-            name: "provider_top_service");
     }
 }

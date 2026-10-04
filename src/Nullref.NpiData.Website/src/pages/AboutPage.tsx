@@ -60,14 +60,30 @@ export default function AboutPage() {
 
       <h2>Where the data comes from, and how fresh it is</h2>
       <p>
-        Every record comes from the public NPPES registry published by CMS. Nothing here is private,
-        and no login is needed.
-        {finished ? ` The data was last loaded on ${formatDate(finished)}.` : ''} Providers update
-        their own records, so some details can be out of date. This is a lookup tool, not a
+        The spine is the public NPPES registry published by CMS: every provider page starts from
+        it. Other public datasets are joined to it by NPI (state licences by licence number), and
+        each one adds something the registry does not carry: training and hospital affiliations,
+        Medicare status and activity, federal exclusions, state board licence status, practice
+        location by distance, shortage areas and industry payments. Nothing here is private, and no
+        login is needed.
+        {finished ? ` The registry was last loaded on ${formatDate(finished)}.` : ''} Providers
+        update their own records, so some details can be out of date. This is a lookup tool, not a
         credential verification service.
       </p>
 
-      <h2>Every source</h2>
+      <h2>How the data is kept current</h2>
+      <p>
+        The registry is updated every week from CMS&rsquo;s weekly files, and reloaded in full when
+        CMS publishes its monthly file. Each of the other sources is a complete snapshot that
+        replaces the previous one when a new file is loaded, on the publisher&rsquo;s own rhythm:
+        monthly for exclusions, Medicare enrolment, clinicians and state boards; weekly for shortage
+        areas; yearly for Medicare activity and Open Payments. ZIP code locations are filled in for
+        new ZIP codes after each registry load. Because each source is replaced as a whole, a bad
+        file cannot leave a provider with half of an old record and half of a new one. The{' '}
+        <em>As of</em> column below shows what each source is currently current as of.
+      </p>
+
+      <h2 id="sources">Every source</h2>
       <p>
         Each section of a provider page names its source and the date it is current as of. This is
         the full list: who publishes each one, how often it is refreshed, and what it can and cannot

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ExternalLink } from '../components/ExternalLink'
+import { DATA_GROUPS } from '../lib/sources'
 import { POPULAR_SEARCHES, routeForQuery, searchLink } from '../lib/home'
 import { formatDate } from '../lib/format'
 import { useLatestImport } from '../lib/queries'
@@ -68,7 +69,7 @@ export default function HomePage() {
   const latest = useLatestImport()
   useDocumentMeta(
     'NPI Registry Lookup | Find any U.S. healthcare provider',
-    'Search the National Provider Identifier registry by NPI, name, specialty, location or license. Free, open and no sign-up.',
+    'Search every U.S. provider by NPI, name, specialty, location or license, with training, hospital affiliations, Medicare status, exclusions and state licence data joined from public sources. Free, open and no sign-up.',
   )
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -105,8 +106,9 @@ export default function HomePage() {
           Find any U.S. healthcare provider <span className="mint">in seconds.</span>
         </h1>
         <p className="hero-sub">
-          Search the full National Provider Identifier registry by name, specialty, location or
-          license. Free, open and no sign-up.
+          Search the full National Provider Identifier registry, enriched with training, hospital
+          affiliations, Medicare status, exclusions and state licences from other public datasets.
+          Free, open and no sign-up.
         </p>
         <form onSubmit={submit} role="search">
           <label htmlFor="home-q" className="sr-only">
@@ -154,6 +156,37 @@ export default function HomePage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section aria-labelledby="home-data">
+        <h2 id="home-data" className="section-title">
+          More than a registry lookup
+        </h2>
+        <p className="section-lead">
+          The NPI registry says who a provider is. We join it, by NPI, with public files from CMS,
+          HHS-OIG, HRSA, the Census Bureau and state medical boards, so one page answers the
+          questions people actually ask: where they trained, who they practise with, whether they
+          are excluded, and whether they take Medicare.
+        </p>
+        <ul className="features data-groups">
+          {DATA_GROUPS.map((g) => (
+            <li key={g.title} className="feature">
+              <h3>{g.title}</h3>
+              <p>{g.value}</p>
+              <dl className="data-meta">
+                <dt>From</dt>
+                <dd>{g.from}</dd>
+                <dt>Updated</dt>
+                <dd>{g.updated}</dd>
+              </dl>
+            </li>
+          ))}
+        </ul>
+        <p className="muted">
+          Every section of a provider page names its source and the date it is current as of. A
+          section only appears when its source has data for that provider, and no data never means
+          &ldquo;no&rdquo;. <Link to="/about#sources">See every source and when it was last loaded.</Link>
+        </p>
       </section>
 
       <section aria-labelledby="home-popular">

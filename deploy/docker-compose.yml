@@ -1,50 +1,80 @@
-# Local / single-host deployment: PostgreSQL 16, the migration runner (runs first), the API and the
-# website behind one host so /api is same-origin (no CORS needed). NOT yet run: written without a
-# Docker daemon available (see AGENTS.md).
-#   docker compose up -d --build
-#   docker compose --profile import run --rm import import --file /data/nppes.csv
+# This project shares its Lightsail server with jackson-coker, jacksonphysiciansearch,
+# locumtenens, jacksontherapy and the other Nullref sites (see README-shared-server.md in
+# this folder). It runs its own postgres/migrate/api here but deliberately has NO
+# web/certbot service of its own - jackson-coker's nginx container already owns host
+# ports 80/443, so it also serves this site (npidata.cc), reverse-proxying /api/ (the
+# REST API and Swagger UI at /api/swagger) to the `np-api` container below over the
+# shared external `shared-web` Docker network.
+#
+# The importer is NOT a service here: the full NPPES file is ~1.1 GB zipped / ~11 GB
+# unpacked, so it is run from your own machine against this database (see
+# ..\server-import.bat and README-shared-server.md).
+
 services:
-  db:
-    image: postgres:16
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    ports:
+      # Different host port than jackson-coker's postgres (5432),
+      # jacksonphysiciansearch's (5433), locumtenens' (5434) and
+      # jacksontherapy's (5435) so all of them can run on the same box. Only
+      # reachable once you open 5440 in the Lightsail firewall - scope that
+      # rule to your own IP, and close it again when you are not importing.
+      - "5440:5432"
     environment:
       POSTGRES_DB: npidata
-      POSTGRES_USER: npi
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
-    volumes: [pgdata:/var/lib/postgresql/data]
+      POSTGRES_USER: npidata
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env on the server}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U npi -d npidata']
+      test: ["CMD-SHELL", "pg_isready -U npidata -d npidata"]
       interval: 5s
-      retries: 20
+      timeout: 5s
+      retries: 10
 
+  # One-off job: applies EF Core migrations (and the embedded Scripts/Always SQL),
+  # then exits. `api` waits for it to finish successfully before it starts.
   migrate:
-    build: { context: .., dockerfile: deploy/Dockerfile.dotnet, args: { PROJECT: Nullref.NpiData.DataStorage.Migrations } }
+    build:
+      context: ./migrations
+      dockerfile: ../Dockerfile.migrations
     environment:
-      ConnectionStrings__Default: Host=db;Database=npidata;Username=npi;Password=${POSTGRES_PASSWORD}
-    depends_on: { db: { condition: service_healthy } }
-    restart: 'no'
+      ConnectionStrings__Default: Host=postgres;Port=5432;Database=npidata;Username=npidata;Password=${POSTGRES_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   api:
-    build: { context: .., dockerfile: deploy/Dockerfile.dotnet, args: { PROJECT: Nullref.NpiData.RestApi } }
+    build:
+      context: ./api
+      dockerfile: ../Dockerfile.api
+    # Fixed name so jackson-coker's shared nginx can reach this container by
+    # name (http://np-api:8080) once it's attached to shared-web below.
+    container_name: np-api
+    restart: unless-stopped
     environment:
-      ConnectionStrings__Default: Host=db;Database=npidata;Username=npi;Password=${POSTGRES_PASSWORD}
       ASPNETCORE_URLS: http://+:8080
-      ForwardedHeaders__Enabled: 'true'
-      RateLimiting__PermitPerMinute: ${RATE_LIMIT_PER_MINUTE:-120}
-    depends_on: { migrate: { condition: service_completed_successfully } }
+      ConnectionStrings__Default: Host=postgres;Port=5432;Database=npidata;Username=npidata;Password=${POSTGRES_PASSWORD}
+      Geolocation__BaseUrl: http://geo.nullref.io
+      # nginx sits in front, so trust its X-Forwarded-For / -Proto. Without this
+      # the per-IP rate limiter would see nginx's address for every visitor.
+      # Safe because the API port is never published to the host - it is only
+      # reachable over the docker networks below.
+      ForwardedHeaders__Enabled: "true"
+      RateLimiting__PermitPerMinute: "120"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      # `default` talks to postgres/migrate as usual; `shared-web` is what
+      # lets jackson-coker's nginx container reach this one.
+      - default
+      - shared-web
 
-  web:
-    build: { context: .., dockerfile: deploy/Dockerfile.web }
-    ports: ['${WEB_PORT:-8080}:80']
-    depends_on: [api]
-
-  # One-off importer; the CSV is mounted read-only. Run monthly (or weekly with the incremental file).
-  import:
-    profiles: [import]
-    build: { context: .., dockerfile: deploy/Dockerfile.dotnet, args: { PROJECT: Nullref.NpiData.Import } }
-    environment:
-      ConnectionStrings__Default: Host=db;Database=npidata;Username=npi;Password=${POSTGRES_PASSWORD}
-    volumes: ['${NPPES_DIR:-./data}:/data:ro']
-    depends_on: { migrate: { condition: service_completed_successfully } }
+networks:
+  shared-web:
+    external: true
 
 volumes:
   pgdata:

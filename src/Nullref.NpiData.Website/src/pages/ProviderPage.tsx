@@ -295,7 +295,7 @@ function Detail({ p }: { p: Provider }) {
               <Rows rows={view.official} />
             </Panel>
           ) : null}
-          <Panel title="Registry history" color="var(--color-sky)">
+          <Panel title="Registry history" color="var(--color-sky)" className="span-2">
             {view.timeline.length > 0 ? (
               <ol className="timeline">
                 {view.timeline.map((e) => (
@@ -325,7 +325,7 @@ function Detail({ p }: { p: Provider }) {
           </Panel>
 
           {!view.isOrg ? (
-            <Panel title="Training and experience" color="var(--color-violet)">
+            <Panel title="Training and experience" color="var(--color-violet)" className="span-2">
               {view.training.length > 0 ? (
                 <Rows rows={view.training} />
               ) : (
@@ -439,7 +439,7 @@ function Detail({ p }: { p: Provider }) {
             )}
           </Panel>
 
-          <Panel title="Medicare" color="var(--color-accent)">
+          <Panel title="Medicare" color="var(--color-accent)" className="span-2">
             {view.medicare.found ? (
               <>
                 {view.medicare.lines.length > 0 ? (
@@ -524,7 +524,11 @@ function Detail({ p }: { p: Provider }) {
             )}
           </Panel>
           {view.shortage.found ? (
-            <Panel title="Health professional shortage areas" color="var(--color-sky)">
+            <Panel
+              title="Health professional shortage areas"
+              color="var(--color-sky)"
+              className="span-2"
+            >
               <ul className="plain-list">
                 {view.shortage.items.map((item) => (
                   <li key={item.key}>

@@ -14,7 +14,8 @@ export function Footer() {
             <h2>NPI Registry Lookup</h2>
             <p>
               A fast, free way to find any U.S. healthcare provider by name, specialty, location or
-              license. Every record comes from the public CMS NPPES registry.
+              license. Built on the CMS NPPES registry and joined with public Medicare, exclusion,
+              shortage-area and state licence data.
             </p>
           </div>
           <div>
@@ -34,8 +35,11 @@ export function Footer() {
           <div>
             <h2>The data</h2>
             <ul>
-              <li>Source: CMS NPPES registry</li>
-              <li>{finished ? `Current as of ${formatDate(finished)}` : 'Updated from CMS releases'}</li>
+              <li>Registry: CMS NPPES, updated weekly</li>
+              <li>
+                <Link to="/about#sources">All sources and update dates</Link>
+              </li>
+              <li>{finished ? `Registry current as of ${formatDate(finished)}` : 'Updated from CMS releases'}</li>
             </ul>
           </div>
         </div>

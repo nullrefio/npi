@@ -17,9 +17,9 @@ public interface IImportRunService
     [QueryMethod("Latest")]
     Task<ImportRunModel> Get();
 
-    /// <summary>The last successful run of one source (for example the last LEIE load): the "as of" date of one profile section.</summary>
+    /// <summary>The last successful run of one source (for example the last LEIE load): the "as of" date of one profile section. Null when the source has never loaded.</summary>
     [QueryMethod("LatestBySource")]
-    Task<ImportRunModel> Get(ImportFileKindConstants fileKind);
+    Task<ImportRunModel?> Get(ImportFileKindConstants fileKind);
 
     /// <summary>The last successful run of every source that has one, for the About page's sources table. Newest first.</summary>
     [QueryMethod("Sources")]
@@ -72,19 +72,19 @@ public class ImportRunService : ServiceBase, IImportRunService
             .ReturnAsync(x => x.ToModel());
     }
 
-    public async Task<ImportRunModel> Get(ImportFileKindConstants fileKind)
+    public async Task<ImportRunModel?> Get(ImportFileKindConstants fileKind)
     {
         if (fileKind == ImportFileKindConstants.Unknown || !Enum.IsDefined(fileKind))
             throw new RequestValidationException(nameof(fileKind), "The file kind is not a known source.");
 
-        return await _context.ImportRun.AsNoTracking()
+        var run = await _context.ImportRun.AsNoTracking()
             .Include(x => x.ImportRunErrorList)
             .Where(x => x.Status == ImportRunStatusConstants.Succeeded && x.FileKind == fileKind)
             .OrderByDescending(x => x.FinishedTimestamp)
             .ThenByDescending(x => x.Id)
-            .FirstOrDefaultAsync()
-            .ThrowIfNotFoundAsync(nameof(_context.ImportRun))
-            .ReturnAsync(x => x.ToModel());
+            .FirstOrDefaultAsync();
+
+        return run?.ToModel();
     }
 
     public async Task<ListItemsModel<ImportRunListModel>> Sources()

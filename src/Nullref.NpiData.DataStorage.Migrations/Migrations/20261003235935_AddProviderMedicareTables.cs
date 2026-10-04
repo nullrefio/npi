@@ -1,5 +1,4 @@
-﻿using System;
-using Microsoft.EntityFrameworkCore.Infrastructure;
+﻿using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -156,20 +155,5 @@ public partial class AddProviderMedicareTables : Migration
             name: "IX_ProviderRevocation_Id",
             table: "provider_revocation",
             column: "id");
-    }
-
-    protected override void Down(MigrationBuilder migrationBuilder)
-    {
-        migrationBuilder.DropTable(
-            name: "provider_medicare_enrollment");
-
-        migrationBuilder.DropTable(
-            name: "provider_opt_out");
-
-        migrationBuilder.DropTable(
-            name: "provider_order_referring");
-
-        migrationBuilder.DropTable(
-            name: "provider_revocation");
     }
 }

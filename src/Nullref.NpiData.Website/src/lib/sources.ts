@@ -141,6 +141,63 @@ export const SOURCES: SourceInfo[] = [
   },
 ]
 
+/** One card on the home page: what a family of sources adds to a profile, in plain words. `kinds` are `SOURCES` kinds (a test keeps them in step). */
+export interface DataGroup {
+  title: string
+  /** The value to the person looking: what question this data answers. */
+  value: string
+  /** Who publishes it, short. */
+  from: string
+  /** How it stays current, short. */
+  updated: string
+  kinds: string[]
+}
+
+export const DATA_GROUPS: DataGroup[] = [
+  {
+    title: 'Identity and practice',
+    value: 'The registry itself: name, credentials, specialties, practice and mailing address, phone and state licence numbers for every NPI.',
+    from: 'CMS NPPES registry, NUCC specialty codes',
+    updated: 'Weekly updates, monthly full file',
+    kinds: ['NppesFull'],
+  },
+  {
+    title: 'Training and affiliations',
+    value: 'Where a clinician went to medical school and graduated, which group practices they belong to, and which hospitals they are affiliated with.',
+    from: 'CMS Doctors and Clinicians, Facility Affiliation, Hospital General Information',
+    updated: 'Monthly (hospitals quarterly)',
+    kinds: ['CmsClinicians', 'CmsFacilityAffiliation', 'CmsFacility'],
+  },
+  {
+    title: 'Exclusions and licences',
+    value: 'A clear notice when a provider is on the federal exclusion list, plus the state board\u2019s own licence status and expiry for Texas and California.',
+    from: 'HHS Office of Inspector General, Texas Medical Board, California DCA',
+    updated: 'Monthly',
+    kinds: ['OigLeie', 'StateBoardTx', 'StateBoardCa'],
+  },
+  {
+    title: 'Medicare status and activity',
+    value: 'Whether a provider is enrolled in Medicare, can order and refer, opted out or was revoked, and what they bill most often.',
+    from: 'CMS Medicare enrollment, utilization and Part D files',
+    updated: 'Enrollment monthly, activity yearly',
+    kinds: ['CmsPublicEnrollment', 'CmsOrderReferring', 'CmsOptOut', 'CmsRevoked', 'CmsUtilizationByProvider', 'CmsUtilizationByService', 'CmsPartDByProvider'],
+  },
+  {
+    title: 'Distance and shortage areas',
+    value: 'Find providers within a radius of any ZIP code, and see whether a practice is in a county with a primary care, mental health or dental shortage designation.',
+    from: 'Nullref Geolocation, US Census Bureau, HRSA',
+    updated: 'New ZIP codes after each registry load, shortage areas weekly',
+    kinds: ['NullrefGeolocation', 'CensusZctaCounty', 'HrsaHpsa'],
+  },
+  {
+    title: 'Industry payments',
+    value: 'Totals a provider was reported to receive from drug and device companies, by category. Shown collapsed and neutral: a payment is not evidence of wrongdoing.',
+    from: 'CMS Open Payments',
+    updated: 'Yearly',
+    kinds: ['CmsOpenPayments'],
+  },
+]
+
 export interface SourceRow extends SourceInfo {
   /** The date the publisher states, else the day we loaded it; empty when never loaded. */
   asOf: string
