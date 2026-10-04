@@ -25,7 +25,7 @@ public class DataContextSmokeTests
         var names = context.Model.GetEntityTypes().Select(x => x.ClrType.Name).OrderBy(x => x).ToList();
 
         // Assert
-        Assert.Equal(["Facility", "ImportRun", "ImportRunError", "Provider", "ProviderClinicianProfile", "ProviderExclusion", "ProviderFacilityAffiliation", "ProviderGroupAffiliation", "ProviderTaxonomy", "Taxonomy"], names);
+        Assert.Equal(["Facility", "ImportRun", "ImportRunError", "Provider", "ProviderClinicianProfile", "ProviderExclusion", "ProviderFacilityAffiliation", "ProviderGroupAffiliation", "ProviderMedicareEnrollment", "ProviderOptOut", "ProviderOrderReferring", "ProviderRevocation", "ProviderTaxonomy", "Taxonomy"], names);
     }
 
     [Fact]

@@ -71,6 +71,17 @@ dotnet run -c Release --project Nullref.NpiData.Import -- import  --Source=<name
 |---|---|---|---|
 | `OigLeie` | `UPDATED.csv` (full database) | `provider_exclusion` | **Exact NPI only** (plan E-D3). A blank or all-zero NPI is staged with a NULL npi and counted as Unmatched (counter `no_npi`); a malformed NPI rejects the row; an NPI not in `provider` is Unmatched. Only `GENERAL, SPECIALTY, NPI, EXCLTYPE, EXCLDATE, REINDATE, WAIVERDATE, WVRSTATE` are mapped, so names, UPIN, DOB and address cannot be read. Dates are `yyyyMMdd`; `00000000` means none; `EXCLDATE` and `EXCLTYPE` are required. Duplicates (provider x type x date) collapse |
 
+### Medicare enrollment sources (plan E4.1)
+
+| Source (`--Source=`) | File | Table replaced | Notes |
+|---|---|---|---|
+| `CmsPublicEnrollment` | Medicare FFS Public Provider Enrollment | `provider_medicare_enrollment` | Mapped: NPI, `ENRLMT_ID` (required), provider type code and description, `STATE_CD` (not two letters: null, counted `state_invalid`). Names never read. One row per provider x enrolment ID |
+| `CmsOrderReferring` | Order and Referring | `provider_order_referring` | `PARTB, DME, HHA, PMD, HOSPICE` Y/N; blank is stored false and counted (`blank_flag`); another value rejects the row. A repeated NPI is the union of its categories |
+| `CmsOptOut` | Opt-Out Affidavits | `provider_opt_out` | Mapped: NPI (required), specialty, effective date (required), end date. Name and address columns cannot be read. An end before the effective date is kept and counted |
+| `CmsRevoked` | Revoked Medicare providers | `provider_revocation` | **Layout unconfirmed** (plan E4.0): column names are a best guess with aliases, only the NPI is required, everything else is null when the file lacks it |
+
+**Known gap:** all four header contracts are written from CMS's published layouts, not from a profile of real files (needs a download, not yet permitted); they are non-strict like the clinician sources. `CmsRevoked` is the least certain.
+
 `CounterQueries` (new optional member of `ISnapshotImportSource`) are `SELECT` statements that run on the staged data before the merge; their numbers go to the run's `Message` ("Counters: ...") and the result. `CmsClinicians` uses them to count NPIs whose rows disagree on school, year, specialty or PAC ID.
 
 **Known gap:** the three header contracts are written from CMS's published layout, not from a profile of the real files (needs a download, not yet permitted). They are non-strict (`AllowUnknown`, every non-key column optional) so a CMS rename degrades to empty values instead of a failed run; run `profile --Source=...` on the real files and tighten `Expected` before relying on fill rates.

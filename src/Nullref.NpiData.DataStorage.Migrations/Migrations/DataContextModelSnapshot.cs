@@ -946,6 +946,262 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.HasAnnotation("PrimaryKeyClustered", false);
                 });
 
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderMedicareEnrollment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<string>("EnrollmentId")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)")
+                        .HasColumnName("enrollment_id")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("EnrollmentState")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("enrollment_state")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<Guid>("ProviderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("provider_id");
+
+                    b.Property<string>("ProviderTypeCode")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("provider_type_code")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("ProviderTypeDescription")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("provider_type_description")
+                        .UseCollation("ci_collation");
+
+                    b.HasKey("Id")
+                        .HasName("pk_provider_medicare_enrollment");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_ProviderMedicareEnrollment_Id");
+
+                    b.HasIndex("ProviderId")
+                        .HasDatabaseName("ix_provider_medicare_enrollment_provider_id");
+
+                    b.ToTable("provider_medicare_enrollment", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderOptOut", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<DateTime>("OptOutEffectiveDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("opt_out_effective_date");
+
+                    b.Property<DateTime?>("OptOutEndDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("opt_out_end_date");
+
+                    b.Property<Guid>("ProviderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("provider_id");
+
+                    b.Property<string>("Specialty")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("specialty")
+                        .UseCollation("ci_collation");
+
+                    b.HasKey("Id")
+                        .HasName("pk_provider_opt_out");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_ProviderOptOut_Id");
+
+                    b.HasIndex("ProviderId")
+                        .HasDatabaseName("ix_provider_opt_out_provider_id");
+
+                    b.ToTable("provider_opt_out", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderOrderReferring", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("CanOrderDme")
+                        .HasColumnType("boolean")
+                        .HasColumnName("can_order_dme");
+
+                    b.Property<bool>("CanOrderHomeHealth")
+                        .HasColumnType("boolean")
+                        .HasColumnName("can_order_home_health");
+
+                    b.Property<bool>("CanOrderHospice")
+                        .HasColumnType("boolean")
+                        .HasColumnName("can_order_hospice");
+
+                    b.Property<bool>("CanOrderPartB")
+                        .HasColumnType("boolean")
+                        .HasColumnName("can_order_part_b");
+
+                    b.Property<bool>("CanOrderPowerMobility")
+                        .HasColumnType("boolean")
+                        .HasColumnName("can_order_power_mobility");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<Guid>("ProviderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("provider_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_provider_order_referring");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_ProviderOrderReferring_Id");
+
+                    b.HasIndex("ProviderId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_provider_order_referring_provider_id");
+
+                    b.ToTable("provider_order_referring", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderRevocation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<Guid>("ProviderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("provider_id");
+
+                    b.Property<string>("ReasonCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("reason_code")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("ReasonDescription")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("reason_description")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime?>("ReenrollmentBarEndDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reenrollment_bar_end_date");
+
+                    b.Property<DateTime?>("RevocationDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revocation_date");
+
+                    b.HasKey("Id")
+                        .HasName("pk_provider_revocation");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_ProviderRevocation_Id");
+
+                    b.HasIndex("ProviderId")
+                        .HasDatabaseName("ix_provider_revocation_provider_id");
+
+                    b.ToTable("provider_revocation", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderTaxonomy", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1175,6 +1431,54 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.Navigation("Provider");
                 });
 
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderMedicareEnrollment", b =>
+                {
+                    b.HasOne("Nullref.NpiData.DataStorage.Entity.Provider", "Provider")
+                        .WithMany("MedicareEnrollmentList")
+                        .HasForeignKey("ProviderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_provider_medicare_enrollment_provider_provider_id");
+
+                    b.Navigation("Provider");
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderOptOut", b =>
+                {
+                    b.HasOne("Nullref.NpiData.DataStorage.Entity.Provider", "Provider")
+                        .WithMany("OptOutList")
+                        .HasForeignKey("ProviderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_provider_opt_out_provider_provider_id");
+
+                    b.Navigation("Provider");
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderOrderReferring", b =>
+                {
+                    b.HasOne("Nullref.NpiData.DataStorage.Entity.Provider", "Provider")
+                        .WithOne("OrderReferring")
+                        .HasForeignKey("Nullref.NpiData.DataStorage.Entity.ProviderOrderReferring", "ProviderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_provider_order_referring_provider_provider_id");
+
+                    b.Navigation("Provider");
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderRevocation", b =>
+                {
+                    b.HasOne("Nullref.NpiData.DataStorage.Entity.Provider", "Provider")
+                        .WithMany("RevocationList")
+                        .HasForeignKey("ProviderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_provider_revocation_provider_provider_id");
+
+                    b.Navigation("Provider");
+                });
+
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderTaxonomy", b =>
                 {
                     b.HasOne("Nullref.NpiData.DataStorage.Entity.Provider", "Provider")
@@ -1204,7 +1508,15 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
 
                     b.Navigation("GroupAffiliationList");
 
+                    b.Navigation("MedicareEnrollmentList");
+
+                    b.Navigation("OptOutList");
+
+                    b.Navigation("OrderReferring");
+
                     b.Navigation("ProviderTaxonomyList");
+
+                    b.Navigation("RevocationList");
                 });
 #pragma warning restore 612, 618
         }

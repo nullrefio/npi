@@ -229,6 +229,14 @@ public class Provider : AuditableEntityBase
     /// <summary>OIG LEIE entries matched by exact NPI. Empty for nearly every provider.</summary>
     public virtual List<ProviderExclusion> ExclusionList { get; set; } = [];
 
+    /// <summary>Medicare enrolments (CMS Public Provider Enrollment). Empty means no data, not "not enrolled".</summary>
+    public virtual List<ProviderMedicareEnrollment> MedicareEnrollmentList { get; set; } = [];
+
+    /// <summary>What the provider may order or refer for Medicare patients. Null when the NPI is not in the Order and Referring file.</summary>
+    public virtual ProviderOrderReferring? OrderReferring { get; set; }
+    public virtual List<ProviderOptOut> OptOutList { get; set; } = [];
+    public virtual List<ProviderRevocation> RevocationList { get; set; } = [];
+
     /// <summary>Active unless deactivated and not reactivated after that deactivation.</summary>
     [NotMapped]
     public bool IsActive => DeactivationDate == null || ReactivationDate > DeactivationDate;

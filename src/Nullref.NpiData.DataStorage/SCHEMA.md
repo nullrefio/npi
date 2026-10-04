@@ -28,6 +28,10 @@ rates and maximum lengths from a scan of all 9,551,447 rows, is in `docs/npi-pro
 | `ProviderFacilityAffiliation` | `Entity/ProviderFacilityAffiliation.cs` | about 2.3 M | A clinician's hospital or other facility affiliation, by CCN (E2) |
 | `Facility` | `Entity/Facility.cs` | tens of thousands | Lookup: CCN to facility name, type, address (E2) |
 | `ProviderExclusion` | `Entity/ProviderExclusion.cs` | under 100 k | HHS-OIG exclusion list entries, matched by exact NPI only (E3) |
+| `ProviderMedicareEnrollment` | `Entity/ProviderMedicareEnrollment.cs` | about 3 M | One Medicare FFS enrolment per provider and enrolment ID (E4) |
+| `ProviderOrderReferring` | `Entity/ProviderOrderReferring.cs` | about 2 M | What a provider may order or refer for Medicare patients, 1:1 (E4) |
+| `ProviderOptOut` | `Entity/ProviderOptOut.cs` | under 100 k | Medicare opt-out affidavits: dates and specialty only (E4) |
+| `ProviderRevocation` | `Entity/ProviderRevocation.cs` | under 20 k | Medicare revocations as the file states them (E4) |
 
 Nine tables so far (the first five are the NPPES spine); the enrichment tables are listed in **Enrichment tables** below. There is no user or API-client table: the API is open.
 
@@ -45,6 +49,8 @@ Five of the nine tables, five of the entities, three configurations are the orig
 | `ProviderGroupAffiliation.ProviderId` | `Provider` | Cascade | Restrict | Owned child, same reason |
 | `ProviderFacilityAffiliation.ProviderId` | `Provider` | Cascade | Restrict | Owned child, same reason |
 | `ProviderExclusion.ProviderId` | `Provider` | Cascade | Restrict | Owned child, same reason |
+| `ProviderMedicareEnrollment.ProviderId`, `ProviderOptOut.ProviderId`, `ProviderRevocation.ProviderId` | `Provider` | Cascade | Restrict | Owned children, same reason |
+| `ProviderOrderReferring.ProviderId` | `Provider` | Cascade | Restrict | 1:1 owned child (unique index), same reason |
 
 `ProviderFacilityAffiliation.FacilityCcn` has **no** foreign key to `Facility` on purpose (a CCN can be missing from a given lookup version), the same way `ProviderTaxonomy.TaxonomyCode` has none to `Taxonomy`.
 
@@ -162,6 +168,22 @@ with no row in a source's table has **no data from that source**, which the API 
 `ProviderId` FK (indexed), `ExclusionTypeCode` varchar(10) (OIG authority, lower case, e.g. `1128b4`; display text from `ExclusionTypeDisplay`, not a lookup table), `ExclusionDate` timestamptz,
 `ReinstatementDate` timestamptz? (set means no longer in effect), `WaiverDate` timestamptz?, `WaiverState` varchar(2)?, `ListedGeneral` / `ListedSpecialty` varchar(50)? (as OIG lists them).
 Linked by **exact NPI only**. Never imported: names, UPIN, date of birth, address. Unique per provider x type x exclusion date.
+
+### `ProviderMedicareEnrollment` (source `CmsPublicEnrollment`)
+
+`ProviderId` FK (indexed), `EnrollmentId` varchar(15), `ProviderTypeCode` varchar(10)?, `ProviderTypeDescription` varchar(100)?, `EnrollmentState` varchar(2)?. One row per provider x enrolment ID. A provider with no row has **no data**, not "not enrolled".
+
+### `ProviderOrderReferring` (source `CmsOrderReferring`)
+
+`ProviderId` FK (unique), `CanOrderPartB`, `CanOrderDme`, `CanOrderHomeHealth`, `CanOrderPowerMobility`, `CanOrderHospice` (bool, a blank file value is stored false and counted). The file lists only eligible providers.
+
+### `ProviderOptOut` (source `CmsOptOut`)
+
+`ProviderId` FK (indexed), `OptOutEffectiveDate` timestamptz, `OptOutEndDate` timestamptz?, `Specialty` varchar(100)?. Names and addresses in the file are never imported. Whether an opt-out is current is computed from the dates at read time.
+
+### `ProviderRevocation` (source `CmsRevoked`)
+
+`ProviderId` FK (indexed), `RevocationDate` timestamptz?, `ReasonCode` varchar(20)?, `ReasonDescription` varchar(200)?, `ReenrollmentBarEndDate` timestamptz?. Every field but the provider is nullable: the file layout is unconfirmed (plan E4.0), so nothing is invented.
 
 ### `Facility` (source `CmsFacility`)
 

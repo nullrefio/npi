@@ -72,7 +72,7 @@ public sealed class OigLeieSource : ISnapshotImportSource
         }
 
         var excluded = LeieDate(row, ExclusionDate) ?? throw new RowRejectedException("The exclusion date is empty.", npi);
-        var waiverState = row.Code(WaiverState, 2)?.ToUpperInvariant();
+        var waiverState = row.Code(WaiverState, 20)?.ToUpperInvariant();
         if (waiverState is { Length: not 2 } || waiverState?.All(char.IsAsciiLetter) == false)
         {
             throw new RowRejectedException($"Column '{WaiverState}' is not a two letter state code.", npi);
