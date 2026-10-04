@@ -13,7 +13,7 @@ import { useLatestImport, useProvider } from '../lib/queries'
 import { searchLink } from '../lib/home'
 import { structuredDataScript } from '../lib/structuredData'
 import { providerView } from '../lib/providerView'
-import type { AddressView, GroupView, Row } from '../lib/providerView'
+import type { AddressView, GroupView, ProviderView, Row } from '../lib/providerView'
 import { useDocumentMeta } from '../lib/useDocumentMeta'
 
 function Panel({
@@ -285,7 +285,6 @@ function Detail({ p }: { p: Provider }) {
           <Panel title="Mailing address" color="var(--color-amber)">
             <Location view={view.mailing} empty="No mailing address on file." />
           </Panel>
-
           {view.otherNames.length > 0 ? (
             <Panel title="Other names" color="var(--color-pink)">
               <Rows rows={view.otherNames} />
@@ -296,6 +295,35 @@ function Detail({ p }: { p: Provider }) {
               <Rows rows={view.official} />
             </Panel>
           ) : null}
+          <Panel title="Registry history" color="var(--color-sky)">
+            {view.timeline.length > 0 ? (
+              <ol className="timeline">
+                {view.timeline.map((e) => (
+                  <li
+                    key={e.label}
+                    style={
+                      {
+                        '--tone':
+                          e.label === 'Deactivated'
+                            ? 'var(--color-danger)'
+                            : e.label === 'Reactivated'
+                              ? 'var(--color-accent)'
+                              : 'var(--color-sky)',
+                      } as CSSProperties
+                    }
+                  >
+                    <strong>
+                      {e.label}: {e.date}
+                    </strong>
+                    <span>{e.note}</span>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="muted">No dates on file.</p>
+            )}
+          </Panel>
+
           {!view.isOrg ? (
             <Panel title="Training and experience" color="var(--color-violet)">
               {view.training.length > 0 ? (
@@ -310,6 +338,107 @@ function Detail({ p }: { p: Provider }) {
               <SourceNote kind="CmsClinicians" label="CMS Doctors and Clinicians" />
             </Panel>
           ) : null}
+
+          {!view.isOrg ? (
+            <Panel title="Where they practise" color="var(--color-accent)" className="span-2">
+              {view.groups.length > 0 ? (
+                <>
+                  <h3 className="affil-head">Group practices</h3>
+                  <ul className="affil-list">
+                    {view.groups.map((g) => (
+                      <Group key={g.key} g={g} />
+                    ))}
+                  </ul>
+                  <SourceNote kind="CmsClinicians" label="CMS Doctors and Clinicians" />
+                </>
+              ) : null}
+              {view.facilities.length > 0 ? (
+                <>
+                  <h3 className="affil-head">Hospitals and facilities</h3>
+                  <ul className="affil-list">
+                    {view.facilities.map((f) => (
+                      <li key={f.key} className="affil">
+                        <strong>
+                          <Link to={f.to}>{f.name}</Link>
+                        </strong>
+                        {f.typeLabel ? <span className="muted"> · {f.typeLabel}</span> : null}
+                        {f.place ? <div>{f.place}</div> : null}
+                      </li>
+                    ))}
+                  </ul>
+                  <SourceNote kind="CmsFacilityAffiliation" label="CMS Facility Affiliation" />
+                </>
+              ) : null}
+              {view.groups.length === 0 && view.facilities.length === 0 ? (
+                <p className="muted">
+                  CMS lists no group practice or hospital affiliation for this NPI.
+                </p>
+              ) : null}
+            </Panel>
+          ) : null}
+
+          <Panel
+            title={`Specialties and licenses (${view.taxonomies.length})`}
+            color="var(--color-primary)"
+            className="span-2"
+          >
+            {view.taxonomies.length > 0 ? (
+              <div className="taxonomy-grid">
+                {view.taxonomies.map((t) => (
+                  <section
+                    key={t.key}
+                    className={t.isPrimary ? 'taxon is-primary' : 'taxon'}
+                    style={toneStyle(t.code)}
+                    aria-label={t.name}
+                  >
+                    <span className="code">{t.code}</span>{' '}
+                    {t.isPrimary ? (
+                      <span className="badge badge-active">Primary</span>
+                    ) : (
+                      <span className="badge badge-violet">Slot {t.slot}</span>
+                    )}
+                    <h3>{t.name}</h3>
+                    {t.grouping || t.classification || t.specialization ? (
+                      <p className="taxon-path">
+                        {[t.grouping, t.classification, t.specialization]
+                          .filter(Boolean)
+                          .join(' › ')}
+                      </p>
+                    ) : null}
+                    <div className="taxon-license">
+                      {t.licenseNumber ? (
+                        <>
+                          <span className="muted">License</span>
+                          <span className="lic-state">{t.licenseState}</span>
+                          <span>{t.licenseNumber}</span>
+                        </>
+                      ) : (
+                        <span className="muted">No license number on file</span>
+                      )}
+                    </div>
+                    {t.board ? (
+                      <div className="taxon-board">
+                        <p>{t.board.summary}</p>
+                        {t.board.hasDiscipline ? (
+                          <p>
+                            The board&rsquo;s file lists a public disciplinary action
+                            {t.board.disciplineText ? `: ${t.board.disciplineText}` : '.'}{' '}
+                            <a href={t.board.boardUrl} target="_blank" rel="noreferrer">
+                              See the board&rsquo;s own record
+                            </a>
+                          </p>
+                        ) : null}
+                        <SourceNote kind={t.board.kind} label={t.board.label} />
+                      </div>
+                    ) : null}
+                  </section>
+                ))}
+              </div>
+            ) : (
+              <p className="muted">No specialties on file.</p>
+            )}
+          </Panel>
+
           <Panel title="Medicare" color="var(--color-accent)">
             {view.medicare.found ? (
               <>
@@ -415,134 +544,6 @@ function Detail({ p }: { p: Provider }) {
               <SourceNote kind="HrsaHpsa" label="HRSA Health Professional Shortage Areas" />
             </Panel>
           ) : null}
-          <Panel title="Registry history" color="var(--color-sky)">
-            {view.timeline.length > 0 ? (
-              <ol className="timeline">
-                {view.timeline.map((e) => (
-                  <li
-                    key={e.label}
-                    style={
-                      {
-                        '--tone':
-                          e.label === 'Deactivated'
-                            ? 'var(--color-danger)'
-                            : e.label === 'Reactivated'
-                              ? 'var(--color-accent)'
-                              : 'var(--color-sky)',
-                      } as CSSProperties
-                    }
-                  >
-                    <strong>
-                      {e.label}: {e.date}
-                    </strong>
-                    <span>{e.note}</span>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p className="muted">No dates on file.</p>
-            )}
-          </Panel>
-
-          <Panel
-            title={`Specialties and licenses (${view.taxonomies.length})`}
-            color="var(--color-primary)"
-            className="span-2"
-          >
-            {view.taxonomies.length > 0 ? (
-              <div className="taxonomy-grid">
-                {view.taxonomies.map((t) => (
-                  <section
-                    key={t.key}
-                    className={t.isPrimary ? 'taxon is-primary' : 'taxon'}
-                    style={toneStyle(t.code)}
-                    aria-label={t.name}
-                  >
-                    <span className="code">{t.code}</span>{' '}
-                    {t.isPrimary ? (
-                      <span className="badge badge-active">Primary</span>
-                    ) : (
-                      <span className="badge badge-violet">Slot {t.slot}</span>
-                    )}
-                    <h3>{t.name}</h3>
-                    {t.grouping || t.classification || t.specialization ? (
-                      <p className="taxon-path">
-                        {[t.grouping, t.classification, t.specialization]
-                          .filter(Boolean)
-                          .join(' › ')}
-                      </p>
-                    ) : null}
-                    <div className="taxon-license">
-                      {t.licenseNumber ? (
-                        <>
-                          <span className="muted">License</span>
-                          <span className="lic-state">{t.licenseState}</span>
-                          <span>{t.licenseNumber}</span>
-                        </>
-                      ) : (
-                        <span className="muted">No license number on file</span>
-                      )}
-                    </div>
-                    {t.board ? (
-                      <div className="taxon-board">
-                        <p>{t.board.summary}</p>
-                        {t.board.hasDiscipline ? (
-                          <p>
-                            The board&rsquo;s file lists a public disciplinary action
-                            {t.board.disciplineText ? `: ${t.board.disciplineText}` : '.'}{' '}
-                            <a href={t.board.boardUrl} target="_blank" rel="noreferrer">
-                              See the board&rsquo;s own record
-                            </a>
-                          </p>
-                        ) : null}
-                        <SourceNote kind={t.board.kind} label={t.board.label} />
-                      </div>
-                    ) : null}
-                  </section>
-                ))}
-              </div>
-            ) : (
-              <p className="muted">No specialties on file.</p>
-            )}
-          </Panel>
-
-          {!view.isOrg ? (
-            <Panel title="Where they practise" color="var(--color-accent)" className="span-2">
-              {view.groups.length > 0 ? (
-                <>
-                  <h3 className="affil-head">Group practices</h3>
-                  <ul className="affil-list">
-                    {view.groups.map((g) => (
-                      <Group key={g.key} g={g} />
-                    ))}
-                  </ul>
-                  <SourceNote kind="CmsClinicians" label="CMS Doctors and Clinicians" />
-                </>
-              ) : null}
-              {view.facilities.length > 0 ? (
-                <>
-                  <h3 className="affil-head">Hospitals and facilities</h3>
-                  <ul className="affil-list">
-                    {view.facilities.map((f) => (
-                      <li key={f.key} className="affil">
-                        <strong>
-                          <Link to={f.to}>{f.name}</Link>
-                        </strong>
-                        {f.typeLabel ? <span className="muted"> · {f.typeLabel}</span> : null}
-                        {f.place ? <div>{f.place}</div> : null}
-                      </li>
-                    ))}
-                  </ul>
-                  <SourceNote kind="CmsFacilityAffiliation" label="CMS Facility Affiliation" />
-                </>
-              ) : null}
-              {view.groups.length === 0 && view.facilities.length === 0 ? (
-                <p className="muted">
-                  CMS lists no group practice or hospital affiliation for this NPI.
-                </p>
-              ) : null}
-            </Panel>
-          ) : null}
 
           {related.length > 0 ? (
             <Panel title="Explore related" color="var(--color-amber)" className="span-2">
@@ -579,11 +580,38 @@ function Detail({ p }: { p: Provider }) {
         </div>
       </div>
 
-      <p className="muted" style={{ marginTop: '1.25rem', fontSize: '0.85rem' }}>
-        Source: CMS NPPES registry. This is a lookup, not a credential verification service.
-      </p>
+      <footer className="page-sources">
+        <h2>Sources for this page</h2>
+        <SourceNote kind="NppesFull" label="CMS NPPES registry" />
+        {pageSources(view).map((src) => (
+          <SourceNote key={src.kind} kind={src.kind} label={src.label} />
+        ))}
+        <p className="muted fine">
+          This is a lookup, not a credential verification service. A section that is missing means
+          the source has no record for this provider, which says nothing either way.
+        </p>
+      </footer>
     </article>
   )
+}
+
+/** Every source that contributed a section to this page, once each, in the order the sections appear. */
+function pageSources(view: ProviderView): { kind: string; label: string }[] {
+  const out: { kind: string; label: string }[] = []
+  const add = (kind: string, label: string) => {
+    if (!out.some((x) => x.kind === kind)) out.push({ kind, label })
+  }
+  if (view.trainingFound || view.groups.length > 0 || view.facilities.length > 0)
+    add('CmsClinicians', 'CMS Doctors and Clinicians')
+  if (view.facilities.length > 0) add('CmsFacilityAffiliation', 'CMS Facility Affiliation')
+  for (const t of view.taxonomies) if (t.board) add(t.board.kind, t.board.label)
+  for (const kind of view.medicare.sources) add(kind, MEDICARE_SOURCE_LABELS[kind] ?? kind)
+  for (const kind of view.activity.sources) add(kind, PRACTICE_SOURCE_LABELS[kind] ?? kind)
+  if (view.currentExclusions.length > 0)
+    add('OigLeie', 'HHS-OIG List of Excluded Individuals/Entities')
+  if (view.shortage.found) add('HrsaHpsa', 'HRSA Health Professional Shortage Areas')
+  if (view.payments.found) add('CmsOpenPayments', 'CMS Open Payments')
+  return out
 }
 
 const PRACTICE_SOURCE_LABELS: Record<string, string> = {

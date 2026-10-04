@@ -58,3 +58,10 @@ npm run api:types    # regenerate src/lib/api-schema.d.ts from openapi.json
 - `npm run build` was verified once in the VM before the tests were added; `verify` as a whole was not run end to end (the Windows-installed `node_modules` shims broke `.bin` scripts in the VM).
 
 - Built and tested in the agent VM only against the in-memory API tests and a 300k-row database; not verified against the full 9.55M-row database.
+
+## Provider page and sources (plan E9)
+
+- Block order on the provider page: identity, exclusion banner, taxonomy and licences (with the board licence status), training and affiliations, Medicare, practice activity, shortage areas, industry payments (collapsed), then a "Sources" footer (`page-sources`) listing each section's source name and as-of date.
+- Absent is not negative: a section with no data is not drawn; nothing says "Not enrolled".
+- `lib/sources.ts` holds the source names, descriptions and cadence; the About page shows an "Every source" table from it plus the live import runs (`useImportSources`).
+- JSON-LD (`structuredData.ts`) adds `alumniOf`, `hospitalAffiliation` and `memberOf` for individual providers only.

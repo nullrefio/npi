@@ -15,6 +15,13 @@ export function providerJsonLd(p: Provider): Record<string, unknown> {
           ...(p.practicePostalCode ? { postalCode: p.practicePostalCode } : {}),
         }
       : undefined
+  const school = formatName(p.training?.medicalSchool)
+  const hospitals = (p.facilities ?? [])
+    .filter((f) => f.facilityName)
+    .map((f) => ({ '@type': 'Hospital', name: formatName(f.facilityName) }))
+  const groups = (p.groups ?? [])
+    .filter((g) => g.groupName)
+    .map((g) => ({ '@type': 'Organization', name: formatName(g.groupName) }))
   return {
     '@context': 'https://schema.org',
     '@type': isOrg ? 'MedicalOrganization' : 'Physician',
@@ -23,6 +30,10 @@ export function providerJsonLd(p: Provider): Record<string, unknown> {
     ...(p.practicePhone ? { telephone: p.practicePhone } : {}),
     ...(address ? { address } : {}),
     ...(p.primaryTaxonomy ? { medicalSpecialty: p.primaryTaxonomy } : {}),
+    // from CMS Doctors and Clinicians, when the file lists the provider; individuals only
+    ...(!isOrg && school ? { alumniOf: { '@type': 'EducationalOrganization', name: school } } : {}),
+    ...(!isOrg && hospitals.length > 0 ? { hospitalAffiliation: hospitals } : {}),
+    ...(!isOrg && groups.length > 0 ? { memberOf: groups } : {}),
   }
 }
 

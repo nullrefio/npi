@@ -101,6 +101,10 @@ export const fetchLatestImportRun = () => request<ImportRun>('/import-run/latest
 export const fetchSourceRun = (kind: string) =>
   request<SourceRun>(`/import-run/by-source/${encodeURIComponent(kind)}`)
 
+/** The last successful load of every source, one each: the About page's sources table. */
+export const fetchImportSources = () =>
+  request<{ items: ImportRun[] }>('/import-run/sources')
+
 export const fetchFacility = (ccn: string) =>
   request<Facility>(`/facility/${encodeURIComponent(ccn)}`)
 

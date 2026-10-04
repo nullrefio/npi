@@ -1,10 +1,13 @@
 import { formatDate } from '../lib/format'
-import { useLatestImport } from '../lib/queries'
+import { useImportSources, useLatestImport } from '../lib/queries'
+import { sourceRows } from '../lib/sources'
 import { useDocumentMeta } from '../lib/useDocumentMeta'
 
 export default function AboutPage() {
   const latest = useLatestImport()
   const finished = latest.data?.finishedTimestamp ?? latest.data?.startedTimestamp
+  const sources = useImportSources()
+  const rows = sourceRows(sources.data?.items)
   useDocumentMeta(
     'What is an NPI? About this data | NPI Registry Lookup',
     'What a National Provider Identifier is, what is in a record, where the data comes from and how fresh it is.',
@@ -62,6 +65,43 @@ export default function AboutPage() {
         {finished ? ` The data was last loaded on ${formatDate(finished)}.` : ''} Providers update
         their own records, so some details can be out of date. This is a lookup tool, not a
         credential verification service.
+      </p>
+
+      <h2>Every source</h2>
+      <p>
+        Each section of a provider page names its source and the date it is current as of. This is
+        the full list: who publishes each one, how often it is refreshed, and what it can and cannot
+        tell you. A source that has not been loaded yet shows no date, and its section does not
+        appear.
+      </p>
+      <div className="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Source</th>
+              <th>Publisher</th>
+              <th>Refreshed</th>
+              <th>As of</th>
+              <th>Coverage</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.kind}>
+                <td>{r.name}</td>
+                <td>{r.publisher}</td>
+                <td>{r.cadence}</td>
+                <td>{r.loaded ? formatDate(r.asOf) : 'Not loaded'}</td>
+                <td>{r.coverage}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        How records are matched: the exclusion list by exact NPI only; shortage designations by the
+        county of the practice ZIP code (approximate); state licences by state and licence number
+        after upper-casing and dropping punctuation and leading zeros; everything else by NPI.
       </p>
 
       <h2>The HHS-OIG exclusion list</h2>

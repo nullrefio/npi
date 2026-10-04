@@ -1616,8 +1616,8 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.HasIndex("Id")
                         .HasDatabaseName("IX_ShortageArea_Id");
 
-                    b.HasIndex("HpsaId", "CountyFips")
-                        .HasDatabaseName("ix_shortage_area_hpsa_id_county_fips");
+                    b.HasIndex("CountyFips", "HpsaId")
+                        .HasDatabaseName("ix_shortage_area_county_fips_hpsa_id");
 
                     b.ToTable("shortage_area", (string)null);
 

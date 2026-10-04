@@ -180,6 +180,25 @@ OpenAPI contract, the generated website types and the ApiClient. The updater tel
 The command is the first argument without a dash (`update`, `import --File=...`) and wins over a `"Command"` setting in
 `appsettings.development.json`; `--Command=x` also works.
 
+## Scheduling (`refresh-all`, plan E9)
+
+```
+dotnet run -c Release --project Nullref.NpiData.Import -- refresh-all --Directory=<drop folder> [--DataYear=yyyy] [--DryRun=true]
+```
+
+`refresh-all` does **not download anything**. Put the source files in one folder; each is matched to a source by the usual header check, and the plan runs them in dependency order (NPPES first, then the sources that match on NPI, geolocation last). A file is skipped when a succeeded `import_run` already exists for the same file kind, file name and size ("already loaded"). The data year is read from the file name (`_2023`, `_2024`, ...) for sources that need one. `--DryRun` prints the plan only.
+
+| Source | Cadence |
+|---|---|
+| NPPES full file | monthly (weekly files via `update`) |
+| OIG LEIE, Medicare enrollment, CMS clinicians and facilities | monthly |
+| HRSA HPSA | weekly |
+| CMS utilisation, Part D, Open Payments | yearly |
+| ZIP geolocation cache fill | after each NPPES import |
+| State boards (TX, CA) | monthly |
+
+Documented monthly job: drop the new files into the folder, run `refresh-all`, check the run table on the About page. Not run against real files.
+
 ## Conventions
 
 **Deliberate deviation, do not fix back:** the importer writes with Npgsql binary `COPY` and set-based SQL, not EF

@@ -20,12 +20,12 @@ public class ShortageArea : AuditableEntityBase
 
     [Required]
     [MaxLength(MaxLengthValues.HpsaId)]
-    [Indexed(name: "HpsaCounty", columnIndex: 0)]
+    [Indexed(name: "CountyHpsa", columnIndex: 1)]
     public string HpsaId { get; set; } = string.Empty;
 
     [Required]
     [MaxLength(MaxLengthValues.CountyFips)]
-    [Indexed(name: "HpsaCounty", columnIndex: 1)]
+    [Indexed(name: "CountyHpsa", columnIndex: 0)]
     public string CountyFips { get; set; } = string.Empty;
 
     [Required]

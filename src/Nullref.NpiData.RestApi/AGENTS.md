@@ -51,3 +51,20 @@ See `RestApi.Tests` and `RestApi.ValidatorTests`.
 | Last name or other last name `SMIT%`, page 1 | presorted index scan | 96 ms |
 
 **Open problem, not fixed:** for a common prefix late in the alphabet, the planner prefers the presorted `(last_name, first_name)` index and filters `ILIKE` row by row, because it assumes matches are spread evenly. `SMIT%` has to walk most of the index (222 ms at 300k). With the ordering scan disabled the trigram plan answers the same query in 13 ms. The cost grows linearly, so at 9.55M this could be several seconds. Options to try on the full database, in order: (1) check whether the planner still chooses this plan at full scale; (2) extended statistics or a lower `random_page_cost`; (3) make the ordering index `COLLATE "C"`-agnostic so it can no longer presort (costs the fast "state only, sorted by name" case); (4) sort prefix searches in a way the index cannot presort. Estimated-count paging (`ToPagedEstimateModel`) was not needed: the broadest count was 22 ms.
+
+### Enrichment filters: performance notes (plan E9, not measured at full scale)
+
+Every new filter is an `EXISTS` correlated subquery on an indexed `provider_id` (or code) path; no derived column was added to `provider` (plan E-D2: `EXISTS` first).
+
+| Filter | Path | Index used |
+|---|---|---|
+| Exclusion status | `provider_exclusion` by `provider_id` | `provider_id` |
+| Medicare enrolled / opt-out / ordering | the Medicare tables by `provider_id` | `provider_id` |
+| Performs HCPCS | `provider_service` by `provider_id` + `hcpcs_code` | composite index |
+| Prescribes in Part D | `provider_part_d_summary` by `provider_id` | `provider_id` |
+| In shortage county | `zip_county` (zip5) joined to `shortage_area` | `ix_shortage_area_county_fips_hpsa_id` (county first since E9) and `zip5` |
+| Near ZIP and radius | `zip_geo` rows loaded into C#, Haversine in C#, `provider.practice_postal_code5 = ANY(zips)` | `practice_postal_code5` |
+
+Risks, in order: the distance filter with a large radius (thousands of ZIPs in the `= ANY` list; the planner may stop using the ZIP index), and the distance sort (computed per row after the filter). If either is too slow, add derived columns on `provider` (E-D2); none were added.
+
+Before trusting this at scale, on the full database run `EXPLAIN (ANALYZE, BUFFERS)` for each: one filter alone, each filter combined with state = TX, a 25-mile and a 100-mile radius with and without a name prefix, and the distance sort. Target: first page under about 300 ms. **None of this has been measured**; the 300k slice has no enrichment data.

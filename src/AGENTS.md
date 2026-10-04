@@ -118,9 +118,13 @@ Each is recorded here with a "do not fix this back" note once the code exists.
 | E6.3 | done: `ShortageArea` table, `HrsaHpsa` source, `ProviderModel.ShortageAreas`, `InShortageCountyFilter`, website filter and panel, About text (county link approximate; HpsaId not unique alone: deviation) |
 | E7 | done: `ProviderIndustryPayment`, three Open Payments file sources (kind 17), `ProviderModel.IndustryPayments`, collapsed website section, About text (totals only; no filter or sort) |
 | E8 | done: `StateLicense` table, `StateBoardTx` / `StateBoardCa` sources, `ProviderModel.StateLicenses`, website licence status and discipline flag, About text (header names and board URLs unverified) |
-| E9 | not started |
+| E9 | done: provider page order and Sources footer, About "Every source" table, JSON-LD, `refresh-all` drop-folder command, shortage index reordered county-first, performance notes (not measured at scale) |
 
 ## Known gaps and verification status
 
-- Steps 5 onward are not implemented yet; see the status table above.
-- The schema and runner have been applied to an empty PostgreSQL 16.15 database; nothing has been loaded or queried at scale yet.
+- Nothing enrichment-related has been run against real data. Header contracts for every CMS, Census, HRSA, Open Payments and state board source were written from published layouts and tested on hand-made samples; profile each real file first (research and ownership NPI columns of Open Payments, the `CmsRevoked` layout and the TX and CA board headers are the least certain).
+- Not measured at full scale (about 9.5M providers): loads, `EXPLAIN` timings (including the new filters, the `= ANY(zips)` plan and the distance sort), the 9.8M-row by-service reducer, Open Payments in-memory aggregation size, About-page distance coverage.
+- Not checked against external references: HPSA labels (HRSA lookup), Open Payments totals.
+- Geolocation client: the real gateway was not reachable (stubbed HTTP only); a newer client version (2026.927.515) exists.
+- `refresh-all` was not run against real files. Playwright specs for the enrichment features were not added. `standards.md` was unreachable; this file was used instead.
+- Deliberate deviations (do not fix back): `ProviderPartDSummary` is its own table; `PartDBrandSharePercent` is skipped; `ZipCounty` is its own table; Haversine is computed in C#; `NullrefGeolocation` is a cache-fill command; `ShortageArea` has one row per HPSA and county; Open Payments is three sources sharing kind 17; `StateLicense` index is non-unique with dedupe in SQL and `IsCurrent` always null; `refresh-all` does not download.

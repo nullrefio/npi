@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import {
   fetchFacility,
+  fetchImportSources,
   fetchLatestImportRun,
   fetchProvider,
   fetchSourceRun,
@@ -15,6 +16,7 @@ export const queryKeys = {
   provider: (npi: string) => ['provider', npi] as const,
   taxonomies: (search: string) => ['taxonomy', search] as const,
   latestImport: () => ['import-run', 'latest'] as const,
+  importSources: () => ['import-run', 'sources'] as const,
   sourceRun: (kind: string) => ['import-run', 'source', kind] as const,
   facility: (ccn: string) => ['facility', ccn] as const,
   facilities: (search: string) => ['facility', 'search', search] as const,
@@ -41,6 +43,9 @@ export const useTaxonomySearch = (search: string) =>
 
 export const useLatestImport = () =>
   useQuery({ queryKey: queryKeys.latestImport(), queryFn: fetchLatestImportRun, retry: false })
+
+export const useImportSources = () =>
+  useQuery({ queryKey: queryKeys.importSources(), queryFn: fetchImportSources, retry: false })
 
 /** The as-of date of one source. A 404 (never loaded) is an ordinary answer, so it is not retried; the section then shows no date. */
 export const useSourceRun = (kind: string) =>

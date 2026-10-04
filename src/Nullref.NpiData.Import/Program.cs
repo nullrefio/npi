@@ -48,6 +48,8 @@ public class Program
                     return await ImportTaxonomy(taxonomyFile, configuration);
                 case "update":
                     return await Update(configuration);
+                case "refresh-all":
+                    return await RefreshAll(configuration);
                 case "sources":
                     foreach (var known in SourceRegistry.All)
                     {
@@ -66,6 +68,11 @@ public class Program
                                            --StartOffset=N --StartRow=N --MaxSeconds=N   (NPPES: resume / time-boxed slices)
                                            --AsOf=yyyy-MM-dd --DataYear=yyyy --SourceUrl=<url>   (other sources: recorded on the run)
                                            NullrefGeolocation needs no file: it resolves new practice ZIPs (--RefreshAll=true, --Limit=N, --DryRun=true)
+                          refresh-all      import every enrichment file found in a drop folder that was not loaded yet (same kind, name and size
+                                           = loaded), in dependency order, then nothing else: run `update` (NPPES) first, then this
+                                           --Directory=<folder> --DryRun=true (print the plan) --DataYear=yyyy (for yearly files with no _yyyy in the name)
+                                           --SkipGeolocation=true (the ZIP location fill otherwise runs first when Geolocation:BaseUrl is set)
+                                           a file is named after its source: OigLeie.csv, CmsPartDByProvider_2023.csv; exit code 6 when a source failed
                           sources          list the source names
                           import-taxonomy  load the NUCC taxonomy CSV (--TaxonomyFile=<path>)
                           update           download the weekly incremental files and the monthly deactivation report from the
@@ -324,6 +331,48 @@ public class Program
         Console.WriteLine($"FULL={result.FullImported} WEEKLY_FILES={result.WeeklyApplied.Count} DEACTIVATION={result.DeactivationApplied}{(options.DryRun ? " DRYRUN" : string.Empty)}");
         Console.WriteLine(result.NothingToDo ? "UP_TO_DATE" : "DONE");
         return 0;
+    }
+
+    /// <summary><c>refresh-all</c>: the scheduled job (see Import/AGENTS.md "Scheduling").</summary>
+    private static async Task<int> RefreshAll(IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("Default");
+        var directory = configuration["Directory"];
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            Log.Fatal("ConnectionStrings:Default is not configured. Set ConnectionStrings__Default.");
+            return 2;
+        }
+
+        if (string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory))
+        {
+            Console.Error.WriteLine($"--Directory must be an existing folder (got '{directory}').");
+            return 2;
+        }
+
+        using var loggerFactory = new SerilogLoggerFactory(Log.Logger);
+        var runner = new RefreshAllRunner(connectionString, loggerFactory);
+        var plan = await runner.Plan(directory, configuration.GetValue<int?>("DataYear"));
+        foreach (var step in plan)
+        {
+            Console.WriteLine($"{(step.Import ? "IMPORT" : "SKIP  ")} {step.Source,-26} {step.File ?? "-",-40} {(step.DataYear is { } y ? $"year {y}  " : string.Empty)}{step.Reason}");
+        }
+
+        if (configuration.GetValue<bool>("DryRun"))
+        {
+            return 0;
+        }
+
+        var geolocationBaseUrl = configuration["Geolocation:BaseUrl"];
+        if (!configuration.GetValue<bool>("SkipGeolocation") && !string.IsNullOrWhiteSpace(geolocationBaseUrl))
+        {
+            var code = await ImportGeolocation(configuration);
+            Console.WriteLine($"GEOLOCATION EXIT={code}");
+        }
+
+        var failed = await runner.Run(directory, plan);
+        Console.WriteLine($"REFRESH_ALL IMPORTED={plan.Count(x => x.Import) - failed} FAILED={failed}");
+        return failed > 0 ? 6 : 0;
     }
 
     private static async Task<int> ImportTaxonomy(string? file, IConfiguration configuration)
