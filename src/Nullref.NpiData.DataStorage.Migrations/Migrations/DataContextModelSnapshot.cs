@@ -1554,6 +1554,150 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.HasAnnotation("PrimaryKeyClustered", false);
                 });
 
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ZipCounty", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<double?>("AreaShare")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("area_share");
+
+                    b.Property<string>("CountyFips")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("county_fips")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("CountyName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("county_name")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<string>("Zip5")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("zip5")
+                        .UseCollation("ci_collation");
+
+                    b.HasKey("Id")
+                        .HasName("pk_zip_county");
+
+                    b.HasIndex("CountyFips")
+                        .HasDatabaseName("ix_zip_county_county_fips");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_ZipCounty_Id");
+
+                    b.HasIndex("Zip5")
+                        .IsUnique()
+                        .HasDatabaseName("ix_zip_county_zip5");
+
+                    b.ToTable("zip_county", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ZipGeo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<bool>("IsResolved")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_resolved");
+
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("latitude");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("longitude");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<DateTime>("ResolvedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("resolved_timestamp");
+
+                    b.Property<string>("StateCode")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("state_code")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("Zip5")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("zip5")
+                        .UseCollation("ci_collation");
+
+                    b.HasKey("Id")
+                        .HasName("pk_zip_geo");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_ZipGeo_Id");
+
+                    b.HasIndex("Latitude")
+                        .HasDatabaseName("ix_zip_geo_latitude");
+
+                    b.HasIndex("Longitude")
+                        .HasDatabaseName("ix_zip_geo_longitude");
+
+                    b.HasIndex("Zip5")
+                        .IsUnique()
+                        .HasDatabaseName("ix_zip_geo_zip5");
+
+                    b.ToTable("zip_geo", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ImportRunError", b =>
                 {
                     b.HasOne("Nullref.NpiData.DataStorage.Entity.ImportRun", "ImportRun")

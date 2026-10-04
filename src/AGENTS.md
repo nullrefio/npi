@@ -113,7 +113,8 @@ Each is recorded here with a "do not fix this back" note once the code exists.
 | E5.1 | done: three tables, `CmsUtilizationByProvider` / `CmsUtilizationByService` / `CmsPartDByProvider` importers, `RequiresDataYear`, per-run `SourceStats.State` |
 | E5.2 | done: `ProviderModel.PracticeActivity`, `PerformsHcpcsFilter`, `PrescribesInPartD`, activity panel, HCPCS input, About text (Playwright specs not added or run) |
 | E6.0 | done: client pin, `Geolocation` settings, `IZipGeolocationService` (Infrastructure), stubbed-HTTP tests |
-| E6.1 to E9 | not started |
+| E6.1 | done: `ZipGeo` cache and `ZipCounty` tables, `NullrefGeolocation` cache-fill command, `CensusZctaCounty` source (county has its own table: deviation) |
+| E6.2 to E9 | not started |
 
 ## Known gaps and verification status
 

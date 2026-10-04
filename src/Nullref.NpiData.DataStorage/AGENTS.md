@@ -10,7 +10,7 @@ sections 3 to 5.
 ## Layout
 
 ```
-Entity/          Provider, ProviderTaxonomy, Taxonomy, ImportRun, ImportRunError (one per file), and the enrichment tables ProviderClinicianProfile, ProviderGroupAffiliation, ProviderFacilityAffiliation, Facility (E2), ProviderExclusion (E3), ProviderMedicareEnrollment, ProviderOrderReferring, ProviderOptOut, ProviderRevocation (E4), ProviderPracticeSummary, ProviderPartDSummary, ProviderTopService (E5)
+Entity/          Provider, ProviderTaxonomy, Taxonomy, ImportRun, ImportRunError (one per file), and the enrichment tables ProviderClinicianProfile, ProviderGroupAffiliation, ProviderFacilityAffiliation, Facility (E2), ProviderExclusion (E3), ProviderMedicareEnrollment, ProviderOrderReferring, ProviderOptOut, ProviderRevocation (E4), ProviderPracticeSummary, ProviderPartDSummary, ProviderTopService (E5), ZipGeo, ZipCounty (E6)
 Configuration/   ProviderConfiguration, ProviderTaxonomyConfiguration, ImportRunErrorConfiguration (relationships only)
 DataContext.cs   ContextBase subclass, snake-case, ci_collation, Debug-only Guid/date validation
 DataContextOptionsExtensions.cs   UseNpiDataNpgsql + SlowQueryInterceptor (logs commands over 1 s)

@@ -35,6 +35,8 @@ rates and maximum lengths from a scan of all 9,551,447 rows, is in `docs/npi-pro
 | `ProviderPracticeSummary` | `Entity/ProviderPracticeSummary.cs` | about 1.3 M | Medicare fee-for-service totals, latest data year, 1:1 (E5) |
 | `ProviderPartDSummary` | `Entity/ProviderPartDSummary.cs` | about 1.1 M | Medicare Part D prescribing totals, latest data year, 1:1 (E5) |
 | `ProviderTopService` | `Entity/ProviderTopService.cs` | up to 13 M | A provider's ten most frequent Medicare services (E5) |
+| `ZipGeo` | `Entity/ZipGeo.cs` | about 40 k | ZIP5 to latitude/longitude, a cache filled from the Nullref Geolocation gateway (E6.1) |
+| `ZipCounty` | `Entity/ZipCounty.cs` | about 33 k | ZIP5 to the county holding most of the ZCTA, from the Census relationship file (E6.1) |
 
 Nine tables so far (the first five are the NPPES spine); the enrichment tables are listed in **Enrichment tables** below. There is no user or API-client table: the API is open.
 
@@ -201,6 +203,14 @@ Linked by **exact NPI only**. Never imported: names, UPIN, date of birth, addres
 ### `ProviderTopService` (source `CmsUtilizationByService`)
 
 `ProviderId` FK (indexed), `DataYear` int, `Rank` int (1 to 10 by services), `HcpcsCode` varchar(5) (indexed), `Description` varchar(300), `Services` bigint?, `Beneficiaries` int? (null when the code appears at more than one place of service: the counts cannot be added). At most ten rows per provider; the importer reduces the 9.8 M file rows before staging.
+
+### `ZipGeo` (importer `NullrefGeolocation`, a cache fill and not a snapshot)
+
+`Zip5` varchar(5) unique, `Latitude` double? and `Longitude` double? (each btree indexed, for the distance search's bounding box), `StateCode` varchar(2)?, `ResolvedTimestamp`, `IsResolved` bool (false = the gateway does not know the ZIP; tried again after 90 days). No foreign key: joined to `Provider.PracticePostalCode5`. A ZIP the gateway could not answer for is not stored.
+
+### `ZipCounty` (source `CensusZctaCounty`)
+
+`Zip5` varchar(5) unique, `CountyFips` varchar(5) (indexed), `CountyName` varchar(100)?, `AreaShare` double? (share of the ZCTA's land area inside that county). **Deviation from the plan, on purpose:** the plan put `CountyFips`/`CountyName` on `ZipGeo`, but the geolocation client returns no county and two importers cannot own one table (plan principle 2), so county has its own table. Approximate: a ZIP is not a ZCTA and can cross county lines.
 
 ### `Facility` (source `CmsFacility`)
 

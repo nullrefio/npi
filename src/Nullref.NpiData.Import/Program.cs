@@ -1,5 +1,8 @@
 using System.Globalization;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Nullref.NpiData.Infrastructure.Geolocation;
 using Serilog;
 using Serilog.Extensions.Logging;
 using Nullref.NpiData.Import.Sources;
@@ -37,6 +40,8 @@ public class Program
             {
                 case "profile":
                     return Profile(file, configuration);
+                case "import" when IsGeolocation(configuration):
+                    return await ImportGeolocation(configuration);
                 case "import":
                     return await Import(file, configuration);
                 case "import-taxonomy":
@@ -49,6 +54,7 @@ public class Program
                         Console.WriteLine($"{known.Name,-26} {(int)known.Kind,3}  {(known is ISnapshotImportSource ? "snapshot replace" : "NPPES merge")}");
                     }
 
+                    Console.WriteLine($"{nameof(ImportFileKindConstants.NullrefGeolocation),-26} {(int)ImportFileKindConstants.NullrefGeolocation,3}  cache fill (no file; --RefreshAll=true --Limit=N --DryRun=true)");
                     return 0;
                 default:
                     Console.Error.WriteLine("""
@@ -59,6 +65,7 @@ public class Program
                                            --Limit=N --DryRun=true --BatchSize=50000
                                            --StartOffset=N --StartRow=N --MaxSeconds=N   (NPPES: resume / time-boxed slices)
                                            --AsOf=yyyy-MM-dd --DataYear=yyyy --SourceUrl=<url>   (other sources: recorded on the run)
+                                           NullrefGeolocation needs no file: it resolves new practice ZIPs (--RefreshAll=true, --Limit=N, --DryRun=true)
                           sources          list the source names
                           import-taxonomy  load the NUCC taxonomy CSV (--TaxonomyFile=<path>)
                           update           download the weekly incremental files and the monthly deactivation report from the
@@ -100,6 +107,46 @@ public class Program
         {
             await Log.CloseAndFlushAsync();
         }
+    }
+
+    private static bool IsGeolocation(IConfiguration configuration) =>
+        string.Equals(configuration["Source"], nameof(ImportFileKindConstants.NullrefGeolocation), StringComparison.OrdinalIgnoreCase);
+
+    /// <summary><c>import --Source=NullrefGeolocation</c>: fills the ZIP coordinate cache from the geolocation gateway (no file).</summary>
+    private static async Task<int> ImportGeolocation(IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("Default");
+        var dryRun = configuration.GetValue<bool>("DryRun");
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            Log.Fatal("ConnectionStrings:Default is not configured. Set ConnectionStrings__Default.");
+            return 2;
+        }
+
+        using var loggerFactory = new SerilogLoggerFactory(Log.Logger);
+        var services = new ServiceCollection();
+        services.AddSingleton<ILoggerFactory>(loggerFactory);
+        services.AddLogging();
+        services.AddZipGeolocation(configuration);
+        await using var provider = services.BuildServiceProvider();
+        await using var scope = provider.CreateAsyncScope();
+        var settings = provider.GetRequiredService<GeolocationSettings>();
+        if (!dryRun && string.IsNullOrWhiteSpace(settings.BaseUrl))
+        {
+            Log.Fatal("Geolocation:BaseUrl is not configured (the gateway's address). Set Geolocation__BaseUrl.");
+            return 2;
+        }
+
+        var options = new ZipGeoOptions
+        {
+            RefreshAll = configuration.GetValue<bool>("RefreshAll"),
+            Limit = configuration.GetValue<int?>("Limit"),
+            BatchSize = configuration.GetValue<int?>("BatchSize") ?? 500,
+            DryRun = dryRun,
+        };
+        var result = await new ZipGeoImporter(connectionString, loggerFactory, TimeProvider.System, scope.ServiceProvider.GetRequiredService<IZipGeolocationService>()).Run(options);
+        Console.WriteLine($"SOURCE={nameof(ImportFileKindConstants.NullrefGeolocation)} CANDIDATES={result.Candidates} INSERTED={result.Inserted} UPDATED={result.Updated} NOTFOUND={result.NotFound} UNAVAILABLE={result.Unavailable}");
+        return result.Unavailable > 0 ? 5 : 0;
     }
 
     /// <summary>Resolves <c>--Source=</c> (default NppesFull). Null, with a message, when the name is unknown.</summary>

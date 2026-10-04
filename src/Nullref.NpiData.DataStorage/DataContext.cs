@@ -30,6 +30,8 @@ public class DataContext : Nullref.EFCore.Extensions.ContextBase
     public virtual DbSet<ProviderRevocation> ProviderRevocation { get; protected set; } = null!;
     public virtual DbSet<ProviderPracticeSummary> ProviderPracticeSummary { get; protected set; } = null!;
     public virtual DbSet<ProviderPartDSummary> ProviderPartDSummary { get; protected set; } = null!;
+    public virtual DbSet<ZipGeo> ZipGeo { get; protected set; } = null!;
+    public virtual DbSet<ZipCounty> ZipCounty { get; protected set; } = null!;
     public virtual DbSet<ProviderTopService> ProviderTopService { get; protected set; } = null!;
     public virtual DbSet<Facility> Facility { get; protected set; } = null!;
 
