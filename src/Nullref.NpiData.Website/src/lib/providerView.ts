@@ -95,6 +95,18 @@ export interface ProviderView {
   clinicianBadges: string[]
   /** HHS-OIG exclusion entries in effect (no reinstatement). Empty means "not on the list", which is all the list can say. */
   currentExclusions: ExclusionView[]
+  medicare: MedicareView
+}
+
+/** The Medicare section in plain language. `found` false means none of the four CMS files has the NPI: "no data", never "not enrolled". */
+export interface MedicareView {
+  found: boolean
+  /** Neutral lines for what the files state: enrolment, order and refer, current opt-out, past opt-outs. */
+  lines: string[]
+  /** Revocations as the file states them, kept apart from the other lines so the page can show them factually. */
+  revocations: string[]
+  /** Which sources contributed, to print one source note each. */
+  sources: string[]
 }
 
 export interface ExclusionView {
@@ -288,6 +300,8 @@ export function providerView(p: Provider, now: Date = new Date()): ProviderView 
       }
     })
 
+  const medicare = medicareView(p)
+
   const statusNote = p.isActive
     ? ''
     : p.deactivationDate
@@ -360,5 +374,65 @@ export function providerView(p: Provider, now: Date = new Date()): ProviderView 
     facilities,
     clinicianBadges,
     currentExclusions,
+    medicare,
   }
+}
+
+function joinList(items: string[]): string {
+  return items.length <= 1
+    ? (items[0] ?? '')
+    : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`
+}
+
+function medicareView(p: Provider): MedicareView {
+  const m = p.medicare
+  if (!m) return { found: false, lines: [], revocations: [], sources: [] }
+  const lines: string[] = []
+  const sources: string[] = []
+  if (m.enrolled) {
+    sources.push('CmsPublicEnrollment')
+    lines.push(
+      m.enrollmentStates.length > 0
+        ? `Enrolled in Medicare in ${joinList(m.enrollmentStates)}`
+        : 'Enrolled in Medicare',
+    )
+  }
+  if (m.orderReferring) {
+    sources.push('CmsOrderReferring')
+    if (m.canOrderAndRefer) {
+      const o = m.orderReferring
+      const cats = [
+        o.partB ? 'Part B' : '',
+        o.dme ? 'equipment (DME)' : '',
+        o.homeHealth ? 'home health' : '',
+        o.powerMobility ? 'power mobility devices' : '',
+        o.hospice ? 'hospice' : '',
+      ].filter(Boolean)
+      lines.push(`Can order and refer Medicare services: ${joinList(cats)}`)
+    }
+  }
+  if (m.optOuts.length > 0) {
+    sources.push('CmsOptOut')
+    for (const o of m.optOuts) {
+      if (o.isCurrent) {
+        lines.push(
+          o.endDate
+            ? `Opted out of Medicare until ${formatDate(o.endDate)}: sees patients privately`
+            : 'Opted out of Medicare: sees patients privately',
+        )
+      } else if (o.endDate) {
+        lines.push(`A Medicare opt-out period ended ${formatDate(o.endDate)}`)
+      }
+    }
+  }
+  const revocations = m.revocations.map((r) => {
+    const parts = [
+      r.revocationDate ? `Medicare revocation effective ${formatDate(r.revocationDate)}` : 'Listed as revoked from Medicare',
+      r.reasonDescription ? `reason: ${r.reasonDescription}` : r.reasonCode ? `reason code ${r.reasonCode}` : '',
+      r.reenrollmentBarEndDate ? `re-enrolment barred until ${formatDate(r.reenrollmentBarEndDate)}` : '',
+    ].filter(Boolean)
+    return `${parts.join('; ')}.`
+  })
+  if (revocations.length > 0) sources.push('CmsRevoked')
+  return { found: true, lines, revocations, sources }
 }

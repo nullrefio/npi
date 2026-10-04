@@ -112,6 +112,15 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
     [EnumDataType(typeof(ProviderStatusFilterConstants))]
     public ProviderStatusFilterConstants Status { get; set; } = ProviderStatusFilterConstants.Active;
 
+    /// <summary><c>true</c> keeps providers with a Medicare enrolment in the CMS Public Provider Enrollment file. <c>false</c> or unset applies no filter: not being in the file is not a "no".</summary>
+    public bool? MedicareEnrolled { get; set; }
+
+    /// <summary><c>true</c> keeps providers with a Medicare opt-out period in effect today (no end date counts as open-ended). <c>false</c> or unset applies no filter.</summary>
+    public bool? MedicareOptedOut { get; set; }
+
+    /// <summary><c>true</c> keeps providers CMS lists as eligible to order or refer in at least one category. <c>false</c> or unset applies no filter.</summary>
+    public bool? CanOrderAndRefer { get; set; }
+
     /// <summary>Any (no filter) by default. ExcludedOnly keeps providers with an HHS-OIG exclusion in effect; NotExcluded drops them. Matching is by exact NPI.</summary>
     [Required]
     [EnumDataType(typeof(ExclusionFilterConstants))]

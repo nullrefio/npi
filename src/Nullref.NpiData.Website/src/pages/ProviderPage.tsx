@@ -310,6 +310,34 @@ function Detail({ p }: { p: Provider }) {
               <SourceNote kind="CmsClinicians" label="CMS Doctors and Clinicians" />
             </Panel>
           ) : null}
+          <Panel title="Medicare" color="var(--color-accent)">
+            {view.medicare.found ? (
+              <>
+                {view.medicare.lines.length > 0 ? (
+                  <ul className="plain-list">
+                    {view.medicare.lines.map((l) => (
+                      <li key={l}>{l}</li>
+                    ))}
+                  </ul>
+                ) : null}
+                {view.medicare.revocations.length > 0 ? (
+                  <ul className="plain-list">
+                    {view.medicare.revocations.map((l) => (
+                      <li key={l}>{l}</li>
+                    ))}
+                  </ul>
+                ) : null}
+                {view.medicare.sources.map((kind) => (
+                  <SourceNote key={kind} kind={kind} label={MEDICARE_SOURCE_LABELS[kind] ?? kind} />
+                ))}
+              </>
+            ) : (
+              <p className="muted">
+                No Medicare enrollment data. The CMS files do not list this NPI, which does not mean
+                the provider is not enrolled.
+              </p>
+            )}
+          </Panel>
           <Panel title="Registry history" color="var(--color-sky)">
             {view.timeline.length > 0 ? (
               <ol className="timeline">
@@ -443,6 +471,13 @@ function Detail({ p }: { p: Provider }) {
       </p>
     </article>
   )
+}
+
+const MEDICARE_SOURCE_LABELS: Record<string, string> = {
+  CmsPublicEnrollment: 'CMS Medicare Public Provider Enrollment',
+  CmsOrderReferring: 'CMS Order and Referring',
+  CmsOptOut: 'CMS Opt-Out Affidavits',
+  CmsRevoked: 'CMS revoked Medicare providers',
 }
 
 export default function ProviderPage() {

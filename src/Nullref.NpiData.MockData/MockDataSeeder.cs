@@ -288,6 +288,19 @@ public static class MockDataSeeder
         Affiliation(MockNpis.OkaforChidiRecent, MockEnrichment.UnlistedCcn, FacilityTypeConstants.Hospital);
         Affiliation(MockNpis.OkaforChidiRecent, MockEnrichment.HoustonRehabCcn, FacilityTypeConstants.InpatientRehab);
 
+        // CMS Medicare enrolment. SMITH Jane: two enrolments (GA, FL) and eligible to order Part B and DME. SMITH John: an opt-out in effect (no
+        // enrolment). JONES Maria: an opt-out that ended in 2017. PATEL Anil: enrolled in TX and revoked. Every other fixed provider is in none of the four files.
+        DateTime Utc(int y, int m, int d) => new(y, m, d, 0, 0, 0, DateTimeKind.Utc);
+        void Enrollment(string npi, string id, string typeCode, string type, string state) =>
+            context.ProviderMedicareEnrollment.Add(new DbEntity.ProviderMedicareEnrollment { ProviderId = ids[npi], EnrollmentId = id, ProviderTypeCode = typeCode, ProviderTypeDescription = type, EnrollmentState = state });
+        Enrollment(MockNpis.SmithJane, "I20000000000001", "14-08", "PRACTITIONER - FAMILY PRACTICE", "GA");
+        Enrollment(MockNpis.SmithJane, "I20000000000002", "14-08", "PRACTITIONER - FAMILY PRACTICE", "FL");
+        Enrollment(MockNpis.PatelAnilMd, "I20000000000003", "14-11", "PRACTITIONER - INTERNAL MEDICINE", "TX");
+        context.ProviderOrderReferring.Add(new DbEntity.ProviderOrderReferring { ProviderId = ids[MockNpis.SmithJane], CanOrderPartB = true, CanOrderDme = true });
+        context.ProviderOptOut.Add(new DbEntity.ProviderOptOut { ProviderId = ids[MockNpis.SmithJohn], OptOutEffectiveDate = Utc(2020, 1, 1), OptOutEndDate = Utc(2099, 12, 31), Specialty = "Psychiatry" });
+        context.ProviderOptOut.Add(new DbEntity.ProviderOptOut { ProviderId = ids[MockNpis.JonesMaria], OptOutEffectiveDate = Utc(2015, 1, 1), OptOutEndDate = Utc(2017, 1, 1), Specialty = "Nurse Practitioner" });
+        context.ProviderRevocation.Add(new DbEntity.ProviderRevocation { ProviderId = ids[MockNpis.PatelAnilMd], RevocationDate = Utc(2023, 3, 15), ReasonCode = "A", ReasonDescription = "Felony conviction", ReenrollmentBarEndDate = Utc(2026, 3, 15) });
+
         // HHS-OIG exclusion list: SMITHERS Alan is excluded now; BAKER Dana was excluded and reinstated, so no banner and no filter match
         context.ProviderExclusion.Add(new DbEntity.ProviderExclusion
         {

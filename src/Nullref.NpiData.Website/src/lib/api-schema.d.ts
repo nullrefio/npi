@@ -557,6 +557,9 @@ export interface paths {
                     LicenseStateCode?: string;
                     LicenseNumber?: string;
                     Status: components["schemas"]["ProviderStatusFilterConstants"];
+                    MedicareEnrolled?: boolean;
+                    MedicareOptedOut?: boolean;
+                    CanOrderAndRefer?: boolean;
                     ExclusionStatus: components["schemas"]["ExclusionFilterConstants"];
                     EnumerationDateFrom?: string;
                     EnumerationDateTo?: string;
@@ -1119,6 +1122,57 @@ export interface components {
         ImportRunStatusConstants: "Unknown" | "Running" | "Succeeded" | "Failed";
         /** @enum {string} */
         MedicareAssignmentConstants: "Unknown" | "Yes" | "Maybe";
+        MedicareOptOutModel: {
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly effectiveDate: string;
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly endDate?: string | null;
+            readonly specialty?: string | null;
+            readonly isCurrent: boolean;
+        };
+        MedicareOrderReferringModel: {
+            readonly partB: boolean;
+            readonly dme: boolean;
+            readonly homeHealth: boolean;
+            readonly powerMobility: boolean;
+            readonly hospice: boolean;
+        };
+        MedicareRevocationModel: {
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly revocationDate?: string | null;
+            readonly reasonCode?: string | null;
+            readonly reasonDescription?: string | null;
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly reenrollmentBarEndDate?: string | null;
+        };
+        MedicareStatusModel: {
+            readonly enrolled: boolean;
+            readonly enrollmentStates: string[];
+            readonly enrollmentTypes: string[];
+            readonly canOrderAndRefer?: boolean | null;
+            readonly orderReferring?: components["schemas"]["MedicareOrderReferringModel"] | null;
+            readonly optedOut: boolean;
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly optOutUntil?: string | null;
+            readonly optOuts: components["schemas"]["MedicareOptOutModel"][];
+            readonly revoked: boolean;
+            readonly revocations: components["schemas"]["MedicareRevocationModel"][];
+        };
         /** @enum {string} */
         NpiEntityTypeConstants: "Unknown" | "Individual" | "Organization";
         ProviderExclusionModel: {
@@ -1251,6 +1305,7 @@ export interface components {
             readonly facilities: components["schemas"]["ProviderFacilityModel"][];
             readonly offersTelehealth?: boolean | null;
             readonly acceptsMedicareAssignment: components["schemas"]["MedicareAssignmentConstants"];
+            readonly medicare?: components["schemas"]["MedicareStatusModel"] | null;
             readonly isExcluded: boolean;
             readonly exclusions: components["schemas"]["ProviderExclusionModel"][];
             /**

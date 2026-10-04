@@ -756,6 +756,27 @@
             }
           },
           {
+            "name": "MedicareEnrolled",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "MedicareOptedOut",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "CanOrderAndRefer",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "ExclusionStatus",
             "in": "query",
             "required": true,
@@ -2237,6 +2258,254 @@
         ],
         "type": "string"
       },
+      "MedicareOptOutModel": {
+        "required": [
+          "effectiveDate",
+          "isCurrent"
+        ],
+        "type": "object",
+        "properties": {
+          "effectiveDate": {
+            "type": "string",
+            "format": "date",
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Effective Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "End Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "specialty": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Specialty",
+            "description": "",
+            "allowSort": false
+          },
+          "isCurrent": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Is Current",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "MedicareOrderReferringModel": {
+        "required": [
+          "dme",
+          "homeHealth",
+          "hospice",
+          "partB",
+          "powerMobility"
+        ],
+        "type": "object",
+        "properties": {
+          "partB": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Part B",
+            "description": "",
+            "allowSort": false
+          },
+          "dme": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Dme",
+            "description": "",
+            "allowSort": false
+          },
+          "homeHealth": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Home Health",
+            "description": "",
+            "allowSort": false
+          },
+          "powerMobility": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Power Mobility",
+            "description": "",
+            "allowSort": false
+          },
+          "hospice": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Hospice",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "MedicareRevocationModel": {
+        "type": "object",
+        "properties": {
+          "revocationDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Revocation Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "reasonCode": {
+            "maxLength": 20,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Reason Code",
+            "description": "",
+            "allowSort": false
+          },
+          "reasonDescription": {
+            "maxLength": 200,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Reason Description",
+            "description": "",
+            "allowSort": false
+          },
+          "reenrollmentBarEndDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Reenrollment Bar End Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          }
+        },
+        "additionalProperties": false
+      },
+      "MedicareStatusModel": {
+        "required": [
+          "enrolled",
+          "enrollmentStates",
+          "enrollmentTypes",
+          "optedOut",
+          "optOuts",
+          "revocations",
+          "revoked"
+        ],
+        "type": "object",
+        "properties": {
+          "enrolled": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Enrolled",
+            "description": "",
+            "allowSort": false
+          },
+          "enrollmentStates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "readOnly": true,
+            "displayName": "Enrollment States",
+            "description": "",
+            "allowSort": false
+          },
+          "enrollmentTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "readOnly": true,
+            "displayName": "Enrollment Types",
+            "description": "",
+            "allowSort": false
+          },
+          "canOrderAndRefer": {
+            "type": "boolean",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Can Order And Refer",
+            "description": "",
+            "allowSort": false
+          },
+          "orderReferring": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MedicareOrderReferringModel"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Order Referring",
+            "description": "",
+            "allowSort": false
+          },
+          "optedOut": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Opted Out",
+            "description": "",
+            "allowSort": false
+          },
+          "optOutUntil": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Opt Out Until",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "optOuts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MedicareOptOutModel"
+            },
+            "readOnly": true,
+            "displayName": "Opt Outs",
+            "description": "",
+            "allowSort": false
+          },
+          "revoked": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Revoked",
+            "description": "",
+            "allowSort": false
+          },
+          "revocations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MedicareRevocationModel"
+            },
+            "readOnly": true,
+            "displayName": "Revocations",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
       "NpiEntityTypeConstants": {
         "enum": [
           "Unknown",
@@ -3130,6 +3399,18 @@
             ],
             "readOnly": true,
             "displayName": "Accepts Medicare Assignment",
+            "description": "",
+            "allowSort": false
+          },
+          "medicare": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MedicareStatusModel"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Medicare",
             "description": "",
             "allowSort": false
           },

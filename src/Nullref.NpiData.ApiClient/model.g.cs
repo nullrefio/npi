@@ -1391,7 +1391,7 @@ namespace Nullref.NpiData.ApiClient
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<ProviderListModelPaginatedResponseModel> ProviderGetAsync(System.Collections.Generic.IEnumerable<string> npiFilter, string lastName, string firstName, string organizationName, System.Collections.Generic.IEnumerable<NpiEntityTypeConstants> entityTypeFilter, System.Collections.Generic.IEnumerable<string> credentialFilter, System.Collections.Generic.IEnumerable<ProviderSexConstants> sexFilter, System.Collections.Generic.IEnumerable<string> stateFilter, string city, string postalCode, ProviderSearchAddressConstants addressType, string phone, System.Collections.Generic.IEnumerable<string> taxonomyFilter, bool primaryTaxonomyOnly, string specialty, string licenseStateCode, string licenseNumber, ProviderStatusFilterConstants status, ExclusionFilterConstants exclusionStatus, NodaTime.LocalDate? enumerationDateFrom, NodaTime.LocalDate? enumerationDateTo, NodaTime.LocalDate? lastUpdateDateFrom, NodaTime.LocalDate? lastUpdateDateTo, bool includeOtherNames, string authorizedOfficialLastName, int? graduationYearFrom, int? graduationYearTo, string medicalSchool, System.Collections.Generic.IEnumerable<string> facilityCcnFilter, string groupPacId, bool? offersTelehealth, bool? acceptsMedicareAssignment, int pageNumber, int pageSize, string order, string search);
+        System.Threading.Tasks.Task<ProviderListModelPaginatedResponseModel> ProviderGetAsync(System.Collections.Generic.IEnumerable<string> npiFilter, string lastName, string firstName, string organizationName, System.Collections.Generic.IEnumerable<NpiEntityTypeConstants> entityTypeFilter, System.Collections.Generic.IEnumerable<string> credentialFilter, System.Collections.Generic.IEnumerable<ProviderSexConstants> sexFilter, System.Collections.Generic.IEnumerable<string> stateFilter, string city, string postalCode, ProviderSearchAddressConstants addressType, string phone, System.Collections.Generic.IEnumerable<string> taxonomyFilter, bool primaryTaxonomyOnly, string specialty, string licenseStateCode, string licenseNumber, ProviderStatusFilterConstants status, bool? medicareEnrolled, bool? medicareOptedOut, bool? canOrderAndRefer, ExclusionFilterConstants exclusionStatus, NodaTime.LocalDate? enumerationDateFrom, NodaTime.LocalDate? enumerationDateTo, NodaTime.LocalDate? lastUpdateDateFrom, NodaTime.LocalDate? lastUpdateDateTo, bool includeOtherNames, string authorizedOfficialLastName, int? graduationYearFrom, int? graduationYearTo, string medicalSchool, System.Collections.Generic.IEnumerable<string> facilityCcnFilter, string groupPacId, bool? offersTelehealth, bool? acceptsMedicareAssignment, int pageNumber, int pageSize, string order, string search);
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
@@ -1399,7 +1399,7 @@ namespace Nullref.NpiData.ApiClient
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<ProviderListModelPaginatedResponseModel> ProviderGetAsync(System.Collections.Generic.IEnumerable<string> npiFilter, string lastName, string firstName, string organizationName, System.Collections.Generic.IEnumerable<NpiEntityTypeConstants> entityTypeFilter, System.Collections.Generic.IEnumerable<string> credentialFilter, System.Collections.Generic.IEnumerable<ProviderSexConstants> sexFilter, System.Collections.Generic.IEnumerable<string> stateFilter, string city, string postalCode, ProviderSearchAddressConstants addressType, string phone, System.Collections.Generic.IEnumerable<string> taxonomyFilter, bool primaryTaxonomyOnly, string specialty, string licenseStateCode, string licenseNumber, ProviderStatusFilterConstants status, ExclusionFilterConstants exclusionStatus, NodaTime.LocalDate? enumerationDateFrom, NodaTime.LocalDate? enumerationDateTo, NodaTime.LocalDate? lastUpdateDateFrom, NodaTime.LocalDate? lastUpdateDateTo, bool includeOtherNames, string authorizedOfficialLastName, int? graduationYearFrom, int? graduationYearTo, string medicalSchool, System.Collections.Generic.IEnumerable<string> facilityCcnFilter, string groupPacId, bool? offersTelehealth, bool? acceptsMedicareAssignment, int pageNumber, int pageSize, string order, string search, System.Threading.CancellationToken cancellationToken);
+        System.Threading.Tasks.Task<ProviderListModelPaginatedResponseModel> ProviderGetAsync(System.Collections.Generic.IEnumerable<string> npiFilter, string lastName, string firstName, string organizationName, System.Collections.Generic.IEnumerable<NpiEntityTypeConstants> entityTypeFilter, System.Collections.Generic.IEnumerable<string> credentialFilter, System.Collections.Generic.IEnumerable<ProviderSexConstants> sexFilter, System.Collections.Generic.IEnumerable<string> stateFilter, string city, string postalCode, ProviderSearchAddressConstants addressType, string phone, System.Collections.Generic.IEnumerable<string> taxonomyFilter, bool primaryTaxonomyOnly, string specialty, string licenseStateCode, string licenseNumber, ProviderStatusFilterConstants status, bool? medicareEnrolled, bool? medicareOptedOut, bool? canOrderAndRefer, ExclusionFilterConstants exclusionStatus, NodaTime.LocalDate? enumerationDateFrom, NodaTime.LocalDate? enumerationDateTo, NodaTime.LocalDate? lastUpdateDateFrom, NodaTime.LocalDate? lastUpdateDateTo, bool includeOtherNames, string authorizedOfficialLastName, int? graduationYearFrom, int? graduationYearTo, string medicalSchool, System.Collections.Generic.IEnumerable<string> facilityCcnFilter, string groupPacId, bool? offersTelehealth, bool? acceptsMedicareAssignment, int pageNumber, int pageSize, string order, string search, System.Threading.CancellationToken cancellationToken);
 
         /// <summary>
         /// Gets one provider by NPI, with every stored field
@@ -1501,9 +1501,9 @@ namespace Nullref.NpiData.ApiClient
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<ProviderListModelPaginatedResponseModel> ProviderGetAsync(System.Collections.Generic.IEnumerable<string> npiFilter, string lastName, string firstName, string organizationName, System.Collections.Generic.IEnumerable<NpiEntityTypeConstants> entityTypeFilter, System.Collections.Generic.IEnumerable<string> credentialFilter, System.Collections.Generic.IEnumerable<ProviderSexConstants> sexFilter, System.Collections.Generic.IEnumerable<string> stateFilter, string city, string postalCode, ProviderSearchAddressConstants addressType, string phone, System.Collections.Generic.IEnumerable<string> taxonomyFilter, bool primaryTaxonomyOnly, string specialty, string licenseStateCode, string licenseNumber, ProviderStatusFilterConstants status, ExclusionFilterConstants exclusionStatus, NodaTime.LocalDate? enumerationDateFrom, NodaTime.LocalDate? enumerationDateTo, NodaTime.LocalDate? lastUpdateDateFrom, NodaTime.LocalDate? lastUpdateDateTo, bool includeOtherNames, string authorizedOfficialLastName, int? graduationYearFrom, int? graduationYearTo, string medicalSchool, System.Collections.Generic.IEnumerable<string> facilityCcnFilter, string groupPacId, bool? offersTelehealth, bool? acceptsMedicareAssignment, int pageNumber, int pageSize, string order, string search)
+        public virtual System.Threading.Tasks.Task<ProviderListModelPaginatedResponseModel> ProviderGetAsync(System.Collections.Generic.IEnumerable<string> npiFilter, string lastName, string firstName, string organizationName, System.Collections.Generic.IEnumerable<NpiEntityTypeConstants> entityTypeFilter, System.Collections.Generic.IEnumerable<string> credentialFilter, System.Collections.Generic.IEnumerable<ProviderSexConstants> sexFilter, System.Collections.Generic.IEnumerable<string> stateFilter, string city, string postalCode, ProviderSearchAddressConstants addressType, string phone, System.Collections.Generic.IEnumerable<string> taxonomyFilter, bool primaryTaxonomyOnly, string specialty, string licenseStateCode, string licenseNumber, ProviderStatusFilterConstants status, bool? medicareEnrolled, bool? medicareOptedOut, bool? canOrderAndRefer, ExclusionFilterConstants exclusionStatus, NodaTime.LocalDate? enumerationDateFrom, NodaTime.LocalDate? enumerationDateTo, NodaTime.LocalDate? lastUpdateDateFrom, NodaTime.LocalDate? lastUpdateDateTo, bool includeOtherNames, string authorizedOfficialLastName, int? graduationYearFrom, int? graduationYearTo, string medicalSchool, System.Collections.Generic.IEnumerable<string> facilityCcnFilter, string groupPacId, bool? offersTelehealth, bool? acceptsMedicareAssignment, int pageNumber, int pageSize, string order, string search)
         {
-            return ProviderGetAsync(npiFilter, lastName, firstName, organizationName, entityTypeFilter, credentialFilter, sexFilter, stateFilter, city, postalCode, addressType, phone, taxonomyFilter, primaryTaxonomyOnly, specialty, licenseStateCode, licenseNumber, status, exclusionStatus, enumerationDateFrom, enumerationDateTo, lastUpdateDateFrom, lastUpdateDateTo, includeOtherNames, authorizedOfficialLastName, graduationYearFrom, graduationYearTo, medicalSchool, facilityCcnFilter, groupPacId, offersTelehealth, acceptsMedicareAssignment, pageNumber, pageSize, order, search, System.Threading.CancellationToken.None);
+            return ProviderGetAsync(npiFilter, lastName, firstName, organizationName, entityTypeFilter, credentialFilter, sexFilter, stateFilter, city, postalCode, addressType, phone, taxonomyFilter, primaryTaxonomyOnly, specialty, licenseStateCode, licenseNumber, status, medicareEnrolled, medicareOptedOut, canOrderAndRefer, exclusionStatus, enumerationDateFrom, enumerationDateTo, lastUpdateDateFrom, lastUpdateDateTo, includeOtherNames, authorizedOfficialLastName, graduationYearFrom, graduationYearTo, medicalSchool, facilityCcnFilter, groupPacId, offersTelehealth, acceptsMedicareAssignment, pageNumber, pageSize, order, search, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -1512,7 +1512,7 @@ namespace Nullref.NpiData.ApiClient
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<ProviderListModelPaginatedResponseModel> ProviderGetAsync(System.Collections.Generic.IEnumerable<string> npiFilter, string lastName, string firstName, string organizationName, System.Collections.Generic.IEnumerable<NpiEntityTypeConstants> entityTypeFilter, System.Collections.Generic.IEnumerable<string> credentialFilter, System.Collections.Generic.IEnumerable<ProviderSexConstants> sexFilter, System.Collections.Generic.IEnumerable<string> stateFilter, string city, string postalCode, ProviderSearchAddressConstants addressType, string phone, System.Collections.Generic.IEnumerable<string> taxonomyFilter, bool primaryTaxonomyOnly, string specialty, string licenseStateCode, string licenseNumber, ProviderStatusFilterConstants status, ExclusionFilterConstants exclusionStatus, NodaTime.LocalDate? enumerationDateFrom, NodaTime.LocalDate? enumerationDateTo, NodaTime.LocalDate? lastUpdateDateFrom, NodaTime.LocalDate? lastUpdateDateTo, bool includeOtherNames, string authorizedOfficialLastName, int? graduationYearFrom, int? graduationYearTo, string medicalSchool, System.Collections.Generic.IEnumerable<string> facilityCcnFilter, string groupPacId, bool? offersTelehealth, bool? acceptsMedicareAssignment, int pageNumber, int pageSize, string order, string search, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<ProviderListModelPaginatedResponseModel> ProviderGetAsync(System.Collections.Generic.IEnumerable<string> npiFilter, string lastName, string firstName, string organizationName, System.Collections.Generic.IEnumerable<NpiEntityTypeConstants> entityTypeFilter, System.Collections.Generic.IEnumerable<string> credentialFilter, System.Collections.Generic.IEnumerable<ProviderSexConstants> sexFilter, System.Collections.Generic.IEnumerable<string> stateFilter, string city, string postalCode, ProviderSearchAddressConstants addressType, string phone, System.Collections.Generic.IEnumerable<string> taxonomyFilter, bool primaryTaxonomyOnly, string specialty, string licenseStateCode, string licenseNumber, ProviderStatusFilterConstants status, bool? medicareEnrolled, bool? medicareOptedOut, bool? canOrderAndRefer, ExclusionFilterConstants exclusionStatus, NodaTime.LocalDate? enumerationDateFrom, NodaTime.LocalDate? enumerationDateTo, NodaTime.LocalDate? lastUpdateDateFrom, NodaTime.LocalDate? lastUpdateDateTo, bool includeOtherNames, string authorizedOfficialLastName, int? graduationYearFrom, int? graduationYearTo, string medicalSchool, System.Collections.Generic.IEnumerable<string> facilityCcnFilter, string groupPacId, bool? offersTelehealth, bool? acceptsMedicareAssignment, int pageNumber, int pageSize, string order, string search, System.Threading.CancellationToken cancellationToken)
         {
             if (addressType == null)
                 throw new System.ArgumentNullException("addressType");
@@ -1612,6 +1612,18 @@ namespace Nullref.NpiData.ApiClient
                         urlBuilder_.Append(System.Uri.EscapeDataString("LicenseNumber")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(licenseNumber, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
                     }
                     urlBuilder_.Append(System.Uri.EscapeDataString("Status")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(status, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    if (medicareEnrolled != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("MedicareEnrolled")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(medicareEnrolled, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (medicareOptedOut != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("MedicareOptedOut")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(medicareOptedOut, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (canOrderAndRefer != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("CanOrderAndRefer")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(canOrderAndRefer, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
                     urlBuilder_.Append(System.Uri.EscapeDataString("ExclusionStatus")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(exclusionStatus, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
                     if (enumerationDateFrom != null)
                     {
@@ -3156,6 +3168,107 @@ namespace Nullref.NpiData.ApiClient
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MedicareOptOutModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("effectiveDate")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        public NodaTime.LocalDate EffectiveDate { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("endDate")]
+        public NodaTime.LocalDate? EndDate { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("specialty")]
+        [System.ComponentModel.DataAnnotations.StringLength(100)]
+        public string Specialty { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("isCurrent")]
+        public bool IsCurrent { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MedicareOrderReferringModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("partB")]
+        public bool PartB { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("dme")]
+        public bool Dme { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("homeHealth")]
+        public bool HomeHealth { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("powerMobility")]
+        public bool PowerMobility { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("hospice")]
+        public bool Hospice { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MedicareRevocationModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("revocationDate")]
+        public NodaTime.LocalDate? RevocationDate { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("reasonCode")]
+        [System.ComponentModel.DataAnnotations.StringLength(20)]
+        public string ReasonCode { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("reasonDescription")]
+        [System.ComponentModel.DataAnnotations.StringLength(200)]
+        public string ReasonDescription { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("reenrollmentBarEndDate")]
+        public NodaTime.LocalDate? ReenrollmentBarEndDate { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MedicareStatusModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("enrolled")]
+        public bool Enrolled { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("enrollmentStates")]
+        [System.ComponentModel.DataAnnotations.Required]
+        public System.Collections.ObjectModel.Collection<string> EnrollmentStates { get; set; } = new System.Collections.ObjectModel.Collection<string>();
+
+        [System.Text.Json.Serialization.JsonPropertyName("enrollmentTypes")]
+        [System.ComponentModel.DataAnnotations.Required]
+        public System.Collections.ObjectModel.Collection<string> EnrollmentTypes { get; set; } = new System.Collections.ObjectModel.Collection<string>();
+
+        [System.Text.Json.Serialization.JsonPropertyName("canOrderAndRefer")]
+        public bool? CanOrderAndRefer { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("orderReferring")]
+        public MedicareOrderReferringModel OrderReferring { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("optedOut")]
+        public bool OptedOut { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("optOutUntil")]
+        public NodaTime.LocalDate? OptOutUntil { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("optOuts")]
+        [System.ComponentModel.DataAnnotations.Required]
+        public System.Collections.ObjectModel.Collection<MedicareOptOutModel> OptOuts { get; set; } = new System.Collections.ObjectModel.Collection<MedicareOptOutModel>();
+
+        [System.Text.Json.Serialization.JsonPropertyName("revoked")]
+        public bool Revoked { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("revocations")]
+        [System.ComponentModel.DataAnnotations.Required]
+        public System.Collections.ObjectModel.Collection<MedicareRevocationModel> Revocations { get; set; } = new System.Collections.ObjectModel.Collection<MedicareRevocationModel>();
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum NpiEntityTypeConstants
     {
 
@@ -3571,6 +3684,9 @@ namespace Nullref.NpiData.ApiClient
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MedicareAssignmentConstants>))]
         public MedicareAssignmentConstants AcceptsMedicareAssignment { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("medicare")]
+        public MedicareStatusModel Medicare { get; set; }
 
         [System.Text.Json.Serialization.JsonPropertyName("isExcluded")]
         public bool IsExcluded { get; set; }

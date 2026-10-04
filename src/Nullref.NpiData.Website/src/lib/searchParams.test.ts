@@ -13,7 +13,7 @@ const full: SearchState = {
   licenseStateCode: 'GA', licenseNumber: 'A1', authorizedOfficialLastName: 'Jones',
   status: 'All', exclusionStatus: 'ExcludedOnly', enumerationDateFrom: '2001-01-01', enumerationDateTo: '2020-12-31',
   graduationYearFrom: '1990', graduationYearTo: '2010', medicalSchool: 'Emory', groupPacId: '2222222222',
-  facilityCcnFilter: ['110001', '15A001'], offersTelehealth: true, acceptsMedicareAssignment: true,
+  facilityCcnFilter: ['110001', '15A001'], offersTelehealth: true, acceptsMedicareAssignment: true, medicareEnrolled: true, medicareOptedOut: true, canOrderAndRefer: true,
   lastUpdateDateFrom: '2021-01-01', lastUpdateDateTo: '2022-01-01', pageNumber: 3, pageSize: 50,
   order: 'LastName,Desc',
 }

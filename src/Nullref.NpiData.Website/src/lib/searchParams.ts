@@ -41,6 +41,10 @@ export interface SearchState {
   facilityCcnFilter: string[]
   offersTelehealth: boolean
   acceptsMedicareAssignment: boolean
+  /** CMS Medicare enrolment files. Only `true` is sent: not being in a file is not a "no". */
+  medicareEnrolled: boolean
+  medicareOptedOut: boolean
+  canOrderAndRefer: boolean
   status: StatusFilter
   exclusionStatus: ExclusionFilter
   enumerationDateFrom: string
@@ -78,6 +82,9 @@ export const EMPTY_SEARCH: SearchState = {
   facilityCcnFilter: [],
   offersTelehealth: false,
   acceptsMedicareAssignment: false,
+  medicareEnrolled: false,
+  medicareOptedOut: false,
+  canOrderAndRefer: false,
   status: 'Active',
   exclusionStatus: 'Any',
   enumerationDateFrom: '',
@@ -129,6 +136,9 @@ const BOOL_KEYS = [
 const FLAG_KEYS = [
   'offersTelehealth',
   'acceptsMedicareAssignment',
+  'medicareEnrolled',
+  'medicareOptedOut',
+  'canOrderAndRefer',
 ] as const satisfies readonly (keyof SearchState)[]
 
 const ADDRESS_TYPES: AddressType[] = ['PracticeLocation', 'Mailing', 'Any']
@@ -330,6 +340,24 @@ export function activeFilters(state: SearchState): ActiveFilter[] {
       key: 'acceptsMedicareAssignment',
       label: 'Accepts Medicare assignment',
       remove: { acceptsMedicareAssignment: false },
+    })
+  if (state.medicareEnrolled)
+    chips.push({
+      key: 'medicareEnrolled',
+      label: 'Enrolled in Medicare',
+      remove: { medicareEnrolled: false },
+    })
+  if (state.medicareOptedOut)
+    chips.push({
+      key: 'medicareOptedOut',
+      label: 'Opted out of Medicare',
+      remove: { medicareOptedOut: false },
+    })
+  if (state.canOrderAndRefer)
+    chips.push({
+      key: 'canOrderAndRefer',
+      label: 'Can order and refer',
+      remove: { canOrderAndRefer: false },
     })
   if (state.status !== 'Active') {
     chips.push({ key: 'status', label: `Status: ${state.status}`, remove: { status: 'Active' } })

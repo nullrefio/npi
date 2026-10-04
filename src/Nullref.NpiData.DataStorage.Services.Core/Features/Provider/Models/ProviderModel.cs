@@ -143,6 +143,10 @@ public class ProviderModel : AbstractValidatableModel, IModel
     [EnumDataType(typeof(MedicareAssignmentConstants))]
     public MedicareAssignmentConstants AcceptsMedicareAssignment { get; internal set; }
 
+    // enrichment: CMS Medicare enrolment
+    /// <summary>Medicare enrolment, order and refer, opt-out and revocation. <c>null</c> when none of the four CMS files has the NPI: no data, never "not enrolled".</summary>
+    public MedicareStatusModel? Medicare { get; internal set; }
+
     // enrichment: HHS-OIG exclusion list
     /// <summary>True when at least one <see cref="Exclusions"/> entry is in effect (no reinstatement date).</summary>
     [Required]

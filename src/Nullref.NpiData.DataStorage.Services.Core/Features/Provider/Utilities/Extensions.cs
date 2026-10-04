@@ -63,8 +63,9 @@ public static class Extensions
         this DbEntity.Provider item,
         IReadOnlyDictionary<string, TaxonomyNames> taxonomyNames,
         IReadOnlyDictionary<string, DbEntity.Facility>? facilities = null,
-        int? currentYear = null)
+        LocalDate? today = null)
     {
+        int? currentYear = today?.Year;
         var profile = item.ClinicianProfile;
         string? primaryName = item.PrimaryTaxonomyCode is { } code && taxonomyNames.TryGetValue(code, out var primary) ? primary.DisplayName : null;
 
@@ -121,6 +122,7 @@ public static class Extensions
                 .Select(x => x.ToModel(facilities))
                 .ToList(),
             OffersTelehealth = profile?.OffersTelehealth,
+            Medicare = item.ToMedicareModel(today),
             IsExcluded = item.ExclusionList.Any(x => x.ReinstatementDate == null),
             Exclusions = item.ExclusionList
                 .OrderBy(x => x.ReinstatementDate != null)
@@ -165,6 +167,65 @@ public static class Extensions
             CmsSecondarySpecialties = item.SecondarySpecialties,
         };
     }
+
+    /// <summary>The Medicare section, or null when none of the four CMS files has the provider (no data is not "not enrolled").</summary>
+    public static MedicareStatusModel? ToMedicareModel(this DbEntity.Provider item, LocalDate? today)
+    {
+        if (item.MedicareEnrollmentList.Count == 0 && item.OrderReferring is null && item.OptOutList.Count == 0 && item.RevocationList.Count == 0)
+        {
+            return null;
+        }
+
+        var optOuts = item.OptOutList
+            .Select(x => new MedicareOptOutModel
+            {
+                EffectiveDate = x.OptOutEffectiveDate.ToLocalDate(),
+                EndDate = x.OptOutEndDate.ToLocalDate(),
+                Specialty = x.Specialty,
+                IsCurrent = today is { } d && x.IsCurrent(d),
+            })
+            .OrderByDescending(x => x.IsCurrent)
+            .ThenByDescending(x => x.EffectiveDate)
+            .ToList();
+        var order = item.OrderReferring;
+
+        return new MedicareStatusModel
+        {
+            Enrolled = item.MedicareEnrollmentList.Count > 0,
+            EnrollmentStates = item.MedicareEnrollmentList.Select(x => x.EnrollmentState).Where(x => !string.IsNullOrEmpty(x)).Select(x => x!).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList(),
+            EnrollmentTypes = item.MedicareEnrollmentList.Select(x => x.ProviderTypeDescription).Where(x => !string.IsNullOrEmpty(x)).Select(x => x!).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList(),
+            CanOrderAndRefer = order is { } o && (o.CanOrderPartB || o.CanOrderDme || o.CanOrderHomeHealth || o.CanOrderPowerMobility || o.CanOrderHospice) ? true : null,
+            OrderReferring = order is null
+                ? null
+                : new MedicareOrderReferringModel
+                {
+                    PartB = order.CanOrderPartB,
+                    Dme = order.CanOrderDme,
+                    HomeHealth = order.CanOrderHomeHealth,
+                    PowerMobility = order.CanOrderPowerMobility,
+                    Hospice = order.CanOrderHospice,
+                },
+            OptedOut = optOuts.Any(x => x.IsCurrent),
+            OptOutUntil = optOuts.FirstOrDefault(x => x.IsCurrent)?.EndDate,
+            OptOuts = optOuts,
+            Revoked = item.RevocationList.Count > 0,
+            Revocations = item.RevocationList
+                .OrderByDescending(x => x.RevocationDate)
+                .ThenBy(x => x.ReasonCode, StringComparer.Ordinal)
+                .Select(x => new MedicareRevocationModel
+                {
+                    RevocationDate = x.RevocationDate.ToLocalDate(),
+                    ReasonCode = x.ReasonCode,
+                    ReasonDescription = x.ReasonDescription,
+                    ReenrollmentBarEndDate = x.ReenrollmentBarEndDate.ToLocalDate(),
+                })
+                .ToList(),
+        };
+    }
+
+    /// <summary>An opt-out period is in effect on <paramref name="today"/>: it has begun and has not ended (no end date is open-ended).</summary>
+    public static bool IsCurrent(this DbEntity.ProviderOptOut item, LocalDate today)
+        => item.OptOutEffectiveDate.ToLocalDate() <= today && (item.OptOutEndDate is null || item.OptOutEndDate.ToLocalDate() >= today);
 
     public static ProviderExclusionModel ToModel(this DbEntity.ProviderExclusion item)
     {
@@ -233,6 +294,10 @@ public static class Extensions
             .Include(x => x.GroupAffiliationList)
             .Include(x => x.FacilityAffiliationList)
             .Include(x => x.ExclusionList)
+            .Include(x => x.MedicareEnrollmentList)
+            .Include(x => x.OrderReferring)
+            .Include(x => x.OptOutList)
+            .Include(x => x.RevocationList)
             .AsSplitQuery();
 
     /// <summary>

@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using NodaTime;
 using Nullref.Analyzers.CommandQueryGenerator;
 using Nullref.Common.ModelBases.Exceptions;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Provider.Models;
@@ -81,7 +82,7 @@ public class ProviderService : ServiceBase, IProviderService
             .FirstOrDefaultAsync(x => x.Npi == npi)
             .ThrowIfNotFoundAsync(nameof(_context.Provider));
         var facilities = await FacilityLookup([provider]);
-        return provider.ToModel(names, facilities, _dateService.CurrentDate.Year);
+        return provider.ToModel(names, facilities, Today());
     }
 
     public async Task<ListItemsModel<ProviderModel>> Get(ProviderBatchQueryModel query)
@@ -96,13 +97,15 @@ public class ProviderService : ServiceBase, IProviderService
             .OrderBy(x => x.Npi)
             .ToListAsync();
         var facilities = await FacilityLookup(providers);
-        var year = _dateService.CurrentDate.Year;
+        var today = Today();
 
         return new ListItemsModel<ProviderModel>
         {
-            Items = providers.Select(x => x.ToModel(names, facilities, year)).ToList(),
+            Items = providers.Select(x => x.ToModel(names, facilities, today)).ToList(),
         };
     }
+
+    private LocalDate Today() => LocalDate.FromDateTime(_dateService.CurrentDate);
 
     /// <summary>Sets <see cref="ProviderListModel.IsExcluded"/> for one page of results: one query on the page's NPIs, never one per row.</summary>
     private async Task<PaginatedResponseModel<ProviderListModel>> MarkExcluded(PaginatedResponseModel<ProviderListModel> page)
@@ -216,6 +219,24 @@ public class ProviderService : ServiceBase, IProviderService
         }
 
         source = WhereEnrichment(source, query);
+        if (query.MedicareEnrolled == true)
+        {
+            source = source.Where(x => x.MedicareEnrollmentList.Any());
+        }
+
+        if (query.CanOrderAndRefer == true)
+        {
+            source = source.Where(x => x.OrderReferring != null
+                && (x.OrderReferring.CanOrderPartB || x.OrderReferring.CanOrderDme || x.OrderReferring.CanOrderHomeHealth || x.OrderReferring.CanOrderPowerMobility || x.OrderReferring.CanOrderHospice));
+        }
+
+        if (query.MedicareOptedOut == true)
+        {
+            var start = Today().ToUtcStart();
+            var endExclusive = Today().ToUtcEndExclusive();
+            source = source.Where(x => x.OptOutList.Any(o => o.OptOutEffectiveDate < endExclusive && (o.OptOutEndDate == null || o.OptOutEndDate >= start)));
+        }
+
         source = query.ExclusionStatus switch
         {
             ExclusionFilterConstants.ExcludedOnly => source.Where(x => x.ExclusionList.Any(e => e.ReinstatementDate == null)),

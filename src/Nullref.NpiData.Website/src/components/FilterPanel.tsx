@@ -56,6 +56,9 @@ function sectionCounts(d: SearchState): Record<SectionKey, number> {
       !!d.groupPacId,
       d.offersTelehealth,
       d.acceptsMedicareAssignment,
+      d.medicareEnrolled,
+      d.medicareOptedOut,
+      d.canOrderAndRefer,
     ),
     license: n(!!d.licenseStateCode, !!d.licenseNumber, !!d.authorizedOfficialLastName),
     status: n(
@@ -350,9 +353,34 @@ export function FilterPanel({ value, errors = {}, onSubmit, onReset }: Props) {
             />
             Accepts Medicare assignment
           </label>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={draft.medicareEnrolled}
+              onChange={(e) => set('medicareEnrolled', e.target.checked)}
+            />
+            Enrolled in Medicare
+          </label>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={draft.canOrderAndRefer}
+              onChange={(e) => set('canOrderAndRefer', e.target.checked)}
+            />
+            Can order and refer Medicare services
+          </label>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={draft.medicareOptedOut}
+              onChange={(e) => set('medicareOptedOut', e.target.checked)}
+            />
+            Opted out of Medicare
+          </label>
           <p className="muted fine">
-            From CMS Doctors and Clinicians. A clinician CMS does not list is never matched by these
-            filters.
+            From CMS Doctors and Clinicians and the CMS Medicare enrollment files. A provider a file
+            does not list is never matched by these filters, and not being listed does not mean
+            &ldquo;no&rdquo;.
           </p>
         </Section>
         <Section

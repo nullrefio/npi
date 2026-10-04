@@ -79,6 +79,15 @@ export default function AboutPage() {
         . The notice states what the list says and nothing more.
       </p>
 
+      <h2>Medicare enrollment</h2>
+      <p>
+        The provider page can show what CMS&rsquo;s Medicare enrollment files say: where the
+        provider is enrolled, whether they can order and refer Medicare services, a Medicare opt-out
+        period, and a revocation. Each line names its file and date. These files list only some
+        providers, so a provider they do not carry shows &ldquo;No Medicare enrollment data&rdquo;,
+        which is not the same as &ldquo;not enrolled&rdquo;.
+      </p>
+
       <h2>Corrections</h2>
       <p>
         This site only displays the registry. To correct a record, the provider updates it in NPPES

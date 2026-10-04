@@ -186,6 +186,40 @@ describe('providerView', () => {
       const odd = { ...enriched, exclusions: [{ exclusionTypeCode: '1128x9', exclusionTypeText: '1128x9', exclusionDate: '2024-03-12', isCurrent: true }] } as unknown as Provider
       expect(providerView(odd, now).currentExclusions[0]).toMatchObject({ authority: '1128x9', description: '', listedAs: '' })
     })
+    it('says "no data" when none of the Medicare files has the NPI, never "not enrolled"', () => {
+      const v = providerView({ ...enriched, medicare: null } as unknown as Provider, now).medicare
+      expect(v).toEqual({ found: false, lines: [], revocations: [], sources: [] })
+    })
+    it('turns the Medicare files into plain lines, each with its source', () => {
+      const medicare = {
+        enrolled: true,
+        enrollmentStates: ['FL', 'GA'],
+        enrollmentTypes: [],
+        canOrderAndRefer: true,
+        orderReferring: { partB: true, dme: true, homeHealth: false, powerMobility: false, hospice: false },
+        optedOut: false,
+        optOuts: [{ effectiveDate: '2015-01-01', endDate: '2017-01-01', isCurrent: false }],
+        revoked: true,
+        revocations: [{ revocationDate: '2023-03-15', reasonDescription: 'Felony conviction', reenrollmentBarEndDate: '2026-03-15' }],
+      }
+      const v = providerView({ ...enriched, medicare } as unknown as Provider, now).medicare
+      expect(v.lines).toEqual([
+        'Enrolled in Medicare in FL and GA',
+        'Can order and refer Medicare services: Part B and equipment (DME)',
+        'A Medicare opt-out period ended Jan 1, 2017',
+      ])
+      expect(v.revocations).toEqual([
+        'Medicare revocation effective Mar 15, 2023; reason: Felony conviction; re-enrolment barred until Mar 15, 2026.',
+      ])
+      expect(v.sources).toEqual(['CmsPublicEnrollment', 'CmsOrderReferring', 'CmsOptOut', 'CmsRevoked'])
+    })
+    it('says an opt-out in effect plainly, with or without an end date', () => {
+      const base = { enrolled: false, enrollmentStates: [], optedOut: true, revoked: false, revocations: [] }
+      const withEnd = { ...base, optOuts: [{ effectiveDate: '2020-01-01', endDate: '2028-01-31', isCurrent: true }] }
+      const open = { ...base, optOuts: [{ effectiveDate: '2020-01-01', isCurrent: true }] }
+      expect(providerView({ ...enriched, medicare: withEnd } as unknown as Provider, now).medicare.lines).toEqual(['Opted out of Medicare until Jan 31, 2028: sees patients privately'])
+      expect(providerView({ ...enriched, medicare: open } as unknown as Provider, now).medicare.lines).toEqual(['Opted out of Medicare: sees patients privately'])
+    })
     it('lists groups with a link to the group, and falls back when CMS gave no group name or ID', () => {
       const { groups } = providerView(enriched, now)
       expect(groups[0]).toMatchObject({ name: 'Peachtree Family Care', members: '1,200 clinicians', phone: '(404) 555-0100', assignment: 'Accepts Medicare assignment case by case', to: '/search?groupPacId=2222222222' })

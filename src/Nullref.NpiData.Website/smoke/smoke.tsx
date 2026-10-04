@@ -53,7 +53,7 @@ const searches = [
   '?city=Atlanta', '?postalCode=30301', '?addressType=Mailing&stateFilter=GA', '?phone=4045551212', '?taxonomyFilter=207Q00000X&primaryTaxonomyOnly=true',
   '?licenseStateCode=GA&licenseNumber=A1', '?status=Deactivated&lastName=x', '?enumerationDateFrom=2001-01-01&lastName=x',
   '?lastUpdateDateTo=2022-01-01&lastName=x', '?includeOtherNames=true&lastName=x', '?entityTypeFilter=Organization&lastName=x',
-  '?credentialFilter=MD&sexFilter=Female', '?medicalSchool=Emory&graduationYearFrom=1990&graduationYearTo=2010', '?facilityCcnFilter=110001&offersTelehealth=true&acceptsMedicareAssignment=true', '?groupPacId=2222222222', '?exclusionStatus=ExcludedOnly', '?lastName=Smith&stateFilter=GA&taxonomyFilter=207Q00000X&pageNumber=2&pageSize=50&order=LastName,Desc',
+  '?credentialFilter=MD&sexFilter=Female', '?medicalSchool=Emory&graduationYearFrom=1990&graduationYearTo=2010', '?facilityCcnFilter=110001&offersTelehealth=true&acceptsMedicareAssignment=true', '?groupPacId=2222222222', '?exclusionStatus=ExcludedOnly', '?medicareEnrolled=true&canOrderAndRefer=true&medicareOptedOut=true', '?lastName=Smith&stateFilter=GA&taxonomyFilter=207Q00000X&pageNumber=2&pageSize=50&order=LastName,Desc',
   '?lastName=Smith&pageNumber=999',
 ]
 
@@ -105,6 +105,16 @@ check('/provider/person (excluded)', render('/provider/1508836339', (c) => {
   c.setQueryData(queryKeys.sourceRun('OigLeie'), { importRunId: 'r3', fileName: 'UPDATED.csv', fileKind: 'OigLeie', status: 'Succeeded', sourceAsOfDate: '2026-09-01', sourceDataYear: null, sourceUrl: null })
 }), 800)
 check('/provider/person (reinstated)', render('/provider/1508836339', (c) => c.setQueryData(queryKeys.provider('1508836339'), { ...enriched, exclusions: [{ exclusionTypeCode: '1128a1', exclusionTypeText: '1128(a)(1): x', exclusionDate: '2019-01-01', reinstatementDate: '2023-06-01', isCurrent: false }] })), 600)
+check('/provider/person (Medicare)', render('/provider/1508836339', (c) => c.setQueryData(queryKeys.provider('1508836339'), {
+  ...enriched,
+  medicare: {
+    enrolled: true, enrollmentStates: ['GA'], enrollmentTypes: [], canOrderAndRefer: true,
+    orderReferring: { partB: true, dme: false, homeHealth: false, powerMobility: false, hospice: false },
+    optedOut: true, optOutUntil: '2028-01-31', optOuts: [{ effectiveDate: '2024-01-01', endDate: '2028-01-31', isCurrent: true }],
+    revoked: true, revocations: [{ revocationDate: '2023-03-15', reasonDescription: 'x', reenrollmentBarEndDate: null }],
+  },
+})), 800)
+check('/provider/person (no Medicare data)', render('/provider/1508836339', (c) => c.setQueryData(queryKeys.provider('1508836339'), { ...enriched, medicare: null })), 600)
 check('/facility/bad', render('/facility/12'))
 check('/facility/110001 (loading)', render('/facility/110001'))
 check('/facility/110001', render('/facility/110001', (c) => {
@@ -130,4 +140,4 @@ if (failures.length > 0) {
   console.error(failures.join('\n'))
   process.exit(1)
 }
-console.log(`smoke ok: ${searches.length * 3 + 18} renders`)
+console.log(`smoke ok: ${searches.length * 3 + 20} renders`)
