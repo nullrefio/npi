@@ -304,4 +304,29 @@ describe('providerView', () => {
       expect(providerView(person, now).shortage.found).toBe(false)
     })
   })
+
+  describe('Open Payments', () => {
+    const payments = [
+      { category: 'General', programYear: 2024, totalDollars: 1121, paymentCount: 3, topNatureOfPayment: 'Consulting Fee' },
+      { category: 'Research', programYear: 2024, totalDollars: -5, paymentCount: 1, topNatureOfPayment: null },
+    ]
+    it('prints totals per category with one year in the title, never a rank or a comparison', () => {
+      const v = providerView({ ...person, industryPayments: payments } as unknown as Provider, now).payments
+      expect(v.found).toBe(true)
+      expect(v.year).toBe('2024')
+      expect(v.rows).toEqual([
+        { label: 'General payments', value: '$1,121 in 3 payments; largest: Consulting Fee' },
+        { label: 'Research payments', value: '-$5 in 1 payment' },
+      ])
+    })
+    it('tags each row with its year when the categories differ', () => {
+      const v = providerView({ ...person, industryPayments: [payments[0], { ...payments[1], programYear: 2023 }] } as unknown as Provider, now).payments
+      expect(v.year).toBe('')
+      expect(v.rows.map((r) => r.label)).toEqual(['General payments (2024)', 'Research payments (2023)'])
+    })
+    it('shows no section when the NPI is in none of the files: absence says nothing about payments', () => {
+      expect(providerView({ ...person, industryPayments: null } as unknown as Provider, now).payments.found).toBe(false)
+      expect(providerView(person, now).payments.found).toBe(false)
+    })
+  })
 })

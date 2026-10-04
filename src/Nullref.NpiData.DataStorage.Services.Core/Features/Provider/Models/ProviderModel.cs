@@ -147,6 +147,10 @@ public class ProviderModel : AbstractValidatableModel, IModel
     /// <summary>Medicare activity, top services and Part D prescribing, each with its data year. <c>null</c> when none of the three CMS files has the NPI.</summary>
     public PracticeActivityModel? PracticeActivity { get; internal set; }
 
+    // enrichment: CMS Open Payments
+    /// <summary>Open Payments totals per category (general, research, ownership), each with its program year. <c>null</c> when the NPI is in none of the files: not being listed says nothing about payments. Never searchable or sortable.</summary>
+    public List<IndustryPaymentModel>? IndustryPayments { get; internal set; }
+
     // enrichment: HRSA shortage designations
     /// <summary>HRSA shortage designations (geographic and population) in the county of the practice ZIP code, each approximate (see <see cref="ShortageAreaModel"/>). <c>null</c> when the county is unknown or the data lists none: absence is never a statement about the area.</summary>
     public List<ShortageAreaModel>? ShortageAreas { get; internal set; }

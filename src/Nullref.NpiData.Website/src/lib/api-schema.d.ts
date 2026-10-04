@@ -1149,6 +1149,18 @@ export interface components {
         /** @enum {string} */
         ImportRunStatusConstants: "Unknown" | "Running" | "Succeeded" | "Failed";
         /** @enum {string} */
+        IndustryPaymentCategoryConstants: "General" | "Research" | "Ownership";
+        IndustryPaymentModel: {
+            readonly category: components["schemas"]["IndustryPaymentCategoryConstants"];
+            /** Format: int32 */
+            readonly programYear: number;
+            /** Format: int64 */
+            readonly totalDollars: number;
+            /** Format: int32 */
+            readonly paymentCount: number;
+            readonly topNatureOfPayment?: string | null;
+        };
+        /** @enum {string} */
         MedicareAssignmentConstants: "Unknown" | "Yes" | "Maybe";
         MedicareOptOutModel: {
             /**
@@ -1371,6 +1383,7 @@ export interface components {
             readonly offersTelehealth?: boolean | null;
             readonly acceptsMedicareAssignment: components["schemas"]["MedicareAssignmentConstants"];
             readonly practiceActivity?: components["schemas"]["PracticeActivityModel"] | null;
+            readonly industryPayments?: components["schemas"]["IndustryPaymentModel"][] | null;
             readonly shortageAreas?: components["schemas"]["ShortageAreaModel"][] | null;
             readonly medicare?: components["schemas"]["MedicareStatusModel"] | null;
             readonly isExcluded: boolean;

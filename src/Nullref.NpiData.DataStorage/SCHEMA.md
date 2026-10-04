@@ -37,6 +37,7 @@ rates and maximum lengths from a scan of all 9,551,447 rows, is in `docs/npi-pro
 | `ProviderTopService` | `Entity/ProviderTopService.cs` | up to 13 M | A provider's ten most frequent Medicare services (E5) |
 | `ZipGeo` | `Entity/ZipGeo.cs` | about 40 k | ZIP5 to latitude/longitude, a cache filled from the Nullref Geolocation gateway (E6.1) |
 | `ZipCounty` | `Entity/ZipCounty.cs` | about 33 k | ZIP5 to the county holding most of the ZCTA, from the Census relationship file (E6.1) |
+| `ProviderIndustryPayment` | `Entity/ProviderIndustryPayment.cs` | up to 1.5 M | Open Payments totals per provider and category (E7) |
 | `ShortageArea` | `Entity/ShortageArea.cs` | about 70 k | HRSA shortage designations, one row per HPSA and county (E6.3) |
 
 Nine tables so far (the first five are the NPPES spine); the enrichment tables are listed in **Enrichment tables** below. There is no user or API-client table: the API is open.
@@ -213,6 +214,10 @@ Linked by **exact NPI only**. Never imported: names, UPIN, date of birth, addres
 
 `Zip5` varchar(5) unique, `CountyFips` varchar(5) (indexed), `CountyName` varchar(100)?, `AreaShare` double? (share of the ZCTA's land area inside that county). **Deviation from the plan, on purpose:** the plan put `CountyFips`/`CountyName` on `ZipGeo`, but the geolocation client returns no county and two importers cannot own one table (plan principle 2), so county has its own table. Approximate: a ZIP is not a ZCTA and can cross county lines.
 
+### `ProviderIndustryPayment` (sources `CmsOpenPaymentsGeneral`, `CmsOpenPaymentsResearch`, `CmsOpenPaymentsOwnership`)
+
+`ProviderId` (FK, cascade intended; the importer deletes), `Category` enum, `ProgramYear` int, `TotalDollars` bigint (whole dollars, rounded once from the sum of the cents; negative possible), `PaymentCount` int, `TopNatureOfPayment` varchar(100)? (general only). Composite non-unique index `(provider_id, category)`; at most one row per provider and category (the merge keeps one). **Totals only: no individual payment, payer, product or date is stored or mappable.** A provider without a row is not in the file. Never searched or sorted. The three file sources share import kind 17 and each replaces only its own category (deviation from "one source, one snapshot": one table, three files, three sources).
+
 ### `ShortageArea` (source `HrsaHpsa`)
 
 `HpsaId` varchar(20) and `CountyFips` varchar(5) (one composite **non-unique** index `ix_shortage_area_hpsa_id_county_fips`: the composite `[Indexed(isUnique: true)]` is not honoured by the framework, so the importer deduplicates instead), `Discipline` enum (indexed), `DesignationType` enum, `Status` enum, `Score` int?, `IsRural` bool?, `Name` varchar(200). **Deviations from the plan, on purpose:** one row per HPSA *and county* (a multi-county HPSA has several), so `HpsaId` alone is not unique; the merge replaces only the disciplines present in the staged rows, so a per-discipline HRSA file does not wipe the others. Withdrawn designations are not stored. No foreign key: providers reach it through `ZipCounty` (practice ZIP, then county), which is approximate, and facility designations are never linked.
@@ -236,6 +241,7 @@ Stored as `integer`, defined in `Nullref.NpiData.Domain.Types`. Each carries `[E
 | `HpsaDisciplineConstants` | `shortage_area.discipline`, search filter `InShortageCountyFilter` | PrimaryCare 1, MentalHealth 2, Dental 3 |
 | `HpsaDesignationTypeConstants` | `shortage_area.designation_type` | Geographic 1, Population 2, Facility 3 |
 | `HpsaStatusConstants` | `shortage_area.status` | Designated 1, ProposedForWithdrawal 2 |
+| `IndustryPaymentCategoryConstants` | `provider_industry_payment.category` | General 1, Research 2, Ownership 3 |
 | `ExclusionFilterConstants` | search filter only, never stored | Unknown 0, Any 1, ExcludedOnly 2, NotExcluded 3 |
 | `ImportRunStatusConstants` | `import_run.status` | Unknown 0, Running 1, Succeeded 2, Failed 3 |
 | `ImportFileKindConstants` | `import_run.file_kind` | Unknown 0, NppesFull 1, NppesWeekly 2, NuccTaxonomy 3, then the enrichment sources of PLAN-provider-enrichment.md: CmsClinicians 4, CmsFacilityAffiliation 5, CmsFacility 6, OigLeie 7, CmsPublicEnrollment 8, CmsOrderReferring 9, CmsOptOut 10, CmsRevoked 11, CmsUtilizationByProvider 12, CmsUtilizationByService 13, CmsPartDByProvider 14, NullrefGeolocation 15, HrsaHpsa 16, CmsOpenPayments 17, StateBoardTx 18, StateBoardCa 19, CensusZctaCounty 20 (append-only; no database check constraint, so a new value needs no migration) |

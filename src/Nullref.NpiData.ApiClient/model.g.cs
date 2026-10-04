@@ -3250,6 +3250,45 @@ namespace Nullref.NpiData.ApiClient
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public enum IndustryPaymentCategoryConstants
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"General")]
+        General = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Research")]
+        Research = 1,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Ownership")]
+        Ownership = 2,
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class IndustryPaymentModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("category")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<IndustryPaymentCategoryConstants>))]
+        public IndustryPaymentCategoryConstants Category { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("programYear")]
+        public int ProgramYear { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("totalDollars")]
+        public long TotalDollars { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("paymentCount")]
+        public int PaymentCount { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("topNatureOfPayment")]
+        [System.ComponentModel.DataAnnotations.StringLength(100)]
+        public string TopNatureOfPayment { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum MedicareAssignmentConstants
     {
 
@@ -3864,6 +3903,9 @@ namespace Nullref.NpiData.ApiClient
 
         [System.Text.Json.Serialization.JsonPropertyName("practiceActivity")]
         public PracticeActivityModel PracticeActivity { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("industryPayments")]
+        public System.Collections.ObjectModel.Collection<IndustryPaymentModel> IndustryPayments { get; set; }
 
         [System.Text.Json.Serialization.JsonPropertyName("shortageAreas")]
         public System.Collections.ObjectModel.Collection<ShortageAreaModel> ShortageAreas { get; set; }

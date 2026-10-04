@@ -376,6 +376,17 @@ public static class MockDataSeeder
         context.ProviderPartDSummary.Add(new DbEntity.ProviderPartDSummary { ProviderId = ids[MockNpis.SmithJane], DataYear = 2023, Claims = 2450, Beneficiaries = 310 });
         context.ProviderPartDSummary.Add(new DbEntity.ProviderPartDSummary { ProviderId = ids[MockNpis.SmithJohn], DataYear = 2023, Claims = 14, Beneficiaries = null });
 
+        // CMS Open Payments (program year 2024): SMITH Jane has general and research totals, SMITH John an ownership total (no general: not in that file)
+        void Payment(string npi, IndustryPaymentCategoryConstants category, long dollars, int count, string? nature) =>
+            context.ProviderIndustryPayment.Add(new DbEntity.ProviderIndustryPayment
+            {
+                ProviderId = ids[npi], Category = category, ProgramYear = 2024, TotalDollars = dollars, PaymentCount = count, TopNatureOfPayment = nature,
+            });
+
+        Payment(MockNpis.SmithJane, IndustryPaymentCategoryConstants.General, 1121, 3, "Consulting Fee");
+        Payment(MockNpis.SmithJane, IndustryPaymentCategoryConstants.Research, 3000, 2, null);
+        Payment(MockNpis.SmithJohn, IndustryPaymentCategoryConstants.Ownership, 75000, 1, null);
+
         // HHS-OIG exclusion list: SMITHERS Alan is excluded now; BAKER Dana was excluded and reinstated, so no banner and no filter match
         context.ProviderExclusion.Add(new DbEntity.ProviderExclusion
         {

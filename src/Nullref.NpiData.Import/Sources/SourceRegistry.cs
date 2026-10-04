@@ -20,6 +20,9 @@ public static class SourceRegistry
         CmsFacilitySource.Instance,
         CensusZctaCountySource.Instance,
         HrsaHpsaSource.Instance,
+        CmsOpenPaymentsGeneralSource.Instance,
+        CmsOpenPaymentsResearchSource.Instance,
+        CmsOpenPaymentsOwnershipSource.Instance,
     ];
 
     public static IReadOnlyList<IImportSource> All => Sources;

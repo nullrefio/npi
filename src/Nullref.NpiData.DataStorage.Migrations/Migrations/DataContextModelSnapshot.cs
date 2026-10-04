@@ -946,6 +946,72 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.HasAnnotation("PrimaryKeyClustered", false);
                 });
 
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderIndustryPayment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Category")
+                        .HasColumnType("integer")
+                        .HasColumnName("category");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<int>("PaymentCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("payment_count");
+
+                    b.Property<int>("ProgramYear")
+                        .HasColumnType("integer")
+                        .HasColumnName("program_year");
+
+                    b.Property<Guid>("ProviderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("provider_id");
+
+                    b.Property<string>("TopNatureOfPayment")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("top_nature_of_payment")
+                        .UseCollation("ci_collation");
+
+                    b.Property<long>("TotalDollars")
+                        .HasColumnType("bigint")
+                        .HasColumnName("total_dollars");
+
+                    b.HasKey("Id")
+                        .HasName("pk_provider_industry_payment");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_ProviderIndustryPayment_Id");
+
+                    b.HasIndex("ProviderId", "Category")
+                        .HasDatabaseName("ix_provider_industry_payment_provider_id_category");
+
+                    b.ToTable("provider_industry_payment", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderMedicareEnrollment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1854,6 +1920,18 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.Navigation("Provider");
                 });
 
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderIndustryPayment", b =>
+                {
+                    b.HasOne("Nullref.NpiData.DataStorage.Entity.Provider", "Provider")
+                        .WithMany("IndustryPaymentList")
+                        .HasForeignKey("ProviderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_provider_industry_payment_provider_provider_id");
+
+                    b.Navigation("Provider");
+                });
+
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderMedicareEnrollment", b =>
                 {
                     b.HasOne("Nullref.NpiData.DataStorage.Entity.Provider", "Provider")
@@ -1966,6 +2044,8 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.Navigation("FacilityAffiliationList");
 
                     b.Navigation("GroupAffiliationList");
+
+                    b.Navigation("IndustryPaymentList");
 
                     b.Navigation("MedicareEnrollmentList");
 

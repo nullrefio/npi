@@ -927,6 +927,14 @@ label {
   border-radius: 50%;
   background: var(--sec, var(--color-primary));
 }
+.panel.payments > summary {
+  cursor: pointer;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.panel.payments[open] > summary {
+  margin-bottom: 0.9rem;
+}
 .panel dl {
   margin: 0;
   display: grid;

@@ -540,6 +540,27 @@ function Detail({ p }: { p: Provider }) {
               </div>
             </Panel>
           ) : null}
+
+          {view.payments.found ? (
+            <details className="panel span-2 payments" style={{ '--sec': 'var(--color-amber)' } as CSSProperties}>
+              <summary>
+                Industry payments{view.payments.year ? ` (${view.payments.year})` : ''}
+              </summary>
+              <p className="muted fine">
+                Open Payments is a CMS program that requires drug and device companies to report
+                payments to clinicians. Reporting is required by law, and a payment is not evidence
+                of wrongdoing. These are totals only: the program&rsquo;s own site lists each
+                payment, its payer and its purpose.
+              </p>
+              <Rows rows={view.payments.rows} />
+              <p className="muted fine">
+                <a href="https://openpaymentsdata.cms.gov/" target="_blank" rel="noreferrer">
+                  Search Open Payments for this provider
+                </a>
+              </p>
+              <SourceNote kind="CmsOpenPayments" label="CMS Open Payments" />
+            </details>
+          ) : null}
         </div>
       </div>
 

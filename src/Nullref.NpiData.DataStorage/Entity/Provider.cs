@@ -244,6 +244,9 @@ public class Provider : AuditableEntityBase
     public virtual ProviderPartDSummary? PartDSummary { get; set; }
     public virtual List<ProviderTopService> TopServiceList { get; set; } = [];
 
+    /// <summary>Open Payments totals, at most one row per category. Empty when the NPI is in none of the Open Payments files.</summary>
+    public virtual List<ProviderIndustryPayment> IndustryPaymentList { get; set; } = [];
+
     /// <summary>Active unless deactivated and not reactivated after that deactivation.</summary>
     [NotMapped]
     public bool IsActive => DeactivationDate == null || ReactivationDate > DeactivationDate;

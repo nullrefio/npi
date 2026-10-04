@@ -118,6 +118,16 @@ export default function AboutPage() {
         providers. A provider page that shows nothing here says nothing about the area.
       </p>
 
+      <h2>Industry payments</h2>
+      <p>
+        When CMS Open Payments data is loaded, a provider page can show, in a section that starts
+        collapsed, the total a provider was reported to have received from drug and device
+        companies in the latest program year, by category. Reporting is required by law and a
+        payment is not evidence of wrongdoing. Only totals are kept: not the individual payments,
+        payers or products. These totals cannot be searched or sorted on, and a provider page
+        that shows nothing here says nothing about payments.
+      </p>
+
       <h2>Corrections</h2>
       <p>
         This site only displays the registry. To correct a record, the provider updates it in NPPES

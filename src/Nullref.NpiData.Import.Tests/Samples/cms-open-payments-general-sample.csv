@@ -1,0 +1,10 @@
+Covered_Recipient_NPI,Covered_Recipient_Last_Name,Total_Amount_of_Payment_USDollars,Nature_of_Payment_or_Transfer_of_Value,Program_Year,Date_of_Payment
+1000000001,ONE,100.50,Food and Beverage,2024,01/02/2024
+1000000001,ONE,"1,000.25",Consulting Fee,2024,01/03/2024
+1000000001,ONE,20.10,Food and Beverage,2024,01/04/2024
+1000000005,TWO,50,Travel and Lodging,2024,
+1000000005,TWO,-5.5,Travel and Lodging,2024,
+,A HOSPITAL,500,Education,2024,
+x,FOUR,10,Education,2024,
+1999999999,THREE,10,Education,2024,
+1000000001,ONE,9,Education,2023,

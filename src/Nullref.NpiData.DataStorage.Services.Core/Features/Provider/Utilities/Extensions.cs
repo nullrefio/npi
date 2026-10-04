@@ -124,6 +124,15 @@ public static class Extensions
             OffersTelehealth = profile?.OffersTelehealth,
             Medicare = item.ToMedicareModel(today),
             PracticeActivity = item.ToPracticeActivityModel(),
+            IndustryPayments = item.IndustryPaymentList.Count == 0
+                ? null
+                : item.IndustryPaymentList
+                    .OrderBy(x => x.Category)
+                    .Select(x => new IndustryPaymentModel
+                    {
+                        Category = x.Category, ProgramYear = x.ProgramYear, TotalDollars = x.TotalDollars, PaymentCount = x.PaymentCount, TopNatureOfPayment = x.TopNatureOfPayment,
+                    })
+                    .ToList(),
             IsExcluded = item.ExclusionList.Any(x => x.ReinstatementDate == null),
             Exclusions = item.ExclusionList
                 .OrderBy(x => x.ReinstatementDate != null)
@@ -347,6 +356,7 @@ public static class Extensions
             .Include(x => x.PracticeSummary)
             .Include(x => x.PartDSummary)
             .Include(x => x.TopServiceList)
+            .Include(x => x.IndustryPaymentList)
             .AsSplitQuery();
 
     /// <summary>

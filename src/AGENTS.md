@@ -116,7 +116,8 @@ Each is recorded here with a "do not fix this back" note once the code exists.
 | E6.1 | done: `ZipGeo` cache and `ZipCounty` tables, `NullrefGeolocation` cache-fill command, `CensusZctaCounty` source (county has its own table: deviation) |
 | E6.2 | done: `NearPostalCode` / `RadiusMiles`, `DistanceMiles`, 503/422 behaviour, tests incl. PostgreSQL, website radius filter and distance display, About text (coverage share not measured: no real data) |
 | E6.3 | done: `ShortageArea` table, `HrsaHpsa` source, `ProviderModel.ShortageAreas`, `InShortageCountyFilter`, website filter and panel, About text (county link approximate; HpsaId not unique alone: deviation) |
-| E7 to E9 | not started |
+| E7 | done: `ProviderIndustryPayment`, three Open Payments file sources (kind 17), `ProviderModel.IndustryPayments`, collapsed website section, About text (totals only; no filter or sort) |
+| E8 to E9 | not started |
 
 ## Known gaps and verification status
 

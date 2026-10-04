@@ -100,6 +100,15 @@ export interface ProviderView {
   activity: ActivityView
   /** HRSA shortage designations in the practice ZIP's county. `found` false shows nothing at all: no data, and no designation, say nothing about the area. */
   shortage: ShortageView
+  /** CMS Open Payments totals, shown collapsed at the bottom. `found` false shows no section: not being in the files says nothing about payments. */
+  payments: PaymentsView
+}
+
+export interface PaymentsView {
+  found: boolean
+  /** "2024" when every category is the same program year, otherwise empty (each row then carries its own year). */
+  year: string
+  rows: Row[]
 }
 
 /** One discipline's shortage designations, ready to print. */
@@ -348,6 +357,7 @@ export function providerView(p: Provider, now: Date = new Date()): ProviderView 
   const medicare = medicareView(p)
   const activity = activityView(p)
   const shortage = shortageView(p)
+  const payments = paymentsView(p)
 
   const statusNote = p.isActive
     ? ''
@@ -424,6 +434,7 @@ export function providerView(p: Provider, now: Date = new Date()): ProviderView 
     medicare,
     activity,
     shortage,
+    payments,
   }
 }
 
@@ -500,6 +511,32 @@ const HPSA_TYPE_LABELS: Record<string, string> = {
   Geographic: 'geographic designation',
   Population: 'population group designation',
   Facility: 'facility designation',
+}
+
+const PAYMENT_LABELS: Record<string, string> = {
+  General: 'General payments',
+  Research: 'Research payments',
+  Ownership: 'Ownership and investment interests',
+}
+
+function dollars(value: number): string {
+  return `${value < 0 ? '-' : ''}$${Math.abs(value).toLocaleString('en-US')}`
+}
+
+function paymentsView(p: Provider): PaymentsView {
+  const items = p.industryPayments ?? []
+  if (items.length === 0) return { found: false, year: '', rows: [] }
+  const single = new Set(items.map((i) => i.programYear)).size === 1
+  const rows = items.map((i) => {
+    const noun = i.paymentCount === 1 ? 'payment' : 'payments'
+    const largest = i.topNatureOfPayment ? `; largest: ${i.topNatureOfPayment}` : ''
+    const year = single ? '' : ` (${i.programYear})`
+    return {
+      label: `${PAYMENT_LABELS[i.category] ?? i.category}${year}`,
+      value: `${dollars(i.totalDollars)} in ${i.paymentCount.toLocaleString('en-US')} ${noun}${largest}`,
+    }
+  })
+  return { found: true, year: single ? String(items[0].programYear) : '', rows }
 }
 
 function shortageView(p: Provider): ShortageView {
