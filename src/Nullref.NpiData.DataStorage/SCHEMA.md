@@ -37,6 +37,7 @@ rates and maximum lengths from a scan of all 9,551,447 rows, is in `docs/npi-pro
 | `ProviderTopService` | `Entity/ProviderTopService.cs` | up to 13 M | A provider's ten most frequent Medicare services (E5) |
 | `ZipGeo` | `Entity/ZipGeo.cs` | about 40 k | ZIP5 to latitude/longitude, a cache filled from the Nullref Geolocation gateway (E6.1) |
 | `ZipCounty` | `Entity/ZipCounty.cs` | about 33 k | ZIP5 to the county holding most of the ZCTA, from the Census relationship file (E6.1) |
+| `ShortageArea` | `Entity/ShortageArea.cs` | about 70 k | HRSA shortage designations, one row per HPSA and county (E6.3) |
 
 Nine tables so far (the first five are the NPPES spine); the enrichment tables are listed in **Enrichment tables** below. There is no user or API-client table: the API is open.
 
@@ -212,6 +213,10 @@ Linked by **exact NPI only**. Never imported: names, UPIN, date of birth, addres
 
 `Zip5` varchar(5) unique, `CountyFips` varchar(5) (indexed), `CountyName` varchar(100)?, `AreaShare` double? (share of the ZCTA's land area inside that county). **Deviation from the plan, on purpose:** the plan put `CountyFips`/`CountyName` on `ZipGeo`, but the geolocation client returns no county and two importers cannot own one table (plan principle 2), so county has its own table. Approximate: a ZIP is not a ZCTA and can cross county lines.
 
+### `ShortageArea` (source `HrsaHpsa`)
+
+`HpsaId` varchar(20) and `CountyFips` varchar(5) (one composite **non-unique** index `ix_shortage_area_hpsa_id_county_fips`: the composite `[Indexed(isUnique: true)]` is not honoured by the framework, so the importer deduplicates instead), `Discipline` enum (indexed), `DesignationType` enum, `Status` enum, `Score` int?, `IsRural` bool?, `Name` varchar(200). **Deviations from the plan, on purpose:** one row per HPSA *and county* (a multi-county HPSA has several), so `HpsaId` alone is not unique; the merge replaces only the disciplines present in the staged rows, so a per-discipline HRSA file does not wipe the others. Withdrawn designations are not stored. No foreign key: providers reach it through `ZipCounty` (practice ZIP, then county), which is approximate, and facility designations are never linked.
+
 ### `Facility` (source `CmsFacility`)
 
 `Ccn` varchar(6) unique, `Name` varchar(200) (trigram, script), `FacilityType` enum (indexed), `HospitalType` varchar(100)?, `Ownership` varchar(100)?, `AddressLine1` varchar(55)?, `City` varchar(40)?,
@@ -228,6 +233,9 @@ Stored as `integer`, defined in `Nullref.NpiData.Domain.Types`. Each carries `[E
 | `ProviderOtherNameTypeConstants` | `provider.other_name_type` | Unknown 0, FormerName 1, ProfessionalName 2, DoingBusinessAs 3, FormerLegalBusinessName 4, Other 5 |
 | `MedicareAssignmentConstants` | `provider_clinician_profile.accepts_medicare_assignment`, `provider_group_affiliation.accepts_medicare_assignment` | Unknown 0, Yes 1, Maybe 2 |
 | `FacilityTypeConstants` | `provider_facility_affiliation.facility_type`, `facility.facility_type` | Unknown 0, Hospital 1, InpatientRehab 2, LongTermCare 3, Hospice 4, HomeHealth 5, Dialysis 6, SkilledNursing 7, Other 8 |
+| `HpsaDisciplineConstants` | `shortage_area.discipline`, search filter `InShortageCountyFilter` | PrimaryCare 1, MentalHealth 2, Dental 3 |
+| `HpsaDesignationTypeConstants` | `shortage_area.designation_type` | Geographic 1, Population 2, Facility 3 |
+| `HpsaStatusConstants` | `shortage_area.status` | Designated 1, ProposedForWithdrawal 2 |
 | `ExclusionFilterConstants` | search filter only, never stored | Unknown 0, Any 1, ExcludedOnly 2, NotExcluded 3 |
 | `ImportRunStatusConstants` | `import_run.status` | Unknown 0, Running 1, Succeeded 2, Failed 3 |
 | `ImportFileKindConstants` | `import_run.file_kind` | Unknown 0, NppesFull 1, NppesWeekly 2, NuccTaxonomy 3, then the enrichment sources of PLAN-provider-enrichment.md: CmsClinicians 4, CmsFacilityAffiliation 5, CmsFacility 6, OigLeie 7, CmsPublicEnrollment 8, CmsOrderReferring 9, CmsOptOut 10, CmsRevoked 11, CmsUtilizationByProvider 12, CmsUtilizationByService 13, CmsPartDByProvider 14, NullrefGeolocation 15, HrsaHpsa 16, CmsOpenPayments 17, StateBoardTx 18, StateBoardCa 19, CensusZctaCounty 20 (append-only; no database check constraint, so a new value needs no migration) |

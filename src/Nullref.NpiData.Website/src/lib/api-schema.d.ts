@@ -561,6 +561,7 @@ export interface paths {
                     Status: components["schemas"]["ProviderStatusFilterConstants"];
                     PerformsHcpcsFilter?: string[];
                     PrescribesInPartD?: boolean;
+                    InShortageCountyFilter?: components["schemas"]["HpsaDisciplineConstants"][];
                     MedicareEnrolled?: boolean;
                     MedicareOptedOut?: boolean;
                     CanOrderAndRefer?: boolean;
@@ -1028,6 +1029,12 @@ export interface components {
             attributeId?: string | null;
         };
         /** @enum {string} */
+        HpsaDesignationTypeConstants: "Geographic" | "Population" | "Facility";
+        /** @enum {string} */
+        HpsaDisciplineConstants: "PrimaryCare" | "MentalHealth" | "Dental";
+        /** @enum {string} */
+        HpsaStatusConstants: "Designated" | "ProposedForWithdrawal";
+        /** @enum {string} */
         ImportFileKindConstants: "Unknown" | "NppesFull" | "NppesWeekly" | "NuccTaxonomy" | "CmsClinicians" | "CmsFacilityAffiliation" | "CmsFacility" | "OigLeie" | "CmsPublicEnrollment" | "CmsOrderReferring" | "CmsOptOut" | "CmsRevoked" | "CmsUtilizationByProvider" | "CmsUtilizationByService" | "CmsPartDByProvider" | "NullrefGeolocation" | "HrsaHpsa" | "CmsOpenPayments" | "StateBoardTx" | "StateBoardCa" | "CensusZctaCounty";
         ImportRunErrorModel: {
             /** Format: int32 */
@@ -1364,6 +1371,7 @@ export interface components {
             readonly offersTelehealth?: boolean | null;
             readonly acceptsMedicareAssignment: components["schemas"]["MedicareAssignmentConstants"];
             readonly practiceActivity?: components["schemas"]["PracticeActivityModel"] | null;
+            readonly shortageAreas?: components["schemas"]["ShortageAreaModel"][] | null;
             readonly medicare?: components["schemas"]["MedicareStatusModel"] | null;
             readonly isExcluded: boolean;
             readonly exclusions: components["schemas"]["ProviderExclusionModel"][];
@@ -1434,6 +1442,17 @@ export interface components {
         ProviderVerifyResultModel: {
             readonly isMatch: boolean;
             readonly isExcluded: boolean;
+        };
+        ShortageAreaModel: {
+            readonly hpsaId: string;
+            readonly discipline: components["schemas"]["HpsaDisciplineConstants"];
+            readonly designationType: components["schemas"]["HpsaDesignationTypeConstants"];
+            readonly status: components["schemas"]["HpsaStatusConstants"];
+            /** Format: int32 */
+            readonly score?: number | null;
+            readonly isRural?: boolean | null;
+            readonly name: string;
+            readonly countyFips: string;
         };
         TaxonomyListModel: {
             readonly code: string;

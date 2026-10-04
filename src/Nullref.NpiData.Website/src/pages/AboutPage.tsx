@@ -108,6 +108,16 @@ export default function AboutPage() {
         a provider is to reach.
       </p>
 
+      <h2>Shortage designations</h2>
+      <p>
+        When HRSA data is loaded, a provider page can show that the provider practises in a county
+        with a primary care, mental health or dental health shortage designation. The county is
+        taken from the practice ZIP code, and many designations cover only part of a county, so
+        this does not mean the practice is inside a shortage area. Only geographic and population
+        group designations are used; designations for a single facility are not linked to
+        providers. A provider page that shows nothing here says nothing about the area.
+      </p>
+
       <h2>Corrections</h2>
       <p>
         This site only displays the registry. To correct a record, the provider updates it in NPPES

@@ -258,6 +258,21 @@ public static class Extensions
     public static bool IsCurrent(this DbEntity.ProviderOptOut item, LocalDate today)
         => item.OptOutEffectiveDate.ToLocalDate() <= today && (item.OptOutEndDate is null || item.OptOutEndDate.ToLocalDate() >= today);
 
+    public static ShortageAreaModel ToModel(this DbEntity.ShortageArea item)
+    {
+        return new ShortageAreaModel
+        {
+            HpsaId = item.HpsaId,
+            Discipline = item.Discipline,
+            DesignationType = item.DesignationType,
+            Status = item.Status,
+            Score = item.Score,
+            IsRural = item.IsRural,
+            Name = item.Name,
+            CountyFips = item.CountyFips,
+        };
+    }
+
     public static ProviderExclusionModel ToModel(this DbEntity.ProviderExclusion item)
     {
         return new ProviderExclusionModel

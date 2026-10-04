@@ -139,6 +139,9 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
     /// <summary><c>true</c> keeps providers in the CMS Part D prescribers file. <c>false</c> or unset applies no filter: not being in the file is not a "no".</summary>
     public bool? PrescribesInPartD { get; set; }
 
+    /// <summary>Disciplines (at most three, no repeats). A provider matches when the county of their practice ZIP code has a HRSA geographic or population shortage designation in any of them. Approximate: many designations cover only part of a county, and facility designations are not linked.</summary>
+    public List<HpsaDisciplineConstants>? InShortageCountyFilter { get; set; }
+
     /// <summary><c>true</c> keeps providers with a Medicare enrolment in the CMS Public Provider Enrollment file. <c>false</c> or unset applies no filter: not being in the file is not a "no".</summary>
     public bool? MedicareEnrolled { get; set; }
 
@@ -259,6 +262,9 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
 
         if (GraduationYearFrom is { } gf && GraduationYearTo is { } gt && gf > gt)
             yield return new ValidationResult("The graduation year range must start on or before its end.", [nameof(GraduationYearFrom), nameof(GraduationYearTo)]);
+
+        if (InShortageCountyFilter is { Count: > 3 } || (InShortageCountyFilter is not null && InShortageCountyFilter.Any(x => !Enum.IsDefined(x))))
+            yield return new ValidationResult("InShortageCountyFilter can have at most three known disciplines.", [nameof(InShortageCountyFilter)]);
 
         if (PerformsHcpcsFilter is { Count: > MaxHcpcsFilterItems })
             yield return new ValidationResult($"PerformsHcpcsFilter can have at most {MaxHcpcsFilterItems} entries.", [nameof(PerformsHcpcsFilter)]);

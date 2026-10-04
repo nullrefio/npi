@@ -9,6 +9,8 @@ export type StatusFilter = 'Active' | 'Deactivated' | 'All'
 export type ExclusionFilter = 'Any' | 'ExcludedOnly' | 'NotExcluded'
 export type EntityType = 'Individual' | 'Organization'
 export type Sex = 'Male' | 'Female' | 'NotSpecified' | 'Unknown'
+/** HRSA shortage designation disciplines (the API's `HpsaDisciplineConstants`). */
+export type Hpsa = 'PrimaryCare' | 'MentalHealth' | 'Dental'
 
 /** The radii the filter offers; the API accepts 1 to 100 and defaults to 25. */
 export const RADIUS_MILES = [5, 10, 25, 50, 100] as const
@@ -48,6 +50,7 @@ export interface SearchState {
   facilityCcnFilter: string[]
   /** HCPCS codes (five characters): providers with one of them among their ten most frequent Medicare services. */
   performsHcpcsFilter: string[]
+  inShortageCountyFilter: Hpsa[]
   offersTelehealth: boolean
   acceptsMedicareAssignment: boolean
   /** CMS Medicare enrolment files. Only `true` is sent: not being in a file is not a "no". */
@@ -93,6 +96,7 @@ export const EMPTY_SEARCH: SearchState = {
   groupPacId: '',
   facilityCcnFilter: [],
   performsHcpcsFilter: [],
+  inShortageCountyFilter: [],
   offersTelehealth: false,
   acceptsMedicareAssignment: false,
   medicareEnrolled: false,
@@ -142,6 +146,7 @@ const LIST_KEYS = [
   'taxonomyFilter',
   'facilityCcnFilter',
   'performsHcpcsFilter',
+  'inShortageCountyFilter',
 ] as const satisfies readonly (keyof SearchState)[]
 
 const BOOL_KEYS = [
@@ -164,6 +169,11 @@ const STATUSES: StatusFilter[] = ['Active', 'Deactivated', 'All']
 const EXCLUSION_STATUSES: ExclusionFilter[] = ['Any', 'ExcludedOnly', 'NotExcluded']
 const ENTITY_TYPES: EntityType[] = ['Individual', 'Organization']
 const SEXES: Sex[] = ['Male', 'Female', 'NotSpecified', 'Unknown']
+export const HPSA_DISCIPLINES: { value: Hpsa; label: string }[] = [
+  { value: 'PrimaryCare', label: 'Primary care' },
+  { value: 'MentalHealth', label: 'Mental health' },
+  { value: 'Dental', label: 'Dental health' },
+]
 
 function positiveInt(value: string | null, fallback: number): number {
   const n = Number.parseInt(value ?? '', 10)
@@ -196,6 +206,10 @@ export function parseSearchParams(params: URLSearchParams): SearchState {
   for (const key of FLAG_KEYS) mutable[key] = params.get(key) === 'true'
   state.entityTypeFilter = onlyAllowed(state.entityTypeFilter, ENTITY_TYPES)
   state.sexFilter = onlyAllowed(state.sexFilter, SEXES)
+  state.inShortageCountyFilter = onlyAllowed(
+    state.inShortageCountyFilter,
+    HPSA_DISCIPLINES.map((d) => d.value),
+  )
   state.stateFilter = state.stateFilter.map((s) => s.toUpperCase())
   state.facilityCcnFilter = state.facilityCcnFilter.map((s) => s.toUpperCase())
   state.performsHcpcsFilter = state.performsHcpcsFilter.map((s) => s.toUpperCase())
@@ -339,6 +353,12 @@ export function activeFilters(state: SearchState): ActiveFilter[] {
       key: 'nearPostalCode',
       label: `Within ${state.radiusMiles || DEFAULT_RADIUS_MILES} miles of ${state.nearPostalCode}`,
       remove: { nearPostalCode: '', radiusMiles: '' },
+    })
+  for (const d of state.inShortageCountyFilter)
+    chips.push({
+      key: `inShortageCountyFilter:${d}`,
+      label: `County with a ${HPSA_DISCIPLINES.find((x) => x.value === d)?.label.toLowerCase()} shortage designation`,
+      remove: { inShortageCountyFilter: state.inShortageCountyFilter.filter((x) => x !== d) },
     })
   const lists: [(typeof LIST_KEYS)[number], string][] = [
     ['entityTypeFilter', 'Type'],

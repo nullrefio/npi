@@ -3,6 +3,7 @@ import type { CSSProperties, FormEvent, ReactNode } from 'react'
 import { STATES } from '../lib/states'
 import {
   DEFAULT_RADIUS_MILES,
+  HPSA_DISCIPLINES,
   RADIUS_MILES,
   clearedFilters,
   hasAnyFilter,
@@ -52,6 +53,7 @@ function sectionCounts(d: SearchState): Record<SectionKey, number> {
       !!d.city,
       !!d.postalCode,
       !!d.nearPostalCode,
+      d.inShortageCountyFilter.length > 0,
       !!d.phone,
       d.addressType !== 'PracticeLocation',
     ),
@@ -345,6 +347,26 @@ export function FilterPanel({ value, errors = {}, onSubmit, onReset }: Props) {
             </p>
           </div>
           {text('phone', 'Phone')}
+          <fieldset className="field">
+            <legend>County has a HRSA shortage designation</legend>
+            {HPSA_DISCIPLINES.map((d) => (
+              <label key={d.value} className="check">
+                <input
+                  type="checkbox"
+                  checked={draft.inShortageCountyFilter.includes(d.value)}
+                  onChange={() =>
+                    set('inShortageCountyFilter', toggle(draft.inShortageCountyFilter, d.value))
+                  }
+                />
+                {d.label}
+              </label>
+            ))}
+            <p className="muted fine">
+              Matches providers whose practice ZIP code lies mostly in a county with a geographic
+              or population designation. Many designations cover only part of a county, so this is
+              approximate.
+            </p>
+          </fieldset>
         </Section>
         <Section
           id="clinician"

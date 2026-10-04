@@ -259,9 +259,38 @@ public static class MockDataSeeder
         context.SaveChanges();
     }
 
+    /// <summary>County per fixture ZIP and a few HRSA designations (fixture ids, not real HPSAs). Travis County (78701) has none; the Dallas one is a facility designation, which is never linked to providers.</summary>
+    private static void SeedShortageAreas(DataContext context)
+    {
+        foreach (var (zip, fips, name) in new[]
+        {
+            ("30342", "13121", "Fulton County"), ("30303", "13121", "Fulton County"), ("78701", "48453", "Travis County"), ("75201", "48113", "Dallas County"),
+            ("77002", "48201", "Harris County"), ("77030", "48201", "Harris County"), ("60601", "17031", "Cook County"),
+        })
+        {
+            if (!context.ZipCounty.Any(x => x.Zip5 == zip))
+            {
+                context.ZipCounty.Add(new DbEntity.ZipCounty { Zip5 = zip, CountyFips = fips, CountyName = name, AreaShare = 1 });
+            }
+        }
+
+        void Area(string id, string fips, HpsaDisciplineConstants discipline, HpsaDesignationTypeConstants type, HpsaStatusConstants status, int? score, bool? rural, string name) =>
+            context.ShortageArea.Add(new DbEntity.ShortageArea
+            {
+                HpsaId = id, CountyFips = fips, Discipline = discipline, DesignationType = type, Status = status, Score = score, IsRural = rural, Name = name,
+            });
+
+        Area("1139999991", "13121", HpsaDisciplineConstants.PrimaryCare, HpsaDesignationTypeConstants.Geographic, HpsaStatusConstants.Designated, 17, false, "Fulton County");
+        Area("1139999992", "13121", HpsaDisciplineConstants.MentalHealth, HpsaDesignationTypeConstants.Population, HpsaStatusConstants.ProposedForWithdrawal, 12, false, "Low Income - Fulton");
+        Area("1489999993", "48113", HpsaDisciplineConstants.PrimaryCare, HpsaDesignationTypeConstants.Facility, HpsaStatusConstants.Designated, 9, null, "Dallas Clinic");
+        Area("1489999994", "48201", HpsaDisciplineConstants.Dental, HpsaDesignationTypeConstants.Geographic, HpsaStatusConstants.Designated, 14, null, "Harris County");
+        context.SaveChanges();
+    }
+
     private static void SeedEnrichment(DataContext context)
     {
         SeedZipGeo(context);
+        SeedShortageAreas(context);
 
         void Facility(string ccn, string name, FacilityTypeConstants type, string? hospitalType, string city, string state, int? stars) =>
             context.Facility.Add(new DbEntity.Facility

@@ -19,6 +19,7 @@ public static class SourceRegistry
         CmsPartDByProviderSource.Instance,
         CmsFacilitySource.Instance,
         CensusZctaCountySource.Instance,
+        HrsaHpsaSource.Instance,
     ];
 
     public static IReadOnlyList<IImportSource> All => Sources;

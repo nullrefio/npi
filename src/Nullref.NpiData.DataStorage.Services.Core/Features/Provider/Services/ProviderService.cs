@@ -262,7 +262,9 @@ public class ProviderService : ServiceBase, IProviderService
             .FirstOrDefaultAsync(x => x.Npi == npi)
             .ThrowIfNotFoundAsync(nameof(_context.Provider));
         var facilities = await FacilityLookup([provider]);
-        return provider.ToModel(names, facilities, Today());
+        var model = provider.ToModel(names, facilities, Today());
+        await AttachShortageAreas([provider], [model]);
+        return model;
     }
 
     public async Task<ListItemsModel<ProviderModel>> Get(ProviderBatchQueryModel query)
@@ -279,10 +281,47 @@ public class ProviderService : ServiceBase, IProviderService
         var facilities = await FacilityLookup(providers);
         var today = Today();
 
-        return new ListItemsModel<ProviderModel>
+        var items = providers.Select(x => x.ToModel(names, facilities, today)).ToList();
+        await AttachShortageAreas(providers, items);
+        return new ListItemsModel<ProviderModel> { Items = items };
+    }
+
+    /// <summary>
+    /// Sets <see cref="ProviderModel.ShortageAreas"/> (one query for all the providers' practice ZIP codes): the geographic and population HRSA designations
+    /// in the county each ZIP maps to. Left null when there is none, so a county without a designation and a ZIP with no county look the same.
+    /// </summary>
+    private async Task AttachShortageAreas(IReadOnlyList<DbEntity.Provider> providers, IReadOnlyList<ProviderModel> models)
+    {
+        var zips = providers.Select(x => x.PracticePostalCode5).Where(x => x != null).Distinct().Cast<string>().ToList();
+        if (zips.Count == 0)
         {
-            Items = providers.Select(x => x.ToModel(names, facilities, today)).ToList(),
-        };
+            return;
+        }
+
+        var rows = await (
+            from z in _context.ZipCounty.AsNoTracking()
+            join s in _context.ShortageArea.AsNoTracking() on z.CountyFips equals s.CountyFips
+            where zips.Contains(z.Zip5) && s.DesignationType != HpsaDesignationTypeConstants.Facility
+            select new { z.Zip5, Area = s }).ToListAsync();
+        if (rows.Count == 0)
+        {
+            return;
+        }
+
+        var byZip = rows.GroupBy(x => x.Zip5, StringComparer.Ordinal).ToDictionary(
+            g => g.Key,
+            g => g.Select(x => x.Area)
+                .OrderBy(x => x.Discipline).ThenBy(x => x.DesignationType).ThenByDescending(x => x.Score).ThenBy(x => x.HpsaId, StringComparer.Ordinal)
+                .Select(x => x.ToModel())
+                .ToList(),
+            StringComparer.Ordinal);
+        for (var i = 0; i < providers.Count; i++)
+        {
+            if (providers[i].PracticePostalCode5 is { } zip && byZip.TryGetValue(zip, out var list))
+            {
+                models[i].ShortageAreas = list;
+            }
+        }
     }
 
     private LocalDate Today() => LocalDate.FromDateTime(_dateService.CurrentDate);
@@ -403,6 +442,14 @@ public class ProviderService : ServiceBase, IProviderService
         {
             var codes = hcpcs.Select(x => x.Trim().ToUpperInvariant()).Distinct().ToList();
             source = source.Where(x => x.TopServiceList.Any(t => codes.Contains(t.HcpcsCode)));
+        }
+
+        if (query.InShortageCountyFilter is { Count: > 0 } disciplines)
+        {
+            var wanted = disciplines.Distinct().ToList();
+            source = source.Where(x => x.PracticePostalCode5 != null
+                && _context.ZipCounty.Any(z => z.Zip5 == x.PracticePostalCode5
+                    && _context.ShortageArea.Any(s => s.CountyFips == z.CountyFips && wanted.Contains(s.Discipline) && s.DesignationType != HpsaDesignationTypeConstants.Facility)));
         }
 
         if (query.PrescribesInPartD == true)

@@ -280,4 +280,28 @@ describe('providerView', () => {
       expect(providerView(person, now).trainingFound).toBe(false)
     })
   })
+
+  describe('HRSA shortage designations', () => {
+    const areas = [
+      { hpsaId: '1', discipline: 'PrimaryCare', designationType: 'Geographic', status: 'Designated', score: 17, name: 'Fulton County' },
+      { hpsaId: '2', discipline: 'PrimaryCare', designationType: 'Population', status: 'ProposedForWithdrawal', score: null, name: 'Low Income - Fulton' },
+      { hpsaId: '3', discipline: 'MentalHealth', designationType: 'Geographic', status: 'Designated', score: 12, name: 'Fulton County' },
+    ]
+    it('says "practises in a county with", one headline per discipline, never "in a shortage area"', () => {
+      const s = providerView({ ...person, shortageAreas: areas } as unknown as Provider, now).shortage
+      expect(s.found).toBe(true)
+      expect(s.items.map((i) => i.headline)).toEqual([
+        'Practises in a county with a primary care shortage designation',
+        'Practises in a county with a mental health shortage designation',
+      ])
+      expect(s.items[0].details).toEqual([
+        'Fulton County (geographic designation, HRSA score 17)',
+        'Low Income - Fulton (population group designation, proposed for withdrawal)',
+      ])
+    })
+    it('shows nothing when there are none or the API sends none: absence says nothing about the area', () => {
+      expect(providerView({ ...person, shortageAreas: null } as unknown as Provider, now).shortage.found).toBe(false)
+      expect(providerView(person, now).shortage.found).toBe(false)
+    })
+  })
 })

@@ -789,6 +789,16 @@
             }
           },
           {
+            "name": "InShortageCountyFilter",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/HpsaDisciplineConstants"
+              }
+            }
+          },
+          {
             "name": "MedicareEnrolled",
             "in": "query",
             "schema": {
@@ -1769,6 +1779,29 @@
           }
         },
         "additionalProperties": false
+      },
+      "HpsaDesignationTypeConstants": {
+        "enum": [
+          "Geographic",
+          "Population",
+          "Facility"
+        ],
+        "type": "string"
+      },
+      "HpsaDisciplineConstants": {
+        "enum": [
+          "PrimaryCare",
+          "MentalHealth",
+          "Dental"
+        ],
+        "type": "string"
+      },
+      "HpsaStatusConstants": {
+        "enum": [
+          "Designated",
+          "ProposedForWithdrawal"
+        ],
+        "type": "string"
       },
       "ImportFileKindConstants": {
         "enum": [
@@ -3700,6 +3733,17 @@
             "description": "",
             "allowSort": false
           },
+          "shortageAreas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShortageAreaModel"
+            },
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Shortage Areas",
+            "description": "",
+            "allowSort": false
+          },
           "medicare": {
             "allOf": [
               {
@@ -4034,6 +4078,97 @@
             "type": "boolean",
             "readOnly": true,
             "displayName": "Is Excluded",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "ShortageAreaModel": {
+        "required": [
+          "countyFips",
+          "designationType",
+          "discipline",
+          "hpsaId",
+          "name",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "hpsaId": {
+            "maxLength": 20,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Hpsa Id",
+            "description": "",
+            "allowSort": false
+          },
+          "discipline": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HpsaDisciplineConstants"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "Discipline",
+            "description": "",
+            "allowSort": false
+          },
+          "designationType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HpsaDesignationTypeConstants"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "Designation Type",
+            "description": "",
+            "allowSort": false
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HpsaStatusConstants"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "Status",
+            "description": "",
+            "allowSort": false
+          },
+          "score": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Score",
+            "description": "",
+            "allowSort": false
+          },
+          "isRural": {
+            "type": "boolean",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Is Rural",
+            "description": "",
+            "allowSort": false
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Name",
+            "description": "",
+            "allowSort": false
+          },
+          "countyFips": {
+            "maxLength": 5,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "County Fips",
             "description": "",
             "allowSort": false
           }

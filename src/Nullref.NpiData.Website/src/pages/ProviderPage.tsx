@@ -394,6 +394,27 @@ function Detail({ p }: { p: Provider }) {
               </p>
             )}
           </Panel>
+          {view.shortage.found ? (
+            <Panel title="Health professional shortage areas" color="var(--color-sky)">
+              <ul className="plain-list">
+                {view.shortage.items.map((item) => (
+                  <li key={item.key}>
+                    {item.headline}
+                    <ul className="plain-list muted fine">
+                      {item.details.map((d) => (
+                        <li key={d}>{d}</li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+              <p className="muted fine">
+                The county comes from the practice ZIP code. Many designations cover only part of a
+                county, so this does not say the practice is inside a shortage area.
+              </p>
+              <SourceNote kind="HrsaHpsa" label="HRSA Health Professional Shortage Areas" />
+            </Panel>
+          ) : null}
           <Panel title="Registry history" color="var(--color-sky)">
             {view.timeline.length > 0 ? (
               <ol className="timeline">

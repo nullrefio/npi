@@ -32,6 +32,11 @@ Master rules: [`../AGENTS.md`](../AGENTS.md). The coding standard is `C:\code\st
 - Errors: unknown ZIP is `RequestValidationException` on `NearPostalCode` (422); the gateway being unavailable is `GeolocationUnavailableException` (503, `Retry-After: 60`). A cached ZIP works while the gateway is down. Providers whose ZIP has no coordinates are simply not in the results.
 - Verified on PostgreSQL (`PostgresDistanceTests`, needs `NPI_TEST_CONNECTION`; it TRUNCATES): the order key translates and pages are stable. **Not verified:** planner behaviour and timing at 9.5 M providers (a 3 000 ZIP `ANY` list on `practice_postal_code5` should use its index; run `EXPLAIN` there).
 
+### Shortage designations (plan E6.3)
+
+- `ProviderModel.ShortageAreas` (also on the batch endpoint) lists the geographic and population HRSA designations in the county of the practice ZIP (`zip_county` then `shortage_area`; one query for all providers, `AttachShortageAreas`). **Null** when the ZIP has no county or the county has none, so absence is never a statement about the area. Facility designations are not linked.
+- Filter `InShortageCountyFilter` (at most three `HpsaDisciplineConstants`, any-of) is a correlated `EXISTS` over `zip_county` and `shortage_area`; `ProposedForWithdrawal` counts as designated. Approximate by design (tract-level designations, ZIPs that cross counties); never word it as "in a shortage area".
+
 ### HHS-OIG exclusions (plan E3.2)
 
 - `ProviderModel.Exclusions` lists every OIG entry for the NPI (`ProviderExclusionModel`: code, `ExclusionTypeDisplay` text, dates, listed category; `IsCurrent` = no reinstatement date) and `IsExcluded` is true when any is current. Linked by exact NPI only (plan E-D3). A reinstated entry is kept in the list but is not "excluded".

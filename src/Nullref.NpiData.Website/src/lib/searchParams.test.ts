@@ -13,7 +13,7 @@ const full: SearchState = {
   licenseStateCode: 'GA', licenseNumber: 'A1', authorizedOfficialLastName: 'Jones',
   status: 'All', exclusionStatus: 'ExcludedOnly', enumerationDateFrom: '2001-01-01', enumerationDateTo: '2020-12-31',
   graduationYearFrom: '1990', graduationYearTo: '2010', medicalSchool: 'Emory', groupPacId: '2222222222',
-  facilityCcnFilter: ['110001', '15A001'], offersTelehealth: true, acceptsMedicareAssignment: true, medicareEnrolled: true, medicareOptedOut: true, canOrderAndRefer: true, prescribesInPartD: true, performsHcpcsFilter: ['27447', '99214'],
+  facilityCcnFilter: ['110001', '15A001'], offersTelehealth: true, acceptsMedicareAssignment: true, medicareEnrolled: true, medicareOptedOut: true, canOrderAndRefer: true, prescribesInPartD: true, performsHcpcsFilter: ['27447', '99214'], inShortageCountyFilter: ['PrimaryCare', 'Dental'],
   lastUpdateDateFrom: '2021-01-01', lastUpdateDateTo: '2022-01-01', pageNumber: 3, pageSize: 50,
   order: 'LastName,Desc',
 }
@@ -157,5 +157,20 @@ describe('searchParams', () => {
     expect(removed.radiusMiles).toBe('')
     expect(withFilters(s, { nearPostalCode: '' }).radiusMiles).toBe('')
     expect(activeFilters({ ...EMPTY_SEARCH, nearPostalCode: '30303' })[0].label).toBe('Within 25 miles of 30303')
+  })
+
+  it('shortage filter: known disciplines only, repeated keys, one chip each', () => {
+    const s = parseSearchParams(
+      new URLSearchParams('inShortageCountyFilter=Dental&inShortageCountyFilter=Bogus&inShortageCountyFilter=PrimaryCare'),
+    )
+    expect(s.inShortageCountyFilter).toEqual(['Dental', 'PrimaryCare'])
+    expect(hasCriterion(s)).toBe(true)
+    expect(toApiQuery(s).getAll('inShortageCountyFilter')).toEqual(['Dental', 'PrimaryCare'])
+    const chips = activeFilters(s).filter((c) => c.key.startsWith('inShortageCountyFilter'))
+    expect(chips.map((c) => c.label)).toEqual([
+      'County with a dental health shortage designation',
+      'County with a primary care shortage designation',
+    ])
+    expect(withFilters(s, chips[0].remove).inShortageCountyFilter).toEqual(['PrimaryCare'])
   })
 })

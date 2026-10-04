@@ -99,4 +99,11 @@ describe('FilterPanel', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Search' }))
     expect(onSubmit).toHaveBeenCalledWith(EMPTY_SEARCH)
   })
+  it('offers the shortage county filter and submits the chosen disciplines', async () => {
+    const onSubmit = setup()
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Primary care' }))
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Dental health' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }))
+    expect(onSubmit).toHaveBeenCalledWith({ ...EMPTY_SEARCH, inShortageCountyFilter: ['PrimaryCare', 'Dental'] })
+  })
 })

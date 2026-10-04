@@ -98,6 +98,21 @@ export interface ProviderView {
   medicare: MedicareView
   /** Medicare utilisation and Part D (not the practice address, which is `practice`). */
   activity: ActivityView
+  /** HRSA shortage designations in the practice ZIP's county. `found` false shows nothing at all: no data, and no designation, say nothing about the area. */
+  shortage: ShortageView
+}
+
+/** One discipline's shortage designations, ready to print. */
+export interface ShortageItemView {
+  key: string
+  /** "Practises in a county with a primary care shortage designation". Never "in a shortage area": many designations cover part of a county. */
+  headline: string
+  details: string[]
+}
+
+export interface ShortageView {
+  found: boolean
+  items: ShortageItemView[]
 }
 
 /** One of the ten most frequent Medicare services, ready to print. */
@@ -332,6 +347,7 @@ export function providerView(p: Provider, now: Date = new Date()): ProviderView 
 
   const medicare = medicareView(p)
   const activity = activityView(p)
+  const shortage = shortageView(p)
 
   const statusNote = p.isActive
     ? ''
@@ -407,6 +423,7 @@ export function providerView(p: Provider, now: Date = new Date()): ProviderView 
     currentExclusions,
     medicare,
     activity,
+    shortage,
   }
 }
 
@@ -471,6 +488,41 @@ function medicareView(p: Provider): MedicareView {
 
 function count(value: number | null | undefined): string {
   return value === null || value === undefined ? SUPPRESSED : value.toLocaleString('en-US')
+}
+
+const HPSA_LABELS: Record<string, string> = {
+  PrimaryCare: 'primary care',
+  MentalHealth: 'mental health',
+  Dental: 'dental health',
+}
+
+const HPSA_TYPE_LABELS: Record<string, string> = {
+  Geographic: 'geographic designation',
+  Population: 'population group designation',
+  Facility: 'facility designation',
+}
+
+function shortageView(p: Provider): ShortageView {
+  const areas = p.shortageAreas ?? []
+  if (areas.length === 0) return { found: false, items: [] }
+  const items: ShortageItemView[] = []
+  for (const area of areas) {
+    const label = HPSA_LABELS[area.discipline] ?? area.discipline
+    let item = items.find((i) => i.key === area.discipline)
+    if (!item) {
+      item = {
+        key: area.discipline,
+        headline: `Practises in a county with a ${label} shortage designation`,
+        details: [],
+      }
+      items.push(item)
+    }
+    const parts = [HPSA_TYPE_LABELS[area.designationType] ?? area.designationType]
+    if (area.score != null) parts.push(`HRSA score ${area.score}`)
+    if (area.status === 'ProposedForWithdrawal') parts.push('proposed for withdrawal')
+    item.details.push(`${area.name} (${parts.join(', ')})`)
+  }
+  return { found: true, items }
 }
 
 function activityView(p: Provider): ActivityView {
