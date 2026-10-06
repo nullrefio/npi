@@ -1,0 +1,25 @@
+{
+  "builtBy": "tools/build-county-geojson",
+  "sources": [
+    {
+      "role": "all states, DC and Puerto Rico except Connecticut",
+      "file": "cb_2024_us_county_20m.zip",
+      "vintage": 2024,
+      "sha256": "c9a54fd95422436b8822e0b070a45a9bc3de08eb13f943cdba66e7a9c2a135ff"
+    },
+    {
+      "role": "Connecticut (eight old counties, as HRSA still uses them)",
+      "file": "cb_2020_us_county_20m.zip",
+      "vintage": 2020,
+      "sha256": "9394913edbd6f72791b06b84509e59ea2d275d10b73ae27ef87df3bdb061890c"
+    }
+  ],
+  "simplifyPercent": 25,
+  "simplifyMethod": "visvalingam, keep-shapes",
+  "coordinatePrecisionDegrees": 0.001,
+  "counties": 3221,
+  "states": 52,
+  "countiesGeojsonBytes": 938169,
+  "countiesGeojsonGzipBytes": 158535,
+  "note": "Alaska longitudes above 0 are shifted by -360. Territories other than Puerto Rico are not in the Census 20m file."
+}
