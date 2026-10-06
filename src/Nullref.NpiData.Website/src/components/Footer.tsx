@@ -25,6 +25,9 @@ export function Footer() {
                 <Link to="/search">Browse all providers</Link>
               </li>
               <li>
+                <Link to="/shortage-areas">Shortage areas map</Link>
+              </li>
+              <li>
                 <Link to="/about">What is an NPI?</Link>
               </li>
               <li>

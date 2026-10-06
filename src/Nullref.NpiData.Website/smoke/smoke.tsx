@@ -12,6 +12,7 @@ import SearchPage from '../src/pages/SearchPage'
 import ProviderPage from '../src/pages/ProviderPage'
 import FacilityPage from '../src/pages/FacilityPage'
 import AboutPage from '../src/pages/AboutPage'
+import ShortageMapPage from '../src/pages/ShortageMapPage'
 import NotFoundPage from '../src/pages/NotFoundPage'
 import { queryKeys } from '../src/lib/queries'
 import { EMPTY_SEARCH, parseSearchParams } from '../src/lib/searchParams'
@@ -48,6 +49,28 @@ const page = (items: unknown[], totalPages = 1) => ({
   items, totalItems: items.length, pageNumber: 1, pageSize: 25, totalPages, sortableFields: ['LastName', 'PracticeCity'], isLastPage: true,
 })
 
+const square = (id: string, name: string, state: string) => ({
+  type: 'Feature', properties: { GEOID: id, NAME: name, STUSPS: state },
+  geometry: { type: 'Polygon', coordinates: [[[-85, 33], [-84, 33], [-84, 34], [-85, 33]]] },
+})
+const countyGeo = { type: 'FeatureCollection', features: [square('13121', 'Fulton', 'GA'), square('48201', 'Harris', 'TX')] }
+const countySummary = { items: [
+  { countyFips: '13121', layer: 'PrimaryCare', designationCount: 2, score: 17 },
+  { countyFips: '48201', layer: 'PrimaryCare', designationCount: 1, score: null },
+  { countyFips: '13121', layer: 'MedicallyUnderserved', designationCount: 1, score: 48.1 },
+  { countyFips: '66010', layer: 'Dental', designationCount: 1, score: 12 },
+] }
+const countyDetail = {
+  countyFips: '13121', countyName: 'Fulton County', activeProviderCount: 1234,
+  designations: [{ layer: 'PrimaryCare', designationId: '1139999991', name: 'Fulton County', designationType: 'Geographic', status: 'Designated', score: 17, isRural: false }],
+  topSpecialties: [{ taxonomyCode: '207Q00000X', displayName: 'Family Medicine', providerCount: 99 }],
+}
+const seedShortage = (c: QueryClient) => {
+  c.setQueryData(queryKeys.countySummary(), countySummary)
+  c.setQueryData(['geo', 'counties'], countyGeo)
+  c.setQueryData(['geo', 'states'], { type: 'FeatureCollection', features: [] })
+}
+
 const searches = [
   '', '?search=smith', '?lastName=Smith', '?firstName=Jane', '?organizationName=clinic', '?stateFilter=GA&stateFilter=FL',
   '?city=Atlanta', '?postalCode=30301', '?addressType=Mailing&stateFilter=GA', '?phone=4045551212', '?taxonomyFilter=207Q00000X&primaryTaxonomyOnly=true',
@@ -68,6 +91,7 @@ function render(url: string, seed?: (c: QueryClient) => void): string {
           <Route path="/search" element={<SearchPage />} />
           <Route path="/provider/:npi" element={<ProviderPage />} />
           <Route path="/facility/:ccn" element={<FacilityPage />} />
+          <Route path="/shortage-areas/:fips?" element={<ShortageMapPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
@@ -87,6 +111,19 @@ check('/ (with the latest import)', render('/', (c) => c.setQueryData(queryKeys.
 check('/ (run without counts)', render('/', (c) => c.setQueryData(queryKeys.latestImport(), { ...latestRun, totalProviders: 0, individualCount: 0, organizationCount: 0 })))
 check('/about', render('/about'))
 check('/about (with the latest import)', render('/about', (c) => c.setQueryData(queryKeys.latestImport(), latestRun)), 400)
+check('/shortage-areas (loading)', render('/shortage-areas'))
+check('/shortage-areas', render('/shortage-areas', seedShortage), 600)
+check('/shortage-areas (layers and view)', render('/shortage-areas?discipline=Dental&lng=-98.5&lat=39.8&zoom=3.5', seedShortage), 600)
+check('/shortage-areas (bad parameters)', render('/shortage-areas?discipline=Nope&lng=abc&zoom=99', seedShortage), 600)
+check('/shortage-areas/13121', render('/shortage-areas/13121', (c) => {
+  seedShortage(c)
+  c.setQueryData(queryKeys.countyDetail('13121'), countyDetail)
+}), 800)
+check('/shortage-areas/13121 (no designation)', render('/shortage-areas/13121', (c) => {
+  seedShortage(c)
+  c.setQueryData(queryKeys.countyDetail('13121'), { ...countyDetail, designations: [], topSpecialties: [], activeProviderCount: 0 })
+}), 800)
+check('/shortage-areas/bad', render('/shortage-areas/bad', seedShortage), 600)
 check('/nope', render('/nope'), 40)
 check('/provider/bad', render('/provider/bad'))
 check('/provider/unknown (loading)', render('/provider/1234567890'))
@@ -149,4 +186,4 @@ if (failures.length > 0) {
   console.error(failures.join('\n'))
   process.exit(1)
 }
-console.log(`smoke ok: ${searches.length * 3 + 21} renders`)
+console.log(`smoke ok: ${searches.length * 3 + 28} renders`)

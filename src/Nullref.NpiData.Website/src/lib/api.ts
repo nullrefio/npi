@@ -1,6 +1,7 @@
 import type { components } from './api-schema'
 import { toApiQuery } from './searchParams'
 import type { SearchState } from './searchParams'
+import type { CountyGeo, StateOutlines } from './countyGeo'
 
 /** Every wire type comes from the generated api-schema.d.ts; nothing here redeclares a response. */
 type Schemas = components['schemas']
@@ -54,10 +55,12 @@ function messageFor(status: number, fallback: string): string {
   return fallback
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+const request = <T>(path: string, init?: RequestInit): Promise<T> => requestUrl<T>(`${BASE}${path}`, init)
+
+async function requestUrl<T>(url: string, init?: RequestInit): Promise<T> {
   let res: Response
   try {
-    res = await fetch(`${BASE}${path}`, init)
+    res = await fetch(url, init)
   } catch {
     throw new ApiError(0, 'Could not reach the lookup service.')
   }
@@ -122,3 +125,8 @@ export const fetchCountySummary = () =>
 
 export const fetchCountyDetail = (fips: string) =>
   request<CountyDetail>(`/shortage-area/county/${encodeURIComponent(fips)}`)
+
+/** The county polygons and state outlines are static files (built by tools/build-county-geojson), not API calls. */
+export const fetchCountyGeo = () => requestUrl<CountyGeo>('/geo/us-counties.geojson')
+
+export const fetchStateOutlines = () => requestUrl<StateOutlines>('/geo/us-states.geojson')

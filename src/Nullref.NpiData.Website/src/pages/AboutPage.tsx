@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { formatDate } from '../lib/format'
 import { useImportSources, useLatestImport } from '../lib/queries'
 import { sourceRows } from '../lib/sources'
@@ -172,6 +173,15 @@ export default function AboutPage() {
         this does not mean the practice is inside a shortage area. Only geographic and population
         group designations are used; designations for a single facility are not linked to
         providers. A provider page that shows nothing here says nothing about the area.
+      </p>
+      <p>
+        The <Link to="/shortage-areas">shortage map</Link> shows the same HRSA designations for every
+        county, as a map and as a table. A county is coloured by its most severe designation: for the
+        three shortage disciplines the highest HPSA score (a higher score means a greater shortage),
+        and for medically underserved areas the lowest Index of Medical Underservice (a lower index
+        means more underserved). Counties are drawn from US Census Bureau boundary files
+        (Connecticut from 2020, because HRSA still uses its former counties). Provider counts in
+        the county panel use each provider&rsquo;s practice ZIP code and are approximate.
       </p>
 
       <h2>State licence boards</h2>

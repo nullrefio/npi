@@ -16,12 +16,28 @@ import {
 } from './shortageMap'
 import type { CountyFeatureProps } from './shortageMap'
 
-const summary = (countyFips: string, layer: CountySummary['layer'], designationCount: number, score: number | null): CountySummary =>
-  ({ countyFips, layer, designationCount, score }) as CountySummary
+const summary = (
+  countyFips: string,
+  layer: CountySummary['layer'],
+  designationCount: number,
+  score: number | null,
+): CountySummary => ({ countyFips, layer, designationCount, score }) as CountySummary
 
 describe('scoreBucket', () => {
   it('cuts HPSA scores at 5, 10, 15 and 20', () => {
-    const cases: [number, number][] = [[0, 1], [1, 1], [5, 1], [6, 2], [10, 2], [11, 3], [15, 3], [16, 4], [20, 4], [21, 5], [26, 5]]
+    const cases: [number, number][] = [
+      [0, 1],
+      [1, 1],
+      [5, 1],
+      [6, 2],
+      [10, 2],
+      [11, 3],
+      [15, 3],
+      [16, 4],
+      [20, 4],
+      [21, 5],
+      [26, 5],
+    ]
     for (const [score, bucket] of cases) expect(scoreBucket('PrimaryCare', score)).toBe(bucket)
     expect(scoreBucket('Dental', 26)).toBe(5)
   })
@@ -41,7 +57,8 @@ describe('scoreBucket', () => {
   })
 
   it('has a legend label for every step of every layer', () => {
-    for (const layer of ['PrimaryCare', 'MedicallyUnderserved'] as const) expect(bucketLabels(layer)).toHaveLength(BUCKETS.length)
+    for (const layer of ['PrimaryCare', 'MedicallyUnderserved'] as const)
+      expect(bucketLabels(layer)).toHaveLength(BUCKETS.length)
   })
 })
 
@@ -68,13 +85,30 @@ describe('county index and table', () => {
   })
 
   it('groups FIPS codes by step for the map colours', () => {
-    expect(fipsByBucket(countyIndex(items, 'PrimaryCare'))).toEqual({ 1: ['48453'], 2: [], 3: [], 4: ['13121'], 5: ['48201'] })
+    expect(fipsByBucket(countyIndex(items, 'PrimaryCare'))).toEqual({
+      1: ['48453'],
+      2: [],
+      3: [],
+      4: ['13121'],
+      5: ['48201'],
+    })
   })
 
-  it('lists exactly the coloured counties, worst first, unscored last', () => {
+  it('lists exactly the counties with a designation, worst first, unscored last', () => {
     const rows = tableRows(geo, countyIndex(items, 'PrimaryCare'), 'PrimaryCare')
     expect(rows.map((r) => r.fips)).toEqual(['48201', '13121', '48453'])
     expect(rows.map((r) => r.fips)).not.toContain('17031')
+  })
+
+  it('also lists territory counties the boundary file does not draw, named by FIPS', () => {
+    const rows = tableRows(
+      geo,
+      countyIndex([...items, summary('66010', 'PrimaryCare', 1, 12)], 'PrimaryCare'),
+      'PrimaryCare',
+    )
+    const guam = rows.find((r) => r.fips === '66010')
+    expect(guam).toMatchObject({ name: 'County 010', state: 'GU', score: 12 })
+    expect(rows.map((r) => r.fips)).toEqual(['48201', '13121', '66010', '48453'])
   })
 
   it('puts the lowest index first for medically underserved', () => {
@@ -91,7 +125,13 @@ describe('URL state', () => {
   })
 
   it('round-trips the layer and the view', () => {
-    const state = { ...EMPTY_MAP_STATE, layer: 'MentalHealth' as const, lng: -98.5, lat: 39.8, zoom: 3.5 }
+    const state = {
+      ...EMPTY_MAP_STATE,
+      layer: 'MentalHealth' as const,
+      lng: -98.5,
+      lat: 39.8,
+      zoom: 3.5,
+    }
     const q = serializeMapParams(state)
     expect(q.get('discipline')).toBe('MentalHealth')
     expect(parseMapParams(q)).toEqual(state)
@@ -110,7 +150,9 @@ describe('URL state', () => {
 
   it('builds the page path with the county in the path and the rest in the query', () => {
     expect(shortagePath(null, new URLSearchParams())).toBe('/shortage-areas')
-    expect(shortagePath('13121', new URLSearchParams('discipline=Dental'))).toBe('/shortage-areas/13121?discipline=Dental')
+    expect(shortagePath('13121', new URLSearchParams('discipline=Dental'))).toBe(
+      '/shortage-areas/13121?discipline=Dental',
+    )
   })
 })
 
@@ -119,7 +161,8 @@ describe('shortage colour ramp', () => {
   const css = readFileSync(new URL('../index.css', import.meta.url), 'utf8')
   const block = (selector: RegExp) => {
     const out: Record<string, string> = {}
-    for (const m of (selector.exec(css)?.[1] ?? '').matchAll(/--([\w-]+):\s*([^;]+);/g)) out[m[1]] = m[2].trim()
+    for (const m of (selector.exec(css)?.[1] ?? '').matchAll(/--([\w-]+):\s*([^;]+);/g))
+      out[m[1]] = m[2].trim()
     return out
   }
   const light = block(/:root\s*\{([^}]*)\}/)
@@ -129,12 +172,14 @@ describe('shortage colour ramp', () => {
     const c = Number.parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255
     return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
   }
-  const lum = (hex: string) => 0.2126 * channel(hex, 0) + 0.7152 * channel(hex, 1) + 0.0722 * channel(hex, 2)
+  const lum = (hex: string) =>
+    0.2126 * channel(hex, 0) + 0.7152 * channel(hex, 1) + 0.0722 * channel(hex, 2)
   const ratio = (a: string, b: string) => {
     const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x)
     return (hi + 0.05) / (lo + 0.05)
   }
-  const colour = (theme: 'light' | 'dark', bucket: 0 | 1 | 2 | 3 | 4 | 5) => themes[theme][bucketToken(bucket).slice(2)]
+  const colour = (theme: 'light' | 'dark', bucket: 0 | 1 | 2 | 3 | 4 | 5) =>
+    themes[theme][bucketToken(bucket).slice(2)]
 
   for (const theme of ['light', 'dark'] as const) {
     it(`${theme}: every step is defined and the order is carried by lightness`, () => {
@@ -146,7 +191,10 @@ describe('shortage colour ramp', () => {
     })
 
     it(`${theme}: neighbouring steps and the no-designation fill are told apart`, () => {
-      for (const b of [2, 3, 4, 5] as const) expect(ratio(colour(theme, b), colour(theme, (b - 1) as 1 | 2 | 3 | 4))).toBeGreaterThanOrEqual(1.25)
+      for (const b of [2, 3, 4, 5] as const)
+        expect(
+          ratio(colour(theme, b), colour(theme, (b - 1) as 1 | 2 | 3 | 4)),
+        ).toBeGreaterThanOrEqual(1.25)
       expect(ratio(colour(theme, 1), colour(theme, 0))).toBeGreaterThanOrEqual(1.1)
     })
 
@@ -155,7 +203,9 @@ describe('shortage colour ramp', () => {
     })
 
     it(`${theme}: the selected outline contrasts with the page (3:1); the map also draws it with a page-coloured halo`, () => {
-      expect(ratio(themes[theme]['color-shortage-selected'], themes[theme]['color-bg'])).toBeGreaterThanOrEqual(3)
+      expect(
+        ratio(themes[theme]['color-shortage-selected'], themes[theme]['color-bg']),
+      ).toBeGreaterThanOrEqual(3)
     })
   }
 })

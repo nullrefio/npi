@@ -1,12 +1,14 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import {
   fetchCountyDetail,
+  fetchCountyGeo,
   fetchCountySummary,
   fetchFacility,
   fetchImportSources,
   fetchLatestImportRun,
   fetchProvider,
   fetchSourceRun,
+  fetchStateOutlines,
   searchFacilities,
   searchProviders,
   searchTaxonomies,
@@ -86,4 +88,22 @@ export const useCountyDetail = (fips: string | null) =>
     queryKey: queryKeys.countyDetail(fips ?? ''),
     queryFn: () => fetchCountyDetail(fips ?? ''),
     enabled: fips !== null,
+  })
+
+/** The boundary files never change within a deployment, so they are fetched once per visit. */
+export const useCountyGeo = () =>
+  useQuery({
+    queryKey: ['geo', 'counties'] as const,
+    queryFn: fetchCountyGeo,
+    staleTime: Infinity,
+    retry: 1,
+  })
+
+/** Only the outlines: if they fail to load the map is drawn without them. */
+export const useStateOutlines = () =>
+  useQuery({
+    queryKey: ['geo', 'states'] as const,
+    queryFn: fetchStateOutlines,
+    staleTime: Infinity,
+    retry: 1,
   })

@@ -182,6 +182,10 @@ export default function HomePage() {
             </li>
           ))}
         </ul>
+        <p>
+          <Link to="/shortage-areas">Explore the shortage map</Link>: HRSA primary care, mental health and dental health shortage
+          areas and medically underserved areas, county by county.
+        </p>
         <p className="muted">
           Every section of a provider page names its source and the date it is current as of. A
           section only appears when its source has data for that provider, and no data never means

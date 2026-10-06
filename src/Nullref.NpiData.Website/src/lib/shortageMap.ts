@@ -1,4 +1,5 @@
 import type { CountySummary } from './api'
+import type { CountyProps } from './countyGeo'
 
 /** The four layers of the shortage map. The first three are HRSA HPSA disciplines, the last HRSA MUA/P. */
 export type Layer = 'PrimaryCare' | 'MentalHealth' | 'Dental' | 'MedicallyUnderserved'
@@ -48,7 +49,13 @@ export function scoreBucket(layer: Layer, score: number | null | undefined): Buc
 export function bucketLabels(layer: Layer): string[] {
   return isHpsa(layer)
     ? ['Score 1-5 or not stated', 'Score 6-10', 'Score 11-15', 'Score 16-20', 'Score 21 or more']
-    : ['Index above 60 or not stated', 'Index 58-60', 'Index 53-57', 'Index 46-52', 'Index 45 or less']
+    : [
+        'Index above 60 or not stated',
+        'Index 58-60',
+        'Index 53-57',
+        'Index 46-52',
+        'Index 45 or less',
+      ]
 }
 
 /** What the score means, for the legend and the table header. */
@@ -64,7 +71,10 @@ export interface CountyEntry {
 }
 
 /** One layer of the county summary, keyed by FIPS. A county without a designation in the layer is absent. */
-export function countyIndex(items: readonly CountySummary[], layer: Layer): Map<string, CountyEntry> {
+export function countyIndex(
+  items: readonly CountySummary[],
+  layer: Layer,
+): Map<string, CountyEntry> {
   const index = new Map<string, CountyEntry>()
   for (const item of items) {
     if (item.layer !== layer || !item.countyFips) continue
@@ -86,11 +96,7 @@ export function fipsByBucket(index: ReadonlyMap<string, CountyEntry>): Record<Bu
   return out
 }
 
-export interface CountyFeatureProps {
-  GEOID: string
-  NAME: string
-  STUSPS: string
-}
+export type CountyFeatureProps = CountyProps
 
 export interface TableRow {
   fips: string
@@ -101,16 +107,30 @@ export interface TableRow {
   bucket: Bucket
 }
 
-/** The table view: exactly the counties the map colours, so the two views cannot disagree. Worst first, then by state and name. */
+const TERRITORY_BY_PREFIX: Record<string, string> = {
+  '60': 'AS',
+  '66': 'GU',
+  '69': 'MP',
+  '72': 'PR',
+  '78': 'VI',
+}
+
+/**
+ * The table view: every county that has a designation in the layer, so it matches the map and the API. Counties the boundary file does not
+ * draw (Guam, the Virgin Islands and the other territories but Puerto Rico) are listed too, named by their FIPS code. Worst first, then by
+ * state and name.
+ */
 export function tableRows(
   counties: readonly CountyFeatureProps[],
   index: ReadonlyMap<string, CountyEntry>,
   layer: Layer,
 ): TableRow[] {
   const rows: TableRow[] = []
+  const drawn = new Set<string>()
   for (const c of counties) {
     const entry = index.get(c.GEOID)
     if (!entry) continue
+    drawn.add(c.GEOID)
     rows.push({
       fips: c.GEOID,
       name: c.NAME,
@@ -120,11 +140,25 @@ export function tableRows(
       bucket: entry.bucket,
     })
   }
+  for (const [fips, entry] of index) {
+    if (drawn.has(fips)) continue
+    rows.push({
+      fips,
+      name: `County ${fips.slice(2)}`,
+      state: TERRITORY_BY_PREFIX[fips.slice(0, 2)] ?? '',
+      count: entry.count,
+      score: entry.score,
+      bucket: entry.bucket,
+    })
+  }
   // Higher HPSA scores are worse; lower IMU scores are worse. Unscored counties go last.
   const rank = (r: TableRow) => (r.score === null ? Infinity : isHpsa(layer) ? -r.score : r.score)
   return rows.sort(
     (a, b) =>
-      rank(a) - rank(b) || a.state.localeCompare(b.state) || a.name.localeCompare(b.name),
+      rank(a) - rank(b) ||
+      a.state.localeCompare(b.state) ||
+      a.name.localeCompare(b.name) ||
+      a.fips.localeCompare(b.fips),
   )
 }
 

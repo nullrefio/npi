@@ -14,6 +14,7 @@ export function Header() {
         </Link>
         <nav aria-label="Main" className="nav">
           <NavLink to="/search">Search</NavLink>
+          <NavLink to="/shortage-areas">Shortage map</NavLink>
           <NavLink to="/about">About</NavLink>
           <ExternalLink href="/api/swagger">API</ExternalLink>
           <ThemeToggle />

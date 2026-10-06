@@ -7,6 +7,7 @@ const HomePage = lazy(() => import('./pages/HomePage'))
 const SearchPage = lazy(() => import('./pages/SearchPage'))
 const ProviderPage = lazy(() => import('./pages/ProviderPage'))
 const FacilityPage = lazy(() => import('./pages/FacilityPage'))
+const ShortageMapPage = lazy(() => import('./pages/ShortageMapPage'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
@@ -30,6 +31,7 @@ export function App() {
             <Route path="/search" element={<SearchPage />} />
             <Route path="/provider/:npi" element={<ProviderPage />} />
             <Route path="/facility/:ccn" element={<FacilityPage />} />
+            <Route path="/shortage-areas/:fips?" element={<ShortageMapPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
