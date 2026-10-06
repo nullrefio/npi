@@ -48,6 +48,8 @@ export interface SearchState {
   medicalSchool: string
   groupPacId: string
   facilityCcnFilter: string[]
+  /** County FIPS codes (five digits, at most 20): providers whose practice ZIP maps to one of them. URL-only, reached from the shortage map. */
+  countyFipsFilter: string[]
   /** HCPCS codes (five characters): providers with one of them among their ten most frequent Medicare services. */
   performsHcpcsFilter: string[]
   inShortageCountyFilter: Hpsa[]
@@ -95,6 +97,7 @@ export const EMPTY_SEARCH: SearchState = {
   medicalSchool: '',
   groupPacId: '',
   facilityCcnFilter: [],
+  countyFipsFilter: [],
   performsHcpcsFilter: [],
   inShortageCountyFilter: [],
   offersTelehealth: false,
@@ -138,6 +141,9 @@ const TEXT_KEYS = [
   'order',
 ] as const satisfies readonly (keyof SearchState)[]
 
+/** The API accepts at most 20 county codes. */
+export const MAX_COUNTY_FIPS = 20
+
 const LIST_KEYS = [
   'entityTypeFilter',
   'credentialFilter',
@@ -145,6 +151,7 @@ const LIST_KEYS = [
   'stateFilter',
   'taxonomyFilter',
   'facilityCcnFilter',
+  'countyFipsFilter',
   'performsHcpcsFilter',
   'inShortageCountyFilter',
 ] as const satisfies readonly (keyof SearchState)[]
@@ -212,6 +219,10 @@ export function parseSearchParams(params: URLSearchParams): SearchState {
   )
   state.stateFilter = state.stateFilter.map((s) => s.toUpperCase())
   state.facilityCcnFilter = state.facilityCcnFilter.map((s) => s.toUpperCase())
+  state.countyFipsFilter = [...new Set(state.countyFipsFilter.filter((c) => /^\d{5}$/.test(c)))].slice(
+    0,
+    MAX_COUNTY_FIPS,
+  )
   state.performsHcpcsFilter = state.performsHcpcsFilter.map((s) => s.toUpperCase())
   if (!state.nearPostalCode || !/^\d{1,3}$/.test(state.radiusMiles)) state.radiusMiles = ''
   state.addressType = oneOf(params.get('addressType'), ADDRESS_TYPES, 'PracticeLocation')
@@ -367,6 +378,7 @@ export function activeFilters(state: SearchState): ActiveFilter[] {
     ['stateFilter', 'State'],
     ['taxonomyFilter', 'Taxonomy'],
     ['facilityCcnFilter', 'Facility'],
+    ['countyFipsFilter', 'County FIPS'],
   ]
   for (const [key, label] of lists) {
     for (const v of state[key]) {

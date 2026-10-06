@@ -1,5 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import {
+  fetchCountyDetail,
+  fetchCountySummary,
   fetchFacility,
   fetchImportSources,
   fetchLatestImportRun,
@@ -20,6 +22,8 @@ export const queryKeys = {
   sourceRun: (kind: string) => ['import-run', 'source', kind] as const,
   facility: (ccn: string) => ['facility', ccn] as const,
   facilities: (search: string) => ['facility', 'search', search] as const,
+  countySummary: () => ['shortage-area', 'county-summary'] as const,
+  countyDetail: (fips: string) => ['shortage-area', 'county', fips] as const,
 }
 
 /** Always enabled: an empty search is valid and returns the first page of everyone (active providers). */
@@ -67,4 +71,19 @@ export const useFacilitySearch = (search: string) =>
     queryKey: queryKeys.facilities(search),
     queryFn: () => searchFacilities(search),
     enabled: search.trim().length >= 2,
+  })
+
+/** The county summary changes only when HRSA data is reloaded, so it is kept for the whole visit. */
+export const useCountySummary = () =>
+  useQuery({
+    queryKey: queryKeys.countySummary(),
+    queryFn: fetchCountySummary,
+    staleTime: 60 * 60 * 1000,
+  })
+
+export const useCountyDetail = (fips: string | null) =>
+  useQuery({
+    queryKey: queryKeys.countyDetail(fips ?? ''),
+    queryFn: () => fetchCountyDetail(fips ?? ''),
+    enabled: fips !== null,
   })

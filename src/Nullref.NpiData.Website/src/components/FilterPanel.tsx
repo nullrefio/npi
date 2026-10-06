@@ -54,6 +54,7 @@ function sectionCounts(d: SearchState): Record<SectionKey, number> {
       !!d.postalCode,
       !!d.nearPostalCode,
       d.inShortageCountyFilter.length > 0,
+      d.countyFipsFilter.length > 0,
       !!d.phone,
       d.addressType !== 'PracticeLocation',
     ),

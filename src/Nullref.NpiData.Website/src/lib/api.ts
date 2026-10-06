@@ -18,6 +18,9 @@ export type ProviderFacility = Schemas['ProviderFacilityModel']
 export type Facility = Schemas['FacilityModel']
 export type FacilityList = Schemas['FacilityListModel']
 export type FacilityPage = Schemas['FacilityListModelPaginatedResponseModel']
+export type CountySummary = Schemas['ShortageCountySummaryModel']
+export type CountyDetail = Schemas['ShortageCountyDetailModel']
+export type CountyDesignation = Schemas['ShortageCountyDesignationModel']
 
 const BASE = (import.meta.env?.VITE_API_URL as string | undefined) ?? '/api/v1'
 
@@ -112,3 +115,10 @@ export const searchFacilities = (search: string) => {
   const q = new URLSearchParams({ search, pageNumber: '1', pageSize: '10' })
   return request<FacilityPage>(`/facility?${q.toString()}`)
 }
+
+/** Every county with a HRSA designation, one row per county and layer: what the shortage map colours by. */
+export const fetchCountySummary = () =>
+  request<{ items: CountySummary[] }>('/shortage-area/county-summary')
+
+export const fetchCountyDetail = (fips: string) =>
+  request<CountyDetail>(`/shortage-area/county/${encodeURIComponent(fips)}`)

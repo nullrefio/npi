@@ -13,7 +13,7 @@ const full: SearchState = {
   licenseStateCode: 'GA', licenseNumber: 'A1', authorizedOfficialLastName: 'Jones',
   status: 'All', exclusionStatus: 'ExcludedOnly', enumerationDateFrom: '2001-01-01', enumerationDateTo: '2020-12-31',
   graduationYearFrom: '1990', graduationYearTo: '2010', medicalSchool: 'Emory', groupPacId: '2222222222',
-  facilityCcnFilter: ['110001', '15A001'], offersTelehealth: true, acceptsMedicareAssignment: true, medicareEnrolled: true, medicareOptedOut: true, canOrderAndRefer: true, prescribesInPartD: true, performsHcpcsFilter: ['27447', '99214'], inShortageCountyFilter: ['PrimaryCare', 'Dental'],
+  facilityCcnFilter: ['110001', '15A001'], countyFipsFilter: ['13121', '48201'], offersTelehealth: true, acceptsMedicareAssignment: true, medicareEnrolled: true, medicareOptedOut: true, canOrderAndRefer: true, prescribesInPartD: true, performsHcpcsFilter: ['27447', '99214'], inShortageCountyFilter: ['PrimaryCare', 'Dental'],
   lastUpdateDateFrom: '2021-01-01', lastUpdateDateTo: '2022-01-01', pageNumber: 3, pageSize: 50,
   order: 'LastName,Desc',
 }
@@ -133,6 +133,21 @@ describe('searchParams', () => {
     const chip = activeFilters(s).find((c) => c.key === 'acceptsMedicareAssignment')!
     expect(withFilters(s, chip.remove).acceptsMedicareAssignment).toBe(false)
     expect(clearedFilters(s).facilityCcnFilter).toEqual([])
+  })
+
+  it('keeps only five digit county codes, de-duplicated and capped at 20', () => {
+    const q = new URLSearchParams('countyFipsFilter=13121&countyFipsFilter=1312&countyFipsFilter=13121&countyFipsFilter=abcde')
+    expect(parseSearchParams(q).countyFipsFilter).toEqual(['13121'])
+    const many = new URLSearchParams()
+    for (let i = 0; i < 25; i++) many.append('countyFipsFilter', String(10000 + i))
+    expect(parseSearchParams(many).countyFipsFilter).toHaveLength(20)
+  })
+
+  it('writes county codes as repeated keys and shows a removable chip', () => {
+    const s = { ...EMPTY_SEARCH, countyFipsFilter: ['13121'] }
+    expect(serializeSearchParams(s).getAll('countyFipsFilter')).toEqual(['13121'])
+    expect(activeFilters(s).map((c) => c.label)).toContain('County FIPS: 13121')
+    expect(clearedFilters(s).countyFipsFilter).toEqual([])
   })
 
   it('toApiQuery carries the clinician filters under the API names', () => {
