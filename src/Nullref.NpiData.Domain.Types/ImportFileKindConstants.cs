@@ -109,4 +109,14 @@ public enum ImportFileKindConstants
     [Display(Name = "Census ZCTA to county")]
     [Description("The US Census ZCTA-to-county relationship file.")]
     CensusZctaCounty = 20,
+
+    /// <summary>HRSA Medically Underserved Areas and Populations.</summary>
+    [Display(Name = "HRSA underserved areas")]
+    [Description("HRSA Medically Underserved Areas and Populations.")]
+    HrsaMuaP = 32,
+
+    /// <summary>HRSA health center service delivery and look-alike sites.</summary>
+    [Display(Name = "HRSA health center sites")]
+    [Description("HRSA health center service delivery and look-alike sites.")]
+    HrsaHealthCenterSites = 33,
 }

@@ -33,6 +33,8 @@ public class DataContext : Nullref.EFCore.Extensions.ContextBase
     public virtual DbSet<ZipGeo> ZipGeo { get; protected set; } = null!;
     public virtual DbSet<ZipCounty> ZipCounty { get; protected set; } = null!;
     public virtual DbSet<ShortageArea> ShortageArea { get; protected set; } = null!;
+    public virtual DbSet<UnderservedArea> UnderservedArea { get; protected set; } = null!;
+    public virtual DbSet<HealthCenterSite> HealthCenterSite { get; protected set; } = null!;
     public virtual DbSet<StateLicense> StateLicense { get; protected set; } = null!;
     public virtual DbSet<ProviderTopService> ProviderTopService { get; protected set; } = null!;
     public virtual DbSet<ProviderIndustryPayment> ProviderIndustryPayment { get; protected set; } = null!;

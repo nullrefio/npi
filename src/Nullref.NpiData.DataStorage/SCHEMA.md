@@ -40,6 +40,8 @@ rates and maximum lengths from a scan of all 9,551,447 rows, is in `docs/npi-pro
 | `ProviderIndustryPayment` | `Entity/ProviderIndustryPayment.cs` | up to 1.5 M | Open Payments totals per provider and category (E7) |
 | `StateLicense` | `Entity/StateLicense.cs` | up to 1 M | State board licences, keyed by state and licence number, TX and CA (E8) |
 | `ShortageArea` | `Entity/ShortageArea.cs` | about 70 k | HRSA shortage designations, one row per HPSA and county (E6.3) |
+| `UnderservedArea` | `Entity/UnderservedArea.cs` | tens of thousands | HRSA Medically Underserved Areas and Populations, one row per MUA/P and county (X7.1) |
+| `HealthCenterSite` | `Entity/HealthCenterSite.cs` | about 15 k | HRSA health center service delivery and look-alike sites, a lookup never linked to a person (X7.1) |
 
 Nine tables so far (the first five are the NPPES spine); the enrichment tables are listed in **Enrichment tables** below. There is no user or API-client table: the API is open.
 
@@ -227,6 +229,14 @@ Linked by **exact NPI only**. Never imported: names, UPIN, date of birth, addres
 
 `HpsaId` varchar(20) and `CountyFips` varchar(5) (one composite **non-unique** index `ix_shortage_area_county_fips_hpsa_id`, county first because every read is by county: the composite `[Indexed(isUnique: true)]` is not honoured by the framework, so the importer deduplicates instead), `Discipline` enum (indexed), `DesignationType` enum, `Status` enum, `Score` int?, `IsRural` bool?, `Name` varchar(200). **Deviations from the plan, on purpose:** one row per HPSA *and county* (a multi-county HPSA has several), so `HpsaId` alone is not unique; the merge replaces only the disciplines present in the staged rows, so a per-discipline HRSA file does not wipe the others. Withdrawn designations are not stored. No foreign key: providers reach it through `ZipCounty` (practice ZIP, then county), which is approximate, and facility designations are never linked.
 
+### `UnderservedArea` (source `HrsaMuaP`)
+
+`CountyFips` varchar(5) and `MuaId` varchar(20) (one composite **non-unique** index `ix_underserved_area_county_fips_mua_id`, county first, same reason as `ShortageArea`), `DesignationType` enum (`MuaDesignationConstants`), `Status` varchar(30) (as HRSA words it), `Score` numeric? (IMU), `IsRural` bool?, `GeographyLevel` varchar(30) (county, census tract, minor civil division), `Name` varchar(200). **Deviation from the plan, on purpose:** one row per MUA/P *and county* (a multi-county designation has several), so `MuaId` alone is not unique and the plan's unique `MuaId` index is not created; the importer deduplicates. Withdrawn designations are not stored. No foreign key: providers would reach it through `ZipCounty`, which is approximate.
+
+### `HealthCenterSite` (source `HrsaHealthCenterSites`)
+
+`SiteId` varchar(30) unique, `Name` varchar(200), `GranteeName` varchar(200)?, `SiteType` varchar(100)?, `AddressLine1` varchar(100)?, `City` varchar(40)?, `State` varchar(2)? (indexed), `Zip5` varchar(5)? (indexed), `Phone` varchar(20)?, `Latitude` / `Longitude` double? from the file only (a site without coordinates has none; nothing geocodes it). A site whose address HRSA suppresses keeps city and state. Never linked to a provider.
+
 ### `Facility` (source `CmsFacility`)
 
 `Ccn` varchar(6) unique, `Name` varchar(200) (trigram, script), `FacilityType` enum (indexed), `HospitalType` varchar(100)?, `Ownership` varchar(100)?, `AddressLine1` varchar(55)?, `City` varchar(40)?,
@@ -249,7 +259,8 @@ Stored as `integer`, defined in `Nullref.NpiData.Domain.Types`. Each carries `[E
 | `IndustryPaymentCategoryConstants` | `provider_industry_payment.category` | General 1, Research 2, Ownership 3 |
 | `ExclusionFilterConstants` | search filter only, never stored | Unknown 0, Any 1, ExcludedOnly 2, NotExcluded 3 |
 | `ImportRunStatusConstants` | `import_run.status` | Unknown 0, Running 1, Succeeded 2, Failed 3 |
-| `ImportFileKindConstants` | `import_run.file_kind` | Unknown 0, NppesFull 1, NppesWeekly 2, NuccTaxonomy 3, then the enrichment sources of PLAN-provider-enrichment.md: CmsClinicians 4, CmsFacilityAffiliation 5, CmsFacility 6, OigLeie 7, CmsPublicEnrollment 8, CmsOrderReferring 9, CmsOptOut 10, CmsRevoked 11, CmsUtilizationByProvider 12, CmsUtilizationByService 13, CmsPartDByProvider 14, NullrefGeolocation 15, HrsaHpsa 16, CmsOpenPayments 17, StateBoardTx 18, StateBoardCa 19, CensusZctaCounty 20 (append-only; no database check constraint, so a new value needs no migration) |
+| `MuaDesignationConstants` | `underserved_area.designation_type` | Unknown 0, Mua 1, Mup 2, ExceptionalMup 3, GovernorsMup 4 |
+| `ImportFileKindConstants` | `import_run.file_kind` | Unknown 0, NppesFull 1, NppesWeekly 2, NuccTaxonomy 3, then the enrichment sources of PLAN-provider-enrichment.md: CmsClinicians 4, CmsFacilityAffiliation 5, CmsFacility 6, OigLeie 7, CmsPublicEnrollment 8, CmsOrderReferring 9, CmsOptOut 10, CmsRevoked 11, CmsUtilizationByProvider 12, CmsUtilizationByService 13, CmsPartDByProvider 14, NullrefGeolocation 15, HrsaHpsa 16, CmsOpenPayments 17, StateBoardTx 18, StateBoardCa 19, CensusZctaCounty 20, then (PLAN-provider-enrichment-2.md) HrsaMuaP 32, HrsaHealthCenterSites 33 (21 to 31 are reserved by that plan and not yet used; append-only; no database check constraint, so a new value needs no migration) |
 
 `ProviderSearchAddressConstants` and `ProviderStatusFilterConstants` are search filters only and are not stored.
 
