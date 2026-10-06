@@ -59,6 +59,15 @@
   --color-band-start: #dedaff;
   --color-band-end: #f6f6fc;
 
+  /* Shortage map ramp (mint to indigo, dark = more severe). Order carries the meaning, so each step also differs in lightness. */
+  --color-shortage-none: #ececf6;
+  --color-shortage-1: #b4ecd9;
+  --color-shortage-2: #6fcfbd;
+  --color-shortage-3: #3f9fcf;
+  --color-shortage-4: #4f4fd6;
+  --color-shortage-5: #2a1a8c;
+  --color-shortage-selected: #12132a;
+
   --radius: 14px;
   --radius-small: 9px;
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -117,6 +126,14 @@
   --color-wash-pink: #f2619f26;
   --color-band-start: #2a1f96;
   --color-band-end: #12131d;
+
+  --color-shortage-none: #1c1d2c;
+  --color-shortage-1: #1a5f58;
+  --color-shortage-2: #25897d;
+  --color-shortage-3: #3fb6c4;
+  --color-shortage-4: #a8c4ff;
+  --color-shortage-5: #ece6ff;
+  --color-shortage-selected: #ffffff;
 }
 * {
   box-sizing: border-box;
