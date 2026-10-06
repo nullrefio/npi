@@ -516,6 +516,13 @@ public class ProviderService : ServiceBase, IProviderService
                     && _context.ShortageArea.Any(s => s.CountyFips == z.CountyFips && wanted.Contains(s.Discipline) && s.DesignationType != HpsaDesignationTypeConstants.Facility)));
         }
 
+        if (query.CountyFipsFilter is { Count: > 0 } counties)
+        {
+            var fipsCodes = counties.Select(x => x.Trim()).Distinct().ToList();
+            source = source.Where(x => x.PracticePostalCode5 != null
+                && _context.ZipCounty.Any(z => z.Zip5 == x.PracticePostalCode5 && fipsCodes.Contains(z.CountyFips)));
+        }
+
         if (query.PrescribesInPartD == true)
         {
             source = source.Where(x => x.PartDSummary != null);

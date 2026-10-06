@@ -35,7 +35,7 @@ public class ApiClientTests : IClassFixture<CustomWebApplicationFactory>
             primaryTaxonomyOnly: false, specialty: null, licenseStateCode: null, licenseNumber: null,
             status: Client.ProviderStatusFilterConstants.Active, performsHcpcsFilter: null, prescribesInPartD: null, inShortageCountyFilter: null, medicareEnrolled: null, medicareOptedOut: null, canOrderAndRefer: null, exclusionStatus: Client.ExclusionFilterConstants.Any, enumerationDateFrom: null, enumerationDateTo: null,
             lastUpdateDateFrom: null, lastUpdateDateTo: null, includeOtherNames: false, authorizedOfficialLastName: null,
-            graduationYearFrom: null, graduationYearTo: null, medicalSchool: null, facilityCcnFilter: null, groupPacId: null, offersTelehealth: null, acceptsMedicareAssignment: null,
+            graduationYearFrom: null, graduationYearTo: null, medicalSchool: null, facilityCcnFilter: null, countyFipsFilter: null, groupPacId: null, offersTelehealth: null, acceptsMedicareAssignment: null,
             pageNumber: 1, pageSize: 25, order: null, search: null);
 
         Assert.NotEmpty(page.Items);
@@ -50,7 +50,7 @@ public class ApiClientTests : IClassFixture<CustomWebApplicationFactory>
             null, "Smith", null, null, null, null, null, null, null, null, null, null,
             Client.ProviderSearchAddressConstants.PracticeLocation, null, null, false, null, null, null,
             Client.ProviderStatusFilterConstants.All, null, null, null, null, null, null, Client.ExclusionFilterConstants.Any, new NodaTime.LocalDate(2001, 1, 1), new NodaTime.LocalDate(2026, 1, 1),
-            null, null, false, null, null, null, null, null, null, null, null, 1, 25, null, null);
+            null, null, false, null, null, null, null, null, null, null, null, null, 1, 25, null, null);
 
         Assert.NotEmpty(page.Items);
     }
@@ -62,7 +62,7 @@ public class ApiClientTests : IClassFixture<CustomWebApplicationFactory>
             null, "Smith", null, null, null, null, null, null, null, null, null, null,
             Client.ProviderSearchAddressConstants.PracticeLocation, null, null, false, null, null, null,
             Client.ProviderStatusFilterConstants.All, null, null, null, null, null, null, Client.ExclusionFilterConstants.Any, new NodaTime.LocalDate(1990, 1, 1), null,
-            null, null, false, null, null, null, null, null, null, null, null, 1, 25, null, null));
+            null, null, false, null, null, null, null, null, null, null, null, null, 1, 25, null, null));
 
         Assert.Equal(422, ex.StatusCode);
         Assert.Contains("enumerationDateFrom", ex.Result.Errors.Keys);
@@ -116,7 +116,7 @@ public class ApiClientTests : IClassFixture<CustomWebApplicationFactory>
         var page = await _npi.Provider.ProviderGetAsync(
             null, null, null, null, null, null, null, null, null, null, null, null,
             Client.ProviderSearchAddressConstants.PracticeLocation, null, null, false, null, null, null,
-            Client.ProviderStatusFilterConstants.Active, null, null, null, null, null, null, Client.ExclusionFilterConstants.Any, null, null, null, null, false, null, null, null, null, null, null, null, null, 1, 25, null, null);
+            Client.ProviderStatusFilterConstants.Active, null, null, null, null, null, null, Client.ExclusionFilterConstants.Any, null, null, null, null, false, null, null, null, null, null, null, null, null, null, 1, 25, null, null);
 
         Assert.NotEmpty(page.Items);
         Assert.All(page.Items, x => Assert.True(x.IsActive));

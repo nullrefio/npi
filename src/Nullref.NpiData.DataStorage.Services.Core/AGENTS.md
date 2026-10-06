@@ -8,7 +8,7 @@ Master rules: [`../AGENTS.md`](../AGENTS.md). The coding standard is `C:\code\st
 
 ## Layout
 
-`Features/Provider`, `Features/Taxonomy`, `Features/ImportRun` (added in steps 7 and 8), `Features/Facility` (plan E2.3: `Get(FacilityListQueryModel)` search by name, city or CCN with state and type filters, `Find(ccn)` with the affiliated provider count).
+`Features/Provider`, `Features/Taxonomy`, `Features/ImportRun` (added in steps 7 and 8), `Features/Facility` (plan E2.3: `Get(FacilityListQueryModel)` search by name, city or CCN with state and type filters, `Find(ccn)` with the affiliated provider count). `Features/ShortageArea` (plan M2, the shortage map): `Get()` is the county summary (HPSA by discipline plus MUA/P; **facility designations are not counted or coloured**, deliberate; one row per county and `ShortageMapLayerConstants` layer; score is the highest HPSA score, or for MUA/P the lowest IMU score, where lower means more underserved; cached 1 hour under `shortage-county-summary`), `Get(fips)` is the county detail (designations, active providers whose practice ZIP maps to the county, top ten primary taxonomies with names; a valid county with no designation is an empty list, not an error). County names for the map come from the static GeoJSON, so `shortage_area` and `underserved_area` have **no** county name column (decision: no migration). `ProviderListQueryModel.CountyFipsFilter` (at most 20 five digit codes) matches the county of the practice ZIP through `zip_county`, the same approximate link as the shortage filter.
 
 ### CMS clinician enrichment (plan E2.3)
 

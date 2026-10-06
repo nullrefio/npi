@@ -576,6 +576,7 @@ export interface paths {
                     GraduationYearTo?: number;
                     MedicalSchool?: string;
                     FacilityCcnFilter?: string[];
+                    CountyFipsFilter?: string[];
                     GroupPacId?: string;
                     OffersTelehealth?: boolean;
                     AcceptsMedicareAssignment?: boolean;
@@ -878,6 +879,152 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/shortage-area/county-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists every county with a HRSA designation, one row per county and map layer, for colouring the shortage map */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ShortageCountySummaryModelListItemsModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shortage-area/county/{fips}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets one county's designations, active provider count and most common specialties */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    fips: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ShortageCountyDetailModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/taxonomy": {
         parameters: {
             query?: never;
@@ -1035,7 +1182,7 @@ export interface components {
         /** @enum {string} */
         HpsaStatusConstants: "Designated" | "ProposedForWithdrawal";
         /** @enum {string} */
-        ImportFileKindConstants: "Unknown" | "NppesFull" | "NppesWeekly" | "NuccTaxonomy" | "CmsClinicians" | "CmsFacilityAffiliation" | "CmsFacility" | "OigLeie" | "CmsPublicEnrollment" | "CmsOrderReferring" | "CmsOptOut" | "CmsRevoked" | "CmsUtilizationByProvider" | "CmsUtilizationByService" | "CmsPartDByProvider" | "NullrefGeolocation" | "HrsaHpsa" | "CmsOpenPayments" | "StateBoardTx" | "StateBoardCa" | "CensusZctaCounty";
+        ImportFileKindConstants: "Unknown" | "NppesFull" | "NppesWeekly" | "NuccTaxonomy" | "CmsClinicians" | "CmsFacilityAffiliation" | "CmsFacility" | "OigLeie" | "CmsPublicEnrollment" | "CmsOrderReferring" | "CmsOptOut" | "CmsRevoked" | "CmsUtilizationByProvider" | "CmsUtilizationByService" | "CmsPartDByProvider" | "NullrefGeolocation" | "HrsaHpsa" | "CmsOpenPayments" | "StateBoardTx" | "StateBoardCa" | "CensusZctaCounty" | "HrsaMuaP" | "HrsaHealthCenterSites";
         ImportRunErrorModel: {
             /** Format: int32 */
             readonly rowNumber: number;
@@ -1468,6 +1615,45 @@ export interface components {
             readonly name: string;
             readonly countyFips: string;
         };
+        ShortageCountyDesignationModel: {
+            readonly layer: components["schemas"]["ShortageMapLayerConstants"];
+            readonly designationId: string;
+            readonly name: string;
+            readonly designationType: string;
+            readonly status: string;
+            /** Format: decimal */
+            readonly score?: number | null;
+            readonly isRural?: boolean | null;
+        };
+        ShortageCountyDetailModel: {
+            readonly countyFips: string;
+            readonly countyName?: string | null;
+            readonly designations: components["schemas"]["ShortageCountyDesignationModel"][];
+            /** Format: int32 */
+            readonly activeProviderCount: number;
+            readonly topSpecialties: components["schemas"]["ShortageCountySpecialtyModel"][];
+        };
+        ShortageCountySpecialtyModel: {
+            readonly taxonomyCode: string;
+            readonly displayName: string;
+            /** Format: int32 */
+            readonly providerCount: number;
+        };
+        ShortageCountySummaryModel: {
+            readonly countyFips: string;
+            readonly layer: components["schemas"]["ShortageMapLayerConstants"];
+            /** Format: int32 */
+            readonly designationCount: number;
+            /** Format: decimal */
+            readonly score?: number | null;
+        };
+        ShortageCountySummaryModelListItemsModel: {
+            items: components["schemas"]["ShortageCountySummaryModel"][];
+            search?: string | null;
+            order?: string | null;
+        };
+        /** @enum {string} */
+        ShortageMapLayerConstants: "Unknown" | "PrimaryCare" | "MentalHealth" | "Dental" | "MedicallyUnderserved";
         StateLicenseModel: {
             readonly licenseStateCode: string;
             readonly licenseNumber: string;

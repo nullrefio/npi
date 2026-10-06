@@ -284,6 +284,15 @@ public static class MockDataSeeder
         Area("1139999992", "13121", HpsaDisciplineConstants.MentalHealth, HpsaDesignationTypeConstants.Population, HpsaStatusConstants.ProposedForWithdrawal, 12, false, "Low Income - Fulton");
         Area("1489999993", "48113", HpsaDisciplineConstants.PrimaryCare, HpsaDesignationTypeConstants.Facility, HpsaStatusConstants.Designated, 9, null, "Dallas Clinic");
         Area("1489999994", "48201", HpsaDisciplineConstants.Dental, HpsaDesignationTypeConstants.Geographic, HpsaStatusConstants.Designated, 14, null, "Harris County");
+        void Mua(string id, string fips, MuaDesignationConstants type, decimal? score, string name) =>
+            context.UnderservedArea.Add(new DbEntity.UnderservedArea
+            {
+                MuaId = id, CountyFips = fips, DesignationType = type, Status = "Designated", Score = score, IsRural = false, GeographyLevel = "County", Name = name,
+            });
+
+        Mua("00871", "13121", MuaDesignationConstants.Mua, 55.2m, "Fulton County MUA");
+        Mua("00872", "13121", MuaDesignationConstants.Mup, 48.1m, "Low Income - Fulton");
+        Mua("07401", "48453", MuaDesignationConstants.Mup, null, "Travis Population");
         context.SaveChanges();
     }
 

@@ -918,6 +918,16 @@
             }
           },
           {
+            "name": "CountyFipsFilter",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
             "name": "GroupPacId",
             "in": "query",
             "schema": {
@@ -1214,6 +1224,137 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProviderVerifyResultModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/shortage-area/county-summary": {
+      "get": {
+        "tags": [
+          "ShortageArea"
+        ],
+        "summary": "Lists every county with a HRSA designation, one row per county and map layer, for colouring the shortage map",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShortageCountySummaryModelListItemsModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/shortage-area/county/{fips}": {
+      "get": {
+        "tags": [
+          "ShortageArea"
+        ],
+        "summary": "Gets one county's designations, active provider count and most common specialties",
+        "parameters": [
+          {
+            "name": "fips",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{5}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShortageCountyDetailModel"
                 }
               }
             }
@@ -1825,7 +1966,9 @@
           "CmsOpenPayments",
           "StateBoardTx",
           "StateBoardCa",
-          "CensusZctaCounty"
+          "CensusZctaCounty",
+          "HrsaMuaP",
+          "HrsaHealthCenterSites"
         ],
         "type": "string"
       },
@@ -4261,6 +4404,261 @@
         },
         "additionalProperties": false
       },
+      "ShortageCountyDesignationModel": {
+        "required": [
+          "designationId",
+          "designationType",
+          "layer",
+          "name",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "layer": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ShortageMapLayerConstants"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "Layer",
+            "description": "",
+            "allowSort": false
+          },
+          "designationId": {
+            "maxLength": 20,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Designation Id",
+            "description": "",
+            "allowSort": false
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Name",
+            "description": "",
+            "allowSort": false
+          },
+          "designationType": {
+            "maxLength": 40,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Designation Type",
+            "description": "",
+            "allowSort": false
+          },
+          "status": {
+            "maxLength": 40,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Status",
+            "description": "",
+            "allowSort": false
+          },
+          "score": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Score",
+            "description": "",
+            "allowSort": false
+          },
+          "isRural": {
+            "type": "boolean",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Is Rural",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "ShortageCountyDetailModel": {
+        "required": [
+          "activeProviderCount",
+          "countyFips",
+          "designations",
+          "topSpecialties"
+        ],
+        "type": "object",
+        "properties": {
+          "countyFips": {
+            "maxLength": 5,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "County Fips",
+            "description": "",
+            "allowSort": false
+          },
+          "countyName": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "County Name",
+            "description": "",
+            "allowSort": false
+          },
+          "designations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShortageCountyDesignationModel"
+            },
+            "readOnly": true,
+            "displayName": "Designations",
+            "description": "",
+            "allowSort": false
+          },
+          "activeProviderCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Active Provider Count",
+            "description": "",
+            "allowSort": false
+          },
+          "topSpecialties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShortageCountySpecialtyModel"
+            },
+            "readOnly": true,
+            "displayName": "Top Specialties",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "ShortageCountySpecialtyModel": {
+        "required": [
+          "displayName",
+          "providerCount",
+          "taxonomyCode"
+        ],
+        "type": "object",
+        "properties": {
+          "taxonomyCode": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Taxonomy Code",
+            "description": "",
+            "allowSort": false
+          },
+          "displayName": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Display Name",
+            "description": "",
+            "allowSort": false
+          },
+          "providerCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Provider Count",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "ShortageCountySummaryModel": {
+        "required": [
+          "countyFips",
+          "designationCount",
+          "layer"
+        ],
+        "type": "object",
+        "properties": {
+          "countyFips": {
+            "maxLength": 5,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "County Fips",
+            "description": "",
+            "allowSort": false
+          },
+          "layer": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ShortageMapLayerConstants"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "Layer",
+            "description": "",
+            "allowSort": false
+          },
+          "designationCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Designation Count",
+            "description": "",
+            "allowSort": false
+          },
+          "score": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Score",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "ShortageCountySummaryModelListItemsModel": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShortageCountySummaryModel"
+            }
+          },
+          "search": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "order": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ShortageMapLayerConstants": {
+        "enum": [
+          "Unknown",
+          "PrimaryCare",
+          "MentalHealth",
+          "Dental",
+          "MedicallyUnderserved"
+        ],
+        "type": "string"
+      },
       "StateLicenseModel": {
         "required": [
           "found",
@@ -4597,4 +4995,4 @@
       }
     }
   }
-}
+}

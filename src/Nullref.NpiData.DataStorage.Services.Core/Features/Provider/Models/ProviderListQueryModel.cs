@@ -30,6 +30,7 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
 
     /// <summary>The most HCPCS codes one search may ask for.</summary>
     public const int MaxHcpcsFilterItems = 20;
+    public const int MaxCountyFipsFilterItems = 20;
 
     public const int MaxSearchTokens = 5;
 
@@ -191,6 +192,9 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
     /// <summary>CMS Certification Numbers (six characters). A provider matches when affiliated with any of them.</summary>
     public List<string>? FacilityCcnFilter { get; set; }
 
+    /// <summary>County FIPS codes (five digits). A provider matches when the county of their practice ZIP code (the approximate ZIP to county link) is any of them. Used by the shortage map's "Find providers in this county".</summary>
+    public List<string>? CountyFipsFilter { get; set; }
+
     /// <summary>The group's Medicare PECOS associate ID (digits); lists the clinicians of one group.</summary>
     [AutoTrim]
     [MaxLength(DbEntity.ProviderGroupAffiliation.MaxLengthValues.GroupPacId)]
@@ -271,6 +275,12 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
 
         if (PerformsHcpcsFilter is not null && PerformsHcpcsFilter.Any(x => string.IsNullOrWhiteSpace(x) || x.Trim().Length != DbEntity.ProviderTopService.MaxLengthValues.HcpcsCode || !x.Trim().All(char.IsAsciiLetterOrDigit)))
             yield return new ValidationResult("Every PerformsHcpcsFilter entry must be a 5 character HCPCS code.", [nameof(PerformsHcpcsFilter)]);
+
+        if (CountyFipsFilter is { Count: > MaxCountyFipsFilterItems })
+            yield return new ValidationResult($"CountyFipsFilter can have at most {MaxCountyFipsFilterItems} entries.", [nameof(CountyFipsFilter)]);
+
+        foreach (var error in CheckList(CountyFipsFilter, nameof(CountyFipsFilter), x => x.Length == DbEntity.ZipCounty.MaxLengthValues.CountyFips && x.All(char.IsAsciiDigit), "must be a 5 digit county FIPS code"))
+            yield return error;
 
         foreach (var error in CheckList(FacilityCcnFilter, nameof(FacilityCcnFilter), x => x.Length == DbEntity.Facility.MaxLengthValues.Ccn && x.All(char.IsAsciiLetterOrDigit), "must be a 6 character CCN"))
             yield return error;
