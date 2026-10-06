@@ -120,6 +120,13 @@ Each is recorded here with a "do not fix this back" note once the code exists.
 | E8 | done: `StateLicense` table, `StateBoardTx` / `StateBoardCa` sources, `ProviderModel.StateLicenses`, website licence status and discipline flag, About text (header names and board URLs unverified) |
 | E9 | done: provider page order and Sources footer, About "Every source" table, JSON-LD, `refresh-all` drop-folder command, shortage index reordered county-first, performance notes (not measured at scale) |
 
+## Enrichment, part 2 (PLAN-provider-enrichment-2.md)
+
+| Phase | State |
+|---|---|
+| X7.1 | done: `UnderservedArea` and `HealthCenterSite` tables, `MuaDesignationConstants`, kinds `HrsaMuaP` 32 and `HrsaHealthCenterSites` 33 (one row per MUA/P and county: deviation) |
+| X7.2 | importers done, run on the real HRSA files; **the provider-facing part of X7.2 (`AreaContext`, `InUnderservedCounty`, "health centre sites within 10 miles") is not built**: the shortage map (PLAN-shortage-map.md) needs only the tables and importers. X1 to X6 and X8 are not started |
+
 ## Known gaps and verification status
 
 - **Verified on real files (2026-10-04, header and parse only, scratch DB):** HRSA HPSA primary-care file (80,201 rows, 48.8 MB): after a fix for its trailing-comma header, 0 rejects, 48,840 withdrawn skipped, 113 without county, 9,146 (HPSA, county) rows stored. OIG LEIE `UPDATED.csv` (84,001 rows, 15.6 MB): 0 rejects, 75,120 rows without an NPI (counted, as designed). The Census ZCTA file was blocked (HTTP 403) from the build VM. Nothing else has been run against real data. Header contracts for every CMS, Census, HRSA, Open Payments and state board source were written from published layouts and tested on hand-made samples; profile each real file first (research and ownership NPI columns of Open Payments, the `CmsRevoked` layout and the TX and CA board headers are the least certain).

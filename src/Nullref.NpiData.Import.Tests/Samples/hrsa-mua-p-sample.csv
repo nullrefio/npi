@@ -1,0 +1,11 @@
+MUA/P ID,MUA/P Area Code,MUA/P Service Area Name,Designation Type Code,Designation Type,MUA/P Status Code,MUA/P Status Description,IMU Score,Medically Underserved Area/Population (MUA/P) Component Geographic Type Description,State Abbreviation,Common State County FIPS Code,Rural Status Description,Percentage of Population Age 65 and Over
+09001,13121,Fulton Service Area,MUA,Medically Underserved Area,D,Designated,40.50,Single County,GA,13121,Non-Rural,12.1
+09001,13121000100,Fulton Service Area,MUA,Medically Underserved Area,D,Designated,40.50,Census Tract,GA,13121,Non-Rural,12.1
+09002,48113001200,Dallas Tracts,MUA,Medically Underserved Area,D,Designated,55.20,Census Tract,TX,48113,Non-Rural,9.4
+09002,48113001300,Dallas Tracts,MUA,Medically Underserved Area,D,Designated,55.20,Census Tract,TX,48113,Non-Rural,9.4
+09003,48113,Low Income - Dallas,MUP,Medically Underserved Population,D,Designated,58.90,Single County,TX,48113,Rural,
+09004,06037040,Los Angeles Subdivision,MUA-GE,Medically Underserved Area-Governor's Exception,P,Proposed For Withdrawal,61.00,County Subdivision,CA,06037,Non-Rural,
+09005,12086,Withdrawn Area,MUA,Medically Underserved Area,W,Withdrawn,50.00,Single County,FL,12086,Non-Rural,
+09006,00000,No County Area,MUA,Medically Underserved Area,D,Designated,50.00,Single County,FL,,Non-Rural,
+09007,12086,Bad Type Area,XX,Something Else,D,Designated,50.00,Single County,FL,12086,Non-Rural,
+09008,12086,Miami Homeless,MUP-GE,Medically Underserved Population-Governor's Exception,D,Designated,,Single County,FL,12086,Partially Rural,

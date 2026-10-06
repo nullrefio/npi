@@ -20,6 +20,8 @@ public static class SourceRegistry
         CmsFacilitySource.Instance,
         CensusZctaCountySource.Instance,
         HrsaHpsaSource.Instance,
+        HrsaMuaPSource.Instance,
+        HrsaHealthCenterSitesSource.Instance,
         CmsOpenPaymentsGeneralSource.Instance,
         CmsOpenPaymentsResearchSource.Instance,
         CmsOpenPaymentsOwnershipSource.Instance,

@@ -27,4 +27,9 @@ public enum MuaDesignationConstants
     [Display(Name = "Governor's MUP")]
     [Description("A Medically Underserved Population designated on a Governor's recommendation.")]
     GovernorsMup = 4,
+
+    /// <summary>An MUA designated on a Governor's recommendation (HRSA code MUA-GE).</summary>
+    [Display(Name = "Governor's MUA")]
+    [Description("A Medically Underserved Area designated on a Governor's recommendation.")]
+    GovernorsMua = 5,
 }
