@@ -24,6 +24,7 @@ Master rules: [`../AGENTS.md`](../AGENTS.md).
   setups; no Docker daemon or SSH access was available. Run `deploy.bat` once and check
   `docker compose ps` / `logs` on the server.
 - The Postgres host port is **5440** (set by you).
+- The shortage map loads `/geo/us-counties.geojson` (about 940 KB, 160 KB compressed) and `/geo/us-states.geojson` from the website's `dist`. In `C:\code\jackson-coker\deploy\nginx.conf` (not in this repo, not edited) the `npidata.cc` block should add `application/geo+json` to `gzip_types` (nginx may not know `.geojson` and would send it uncompressed as `application/octet-stream`, which still works) and give `/geo/` a long `expires`. `deploy/nginx.conf` and `Dockerfile.web` here are the older single-container variant and were left as they were.
 - The importer is not a container: run it with `../server-import.bat`.
 - The API trusts forwarded headers (`ForwardedHeaders__Enabled=true`) only because nginx sits in
   front of it; never publish the API port.

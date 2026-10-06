@@ -134,7 +134,7 @@ Each is recorded here with a "do not fix this back" note once the code exists.
 | M0 | done: profiles of the HRSA and Census boundary files, `docs/shortage-map-basemap-decision.md` (no basemap tiles) |
 | M1 | done: `tools/build-county-geojson`, `Website/public/geo/*` (generated; see Website/AGENTS.md) |
 | M2 | done: `Features/ShortageArea` (county summary and detail), `ShortageAreaController`, provider `CountyFipsFilter`; deviation: no `CountyName` or `StateCode` columns (the GeoJSON carries the names). Facility HPSA designations are left out of counts and colours: do not fix back |
-| M3 | not started: the website page |
+| M3 | done: `/shortage-areas[/:fips]` (MapLibre, no basemap), county panel, table view, both themes, links from header, footer, home and About, smoke and unit tests, a Playwright spec (not run). Deviations (do not fix back): no sitemap (the site has none yet), the HRSA finder link address is unverified, no `maxBounds` (longitude wrapping breaks the shifted Alaska), territories other than Puerto Rico are in the table only |
 | M4 | optional, not started |
 
 ## Known gaps and verification status
