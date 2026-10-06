@@ -33,6 +33,8 @@ public static class RefreshPlanner
         nameof(ImportFileKindConstants.CmsUtilizationByService),
         nameof(ImportFileKindConstants.CmsPartDByProvider),
         nameof(ImportFileKindConstants.HrsaHpsa),
+        nameof(ImportFileKindConstants.HrsaMuaP),
+        nameof(ImportFileKindConstants.HrsaHealthCenterSites),
         "CmsOpenPaymentsGeneral",
         "CmsOpenPaymentsResearch",
         "CmsOpenPaymentsOwnership",

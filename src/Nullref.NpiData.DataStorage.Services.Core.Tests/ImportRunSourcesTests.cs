@@ -45,17 +45,19 @@ public class ImportRunSourcesTests(ITestOutputHelper outputHelper) : TestBase(ou
     }
 
     [Fact]
-    public async Task LatestBySource_NeverLoaded_ReturnsNull()
+    public async Task LatestBySource_NeverLoaded_ReturnsNotFoundError()
     {
-        Assert.Null(await Service().Get(ImportFileKindConstants.CmsClinicians));
+        var run = await Service().Get(ImportFileKindConstants.CmsClinicians);
+        Assert.Equal("Not found.", Assert.Single(run.Errors).Message);
     }
 
     [Theory]
     [InlineData(ImportFileKindConstants.Unknown)]
     [InlineData((ImportFileKindConstants)999)]
-    public async Task LatestBySource_NotASource_Throws422(ImportFileKindConstants kind)
+    public async Task LatestBySource_NotASource_ReturnsNotFoundError(ImportFileKindConstants kind)
     {
-        await Assert.ThrowsAsync<RequestValidationException>(() => Service().Get(kind));
+        var run = await Service().Get(kind);
+        Assert.Equal("Not found.", Assert.Single(run.Errors).Message);
     }
 
     [Fact]

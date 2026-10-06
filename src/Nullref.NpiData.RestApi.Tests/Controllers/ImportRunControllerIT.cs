@@ -111,19 +111,19 @@ public class ImportRunControllerIT(CustomWebApplicationFactory factory, ITestOut
     }
 
     [Fact]
-    public async Task GetLatestBySource_SourceNeverLoaded_Returns404()
+    public async Task GetLatestBySource_SourceNeverLoaded_ReturnsNotFoundError()
     {
-        var response = await _client.GetAsync($"{DomainPath}/by-source/OigLeie");
+        var run = await ReadOk<RunDto>(await _client.GetAsync($"{DomainPath}/by-source/OigLeie"));
 
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal("Not found.", Assert.Single(run.Errors!).Message);
     }
 
     [Fact]
-    public async Task GetLatestBySource_Unknown_Returns422()
+    public async Task GetLatestBySource_Unknown_ReturnsNotFoundError()
     {
-        var response = await _client.GetAsync($"{DomainPath}/by-source/Unknown");
+        var run = await ReadOk<RunDto>(await _client.GetAsync($"{DomainPath}/by-source/Unknown"));
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal("Not found.", Assert.Single(run.Errors!).Message);
     }
 
     [Fact]

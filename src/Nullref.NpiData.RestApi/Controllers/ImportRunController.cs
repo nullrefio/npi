@@ -31,13 +31,10 @@ public class ImportRunController(ILoggerFactory loggerFactory, IMediator mediato
     public async Task<ActionResult<ListItemsModel<ImportRunListModel>>> GetSources()
         => Ok(await _mediator.Send(new SourcesImportRunQuery()));
 
-    [SwaggerOperation(Summary = "Gets the last successful load of one source (for example OigLeie); 204 when the source has never loaded")]
+    [SwaggerOperation(Summary = "Gets the last successful load of one source (for example OigLeie); Errors holds \"Not found.\" when the source has never loaded")]
     [HttpGet(LatestBySourcePath)]
     public async Task<ActionResult<ImportRunModel>> GetLatestBySource([Required, FromRoute] ImportFileKindConstants kind)
-    {
-        var run = await _mediator.Send(new LatestBySourceImportRunQuery(kind));
-        return run is null ? NoContent() : Ok(run);
-    }
+        => Ok(await _mediator.Send(new LatestBySourceImportRunQuery(kind)));
 
     [SwaggerOperation(Summary = "Gets one data load with its rejected-row errors")]
     [HttpGet(IdPath)]

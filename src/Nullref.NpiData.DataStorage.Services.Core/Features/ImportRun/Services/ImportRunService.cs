@@ -17,9 +17,9 @@ public interface IImportRunService
     [QueryMethod("Latest")]
     Task<ImportRunModel> Get();
 
-    /// <summary>The last successful run of one source (for example the last LEIE load): the "as of" date of one profile section. Null when the source has never loaded.</summary>
+    /// <summary>The last successful run of one source (for example the last LEIE load): the "as of" date of one profile section. When the source has never loaded or is not a source, returns an empty run whose Errors holds a "Not found." entry.</summary>
     [QueryMethod("LatestBySource")]
-    Task<ImportRunModel?> Get(ImportFileKindConstants fileKind);
+    Task<ImportRunModel> Get(ImportFileKindConstants fileKind);
 
     /// <summary>The last successful run of every source that has one, for the About page's sources table. Newest first.</summary>
     [QueryMethod("Sources")]
@@ -72,10 +72,10 @@ public class ImportRunService : ServiceBase, IImportRunService
             .ReturnAsync(x => x.ToModel());
     }
 
-    public async Task<ImportRunModel?> Get(ImportFileKindConstants fileKind)
+    public async Task<ImportRunModel> Get(ImportFileKindConstants fileKind)
     {
         if (fileKind == ImportFileKindConstants.Unknown || !Enum.IsDefined(fileKind))
-            throw new RequestValidationException(nameof(fileKind), "The file kind is not a known source.");
+            return NotFoundModel(fileKind);
 
         var run = await _context.ImportRun.AsNoTracking()
             .Include(x => x.ImportRunErrorList)
@@ -84,7 +84,16 @@ public class ImportRunService : ServiceBase, IImportRunService
             .ThenByDescending(x => x.Id)
             .FirstOrDefaultAsync();
 
-        return run?.ToModel();
+        return run?.ToModel() ?? NotFoundModel(fileKind);
+    }
+
+    private static ImportRunModel NotFoundModel(ImportFileKindConstants fileKind)
+    {
+        return new ImportRunModel
+        {
+            FileKind = fileKind,
+            Errors = [new ImportRunErrorModel { Message = "Not found." }],
+        };
     }
 
     public async Task<ListItemsModel<ImportRunListModel>> Sources()
