@@ -1,10 +1,72 @@
 /*
- * Dark only, in the HireHub look: near-black canvas, navy panels, heavy tight display type and
- * saturated colour. One theme, defined once on :root. Components read var(--color-*) and never a hex value.
- * Indigo is for actions, mint for "good", "live" and highlights; amber, pink and sky are the supporting
- * brights (avatars, specialty chips, stat numbers). The text colours are tested for WCAG AA in src/lib/theme.test.ts.
+ * Design tokens. Light is the default on :root; [data-theme='dark'] overrides it. The dark values are the
+ * original HireHub look: near-black canvas, navy panels, heavy tight display type and saturated colour. The
+ * light values keep the same hues, darkened where text sits on a pale background. Components read
+ * var(--color-*) and never a hex value. Indigo is for actions, mint for "good", "live" and highlights;
+ * amber, pink and sky are the supporting brights (avatars, specialty chips, stat numbers). Every text and
+ * background pair is tested for WCAG AA in both themes in src/lib/theme.test.ts.
+ * src/lib/theme.ts sets data-theme; index.html sets it before first paint.
  */
 :root {
+  color-scheme: light;
+
+  --color-bg: #f6f6fc;
+  --color-bg-deep: #ecebf8;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f0f0fa;
+  --color-border: #dcdcf0;
+  --color-border-strong: #bdbfe0;
+  --color-ink: #12132a;
+  --color-ink-muted: #4d4f72;
+
+  --color-primary: #5b4cf0;
+  --color-primary-hover: #4a3bde;
+  --color-primary-soft: #5b4cf01f;
+  --color-on-primary: #ffffff;
+  --color-link: #4a3bde;
+
+  --color-accent: #086b49;
+  --color-accent-soft: #086b4920;
+  --color-on-accent: #ffffff;
+
+  --color-amber: #8a5a00;
+  --color-amber-soft: #f7b84433;
+  --color-pink: #b3185c;
+  --color-pink-soft: #f2619f2b;
+  --color-sky: #0b6fb0;
+  --color-sky-soft: #43adf230;
+  --color-violet: #6a4ae0;
+  --color-violet-soft: #a894ff35;
+
+  --color-danger: #c0143c;
+  --color-danger-soft: #ff6b8a2e;
+  --color-on-danger: #ffffff;
+
+  --color-hero-gradient: linear-gradient(135deg, #5b4cf0 0%, #7a52f2 100%);
+  --color-number-gradient: linear-gradient(180deg, #6a4ae0 0%, #4a3bde 100%);
+  --color-brand-end: #7a52f2;
+
+  --color-glow-primary: #5b4cf01f;
+  --color-glow-accent: #36e6a022;
+  --color-shadow-primary: #5b4cf033;
+  --color-shadow-button: #5b4cf040;
+  --color-shadow-mint: #086b4933;
+
+  --color-wash-mint: #36e6a024;
+  --color-wash-mint-strong: #36e6a04d;
+  --color-wash-indigo: #5b4cf033;
+  --color-wash-pink: #f2619f26;
+  --color-band-start: #dedaff;
+  --color-band-end: #f6f6fc;
+
+  --radius: 14px;
+  --radius-small: 9px;
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Inter Tight', 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+[data-theme='dark'] {
   color-scheme: dark;
 
   --color-bg: #0a0a11;
@@ -37,15 +99,24 @@
 
   --color-danger: #ff6b8a;
   --color-danger-soft: #ff6b8a24;
+  --color-on-danger: #ffffff;
 
   --color-hero-gradient: linear-gradient(135deg, #5b4cf0 0%, #8a5cf6 45%, #36e6a0 130%);
   --color-number-gradient: linear-gradient(180deg, #c3b8ff 0%, #8a78ff 100%);
+  --color-brand-end: #7a52f2;
 
-  --radius: 14px;
-  --radius-small: 9px;
-  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Inter Tight', 'Inter', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --color-glow-primary: #5b4cf033;
+  --color-glow-accent: #36e6a014;
+  --color-shadow-primary: #5b4cf066;
+  --color-shadow-button: #5b4cf040;
+  --color-shadow-mint: #36e6a040;
+
+  --color-wash-mint: #36e6a016;
+  --color-wash-mint-strong: #36e6a038;
+  --color-wash-indigo: #5b4cf07a;
+  --color-wash-pink: #f2619f26;
+  --color-band-start: #2a1f96;
+  --color-band-end: #12131d;
 }
 * {
   box-sizing: border-box;
@@ -57,8 +128,9 @@ body {
   margin: 0;
   font-family: var(--font);
   background:
-    radial-gradient(900px 420px at 85% -80px, #5b4cf033 0%, transparent 70%),
-    radial-gradient(700px 360px at 0% 0%, #36e6a014 0%, transparent 70%), var(--color-bg);
+    radial-gradient(900px 420px at 85% -80px, var(--color-glow-primary) 0%, transparent 70%),
+    radial-gradient(700px 360px at 0% 0%, var(--color-glow-accent) 0%, transparent 70%),
+    var(--color-bg);
   background-repeat: no-repeat;
   color: var(--color-ink);
   line-height: 1.55;
@@ -177,7 +249,7 @@ h2 {
   border-radius: 9px;
   font-size: 0.72rem;
   letter-spacing: 0;
-  box-shadow: 0 4px 18px #5b4cf066;
+  box-shadow: 0 4px 18px var(--color-shadow-primary);
 }
 .nav {
   display: flex;
@@ -204,6 +276,23 @@ h2 {
 .nav .nav-cta:hover {
   background: var(--color-ink);
   color: var(--color-on-accent);
+}
+.theme-toggle {
+  font: inherit;
+  display: inline-grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  padding: 0;
+  border-radius: var(--radius-small);
+  border: 1px solid var(--color-border-strong);
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+.theme-toggle:hover {
+  background: var(--color-surface-raised);
+  border-color: var(--color-violet);
 }
 .site-footer {
   border-top: 1px solid var(--color-border);
@@ -258,7 +347,7 @@ h2 {
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  box-shadow: 0 6px 20px #5b4cf040;
+  box-shadow: 0 6px 20px var(--color-shadow-button);
   transition:
     background 0.15s,
     transform 0.15s,
@@ -290,7 +379,7 @@ h2 {
   background: var(--color-accent);
   border-color: var(--color-accent);
   color: var(--color-on-accent);
-  box-shadow: 0 6px 22px #36e6a040;
+  box-shadow: 0 6px 22px var(--color-shadow-mint);
 }
 .btn-mint:hover:not(:disabled) {
   background: var(--color-ink);
@@ -400,7 +489,7 @@ label {
 }
 .badge-excluded {
   background: var(--color-danger);
-  color: #fff;
+  color: var(--color-on-danger);
 }
 .exclusion-banner {
   background: var(--color-danger-soft);
@@ -841,7 +930,8 @@ label {
       color-mix(in srgb, var(--tone, var(--color-primary)) 35%, transparent) 0%,
       transparent 65%
     ),
-    radial-gradient(50% 100% at 0% 100%, #36e6a016 0%, transparent 70%), var(--color-surface);
+    radial-gradient(50% 100% at 0% 100%, var(--color-wash-mint) 0%, transparent 70%),
+    var(--color-surface);
 }
 .profile-head {
   display: flex;
@@ -1165,9 +1255,10 @@ label {
   border: 1px solid var(--color-border);
   border-radius: calc(var(--radius) * 1.8);
   background:
-    radial-gradient(55% 90% at 100% 0%, #36e6a038 0%, transparent 62%),
-    radial-gradient(65% 110% at 0% 0%, #5b4cf07a 0%, transparent 65%),
-    radial-gradient(40% 60% at 60% 120%, #f2619f26 0%, transparent 70%), var(--color-surface);
+    radial-gradient(55% 90% at 100% 0%, var(--color-wash-mint-strong) 0%, transparent 62%),
+    radial-gradient(65% 110% at 0% 0%, var(--color-wash-indigo) 0%, transparent 65%),
+    radial-gradient(40% 60% at 60% 120%, var(--color-wash-pink) 0%, transparent 70%),
+    var(--color-surface);
 }
 .hero-pulse {
   position: absolute;
@@ -1239,7 +1330,7 @@ label {
   padding: 0.02em 0.22em 0.08em;
   border-radius: 0.22em;
   transform: rotate(-1.5deg);
-  box-shadow: 0 10px 40px #36e6a04d;
+  box-shadow: 0 10px 40px var(--color-shadow-mint);
 }
 .hero-sub {
   max-width: 56ch;
@@ -1375,7 +1466,8 @@ label {
   align-items: center;
   gap: 1.5rem;
   background:
-    radial-gradient(50% 140% at 0% 50%, #36e6a01c 0%, transparent 70%), var(--color-surface);
+    radial-gradient(50% 140% at 0% 50%, var(--color-wash-mint) 0%, transparent 70%),
+    var(--color-surface);
   border: 1px solid var(--color-border);
   border-left: 4px solid var(--color-accent);
   border-radius: var(--radius);
@@ -1398,9 +1490,9 @@ label {
   padding: 2.25rem;
   border-radius: calc(var(--radius) * 1.8);
   background:
-    radial-gradient(70% 120% at 100% 100%, #36e6a03d 0%, transparent 60%),
-    radial-gradient(60% 100% at 0% 0%, #f2619f2e 0%, transparent 60%),
-    linear-gradient(135deg, #2a1f96 0%, #12131d 75%);
+    radial-gradient(70% 120% at 100% 100%, var(--color-wash-mint-strong) 0%, transparent 60%),
+    radial-gradient(60% 100% at 0% 0%, var(--color-wash-pink) 0%, transparent 60%),
+    linear-gradient(135deg, var(--color-band-start) 0%, var(--color-band-end) 75%);
   border: 1px solid var(--color-border-strong);
 }
 .api-band h2 {

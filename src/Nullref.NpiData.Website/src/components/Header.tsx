@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router-dom'
 import { ExternalLink } from './ExternalLink'
+import { ThemeToggle } from './ThemeToggle'
 
 export function Header() {
   return (
@@ -15,6 +16,7 @@ export function Header() {
           <NavLink to="/search">Search</NavLink>
           <NavLink to="/about">About</NavLink>
           <ExternalLink href="/api/swagger">API</ExternalLink>
+          <ThemeToggle />
           <Link className="nav-cta" to="/search">
             Find a provider
           </Link>

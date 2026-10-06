@@ -45,7 +45,8 @@ export function Footer() {
         </div>
         <div className="footer-fine">
           Not affiliated with or endorsed by the Centers for Medicare &amp; Medicaid Services. This is
-          a lookup tool, not a credential verification service. Built by Nullref.
+          a lookup tool, not a credential verification service. Built by{' '}
+          <ExternalLink href="https://nullref.io">Nullref.io</ExternalLink>
         </div>
       </div>
     </footer>

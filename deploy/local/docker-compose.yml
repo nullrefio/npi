@@ -1,0 +1,52 @@
+# Local stack: api + web (nginx). The database is NOT part of it: it is the Postgres already running
+# on this machine (reached from the containers as host.docker.internal). Run with install.ps1 / install.bat.
+name: npidata-local
+
+x-conn: &conn "Host=${DB_HOST:-host.docker.internal};Port=${DB_PORT:-5432};Database=${DB_NAME:-npi};Username=${DB_USER:-postgres};Password=${DB_PASSWORD:-postgres};Command Timeout=0"
+
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: deploy/local/Dockerfile
+      target: api
+      additional_contexts:
+        nullref-nuget: ${NULLREF_NUGET_DIR:-C:/code/nullref-nuget}
+    image: npidata-local-api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Default: *conn
+      # nginx sits in front; the port is not published, so trusting its forwarded headers is safe.
+      ForwardedHeaders__Enabled: "true"
+      RateLimiting__PermitPerMinute: ${RATE_LIMIT_PER_MINUTE:-1200}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  web:
+    build:
+      context: ../..
+      dockerfile: deploy/local/Dockerfile
+      target: web
+    image: npidata-local-web
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:80"
+    depends_on:
+      - api
+
+  # Opt-in only (install.ps1 -Migrate): applies migrations to your existing database. Never runs by default.
+  migrate:
+    profiles: ["migrate"]
+    build:
+      context: ../..
+      dockerfile: deploy/local/Dockerfile
+      target: migrate
+      additional_contexts:
+        nullref-nuget: ${NULLREF_NUGET_DIR:-C:/code/nullref-nuget}
+    image: npidata-local-migrate
+    environment:
+      ConnectionStrings__Default: *conn
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: "no"
