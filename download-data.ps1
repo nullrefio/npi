@@ -9,7 +9,7 @@
 
   Resumable: an interrupted download continues the next time (partial file is *.part).
   Latest versions are looked up at run time from CMS's own catalogs, so no URL goes stale.
-  Texas and California licence files cannot be automated: see the note at the end.
+  Texas and California license files cannot be automated: see the note at the end.
 #>
 param(
   [string]$Dest = 'D:\npi',

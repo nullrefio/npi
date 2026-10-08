@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { initials, joinParts, sortLabel, toneFor, yearsSince } from './display'
 
 describe('display helpers', () => {
-  it('builds initials from "LAST, First" and from organisation names', () => {
+  it('builds initials from "LAST, First" and from organization names', () => {
     expect(initials('FERRONI, BRYAN R')).toBe('BF')
     expect(initials('Acme Clinic')).toBe('AC')
     expect(initials('Madonna')).toBe('MA')
     expect(initials('')).toBe('NP')
     expect(initials(null)).toBe('NP')
   })
-  it('gives the same tone for the same seed and a palette colour always', () => {
+  it('gives the same tone for the same seed and a palette color always', () => {
     expect(toneFor('1508836339')).toBe(toneFor('1508836339'))
     expect(toneFor('1508836339')).toMatch(/^var\(--color-/)
     expect(toneFor(undefined)).toMatch(/^var\(--color-/)

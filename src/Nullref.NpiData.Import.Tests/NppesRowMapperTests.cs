@@ -103,7 +103,7 @@ public class NppesRowMapperTests
     }
 
     [Fact]
-    public void Map_MultiPartCredential_IsNormalised()
+    public void Map_MultiPartCredential_IsNormalized()
     {
         var p = Sample.Row("1000000009");
 

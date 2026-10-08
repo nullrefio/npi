@@ -12,8 +12,8 @@ Master rules: [`../AGENTS.md`](../AGENTS.md). The coding standard is `C:\code\st
 
 ## Conventions
 
-- Copied from `C:\code\jacksontherapy` and renamed. Password, JWT, HireHub, slug and HTML-sanitiser code was **left out** on purpose: this platform has no accounts.
-- `ValidatableObjectExtensions.ValidateString` (HTML sanitise) was dropped with `HtmlSanitizer`; add both back together if a free-text input ever needs it.
+- Copied from `C:\code\jacksontherapy` and renamed. Password, JWT, HireHub, slug and HTML-sanitizer code was **left out** on purpose: this platform has no accounts.
+- `ValidatableObjectExtensions.ValidateString` (HTML sanitize) was dropped with `HtmlSanitizer`; add both back together if a free-text input ever needs it.
 - `SecureToken` (listed in PLAN.md step 2) was **not** copied: it only served API-key hashing, and decision D1 made the API open.
 
 ## Tests

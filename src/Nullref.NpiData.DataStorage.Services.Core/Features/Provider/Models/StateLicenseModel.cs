@@ -6,10 +6,10 @@ using Nullref.Common.ModelBases.Attributes;
 namespace Nullref.NpiData.DataStorage.Services.Core.Features.Provider.Models;
 
 /// <summary>
-/// What a state board's public file says about a licence NPPES lists for the provider. Only present for states whose board file is loaded (TX and
+/// What a state board's public file says about a license NPPES lists for the provider. Only present for states whose board file is loaded (TX and
 /// CA): <see cref="Found"/> false means "this number is not in that board's data", never "invalid" or "not licensed" (NPPES numbers are
 /// self-reported and boards format numbers differently). The status, type and discipline text are the board's own words. Boards do not collect NPIs,
-/// so the link is by licence state and normalised number only.
+/// so the link is by license state and normalized number only.
 /// </summary>
 [ReadOnly(true)]
 public class StateLicenseModel : AbstractValidatableModel, IModel

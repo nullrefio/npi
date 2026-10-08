@@ -32,7 +32,7 @@ export interface SearchState {
   stateFilter: string[]
   city: string
   postalCode: string
-  /** Distance search: miles from a ZIP's centre to the practice ZIP's centre. The radius only counts with a ZIP (empty = the API's default of 25). */
+  /** Distance search: miles from a ZIP's center to the practice ZIP's center. The radius only counts with a ZIP (empty = the API's default of 25). */
   nearPostalCode: string
   radiusMiles: string
   addressType: AddressType
@@ -55,7 +55,7 @@ export interface SearchState {
   inShortageCountyFilter: Hpsa[]
   offersTelehealth: boolean
   acceptsMedicareAssignment: boolean
-  /** CMS Medicare enrolment files. Only `true` is sent: not being in a file is not a "no". */
+  /** CMS Medicare enrollment files. Only `true` is sent: not being in a file is not a "no". */
   medicareEnrolled: boolean
   medicareOptedOut: boolean
   canOrderAndRefer: boolean

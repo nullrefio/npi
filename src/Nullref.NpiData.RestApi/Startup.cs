@@ -137,6 +137,8 @@ public sealed class Startup
         {
             c.RoutePrefix = "api/swagger";
             c.SwaggerEndpoint("v1/swagger.json", "NPI Registry Lookup API");
+            // The same "Built by Nullref.io" link the website footer has, opening in a new tab.
+            c.HeadContent = SwaggerPageBranding.HeadContent;
         });
 
         app.ConfigureExceptionHandler();

@@ -1,7 +1,7 @@
 import { BUCKETS, bucketLabels, bucketToken, scoreMeaning } from '../lib/shortageMap'
 import type { Layer } from '../lib/shortageMap'
 
-/** The colour key. Every step is also text, so colour is never the only way to read the map. */
+/** The color key. Every step is also text, so color is never the only way to read the map. */
 export function ShortageLegend({ layer }: { layer: Layer }) {
   const labels = bucketLabels(layer)
   return (

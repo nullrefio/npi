@@ -1,13 +1,13 @@
 namespace Nullref.NpiData.DataStorage.Entity;
 
 /// <summary>
-/// One NPPES provider, keyed by NPI: a person or an organisation. About 9.55 million rows.
+/// One NPPES provider, keyed by NPI: a person or an organization. About 9.55 million rows.
 /// Only the 94 relevant NPPES columns are kept (see <c>docs/npi-profile.md</c> and <c>SCHEMA.md</c>).
 /// </summary>
 /// <remarks>
 /// <para>
 /// <b>Derived search columns</b> (<see cref="CredentialNormalized"/>, <see cref="PracticePostalCode5"/>,
-/// <see cref="PrimaryTaxonomyCode"/>, <see cref="SourceHash"/>) are a documented denormalised cache,
+/// <see cref="PrimaryTaxonomyCode"/>, <see cref="SourceHash"/>) are a documented denormalized cache,
 /// the exception the standard allows (section 3, "Derived values"): the importer computes them while
 /// parsing and writes them in the same statement as the values they come from, so they can never
 /// disagree with their source. Do not compute them anywhere else.
@@ -165,7 +165,7 @@ public class Provider : AuditableEntityBase
     [MaxLength(MaxLengthValues.MailingPhone)]
     public string? MailingPhone { get; set; }
 
-    // ----- authorized official (organisations) -----
+    // ----- authorized official (organizations) -----
 
     [MaxLength(MaxLengthValues.AuthorizedOfficialFirstName)]
     public string? AuthorizedOfficialFirstName { get; set; }
@@ -206,7 +206,7 @@ public class Provider : AuditableEntityBase
     // ----- import bookkeeping -----
 
     /// <summary>
-    /// Derived: Base64 SHA-256 of the normalised kept fields and taxonomy slots, in a fixed order.
+    /// Derived: Base64 SHA-256 of the normalized kept fields and taxonomy slots, in a fixed order.
     /// The importer's change detector: an unchanged hash means the row is not touched.
     /// </summary>
     [Required]
@@ -229,7 +229,7 @@ public class Provider : AuditableEntityBase
     /// <summary>OIG LEIE entries matched by exact NPI. Empty for nearly every provider.</summary>
     public virtual List<ProviderExclusion> ExclusionList { get; set; } = [];
 
-    /// <summary>Medicare enrolments (CMS Public Provider Enrollment). Empty means no data, not "not enrolled".</summary>
+    /// <summary>Medicare enrollments (CMS Public Provider Enrollment). Empty means no data, not "not enrolled".</summary>
     public virtual List<ProviderMedicareEnrollment> MedicareEnrollmentList { get; set; } = [];
 
     /// <summary>What the provider may order or refer for Medicare patients. Null when the NPI is not in the Order and Referring file.</summary>
@@ -237,7 +237,7 @@ public class Provider : AuditableEntityBase
     public virtual List<ProviderOptOut> OptOutList { get; set; } = [];
     public virtual List<ProviderRevocation> RevocationList { get; set; } = [];
 
-    /// <summary>Medicare activity of the latest data year. Null when the NPI is not in the CMS utilisation file.</summary>
+    /// <summary>Medicare activity of the latest data year. Null when the NPI is not in the CMS utilization file.</summary>
     public virtual ProviderPracticeSummary? PracticeSummary { get; set; }
 
     /// <summary>Part D prescribing of the latest data year. Null when the NPI is not in the CMS Part D file.</summary>

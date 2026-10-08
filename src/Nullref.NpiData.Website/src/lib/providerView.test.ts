@@ -103,7 +103,7 @@ describe('providerView', () => {
     expect(v.otherNames).toEqual([{ label: 'Former name', value: 'Bryan Old' }])
     expect(v.official).toEqual([])
   })
-  it('shows an organisation with its authorized official and a deactivation note', () => {
+  it('shows an organization with its authorized official and a deactivation note', () => {
     const org = {
       npi: '1003000126',
       displayName: 'ACME CLINIC',
@@ -169,16 +169,16 @@ describe('providerView', () => {
       const maybe = { ...enriched, offersTelehealth: false, acceptsMedicareAssignment: 'Maybe' } as unknown as Provider
       expect(providerView(maybe, now).clinicianBadges).toEqual(['Accepts Medicare assignment case by case'])
     })
-    it('shows only exclusions in effect, with OIG wording and no judgement', () => {
+    it('shows only exclusions in effect, with OIG wording and no judgment', () => {
       const listed = {
         ...enriched,
         exclusions: [
-          { exclusionTypeCode: '1128b4', exclusionTypeText: '1128(b)(4): licence revocation, suspension or surrender', exclusionDate: '2024-03-12', isCurrent: true, listedGeneral: 'PHYSICIAN (MD)', listedSpecialty: 'FAMILY PRACTICE' },
+          { exclusionTypeCode: '1128b4', exclusionTypeText: '1128(b)(4): license revocation, suspension or surrender', exclusionDate: '2024-03-12', isCurrent: true, listedGeneral: 'PHYSICIAN (MD)', listedSpecialty: 'FAMILY PRACTICE' },
           { exclusionTypeCode: '1128a1', exclusionTypeText: '1128(a)(1): conviction of program-related crimes', exclusionDate: '2019-01-01', reinstatementDate: '2023-06-01', isCurrent: false },
         ],
       } as unknown as Provider
       expect(providerView(listed, now).currentExclusions).toEqual([
-        { since: 'Mar 12, 2024', authority: '1128(b)(4)', description: 'licence revocation, suspension or surrender', listedAs: 'PHYSICIAN (MD), FAMILY PRACTICE' },
+        { since: 'Mar 12, 2024', authority: '1128(b)(4)', description: 'license revocation, suspension or surrender', listedAs: 'PHYSICIAN (MD), FAMILY PRACTICE' },
       ])
       expect(providerView(enriched, now).currentExclusions).toEqual([])
     })
@@ -209,7 +209,7 @@ describe('providerView', () => {
         'A Medicare opt-out period ended Jan 1, 2017',
       ])
       expect(v.revocations).toEqual([
-        'Medicare revocation effective Mar 15, 2023; reason: Felony conviction; re-enrolment barred until Mar 15, 2026.',
+        'Medicare revocation effective Mar 15, 2023; reason: Felony conviction; re-enrollment barred until Mar 15, 2026.',
       ])
       expect(v.sources).toEqual(['CmsPublicEnrollment', 'CmsOrderReferring', 'CmsOptOut', 'CmsRevoked'])
     })
@@ -287,12 +287,12 @@ describe('providerView', () => {
       { hpsaId: '2', discipline: 'PrimaryCare', designationType: 'Population', status: 'ProposedForWithdrawal', score: null, name: 'Low Income - Fulton' },
       { hpsaId: '3', discipline: 'MentalHealth', designationType: 'Geographic', status: 'Designated', score: 12, name: 'Fulton County' },
     ]
-    it('says "practises in a county with", one headline per discipline, never "in a shortage area"', () => {
+    it('says "practices in a county with", one headline per discipline, never "in a shortage area"', () => {
       const s = providerView({ ...person, shortageAreas: areas } as unknown as Provider, now).shortage
       expect(s.found).toBe(true)
       expect(s.items.map((i) => i.headline)).toEqual([
-        'Practises in a county with a primary care shortage designation',
-        'Practises in a county with a mental health shortage designation',
+        'Practices in a county with a primary care shortage designation',
+        'Practices in a county with a mental health shortage designation',
       ])
       expect(s.items[0].details).toEqual([
         'Fulton County (geographic designation, HRSA score 17)',
@@ -330,7 +330,7 @@ describe('providerView', () => {
     })
   })
 
-  describe('state board licences', () => {
+  describe('state board licenses', () => {
     const withBoard = (stateLicenses: unknown) =>
       providerView(
         {
@@ -368,7 +368,7 @@ describe('providerView', () => {
       const t = withBoard([{ licenseStateCode: 'TX', licenseNumber: '50505', found: false }])
       expect(t[0].board?.found).toBe(false)
       expect(t[0].board?.summary).toMatch(/^Not found in TX board data/)
-      expect(t[0].board?.summary).toContain('does not mean the licence is invalid')
+      expect(t[0].board?.summary).toContain('does not mean the license is invalid')
     })
     it('shows nothing for a state with no board entry or an older API', () => {
       expect(withBoard(null)[0].board).toBeNull()

@@ -15,7 +15,7 @@ export function Footer() {
             <p>
               A fast, free way to find any U.S. healthcare provider by name, specialty, location or
               license. Built on the CMS NPPES registry and joined with public Medicare, exclusion,
-              shortage-area and state licence data.
+              shortage-area and state license data.
             </p>
           </div>
           <div>

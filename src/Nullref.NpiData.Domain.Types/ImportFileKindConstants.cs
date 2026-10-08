@@ -66,12 +66,12 @@ public enum ImportFileKindConstants
     CmsRevoked = 11,
 
     /// <summary>Medicare Physician and Other Practitioners: by Provider.</summary>
-    [Display(Name = "Medicare utilisation by provider")]
+    [Display(Name = "Medicare utilization by provider")]
     [Description("Medicare Physician and Other Practitioners: by Provider.")]
     CmsUtilizationByProvider = 12,
 
     /// <summary>Medicare Physician and Other Practitioners: by Provider and Service.</summary>
-    [Display(Name = "Medicare utilisation by service")]
+    [Display(Name = "Medicare utilization by service")]
     [Description("Medicare Physician and Other Practitioners: by Provider and Service.")]
     CmsUtilizationByService = 13,
 
@@ -95,14 +95,14 @@ public enum ImportFileKindConstants
     [Description("CMS Open Payments, aggregated per provider and category.")]
     CmsOpenPayments = 17,
 
-    /// <summary>The Texas Medical Board licence file.</summary>
+    /// <summary>The Texas Medical Board license file.</summary>
     [Display(Name = "Texas Medical Board")]
-    [Description("The Texas Medical Board licence file.")]
+    [Description("The Texas Medical Board license file.")]
     StateBoardTx = 18,
 
-    /// <summary>California Department of Consumer Affairs licence data.</summary>
+    /// <summary>California Department of Consumer Affairs license data.</summary>
     [Display(Name = "California DCA boards")]
-    [Description("California Department of Consumer Affairs licence data.")]
+    [Description("California Department of Consumer Affairs license data.")]
     StateBoardCa = 19,
 
     /// <summary>The US Census ZCTA-to-county relationship file.</summary>

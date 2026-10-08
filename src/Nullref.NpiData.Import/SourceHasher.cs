@@ -5,7 +5,7 @@ using System.Text;
 namespace Nullref.NpiData.Import;
 
 /// <summary>
-/// Computes <c>provider.source_hash</c>: Base64 SHA-256 over every kept, normalised value (derived columns
+/// Computes <c>provider.source_hash</c>: Base64 SHA-256 over every kept, normalized value (derived columns
 /// included) and every taxonomy slot, in a fixed order. Two imports of the same row give the same hash, so
 /// the merge can skip it. <b>Changing the field list or its order changes every hash</b> and makes the next
 /// import rewrite all rows: do it deliberately, and update the golden test.

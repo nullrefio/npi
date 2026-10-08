@@ -14,7 +14,7 @@ public class ShortageAreaController(ILoggerFactory loggerFactory, IMediator medi
     internal const string CountySummaryPath = "county-summary";
     internal const string CountyPath = "county/{fips:regex(^\\d{{5}}$)}";
 
-    [SwaggerOperation(Summary = "Lists every county with a HRSA designation, one row per county and map layer, for colouring the shortage map")]
+    [SwaggerOperation(Summary = "Lists every county with a HRSA designation, one row per county and map layer, for coloring the shortage map")]
     [HttpGet(CountySummaryPath)]
     public async Task<ActionResult<ListItemsModel<ShortageCountySummaryModel>>> GetCountySummary()
         => Ok(await _mediator.Send(new CountySummaryShortageAreaQuery()));

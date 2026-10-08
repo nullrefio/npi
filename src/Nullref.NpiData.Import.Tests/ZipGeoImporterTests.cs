@@ -34,7 +34,7 @@ public class ZipGeoImporterTests
 
         var first = await Run(gateway);
 
-        // sample practice ZIPs: 30342 (US ZIP+4 normalised), 78701; foreign and short ZIPs are not candidates
+        // sample practice ZIPs: 30342 (US ZIP+4 normalized), 78701; foreign and short ZIPs are not candidates
         Assert.Equal(2, first.Candidates);
         Assert.Equal(1, first.Inserted);
         Assert.Equal(1, first.Unavailable);

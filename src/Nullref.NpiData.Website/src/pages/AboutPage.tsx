@@ -62,9 +62,9 @@ export default function AboutPage() {
       <h2>Where the data comes from, and how fresh it is</h2>
       <p>
         The spine is the public NPPES registry published by CMS: every provider page starts from
-        it. Other public datasets are joined to it by NPI (state licences by licence number), and
+        it. Other public datasets are joined to it by NPI (state licenses by license number), and
         each one adds something the registry does not carry: training and hospital affiliations,
-        Medicare status and activity, federal exclusions, state board licence status, practice
+        Medicare status and activity, federal exclusions, state board license status, practice
         location by distance, shortage areas and industry payments. Nothing here is private, and no
         login is needed.
         {finished ? ` The registry was last loaded on ${formatDate(finished)}.` : ''} Providers
@@ -77,7 +77,7 @@ export default function AboutPage() {
         The registry is updated every week from CMS&rsquo;s weekly files, and reloaded in full when
         CMS publishes its monthly file. Each of the other sources is a complete snapshot that
         replaces the previous one when a new file is loaded, on the publisher&rsquo;s own rhythm:
-        monthly for exclusions, Medicare enrolment, clinicians and state boards; weekly for shortage
+        monthly for exclusions, Medicare enrollment, clinicians and state boards; weekly for shortage
         areas; yearly for Medicare activity and Open Payments. ZIP code locations are filled in for
         new ZIP codes after each registry load. Because each source is replaced as a whole, a bad
         file cannot leave a provider with half of an old record and half of a new one. The{' '}
@@ -117,7 +117,7 @@ export default function AboutPage() {
       </div>
       <p>
         How records are matched: the exclusion list by exact NPI only; shortage designations by the
-        county of the practice ZIP code (approximate); state licences by state and licence number
+        county of the practice ZIP code (approximate); state licenses by state and license number
         after upper-casing and dropping punctuation and leading zeros; everything else by NPI.
       </p>
 
@@ -157,8 +157,8 @@ export default function AboutPage() {
       <h2>Searching by distance</h2>
       <p>
         &ldquo;Near ZIP code&rdquo; lists providers whose <em>practice</em> ZIP code is within the
-        chosen number of miles of the ZIP you enter. Distances are measured from the centre of one
-        ZIP code to the centre of the other, so they are approximate: a ZIP code is an area, not a
+        chosen number of miles of the ZIP you enter. Distances are measured from the center of one
+        ZIP code to the center of the other, so they are approximate: a ZIP code is an area, not a
         point. Only providers whose practice ZIP code our location service could place appear, so
         the list can be shorter than the real number of providers nearby; providers with a
         foreign or incomplete practice address never appear. Distance is not a measure of how easy
@@ -167,7 +167,7 @@ export default function AboutPage() {
 
       <h2>Shortage designations</h2>
       <p>
-        When HRSA data is loaded, a provider page can show that the provider practises in a county
+        When HRSA data is loaded, a provider page can show that the provider practices in a county
         with a primary care, mental health or dental health shortage designation. The county is
         taken from the practice ZIP code, and many designations cover only part of a county, so
         this does not mean the practice is inside a shortage area. Only geographic and population
@@ -176,7 +176,7 @@ export default function AboutPage() {
       </p>
       <p>
         The <Link to="/shortage-areas">shortage map</Link> shows the same HRSA designations for every
-        county, as a map and as a table. A county is coloured by its most severe designation: for the
+        county, as a map and as a table. A county is colored by its most severe designation: for the
         three shortage disciplines the highest HPSA score (a higher score means a greater shortage),
         and for medically underserved areas the lowest Index of Medical Underservice (a lower index
         means more underserved). Counties are drawn from US Census Bureau boundary files
@@ -184,15 +184,15 @@ export default function AboutPage() {
         the county panel use each provider&rsquo;s practice ZIP code and are approximate.
       </p>
 
-      <h2>State licence boards</h2>
+      <h2>State license boards</h2>
       <p>
-        For licences in Texas and California, a provider page can show what the state board&rsquo;s
-        own public file says about the licence number NPPES lists: the licence type, the status as
+        For licenses in Texas and California, a provider page can show what the state board&rsquo;s
+        own public file says about the license number NPPES lists: the license type, the status as
         the board writes it, the expiry date and, when the board publishes one, whether it records
         a public disciplinary action, in the board&rsquo;s own words. Boards do not collect NPIs,
-        so the match is by state and licence number only. NPPES numbers are self-reported and
+        so the match is by state and license number only. NPPES numbers are self-reported and
         boards format numbers differently, so a number the board file does not contain is shown as
-        &ldquo;not found&rdquo;, which does not mean the licence is invalid. This is not a
+        &ldquo;not found&rdquo;, which does not mean the license is invalid. This is not a
         credential verification; the board&rsquo;s own site is the authority.
       </p>
 

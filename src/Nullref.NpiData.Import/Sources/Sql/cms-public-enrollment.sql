@@ -1,4 +1,4 @@
--- Replaces provider_medicare_enrollment as one snapshot (one row per provider x enrolment ID).
+-- Replaces provider_medicare_enrollment as one snapshot (one row per provider x enrollment ID).
 DELETE FROM public.provider_medicare_enrollment
 --;
 INSERT INTO public.provider_medicare_enrollment

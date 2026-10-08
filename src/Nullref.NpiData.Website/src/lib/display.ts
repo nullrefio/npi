@@ -9,7 +9,7 @@ const TONES = [
   'var(--color-violet)',
 ]
 
-/** A stable colour for a seed (an NPI, a code), so a provider keeps its colour everywhere. */
+/** A stable color for a seed (an NPI, a code), so a provider keeps its color everywhere. */
 export function toneFor(seed: string | null | undefined): string {
   const s = seed ?? ''
   let h = 0

@@ -344,7 +344,7 @@ export function FilterPanel({ value, errors = {}, onSubmit, onReset }: Props) {
             </select>
             {err('radiusMiles')}
             <p className="muted fine">
-              Practice locations only, measured from ZIP centre to ZIP centre, so distances are approximate.
+              Practice locations only, measured from ZIP center to ZIP center, so distances are approximate.
             </p>
           </div>
           {text('phone', 'Phone')}

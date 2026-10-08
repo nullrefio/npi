@@ -2,17 +2,17 @@
 
 A separate project. Companion to `PLAN.md` and the enrichment plans. Read order: `C:\code\standards.md`, `C:\code\jacksontherapy\src\AGENTS.md`, `PLAN.md`, `PLAN-provider-enrichment.md`, then this file. If this plan and the standard disagree, **stop and ask**.
 
-**Prerequisite:** enrichment E1 (generalised importer) is done. E2 (training, groups) and X2 (PPEF reassignment) are recommended first, because they improve matching.
+**Prerequisite:** enrichment E1 (generalized importer) is done. E2 (training, groups) and X2 (PPEF reassignment) are recommended first, because they improve matching.
 
 ---
 
 ## 1. What it is and the value it adds
 
 ### The data
-NIH RePORTER is the free public record of NIH-funded research: project title, principal investigator(s), funded organisation, fiscal year, award amount, institute, and linked publications. It is available through a public JSON API (refreshed weekly) and through **ExPORTER** bulk CSV files (annual project files; the weekly ExPORTER project updates were retired in 2021 in favour of the API).
+NIH RePORTER is the free public record of NIH-funded research: project title, principal investigator(s), funded organization, fiscal year, award amount, institute, and linked publications. It is available through a public JSON API (refreshed weekly) and through **ExPORTER** bulk CSV files (annual project files; the weekly ExPORTER project updates were retired in 2021 in favor of the API).
 
 ### Value
-- **Profile depth for academic clinicians:** "NIH-funded investigator: 3 active grants in cardiology" shows research leadership that NPPES, CMS and licence data never reveal.
+- **Profile depth for academic clinicians:** "NIH-funded investigator: 3 active grants in cardiology" shows research leadership that NPPES, CMS and license data never reveal.
 - **Search:** find clinicians active in research on a topic or at an institution ("NIH-funded oncologists in Boston").
 - **Locumfy:** identify academic and research-active clinicians, a distinct recruiting segment.
 - **Marketing:** another integrated federal source with clear, positive information.
@@ -27,8 +27,8 @@ RePORTER identifies investigators by an NIH **PI profile ID** and name, not by N
 | Area | Work |
 |---|---|
 | Ingest | Annual ExPORTER project files for a chosen window, plus the API for the current fiscal year. Moderate size (hundreds of thousands of project-years). |
-| Matching | A deterministic, scored matcher between RePORTER investigators and NPPES individuals using name, location, organisation and specialty signals; a hand-labelled validation set to set thresholds. |
-| Presentation | Only high-confidence links are published, labelled as matched by name and location, with a way to report a wrong match. |
+| Matching | A deterministic, scored matcher between RePORTER investigators and NPPES individuals using name, location, organization and specialty signals; a hand-labeled validation set to set thresholds. |
+| Presentation | Only high-confidence links are published, labeled as matched by name and location, with a way to report a wrong match. |
 | Maintenance | Weekly API refresh of the current year; matcher re-run after each NPPES load. |
 
 Effort estimate: medium. The matcher and its validation are most of the work.
@@ -66,22 +66,22 @@ Effort estimate: medium. The matcher and its validation are most of the work.
 
 ## 5. Matching rules
 
-Candidates: NPPES **individuals** whose last name matches exactly (normalised: case, diacritics, hyphen/space, suffix removed) and first name matches exactly or by initial.
+Candidates: NPPES **individuals** whose last name matches exactly (normalized: case, diacritics, hyphen/space, suffix removed) and first name matches exactly or by initial.
 
 Signals and example weights (tuned on the validation set):
 
 | Signal | Example |
 |---|---|
 | Middle initial agrees | + |
-| PI organisation city/state = NPPES practice or mailing city/state, or any X1 secondary location | ++ |
-| Organisation name matches a PPEF billing-through group (X2) or E2 group / facility affiliation | +++ |
+| PI organization city/state = NPPES practice or mailing city/state, or any X1 secondary location | ++ |
+| Organization name matches a PPEF billing-through group (X2) or E2 group / facility affiliation | +++ |
 | Credential is MD/DO/PhD-compatible with an investigator role | + |
 | Taxonomy/specialty consistent with the institute or terms (e.g. NCI ↔ oncology) | + |
 | More than one NPPES candidate within the same state with the same full name | − (ambiguity penalty; ties never match) |
 
-Hard rules: no match if two candidates score within 10 points of each other; no match on name alone; organisation-only signals never match without a location or affiliation agreement.
+Hard rules: no match if two candidates score within 10 points of each other; no match on name alone; organization-only signals never match without a location or affiliation agreement.
 
-Validation: `docs/research-match-validation.csv`, at least 300 investigator → NPI pairs labelled by hand from institution faculty pages and RePORTER profiles, including true negatives. Precision and recall per matcher version recorded in `Import/AGENTS.md`.
+Validation: `docs/research-match-validation.csv`, at least 300 investigator → NPI pairs labeled by hand from institution faculty pages and RePORTER profiles, including true negatives. Precision and recall per matcher version recorded in `Import/AGENTS.md`.
 
 ---
 
@@ -105,7 +105,7 @@ Profile the ExPORTER files and the API (fields, PI ID stability, multi-PI encodi
 ---
 
 ## 7. Tests
-- Name normalisation and candidate selection; each signal; ambiguity rule; overrides (block and force) surviving a re-run.
+- Name normalization and candidate selection; each signal; ambiguity rule; overrides (block and force) surviving a re-run.
 - Validation-set test that fails the build if precision for the current matcher version drops below the threshold.
 - Import of ExPORTER sample files and recorded API responses.
 - Service, API binding, anonymous-access and website component tests; smoke render with and without research data.

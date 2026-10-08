@@ -64,7 +64,7 @@ public class PostgresDistanceTests(ITestOutputHelper output)
         Assert.Equal(all.Items.Take(4).Select(x => x.Npi).ToList(), one.Items.Concat(two.Items).Select(x => x.Npi).ToList());
         Assert.Equal(all.Items.Select(x => x.DistanceMiles).ToList(), desc.Items.Select(x => x.DistanceMiles).Reverse().ToList());
 
-        // within one ZIP the order is last name (PostgreSQL puts a missing one, an organisation, last), then NPI
+        // within one ZIP the order is last name (PostgreSQL puts a missing one, an organization, last), then NPI
         foreach (var group in all.Items.GroupBy(x => x.PracticePostalCode![..5]))
         {
             var expected = group.OrderBy(x => x.LastName is null).ThenBy(x => x.LastName, StringComparer.OrdinalIgnoreCase).ThenBy(x => x.Npi, StringComparer.Ordinal).Select(x => x.Npi).ToList();

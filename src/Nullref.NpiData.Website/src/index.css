@@ -1,6 +1,6 @@
 /*
  * Design tokens. Light is the default on :root; [data-theme='dark'] overrides it. The dark values are the
- * original HireHub look: near-black canvas, navy panels, heavy tight display type and saturated colour. The
+ * original HireHub look: near-black canvas, navy panels, heavy tight display type and saturated color. The
  * light values keep the same hues, darkened where text sits on a pale background. Components read
  * var(--color-*) and never a hex value. Indigo is for actions, mint for "good", "live" and highlights;
  * amber, pink and sky are the supporting brights (avatars, specialty chips, stat numbers). Every text and

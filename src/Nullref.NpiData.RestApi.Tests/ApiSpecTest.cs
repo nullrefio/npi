@@ -77,6 +77,20 @@ public class ApiSpecTest : IClassFixture<CustomWebApplicationFactory>
         Assert.Contains("\"429\"", body);
     }
 
+    [Fact]
+    public async Task SwaggerUi_LinksToNullrefInNewTab()
+    {
+        // Act
+        var response = await _client.GetAsync("api/swagger/index.html");
+        var body = await response.Content.ReadAsStringAsync();
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("https://nullref.io", body);
+        Assert.Contains("link.target = '_blank'", body);
+        Assert.Contains("link.rel = 'noopener noreferrer'", body);
+    }
+
     private void GenerateTypescriptApi(string websiteFolder)
     {
         if (!File.Exists(Path.Combine(websiteFolder, "package.json")))

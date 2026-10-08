@@ -1,9 +1,9 @@
 namespace Nullref.NpiData.DataStorage.Entity;
 
 /// <summary>
-/// A licence a state board publishes (plan E8). Keyed by licence, <b>not</b> by NPI: boards do not collect NPIs. No name, date of birth, address
+/// A license a state board publishes (plan E8). Keyed by license, <b>not</b> by NPI: boards do not collect NPIs. No name, date of birth, address
 /// or other personal detail of the licensee is stored; a provider is linked at read time by joining <c>provider_taxonomy.license_state_code</c> and
-/// the normalised <c>license_number</c> (<c>NpiNormalization.LicenseNumberNormalized</c>, the same rule on both sides). Written only by the
+/// the normalized <c>license_number</c> (<c>NpiNormalization.LicenseNumberNormalized</c>, the same rule on both sides). Written only by the
 /// <c>StateBoard*</c> importers, each of which replaces the rows of its own state. The board's own words (status, discipline text) are kept as
 /// written and never paraphrased.
 /// </summary>
@@ -55,7 +55,7 @@ public class StateLicense : AuditableEntityBase
 
     public DateTime? ExpirationDate { get; set; }
 
-    /// <summary>Whether the board's file says the licence has a public disciplinary action; null when the board does not publish it.</summary>
+    /// <summary>Whether the board's file says the license has a public disciplinary action; null when the board does not publish it.</summary>
     public bool? HasPublicDiscipline { get; set; }
 
     /// <summary>The board's own text about the action, never paraphrased.</summary>

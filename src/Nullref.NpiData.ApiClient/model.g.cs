@@ -1387,7 +1387,7 @@ namespace Nullref.NpiData.ApiClient
     public partial interface IProviderClient
     {
         /// <summary>
-        /// Searches providers by name, NPI, location, specialty, licence, status and dates. No criterion is required: with none, it lists every provider with the chosen status (active by default), by last name.
+        /// Searches providers by name, NPI, location, specialty, license, status and dates. No criterion is required: with none, it lists every provider with the chosen status (active by default), by last name.
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
@@ -1395,7 +1395,7 @@ namespace Nullref.NpiData.ApiClient
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
-        /// Searches providers by name, NPI, location, specialty, licence, status and dates. No criterion is required: with none, it lists every provider with the chosen status (active by default), by last name.
+        /// Searches providers by name, NPI, location, specialty, license, status and dates. No criterion is required: with none, it lists every provider with the chosen status (active by default), by last name.
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
@@ -1497,7 +1497,7 @@ namespace Nullref.NpiData.ApiClient
         partial void ProcessResponse(System.Net.Http.HttpClient client, System.Net.Http.HttpResponseMessage response);
 
         /// <summary>
-        /// Searches providers by name, NPI, location, specialty, licence, status and dates. No criterion is required: with none, it lists every provider with the chosen status (active by default), by last name.
+        /// Searches providers by name, NPI, location, specialty, license, status and dates. No criterion is required: with none, it lists every provider with the chosen status (active by default), by last name.
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
@@ -1508,7 +1508,7 @@ namespace Nullref.NpiData.ApiClient
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
-        /// Searches providers by name, NPI, location, specialty, licence, status and dates. No criterion is required: with none, it lists every provider with the chosen status (active by default), by last name.
+        /// Searches providers by name, NPI, location, specialty, license, status and dates. No criterion is required: with none, it lists every provider with the chosen status (active by default), by last name.
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
@@ -2310,7 +2310,7 @@ namespace Nullref.NpiData.ApiClient
     public partial interface IShortageAreaClient
     {
         /// <summary>
-        /// Lists every county with a HRSA designation, one row per county and map layer, for colouring the shortage map
+        /// Lists every county with a HRSA designation, one row per county and map layer, for coloring the shortage map
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
@@ -2318,7 +2318,7 @@ namespace Nullref.NpiData.ApiClient
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
-        /// Lists every county with a HRSA designation, one row per county and map layer, for colouring the shortage map
+        /// Lists every county with a HRSA designation, one row per county and map layer, for coloring the shortage map
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
@@ -2390,7 +2390,7 @@ namespace Nullref.NpiData.ApiClient
         partial void ProcessResponse(System.Net.Http.HttpClient client, System.Net.Http.HttpResponseMessage response);
 
         /// <summary>
-        /// Lists every county with a HRSA designation, one row per county and map layer, for colouring the shortage map
+        /// Lists every county with a HRSA designation, one row per county and map layer, for coloring the shortage map
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
@@ -2401,7 +2401,7 @@ namespace Nullref.NpiData.ApiClient
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
-        /// Lists every county with a HRSA designation, one row per county and map layer, for colouring the shortage map
+        /// Lists every county with a HRSA designation, one row per county and map layer, for coloring the shortage map
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>

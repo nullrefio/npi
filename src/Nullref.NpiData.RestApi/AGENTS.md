@@ -9,7 +9,7 @@ Master rules: [`../AGENTS.md`](../AGENTS.md). The coding standard is `C:\code\st
 ## Layout
 
 - `Controllers/`: `ProviderController` (`GET /provider`, `GET /provider/{npi}`, `GET /provider/batch`, `POST /provider/verify`), `TaxonomyController`, `FacilityController` (`GET /facility`, `GET /facility/{ccn}`; the CCN route regex is lowercase because route constants must be, and the constraint ignores case), `ImportRunController` (`GET`, `latest`, `by-source/{kind}` (last successful run of one source), `sources` (last successful run of every source), `{id:guid}`), `ShortageAreaController` (`GET shortage-area/county-summary`: every county with a designation, one row per county and layer, cached an hour; `GET shortage-area/county/{fips}`: designations, active provider count and top ten primary specialties of one county; the route constraint is `^\d{5}$`, so a bad code is a 404; anonymous like everything else, covered by the global per-IP rate limit), `AppControllerBase`, `DefaultApiResponses`, `ValidationResponseModels`.
-- `ServiceInstallers/`: `MediatRInstaller`, `RateLimiterInstaller` (per-IP fixed window, `RateLimiting:PermitPerMinute`, default 120, answers 429), `SwaggerInstaller` (public, `api/swagger`).
+- `ServiceInstallers/`: `MediatRInstaller`, `RateLimiterInstaller` (per-IP fixed window, `RateLimiting:PermitPerMinute`, default 120, answers 429), `SwaggerInstaller` (public, `api/swagger`; the UI page carries a "Built by Nullref.io" link that opens in a new tab, from `SwaggerPageBranding`, covered by `ApiSpecTest`).
 - `Exceptions/ExceptionHandlerMiddleware`: maps 404, 409, 422, 500 and **503** (`GeolocationUnavailableException`, from a distance search while the geolocation gateway is down; `Retry-After: 60`). `ProviderController.Get` lists its responses explicitly because naming any `ProducesResponseType` replaces the `DefaultApiResponses` convention: repeat 200/404/422/429/default when adding one.
 - `Middleware/`: `SecurityHeadersMiddleware`, `RequestScopeMiddleware` (logs client IP and trace id).
 - `Startup.cs`: named CORS policy `website` from `Cors:AllowedOrigins` (GET/POST only), optional forwarded headers (`ForwardedHeaders:Enabled`), required `ConnectionStrings:Default` (startup fails without it).
@@ -44,8 +44,8 @@ See `RestApi.Tests` and `RestApi.ValidatorTests`.
 | State NY + city + primary taxonomy, page 1 | `practice_state, practice_city` index | 13 ms |
 | State NY + city + any-slot taxonomy (EXISTS) | same + semi join | 26 ms |
 | ZIP + credential, page 1 | `practice_postal_code5` | 5 ms |
-| Licence state + number | `ix_provider_taxonomy_license...` | 0.1 ms |
-| Organisation contains `%HEALTH%`, page 1 / count | `ix_provider_organization_name` / trigram bitmap | 6 ms / 13 ms |
+| License state + number | `ix_provider_taxonomy_license...` | 0.1 ms |
+| Organization contains `%HEALTH%`, page 1 / count | `ix_provider_organization_name` / trigram bitmap | 6 ms / 13 ms |
 | Broadest allowed: state = TX, count | bitmap | 22 ms |
 | State = TX, page 1 sorted | presorted index scan | 0.6 ms |
 | Last name or other last name `SMIT%`, page 1 | presorted index scan | 96 ms |

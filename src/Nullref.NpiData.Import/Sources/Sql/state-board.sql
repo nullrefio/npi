@@ -1,5 +1,5 @@
 -- Replaces state_license for the states present in the staged rows (each board file is one state; the others are left alone).
--- A repeated state, normalised number and licence type keeps the row with the latest expiry.
+-- A repeated state, normalized number and license type keeps the row with the latest expiry.
 DELETE FROM public.state_license WHERE state_code IN (SELECT DISTINCT state_code COLLATE "ci_collation" FROM stage.state_license_row)
 --;
 INSERT INTO public.state_license

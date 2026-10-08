@@ -12,7 +12,7 @@ Copied from jacksontherapy and pointed at this assembly (`ControllerValidationTe
 
 ## Conventions
 
-The jacksontherapy authorisation conventions (AllowAnonymous, 401 tests) were removed: this API has no accounts.
+The jacksontherapy authorization conventions (AllowAnonymous, 401 tests) were removed: this API has no accounts.
 
 ## Tests
 

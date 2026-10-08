@@ -340,7 +340,7 @@ function Detail({ p }: { p: Provider }) {
           ) : null}
 
           {!view.isOrg ? (
-            <Panel title="Where they practise" color="var(--color-accent)" className="span-2">
+            <Panel title="Where they practice" color="var(--color-accent)" className="span-2">
               {view.groups.length > 0 ? (
                 <>
                   <h3 className="affil-head">Group practices</h3>

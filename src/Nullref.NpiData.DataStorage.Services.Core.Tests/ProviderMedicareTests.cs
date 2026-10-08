@@ -2,7 +2,7 @@ using Nullref.NpiData.MockData;
 
 namespace Nullref.NpiData.DataStorage.Services.Core.Tests;
 
-/// <summary>The CMS Medicare enrolment enrichment (E4.2): the detail section and the three filters.</summary>
+/// <summary>The CMS Medicare enrollment enrichment (E4.2): the detail section and the three filters.</summary>
 public class ProviderMedicareTests(ITestOutputHelper outputHelper) : TestBase(outputHelper)
 {
     private async Task<List<string>> Search(ProviderListQueryModel query)
@@ -69,7 +69,7 @@ public class ProviderMedicareTests(ITestOutputHelper outputHelper) : TestBase(ou
         => Assert.Null((await ProviderService().Get(MockNpis.LeeSam)).Medicare);
 
     [Fact]
-    public async Task Search_MedicareEnrolled_ReturnsOnlyProvidersWithAnEnrolment()
+    public async Task Search_MedicareEnrolled_ReturnsOnlyProvidersWithAnEnrollment()
         => Assert.Equal(Npis(MockNpis.SmithJane, MockNpis.PatelAnilMd), await Search(new ProviderListQueryModel { MedicareEnrolled = true }));
 
     [Fact]

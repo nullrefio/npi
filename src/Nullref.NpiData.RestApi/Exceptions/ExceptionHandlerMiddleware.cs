@@ -133,7 +133,7 @@ public sealed class ExceptionHandlerMiddleware : LoggerContainer
     }
 
     // Error bodies use the same camelCase as every success body (and as the published OpenAPI schemas),
-    // so the generated clients can deserialise them. Field names in `errors` are camelCased too.
+    // so the generated clients can deserialize them. Field names in `errors` are camelCased too.
     private static readonly JsonSerializerOptions ResponseJsonOptions = new(JsonSerializerDefaults.Web)
     {
         DictionaryKeyPolicy = JsonNamingPolicy.CamelCase,

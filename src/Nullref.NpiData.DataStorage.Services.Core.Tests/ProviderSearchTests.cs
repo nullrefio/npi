@@ -50,7 +50,7 @@ public class ProviderSearchTests(ITestOutputHelper outputHelper) : TestBase(outp
     }
 
     [Fact]
-    public async Task Get_SearchMatchesOrganisationName_ReturnsTheOrganisation()
+    public async Task Get_SearchMatchesOrganizationName_ReturnsTheOrganization()
     {
         var found = await Search(new() { Search = "acme" });
 
@@ -116,7 +116,7 @@ public class ProviderSearchTests(ITestOutputHelper outputHelper) : TestBase(outp
     }
 
     [Fact]
-    public async Task Get_EntityTypeOrganization_ReturnsOnlyOrganisations()
+    public async Task Get_EntityTypeOrganization_ReturnsOnlyOrganizations()
     {
         var found = await Search(new() { EntityTypeFilter = [NpiEntityTypeConstants.Organization] });
 
@@ -212,7 +212,7 @@ public class ProviderSearchTests(ITestOutputHelper outputHelper) : TestBase(outp
     }
 
     [Fact]
-    public async Task Get_PhoneOfAuthorizedOfficial_FindsTheOrganisation()
+    public async Task Get_PhoneOfAuthorizedOfficial_FindsTheOrganization()
     {
         var found = await Search(new() { Phone = "512-555-0199" });
 
@@ -287,7 +287,7 @@ public class ProviderSearchTests(ITestOutputHelper outputHelper) : TestBase(outp
     }
 
     [Fact]
-    public async Task Get_LicenseStateAndNumber_MatchesThatLicence()
+    public async Task Get_LicenseStateAndNumber_MatchesThatLicense()
     {
         var found = await Search(new() { LicenseStateCode = "GA", LicenseNumber = "99001" });
 
@@ -303,7 +303,7 @@ public class ProviderSearchTests(ITestOutputHelper outputHelper) : TestBase(outp
     }
 
     [Fact]
-    public async Task Get_AuthorizedOfficialLastName_FindsTheOrganisation()
+    public async Task Get_AuthorizedOfficialLastName_FindsTheOrganization()
     {
         var found = await Search(new() { AuthorizedOfficialLastName = "jon" });
 
@@ -655,7 +655,7 @@ public class ProviderSearchTests(ITestOutputHelper outputHelper) : TestBase(outp
     }
 
     [Fact]
-    public async Task Get_Organisation_UsesTheOrganisationNameAsDisplayName()
+    public async Task Get_Organization_UsesTheOrganizationNameAsDisplayName()
     {
         var page = await ProviderService().Get(new ProviderListQueryModel { Search = MockNpis.GeneralHospital });
 

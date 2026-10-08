@@ -1,7 +1,7 @@
 namespace Nullref.NpiData.Domain.Types;
 
 /// <summary>
-/// Whether an NPI belongs to a person or an organisation (NPPES <c>Entity Type Code</c>). Stored as its
+/// Whether an NPI belongs to a person or an organization (NPPES <c>Entity Type Code</c>). Stored as its
 /// underlying <c>int</c> in <c>provider.entity_type</c>; values are contractual, append only.
 /// </summary>
 public enum NpiEntityTypeConstants
@@ -16,8 +16,8 @@ public enum NpiEntityTypeConstants
     [Description("A person (NPPES code 1).")]
     Individual = 1,
 
-    /// <summary>An organisation (NPPES code 2).</summary>
+    /// <summary>An organization (NPPES code 2).</summary>
     [Display(Name = "Organization")]
-    [Description("An organisation (NPPES code 2).")]
+    [Description("An organization (NPPES code 2).")]
     Organization = 2,
 }

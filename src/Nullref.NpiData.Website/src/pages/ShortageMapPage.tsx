@@ -145,7 +145,7 @@ export default function ShortageMapPage() {
       <p className="section-lead">
         HRSA designates areas, populations and facilities with too few primary care, mental health
         or dental health providers (HPSAs), and areas and populations that are medically underserved
-        (MUA/Ps). The map colours each county by its most severe designation. Select a county to see
+        (MUA/Ps). The map colors each county by its most severe designation. Select a county to see
         the designations and the providers the NPI registry lists there.
       </p>
 
@@ -308,11 +308,11 @@ export default function ShortageMapPage() {
         <h2 id="shortage-notes">About this data</h2>
         <ul className="plain-list">
           <li>
-            A county is coloured by its most severe designation. Many designations cover only part
-            of a county, so a coloured county does not mean every part of it is short of providers.
+            A county is colored by its most severe designation. Many designations cover only part
+            of a county, so a colored county does not mean every part of it is short of providers.
           </li>
           <li>
-            Designations that cover a single facility are not counted or coloured. They describe one
+            Designations that cover a single facility are not counted or colored. They describe one
             clinic, not an area.
           </li>
           <li>

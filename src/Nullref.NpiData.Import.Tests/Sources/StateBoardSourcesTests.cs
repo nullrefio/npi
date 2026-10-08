@@ -57,7 +57,7 @@ public class StateBoardSourcesTests
     }
 
     [PostgresFact]
-    public async Task Tx_StoresLicencesNormalisedAndKeepsTheBoardsOwnWords()
+    public async Task Tx_StoresLicensesNormalizedAndKeepsTheBoardsOwnWords()
     {
         await Arrange();
 

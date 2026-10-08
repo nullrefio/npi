@@ -78,10 +78,10 @@ public class ImportRun : AuditableEntityBase
     [Required]
     public int Unmatched { get; set; }
 
-    /// <summary>The date the publisher states for the file (LEIE month, end of a utilisation data year). Null when the file states none.</summary>
+    /// <summary>The date the publisher states for the file (LEIE month, end of a utilization data year). Null when the file states none.</summary>
     public DateTime? SourceAsOfDate { get; set; }
 
-    /// <summary>For yearly datasets, the data year (utilisation, Open Payments program year).</summary>
+    /// <summary>For yearly datasets, the data year (utilization, Open Payments program year).</summary>
     public int? SourceDataYear { get; set; }
 
     /// <summary>Where the file came from, so a section can link to its source.</summary>

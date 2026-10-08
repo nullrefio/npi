@@ -17,7 +17,7 @@ export type Bucket = 1 | 2 | 3 | 4 | 5
 
 export const BUCKETS: readonly Bucket[] = [1, 2, 3, 4, 5]
 
-/** The colour token (a CSS variable name) of each bucket; 0 is "no designation". */
+/** The color token (a CSS variable name) of each bucket; 0 is "no designation". */
 export const bucketToken = (bucket: Bucket | 0): string =>
   bucket === 0 ? '--color-shortage-none' : `--color-shortage-${bucket}`
 
@@ -88,7 +88,7 @@ export function countyIndex(
   return index
 }
 
-/** County FIPS lists per bucket: what the map's colour expression is built from. */
+/** County FIPS lists per bucket: what the map's color expression is built from. */
 export function fipsByBucket(index: ReadonlyMap<string, CountyEntry>): Record<Bucket, string[]> {
   const out: Record<Bucket, string[]> = { 1: [], 2: [], 3: [], 4: [], 5: [] }
   for (const [fips, entry] of index) out[entry.bucket].push(fips)

@@ -5,7 +5,7 @@ using Nullref.Common.ModelBases.Attributes;
 
 namespace Nullref.NpiData.DataStorage.Services.Core.Features.Provider.Models;
 
-/// <summary>One row of a provider search: enough to recognise the provider and open the full record.</summary>
+/// <summary>One row of a provider search: enough to recognize the provider and open the full record.</summary>
 [ReadOnly(true)]
 public class ProviderListModel : AbstractValidatableModel, IModel
 {
@@ -14,7 +14,7 @@ public class ProviderListModel : AbstractValidatableModel, IModel
     [MaxLength(DbEntity.Provider.MaxLengthValues.Npi)]
     public string Npi { get; internal set; } = string.Empty;
 
-    /// <summary>"LAST, First Middle Suffix" for a person, the legal business name for an organisation.</summary>
+    /// <summary>"LAST, First Middle Suffix" for a person, the legal business name for an organization.</summary>
     [Required]
     [MaxLength(ModelMaxLengthValues.DisplayName)]
     public string DisplayName { get; internal set; } = string.Empty;
@@ -61,7 +61,7 @@ public class ProviderListModel : AbstractValidatableModel, IModel
     public string? PracticePostalCode { get; internal set; }
 
     /// <summary>
-    /// Miles from the searched ZIP (<c>NearPostalCode</c>) to the practice ZIP, centre to centre, to one decimal; null when no distance search
+    /// Miles from the searched ZIP (<c>NearPostalCode</c>) to the practice ZIP, center to center, to one decimal; null when no distance search
     /// was made. Sorting by it needs a distance search; without one it sorts by practice ZIP (the same ordering of places, not of distance).
     /// </summary>
     [Sortable(MappedField = nameof(DbEntity.Provider.PracticePostalCode5))]

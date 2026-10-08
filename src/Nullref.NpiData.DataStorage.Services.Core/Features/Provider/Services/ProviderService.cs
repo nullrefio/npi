@@ -42,7 +42,7 @@ public interface IProviderService
 /// <para>
 /// <b>Free text.</b> Exactly 10 digits is an NPI lookup. Anything else is split into words (at most
 /// <see cref="ProviderListQueryModel.MaxSearchTokens"/>) and every word must appear in the first name, last name
-/// or organisation name (and the other names when asked), so "john smith" and "smith, john" both work.
+/// or organization name (and the other names when asked), so "john smith" and "smith, john" both work.
 /// </para>
 /// </remarks>
 [ScopedLifetime]
@@ -100,7 +100,7 @@ public class ProviderService : ServiceBase, IProviderService
 
     // ---- distance search (plan E6.2) ----
 
-    /// <summary>The ZIP codes within the radius and their distance in miles, plus the centre the sort orders by.</summary>
+    /// <summary>The ZIP codes within the radius and their distance in miles, plus the center the sort orders by.</summary>
     private sealed record NearArea(double Latitude, double Longitude, Dictionary<string, double> Zips);
 
     /// <summary>Mean earth radius in miles.</summary>
@@ -109,15 +109,15 @@ public class ProviderService : ServiceBase, IProviderService
     private const double MilesPerDegreeLatitude = 69.0;
 
     /// <summary>
-    /// Resolves the centre of a distance search, then finds the ZIP codes inside the radius: a bounding box on the btree indexes of
+    /// Resolves the center of a distance search, then finds the ZIP codes inside the radius: a bounding box on the btree indexes of
     /// <c>zip_geo(latitude)</c> and <c>(longitude)</c>, then the haversine distance on the few hundred rows it returns. The provider
     /// query is then an index lookup on the practice ZIP, never a distance calculation per provider.
     /// </summary>
     private async Task<NearArea> ResolveNear(ProviderListQueryModel query)
     {
-        var centreZip = new string(query.NearPostalCode!.Where(char.IsAsciiDigit).ToArray())[..5];
+        var centerZip = new string(query.NearPostalCode!.Where(char.IsAsciiDigit).ToArray())[..5];
         var radius = query.RadiusMiles ?? ProviderListQueryModel.DefaultRadiusMiles;
-        var (lat, lng) = await ResolveCentre(centreZip);
+        var (lat, lng) = await ResolveCenter(centerZip);
 
         var dLat = radius / MilesPerDegreeLatitude;
         var cosLat = Math.Cos(lat * Math.PI / 180);
@@ -139,7 +139,7 @@ public class ProviderService : ServiceBase, IProviderService
             }
         }
 
-        zips[centreZip] = 0;
+        zips[centerZip] = 0;
         return new NearArea(lat, lng, zips);
     }
 
@@ -147,7 +147,7 @@ public class ProviderService : ServiceBase, IProviderService
     /// The coordinates of the ZIP the search starts from. A ZIP the importer has not seen is resolved through the gateway once and cached (an
     /// unknown one too, so it is not asked again for 90 days). 422 for a ZIP the gateway does not know; 503 when it cannot answer.
     /// </summary>
-    private async Task<(double Latitude, double Longitude)> ResolveCentre(string zip5)
+    private async Task<(double Latitude, double Longitude)> ResolveCenter(string zip5)
     {
         var cached = await _context.ZipGeo.AsNoTracking().FirstOrDefaultAsync(z => z.Zip5 == zip5);
         if (cached is { IsResolved: true, Latitude: { } cLat, Longitude: { } cLng })
@@ -289,9 +289,9 @@ public class ProviderService : ServiceBase, IProviderService
     }
 
     /// <summary>
-    /// Sets <see cref="ProviderModel.StateLicenses"/>: for each licence NPPES lists in a state whose board file is loaded, the board's row when the
-    /// normalised number matches (<see cref="NpiNormalization.LicenseNumberNormalized"/>, the importer's rule) or "not found". Two queries for all the
-    /// providers. States with no board data produce no entry. Several board rows for one number (different licence types): the one with the latest expiry.
+    /// Sets <see cref="ProviderModel.StateLicenses"/>: for each license NPPES lists in a state whose board file is loaded, the board's row when the
+    /// normalized number matches (<see cref="NpiNormalization.LicenseNumberNormalized"/>, the importer's rule) or "not found". Two queries for all the
+    /// providers. States with no board data produce no entry. Several board rows for one number (different license types): the one with the latest expiry.
     /// </summary>
     private async Task AttachStateLicenses(IReadOnlyList<DbEntity.Provider> providers, IReadOnlyList<ProviderModel> models)
     {

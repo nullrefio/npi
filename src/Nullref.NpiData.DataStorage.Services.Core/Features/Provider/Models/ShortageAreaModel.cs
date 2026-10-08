@@ -6,7 +6,7 @@ namespace Nullref.NpiData.DataStorage.Services.Core.Features.Provider.Models;
 
 /// <summary>
 /// A HRSA Health Professional Shortage Area designation in the county of a provider's practice ZIP code. <b>Approximate:</b> many designations
-/// cover only part of a county, and the county comes from the ZIP code (a ZIP can cross county lines), so this says the provider practises in a
+/// cover only part of a county, and the county comes from the ZIP code (a ZIP can cross county lines), so this says the provider practices in a
 /// county that has the designation, never that the practice is inside the shortage area. Geographic and population designations only; facility
 /// designations are not linked to providers.
 /// </summary>

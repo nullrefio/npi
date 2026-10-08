@@ -5,7 +5,7 @@ using Nullref.Common.ModelBases.Attributes;
 namespace Nullref.NpiData.DataStorage.Services.Core.Features.ShortageArea.Models;
 
 /// <summary>
-/// One county and one map layer: how many designations the county has in it and the score the map colours by. Counties with no designation in a
+/// One county and one map layer: how many designations the county has in it and the score the map colors by. Counties with no designation in a
 /// layer have no row. Facility designations are not counted: they describe one clinic, not an area. Designations often cover only part of a county.
 /// </summary>
 [ReadOnly(true)]
@@ -62,7 +62,7 @@ public class ShortageCountyDesignationModel : AbstractValidatableModel, IModel
     public bool? IsRural { get; internal set; }
 }
 
-/// <summary>A specialty (primary taxonomy) with how many active providers practise it in the county.</summary>
+/// <summary>A specialty (primary taxonomy) with how many active providers practice it in the county.</summary>
 [ReadOnly(true)]
 public class ShortageCountySpecialtyModel : AbstractValidatableModel, IModel
 {

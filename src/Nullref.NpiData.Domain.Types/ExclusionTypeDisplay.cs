@@ -15,7 +15,7 @@ public static class ExclusionTypeDisplay
         ["1128b1"] = "1128(b)(1): misdemeanor conviction relating to health care fraud",
         ["1128b2"] = "1128(b)(2): conviction relating to obstruction of an investigation",
         ["1128b3"] = "1128(b)(3): misdemeanor conviction relating to a controlled substance",
-        ["1128b4"] = "1128(b)(4): licence revocation, suspension or surrender",
+        ["1128b4"] = "1128(b)(4): license revocation, suspension or surrender",
         ["1128b5"] = "1128(b)(5): suspension or exclusion under a federal or state health care program",
         ["1128b6"] = "1128(b)(6): claims for excessive charges or unnecessary services",
         ["1128b7"] = "1128(b)(7): fraud, kickbacks and other prohibited activities",

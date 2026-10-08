@@ -8,7 +8,7 @@ namespace Nullref.NpiData.DataStorage.Services.Core.Features.ShortageArea.Servic
 
 public interface IShortageAreaService
 {
-    /// <summary>Every county with at least one designation, one row per county and layer. What the shortage map colours by. Cached for an hour.</summary>
+    /// <summary>Every county with at least one designation, one row per county and layer. What the shortage map colors by. Cached for an hour.</summary>
     [QueryMethod("CountySummary")]
     Task<ListItemsModel<ShortageCountySummaryModel>> Get();
 
@@ -19,7 +19,7 @@ public interface IShortageAreaService
 
 /// <summary>
 /// The shortage map's data (plan M2). HRSA designations (HPSA by discipline, plus MUA/P) are combined per county. Facility HPSA designations are left out
-/// of both the counts and the colours (they describe one clinic, not an area). Provider counts reach a county through the practice ZIP code
+/// of both the counts and the colors (they describe one clinic, not an area). Provider counts reach a county through the practice ZIP code
 /// (<c>ZipCounty</c>), which is approximate.
 /// </summary>
 [ScopedLifetime]

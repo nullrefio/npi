@@ -44,7 +44,7 @@ public class ApiClientTests : IClassFixture<CustomWebApplicationFactory>
     }
 
     [Fact]
-    public async Task ProviderGet_DateFilter_SerialisesNodaTimeDates()
+    public async Task ProviderGet_DateFilter_SerializesNodaTimeDates()
     {
         var page = await _npi.Provider.ProviderGetAsync(
             null, "Smith", null, null, null, null, null, null, null, null, null, null,

@@ -11,7 +11,7 @@ interface Props {
   onSelect: (fips: string) => void
 }
 
-/** The table view: the same counties the map colours, worst first. The keyboard and screen reader route to a county. */
+/** The table view: the same counties the map colors, worst first. The keyboard and screen reader route to a county. */
 export function ShortageTable({ rows, layer, selected, onSelect }: Props) {
   const [shown, setShown] = useState(PAGE)
   const [lastRows, setLastRows] = useState(rows)

@@ -135,7 +135,7 @@ check('/provider/person (CMS data)', render('/provider/1508836339', (c) => {
 const excludedDetail = {
   ...enriched,
   isExcluded: true,
-  exclusions: [{ exclusionTypeCode: '1128b4', exclusionTypeText: '1128(b)(4): licence revocation, suspension or surrender', exclusionDate: '2024-03-12', isCurrent: true, listedGeneral: 'PHYSICIAN (MD)', listedSpecialty: null }],
+  exclusions: [{ exclusionTypeCode: '1128b4', exclusionTypeText: '1128(b)(4): license revocation, suspension or surrender', exclusionDate: '2024-03-12', isCurrent: true, listedGeneral: 'PHYSICIAN (MD)', listedSpecialty: null }],
 }
 check('/provider/person (excluded)', render('/provider/1508836339', (c) => {
   c.setQueryData(queryKeys.provider('1508836339'), excludedDetail)

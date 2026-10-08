@@ -21,7 +21,7 @@ public class ProviderController(ILoggerFactory loggerFactory, IMediator mediator
     internal const string BatchPath = "batch";
     internal const string VerifyPath = "verify";
 
-    [SwaggerOperation(Summary = "Searches providers by name, NPI, location, specialty, licence, status and dates. No criterion is required: with none, it lists every provider with the chosen status (active by default), by last name.")]
+    [SwaggerOperation(Summary = "Searches providers by name, NPI, location, specialty, license, status and dates. No criterion is required: with none, it lists every provider with the chosen status (active by default), by last name.")]
     // Explicit because the default conventions (DefaultApiResponses.Get) have no 503; naming any response replaces them all, so they are repeated here.
     [ProducesResponseType(typeof(PaginatedResponseModel<ProviderListModel>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationResponseModel), StatusCodes.Status404NotFound)]

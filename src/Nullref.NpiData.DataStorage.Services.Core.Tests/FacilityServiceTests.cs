@@ -85,7 +85,7 @@ public class FacilityServiceTests(ITestOutputHelper outputHelper) : TestBase(out
     }
 
     [Fact]
-    public async Task Find_LowercaseAndSpaces_AreNormalised()
+    public async Task Find_LowercaseAndSpaces_AreNormalized()
     {
         Assert.Equal(MockEnrichment.HoustonRehabCcn, (await Service().Get(" " + MockEnrichment.HoustonRehabCcn + " ")).Ccn);
     }

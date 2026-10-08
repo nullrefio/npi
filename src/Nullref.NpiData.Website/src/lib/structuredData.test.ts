@@ -33,7 +33,7 @@ describe('providerJsonLd', () => {
     const none = providerJsonLd({ ...base, entityType: 'Individual', displayName: 'FERRONI, BRYAN R' })
     for (const key of ['alumniOf', 'hospitalAffiliation', 'memberOf']) expect(none).not.toHaveProperty(key)
   })
-  it('never adds the individual-only properties to an organisation', () => {
+  it('never adds the individual-only properties to an organization', () => {
     const ld = providerJsonLd({ ...base, entityType: 'Organization', organizationName: 'ACME', groups: [{ groupName: 'X' }] } as unknown as Provider)
     expect(ld).not.toHaveProperty('memberOf')
   })

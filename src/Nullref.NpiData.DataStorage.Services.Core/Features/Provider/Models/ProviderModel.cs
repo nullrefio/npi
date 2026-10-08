@@ -99,7 +99,7 @@ public class ProviderModel : AbstractValidatableModel, IModel
     [MaxLength(DbEntity.Provider.MaxLengthValues.MailingPhone)]
     public string? MailingPhone { get; internal set; }
 
-    // authorized official (organisations)
+    // authorized official (organizations)
     [MaxLength(DbEntity.Provider.MaxLengthValues.AuthorizedOfficialFirstName)]
     public string? AuthorizedOfficialFirstName { get; internal set; }
 
@@ -143,12 +143,12 @@ public class ProviderModel : AbstractValidatableModel, IModel
     [EnumDataType(typeof(MedicareAssignmentConstants))]
     public MedicareAssignmentConstants AcceptsMedicareAssignment { get; internal set; }
 
-    // enrichment: CMS Medicare utilisation and Part D prescribing
+    // enrichment: CMS Medicare utilization and Part D prescribing
     /// <summary>Medicare activity, top services and Part D prescribing, each with its data year. <c>null</c> when none of the three CMS files has the NPI.</summary>
     public PracticeActivityModel? PracticeActivity { get; internal set; }
 
-    // enrichment: state licence boards
-    /// <summary>What the TX and CA boards' public files say about the licences NPPES lists, one entry per licence in a state whose board file is loaded. <c>null</c> when none applies: a licence in another state, or a board not loaded, says nothing.</summary>
+    // enrichment: state license boards
+    /// <summary>What the TX and CA boards' public files say about the licenses NPPES lists, one entry per license in a state whose board file is loaded. <c>null</c> when none applies: a license in another state, or a board not loaded, says nothing.</summary>
     public List<StateLicenseModel>? StateLicenses { get; internal set; }
 
     // enrichment: CMS Open Payments
@@ -159,8 +159,8 @@ public class ProviderModel : AbstractValidatableModel, IModel
     /// <summary>HRSA shortage designations (geographic and population) in the county of the practice ZIP code, each approximate (see <see cref="ShortageAreaModel"/>). <c>null</c> when the county is unknown or the data lists none: absence is never a statement about the area.</summary>
     public List<ShortageAreaModel>? ShortageAreas { get; internal set; }
 
-    // enrichment: CMS Medicare enrolment
-    /// <summary>Medicare enrolment, order and refer, opt-out and revocation. <c>null</c> when none of the four CMS files has the NPI: no data, never "not enrolled".</summary>
+    // enrichment: CMS Medicare enrollment
+    /// <summary>Medicare enrollment, order and refer, opt-out and revocation. <c>null</c> when none of the four CMS files has the NPI: no data, never "not enrolled".</summary>
     public MedicareStatusModel? Medicare { get; internal set; }
 
     // enrichment: HHS-OIG exclusion list

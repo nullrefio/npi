@@ -69,7 +69,7 @@ export default function HomePage() {
   const latest = useLatestImport()
   useDocumentMeta(
     'NPI Registry Lookup | Find any U.S. healthcare provider',
-    'Search every U.S. provider by NPI, name, specialty, location or license, with training, hospital affiliations, Medicare status, exclusions and state licence data joined from public sources. Free, open and no sign-up.',
+    'Search every U.S. provider by NPI, name, specialty, location or license, with training, hospital affiliations, Medicare status, exclusions and state license data joined from public sources. Free, open and no sign-up.',
   )
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -107,7 +107,7 @@ export default function HomePage() {
         </h1>
         <p className="hero-sub">
           Search the full National Provider Identifier registry, enriched with training, hospital
-          affiliations, Medicare status, exclusions and state licences from other public datasets.
+          affiliations, Medicare status, exclusions and state licenses from other public datasets.
           Free, open and no sign-up.
         </p>
         <form onSubmit={submit} role="search">
@@ -165,7 +165,7 @@ export default function HomePage() {
         <p className="section-lead">
           The NPI registry says who a provider is. We join it, by NPI, with public files from CMS,
           HHS-OIG, HRSA, the Census Bureau and state medical boards, so one page answers the
-          questions people actually ask: where they trained, who they practise with, whether they
+          questions people actually ask: where they trained, who they practice with, whether they
           are excluded, and whether they take Medicare.
         </p>
         <ul className="features data-groups">

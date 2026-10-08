@@ -230,7 +230,7 @@ public static class MockDataSeeder
     ];
 
     /// <summary>
-    /// ZIP centres for the distance search (approximate public ZIP centroids). Marietta 30060 (a mailing ZIP) and Toronto have no row, and Miami 33130
+    /// ZIP centers for the distance search (approximate public ZIP centroids). Marietta 30060 (a mailing ZIP) and Toronto have no row, and Miami 33130
     /// is stored as unresolved, so tests see providers whose ZIP has no coordinates. 98109 (LEE Sam) is absent on purpose too.
     /// </summary>
     private static void SeedZipGeo(DataContext context)
@@ -297,7 +297,7 @@ public static class MockDataSeeder
     }
 
     /// <summary>
-    /// Texas and California board rows (fixture data). Texas has the licences of three fixture providers, one stored with a leading zero; the others
+    /// Texas and California board rows (fixture data). Texas has the licenses of three fixture providers, one stored with a leading zero; the others
     /// listed in Texas by NPPES are not in the board data on purpose ("not found"). California has one row nobody lists. No other state has board data.
     /// </summary>
     private static void SeedStateLicenses(DataContext context)
@@ -380,8 +380,8 @@ public static class MockDataSeeder
         Affiliation(MockNpis.OkaforChidiRecent, MockEnrichment.UnlistedCcn, FacilityTypeConstants.Hospital);
         Affiliation(MockNpis.OkaforChidiRecent, MockEnrichment.HoustonRehabCcn, FacilityTypeConstants.InpatientRehab);
 
-        // CMS Medicare enrolment. SMITH Jane: two enrolments (GA, FL) and eligible to order Part B and DME. SMITH John: an opt-out in effect (no
-        // enrolment). JONES Maria: an opt-out that ended in 2017. PATEL Anil: enrolled in TX and revoked. Every other fixed provider is in none of the four files.
+        // CMS Medicare enrollment. SMITH Jane: two enrollments (GA, FL) and eligible to order Part B and DME. SMITH John: an opt-out in effect (no
+        // enrollment). JONES Maria: an opt-out that ended in 2017. PATEL Anil: enrolled in TX and revoked. Every other fixed provider is in none of the four files.
         DateTime Utc(int y, int m, int d) => new(y, m, d, 0, 0, 0, DateTimeKind.Utc);
         void Enrollment(string npi, string id, string typeCode, string type, string state) =>
             context.ProviderMedicareEnrollment.Add(new DbEntity.ProviderMedicareEnrollment { ProviderId = ids[npi], EnrollmentId = id, ProviderTypeCode = typeCode, ProviderTypeDescription = type, EnrollmentState = state });

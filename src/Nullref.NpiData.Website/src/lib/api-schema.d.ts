@@ -535,7 +535,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Searches providers by name, NPI, location, specialty, licence, status and dates. No criterion is required: with none, it lists every provider with the chosen status (active by default), by last name. */
+        /** Searches providers by name, NPI, location, specialty, license, status and dates. No criterion is required: with none, it lists every provider with the chosen status (active by default), by last name. */
         get: {
             parameters: {
                 query: {
@@ -886,7 +886,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lists every county with a HRSA designation, one row per county and map layer, for colouring the shortage map */
+        /** Lists every county with a HRSA designation, one row per county and map layer, for coloring the shortage map */
         get: {
             parameters: {
                 query?: never;

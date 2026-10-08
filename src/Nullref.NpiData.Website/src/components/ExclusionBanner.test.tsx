@@ -22,7 +22,7 @@ describe('ExclusionBanner', () => {
 
   it('states the date and authority factually and links to OIG to verify', () => {
     renderBanner([
-      { since: 'Mar 12, 2024', authority: '1128(b)(4)', description: 'licence revocation, suspension or surrender', listedAs: 'PHYSICIAN (MD)' },
+      { since: 'Mar 12, 2024', authority: '1128(b)(4)', description: 'license revocation, suspension or surrender', listedAs: 'PHYSICIAN (MD)' },
     ])
     expect(screen.getByText('Listed on the HHS-OIG exclusion list')).toBeInTheDocument()
     expect(screen.getByText(/Listed since Mar 12, 2024, type 1128\(b\)\(4\)/)).toBeInTheDocument()

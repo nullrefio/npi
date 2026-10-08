@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <!-- Disable the SDK's PackRelease behaviour (forces Release for dotnet pack). -->
+    <!-- Disable the SDK's PackRelease behavior (forces Release for dotnet pack). -->
     <PackRelease>false</PackRelease>
     <!-- Packages go to the shared local feed; NUGET_FEED_DIR lets a non-Windows host pack elsewhere. -->
     <PackageOutputPath Condition="'$(NUGET_FEED_DIR)' == ''">C:\code\nullref-nuget</PackageOutputPath>

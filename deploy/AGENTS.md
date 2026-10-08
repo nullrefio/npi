@@ -2,7 +2,7 @@
 
 ## What this is
 
-Deployment of npidata.cc to the shared Lightsail server, modelled on jacksontherapy's: the
+Deployment of npidata.cc to the shared Lightsail server, modeled on jacksontherapy's: the
 projects are published locally by `../deploy.bat`, uploaded as one archive, and run as
 PostgreSQL 16 (`postgres`), the migration runner (`migrate`) and the API (`np-api`).
 **There is no web or certbot service here**: jackson-coker's nginx serves the website's static

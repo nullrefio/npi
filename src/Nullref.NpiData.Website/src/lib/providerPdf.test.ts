@@ -61,7 +61,7 @@ describe('provider PDF', () => {
     const doc = await buildProviderPdf(many, { now: new Date(2026, 9, 3) })
     expect(doc.getNumberOfPages()).toBeGreaterThanOrEqual(2)
   })
-  it('copes with an organisation that is deactivated and has almost nothing else', async () => {
+  it('copes with an organization that is deactivated and has almost nothing else', async () => {
     const bare = {
       npi: '1003000126',
       displayName: '',

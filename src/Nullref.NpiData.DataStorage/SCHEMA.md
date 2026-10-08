@@ -18,8 +18,8 @@ rates and maximum lengths from a scan of all 9,551,447 rows, is in `docs/npi-pro
 
 | Table | Entity file | Rows (full file) | Purpose |
 |---|---|---|---|
-| `Provider` | `Entity/Provider.cs` | about 9.55 M | One row per NPI: a person or an organisation |
-| `ProviderTaxonomy` | `Entity/ProviderTaxonomy.cs` | about 11.95 M | One row per non-empty taxonomy slot (specialty code, licence, primary flag) |
+| `Provider` | `Entity/Provider.cs` | about 9.55 M | One row per NPI: a person or an organization |
+| `ProviderTaxonomy` | `Entity/ProviderTaxonomy.cs` | about 11.95 M | One row per non-empty taxonomy slot (specialty code, license, primary flag) |
 | `Taxonomy` | `Entity/Taxonomy.cs` | under 1,000 | NUCC lookup: taxonomy code to specialty name |
 | `ImportRun` | `Entity/ImportRun.cs` | a few | One importer run over one file, with counters |
 | `ImportRunError` | `Entity/ImportRunError.cs` | at most 1,000 per run | A row the importer rejected |
@@ -28,7 +28,7 @@ rates and maximum lengths from a scan of all 9,551,447 rows, is in `docs/npi-pro
 | `ProviderFacilityAffiliation` | `Entity/ProviderFacilityAffiliation.cs` | about 2.3 M | A clinician's hospital or other facility affiliation, by CCN (E2) |
 | `Facility` | `Entity/Facility.cs` | tens of thousands | Lookup: CCN to facility name, type, address (E2) |
 | `ProviderExclusion` | `Entity/ProviderExclusion.cs` | under 100 k | HHS-OIG exclusion list entries, matched by exact NPI only (E3) |
-| `ProviderMedicareEnrollment` | `Entity/ProviderMedicareEnrollment.cs` | about 3 M | One Medicare FFS enrolment per provider and enrolment ID (E4) |
+| `ProviderMedicareEnrollment` | `Entity/ProviderMedicareEnrollment.cs` | about 3 M | One Medicare FFS enrollment per provider and enrollment ID (E4) |
 | `ProviderOrderReferring` | `Entity/ProviderOrderReferring.cs` | about 2 M | What a provider may order or refer for Medicare patients, 1:1 (E4) |
 | `ProviderOptOut` | `Entity/ProviderOptOut.cs` | under 100 k | Medicare opt-out affidavits: dates and specialty only (E4) |
 | `ProviderRevocation` | `Entity/ProviderRevocation.cs` | under 20 k | Medicare revocations as the file states them (E4) |
@@ -38,7 +38,7 @@ rates and maximum lengths from a scan of all 9,551,447 rows, is in `docs/npi-pro
 | `ZipGeo` | `Entity/ZipGeo.cs` | about 40 k | ZIP5 to latitude/longitude, a cache filled from the Nullref Geolocation gateway (E6.1) |
 | `ZipCounty` | `Entity/ZipCounty.cs` | about 33 k | ZIP5 to the county holding most of the ZCTA, from the Census relationship file (E6.1) |
 | `ProviderIndustryPayment` | `Entity/ProviderIndustryPayment.cs` | up to 1.5 M | Open Payments totals per provider and category (E7) |
-| `StateLicense` | `Entity/StateLicense.cs` | up to 1 M | State board licences, keyed by state and licence number, TX and CA (E8) |
+| `StateLicense` | `Entity/StateLicense.cs` | up to 1 M | State board licenses, keyed by state and license number, TX and CA (E8) |
 | `ShortageArea` | `Entity/ShortageArea.cs` | about 70 k | HRSA shortage designations, one row per HPSA and county (E6.3) |
 | `UnderservedArea` | `Entity/UnderservedArea.cs` | tens of thousands | HRSA Medically Underserved Areas and Populations, one row per MUA/P and county (X7.1) |
 | `HealthCenterSite` | `Entity/HealthCenterSite.cs` | about 15 k | HRSA health center service delivery and look-alike sites, a lookup never linked to a person (X7.1) |
@@ -47,7 +47,7 @@ Nine tables so far (the first five are the NPPES spine); the enrichment tables a
 
 Five of the nine tables, five of the entities, three configurations are the original set. There is no user or API-client table: the API is open.
 
-## Relationships and delete behaviour
+## Relationships and delete behavior
 
 | Child | Parent | Intended | Generated | Why |
 |---|---|---|---|---|
@@ -99,7 +99,7 @@ missing from a given NUCC version, and the provider data must load regardless.
 | `MailingState` | varchar(40)? | mailing state | composite `MailingLocation` |
 | `MailingPostalCode` | varchar(20)? | mailing postal code | |
 | `MailingPhone` | varchar(20)? | mailing phone, digits only | |
-| `AuthorizedOfficialFirstName` / `LastName` | varchar(35)? | authorized official (organisations) | |
+| `AuthorizedOfficialFirstName` / `LastName` | varchar(35)? | authorized official (organizations) | |
 | `AuthorizedOfficialTitle` | varchar(35)? | `Authorized Official Title or Position` | |
 | `AuthorizedOfficialPhone` | varchar(20)? | authorized official phone, digits only | |
 | `PrimaryTaxonomyCode` | varchar(10)? | **derived** (the slot flagged `Y`) | yes |
@@ -108,7 +108,7 @@ missing from a given NUCC version, and the provider data must load regardless.
 | `CertificationDate` | timestamptz? | `Certification Date` | |
 | `DeactivationDate` | timestamptz? | `NPI Deactivation Date` | yes |
 | `ReactivationDate` | timestamptz? | `NPI Reactivation Date` | |
-| `SourceHash` | varchar(44) | **derived** (Base64 SHA-256 of the normalised row) | |
+| `SourceHash` | varchar(44) | **derived** (Base64 SHA-256 of the normalized row) | |
 | `LastImportRunId` | uuid FK | | yes |
 | audit columns | | `created_by`, `created_timestamp`, `modified_by`, `modified_timestamp` | |
 
@@ -117,7 +117,7 @@ missing from a given NUCC version, and the provider data must load regardless.
 ### Derived columns
 
 `CredentialNormalized`, `PracticePostalCode5`, `PrimaryTaxonomyCode` and `SourceHash` are a documented
-denormalised cache, the exception the standard allows for derived values. The importer computes them
+denormalized cache, the exception the standard allows for derived values. The importer computes them
 while parsing and writes them **in the same statement** as the values they come from. Do not compute
 them anywhere else, and do not "fix" them into computed properties: the point is an index.
 
@@ -183,7 +183,7 @@ Linked by **exact NPI only**. Never imported: names, UPIN, date of birth, addres
 
 ### `ProviderMedicareEnrollment` (source `CmsPublicEnrollment`)
 
-`ProviderId` FK (indexed), `EnrollmentId` varchar(15), `ProviderTypeCode` varchar(10)?, `ProviderTypeDescription` varchar(100)?, `EnrollmentState` varchar(2)?. One row per provider x enrolment ID. A provider with no row has **no data**, not "not enrolled".
+`ProviderId` FK (indexed), `EnrollmentId` varchar(15), `ProviderTypeCode` varchar(10)?, `ProviderTypeDescription` varchar(100)?, `EnrollmentState` varchar(2)?. One row per provider x enrollment ID. A provider with no row has **no data**, not "not enrolled".
 
 ### `ProviderOrderReferring` (source `CmsOrderReferring`)
 
@@ -223,7 +223,7 @@ Linked by **exact NPI only**. Never imported: names, UPIN, date of birth, addres
 
 ### `StateLicense` (sources `StateBoardTx`, `StateBoardCa`)
 
-`StateCode` varchar(2), `LicenseNumber` varchar(30) (as the board writes it), `LicenseNumberNormalized` varchar(30) (`NpiNormalization.LicenseNumberNormalized`), `Board` varchar(100), `LicenseType` varchar(100)?, `Status` varchar(50)? (the board's words), `IsCurrent` bool? (the board's own flag; no file read so far has one, so it is null), `IssueDate`/`ExpirationDate` timestamptz?, `HasPublicDiscipline` bool?, `DisciplineSummary` varchar(500)? (the board's text, never paraphrased). Composite **non-unique** index `StateLicenseKey (state_code, license_number_normalized)`; the merge keeps one row per state, normalised number and licence type (latest expiry). **Keyed by licence, not NPI:** no NPI, name, address or date of birth is stored or mappable. Providers link at read time: `provider_taxonomy.license_state_code` plus the normalised `license_number`. Each source replaces only its own state's rows. String columns use `ci_collation`, so the merge's `IN (subquery)` casts the stage side with `COLLATE "ci_collation"` (without it PostgreSQL cannot hash the comparison).
+`StateCode` varchar(2), `LicenseNumber` varchar(30) (as the board writes it), `LicenseNumberNormalized` varchar(30) (`NpiNormalization.LicenseNumberNormalized`), `Board` varchar(100), `LicenseType` varchar(100)?, `Status` varchar(50)? (the board's words), `IsCurrent` bool? (the board's own flag; no file read so far has one, so it is null), `IssueDate`/`ExpirationDate` timestamptz?, `HasPublicDiscipline` bool?, `DisciplineSummary` varchar(500)? (the board's text, never paraphrased). Composite **non-unique** index `StateLicenseKey (state_code, license_number_normalized)`; the merge keeps one row per state, normalized number and license type (latest expiry). **Keyed by license, not NPI:** no NPI, name, address or date of birth is stored or mappable. Providers link at read time: `provider_taxonomy.license_state_code` plus the normalized `license_number`. Each source replaces only its own state's rows. String columns use `ci_collation`, so the merge's `IN (subquery)` casts the stage side with `COLLATE "ci_collation"` (without it PostgreSQL cannot hash the comparison).
 
 ### `ShortageArea` (source `HrsaHpsa`)
 

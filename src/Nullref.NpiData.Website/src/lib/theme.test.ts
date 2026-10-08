@@ -29,7 +29,7 @@ function channel(hex: string, i: number): number {
 const luminance = (hex: string) =>
   0.2126 * channel(hex, 0) + 0.7152 * channel(hex, 1) + 0.0722 * channel(hex, 2)
 
-/** Composite an #rrggbbaa colour over an opaque #rrggbb background. */
+/** Composite an #rrggbbaa color over an opaque #rrggbb background. */
 function over(fg: string, bg: string): string {
   const a = fg.length === 9 ? Number.parseInt(fg.slice(7), 16) / 255 : 1
   const mix = (i: number) =>
@@ -48,12 +48,12 @@ function contrast(a: string, b: string): number {
 }
 
 describe('theme tokens', () => {
-  it('defines the same colour tokens in both themes', () => {
-    const colours = (tokens: Record<string, string>) =>
+  it('defines the same color tokens in both themes', () => {
+    const colors = (tokens: Record<string, string>) =>
       Object.keys(tokens)
         .filter((k) => k.startsWith('color-'))
         .sort()
-    expect(colours(darkOverrides)).toEqual(colours(light))
+    expect(colors(darkOverrides)).toEqual(colors(light))
   })
 
   it('keeps the dark palette: near-black canvas, indigo actions, mint highlights', () => {
@@ -75,7 +75,7 @@ describe('theme tokens', () => {
     expect(html).toContain('rel="icon"')
   })
 
-  it('components read tokens, never hard-coded colours', () => {
+  it('components read tokens, never hard-coded colors', () => {
     const outside = css
       .replace(/:root\s*\{[^}]*\}/, '')
       .replace(/\[data-theme='dark'\]\s*\{[^}]*\}/, '')

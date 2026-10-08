@@ -23,7 +23,7 @@ describe('searchParams', () => {
     expect(parseSearchParams(serializeSearchParams(full))).toEqual(full)
   })
 
-  it('an empty search serialises to an empty query string', () => {
+  it('an empty search serializes to an empty query string', () => {
     expect(serializeSearchParams(EMPTY_SEARCH).toString()).toBe('')
     expect(parseSearchParams(new URLSearchParams())).toEqual(EMPTY_SEARCH)
   })

@@ -24,7 +24,7 @@ public class SwaggerInstaller : ServiceInstallerBase
         {
             Company = "Nullref",
             Title = "NPI Registry Lookup API",
-            Description = "Open REST API over the public CMS NPPES provider registry: look up an NPI or search providers by name, location, specialty and licence. No authentication; requests are rate limited per IP.",
+            Description = "Open REST API over the public CMS NPPES provider registry: look up an NPI or search providers by name, location, specialty and license. No authentication; requests are rate limited per IP.",
             AllowAuthorization = false,
             ApiVersion = "v1",
             AppVersion = AppVersionInfo.AssemblyInfoVersion,

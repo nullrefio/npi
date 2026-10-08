@@ -1,8 +1,8 @@
 namespace Nullref.NpiData.DataStorage.Entity;
 
 /// <summary>
-/// One Medicare fee-for-service enrolment of a provider (CMS Public Provider Enrollment file). A provider can have several (one per
-/// enrolment ID, for example in two states). Written only by the <c>CmsPublicEnrollment</c> importer. A provider without a row has
+/// One Medicare fee-for-service enrollment of a provider (CMS Public Provider Enrollment file). A provider can have several (one per
+/// enrollment ID, for example in two states). Written only by the <c>CmsPublicEnrollment</c> importer. A provider without a row has
 /// <b>no data from this source</b>, which is not the same as "not enrolled".
 /// </summary>
 public class ProviderMedicareEnrollment : AuditableEntityBase
@@ -22,7 +22,7 @@ public class ProviderMedicareEnrollment : AuditableEntityBase
     [Indexed]
     public Guid ProviderId { get; set; }
 
-    /// <summary>The PECOS enrolment ID, for example <c>I20031110000001</c>.</summary>
+    /// <summary>The PECOS enrollment ID, for example <c>I20031110000001</c>.</summary>
     [Required]
     [MaxLength(MaxLengthValues.EnrollmentId)]
     public string EnrollmentId { get; set; } = string.Empty;
@@ -33,7 +33,7 @@ public class ProviderMedicareEnrollment : AuditableEntityBase
     [MaxLength(MaxLengthValues.ProviderTypeDescription)]
     public string? ProviderTypeDescription { get; set; }
 
-    /// <summary>The two letter state of the enrolment.</summary>
+    /// <summary>The two letter state of the enrollment.</summary>
     [MaxLength(MaxLengthValues.EnrollmentState)]
     public string? EnrollmentState { get; set; }
 

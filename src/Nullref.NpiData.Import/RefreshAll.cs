@@ -13,7 +13,7 @@ public sealed record RefreshStep(string Source, string? File, int? DataYear, boo
 /// starts with the source's name (<c>OigLeie.csv</c>, <c>CmsPartDByProvider_2023.csv</c>); a yearly source also takes its data year from a trailing
 /// <c>_yyyy</c> in the name (or <c>--DataYear</c>). A file counts as new unless a run of the same kind already succeeded with the same file name and
 /// size, so running the command again changes nothing. The order is the dependency-safe one: lookups first, then the sources keyed by NPI, then the
-/// licence boards. NPPES itself is not here: <c>update</c> owns it (monthly full and weekly files), and the ZIP location fill runs right after it.
+/// license boards. NPPES itself is not here: <c>update</c> owns it (monthly full and weekly files), and the ZIP location fill runs right after it.
 /// </summary>
 public static class RefreshPlanner
 {

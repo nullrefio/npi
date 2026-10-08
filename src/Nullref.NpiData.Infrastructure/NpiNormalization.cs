@@ -3,7 +3,7 @@ using System.Text;
 namespace Nullref.NpiData.Infrastructure;
 
 /// <summary>
-/// Normalisations that the importer (when it writes a derived search column) and the search (when it
+/// Normalizations that the importer (when it writes a derived search column) and the search (when it
 /// compares against that column) must apply identically. One implementation here, so they cannot drift.
 /// </summary>
 public static class NpiNormalization
@@ -42,7 +42,7 @@ public static class NpiNormalization
     }
 
     /// <summary>
-    /// A state licence number as the boards and NPPES both write it, brought to one form so the two can be compared: upper case, everything but
+    /// A state license number as the boards and NPPES both write it, brought to one form so the two can be compared: upper case, everything but
     /// letters and digits removed, and leading zeros of the numeric part dropped (<c>A 012345</c> and <c>a12345</c> both become <c>A12345</c>;
     /// <c>000123</c> becomes <c>123</c>; <c>0</c> stays <c>0</c>). The rule is the same for every state so far (TX and CA, plan E8) and is
     /// deliberately lenient: it never joins numbers that differ in letters or in non-zero digits. <c>null</c> when nothing is left.

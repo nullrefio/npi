@@ -3,7 +3,7 @@ using Nullref.NpiData.MockData;
 
 namespace Nullref.NpiData.DataStorage.Services.Core.Tests;
 
-/// <summary>The distance search (E6.2): ZIP centre, radius, sort, and what happens when the gateway cannot help.</summary>
+/// <summary>The distance search (E6.2): ZIP center, radius, sort, and what happens when the gateway cannot help.</summary>
 public class ProviderDistanceTests(ITestOutputHelper outputHelper) : TestBase(outputHelper)
 {
     private Task<PaginatedResponseModel<ProviderListModel>> Search(ProviderListQueryModel query) => ProviderService().Get(query);
@@ -24,7 +24,7 @@ public class ProviderDistanceTests(ITestOutputHelper outputHelper) : TestBase(ou
     }
 
     [Fact]
-    public async Task Near_SmallRadius_KeepsOnlyTheCentreZip()
+    public async Task Near_SmallRadius_KeepsOnlyTheCenterZip()
     {
         var page = await Search(new ProviderListQueryModel { NearPostalCode = "30303", RadiusMiles = 5, Status = ProviderStatusFilterConstants.All, PageSize = 100 });
 

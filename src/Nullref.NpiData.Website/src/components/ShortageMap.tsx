@@ -20,7 +20,7 @@ export interface ViewRequest {
 interface Props {
   counties: CountyGeo
   states: StateOutlines | null
-  /** The coloured counties of the current layer, keyed by FIPS. */
+  /** The colored counties of the current layer, keyed by FIPS. */
   index: ReadonlyMap<string, CountyEntry>
   selected: string | null
   /** The view from the URL, if it has one; otherwise the lower 48 are fitted. */
@@ -39,7 +39,7 @@ const reducedMotion = () =>
   typeof window.matchMedia === 'function' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** MapLibre paints with literal colours, so the theme tokens are read from the page and re-read when the theme changes. */
+/** MapLibre paints with literal colors, so the theme tokens are read from the page and re-read when the theme changes. */
 function token(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#888888'
 }
@@ -52,7 +52,7 @@ function fillExpression(index: ReadonlyMap<string, CountyEntry>): ExpressionSpec
       expression.push(groups[bucket as Bucket], token(bucketToken(bucket)))
   }
   expression.push(token(bucketToken(0)))
-  // A match with no labels is invalid; with nothing coloured the whole map is the no-designation colour.
+  // A match with no labels is invalid; with nothing colored the whole map is the no-designation color.
   return (expression.length === 3 ? token(bucketToken(0)) : expression) as ExpressionSpecification
 }
 
@@ -107,7 +107,7 @@ function buildStyle(counties: CountyGeo, states: StateOutlines | null): StyleSpe
 }
 
 /**
- * The shortage map: county polygons coloured by the current layer, no basemap and no network tiles (the counties are the map). It is a
+ * The shortage map: county polygons colored by the current layer, no basemap and no network tiles (the counties are the map). It is a
  * visual aid: everything it shows is also in the table view, which is the keyboard and screen reader route to a county.
  */
 export function ShortageMap(props: Props) {
@@ -195,7 +195,7 @@ export function ShortageMap(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Re-read the colour tokens when the theme is switched.
+  // Re-read the color tokens when the theme is switched.
   useEffect(() => {
     const observer = new MutationObserver(() => setThemeTick((n) => n + 1))
     observer.observe(document.documentElement, {

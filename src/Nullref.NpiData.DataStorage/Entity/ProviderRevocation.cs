@@ -2,7 +2,7 @@ namespace Nullref.NpiData.DataStorage.Entity;
 
 /// <summary>
 /// A Medicare revocation of a provider (CMS Revoked Medicare Providers file), as the file states it: date, reason and the end of the
-/// re-enrolment bar when it gives one. Written only by the <c>CmsRevoked</c> importer.
+/// re-enrollment bar when it gives one. Written only by the <c>CmsRevoked</c> importer.
 /// </summary>
 public class ProviderRevocation : AuditableEntityBase
 {

@@ -32,7 +32,7 @@ function setup(state = EMPTY_SEARCH, sortable = ['LastName', 'DistanceMiles']) {
 }
 
 describe('ResultsList distance', () => {
-  it('shows the distance next to the place, "same ZIP" for the centre, nothing without one', () => {
+  it('shows the distance next to the place, "same ZIP" for the center, nothing without one', () => {
     setup({ ...EMPTY_SEARCH, nearPostalCode: '30303' })
     expect(screen.getByText(/· 9\.0 mi/)).toBeInTheDocument()
     expect(screen.getByText(/· same ZIP/)).toBeInTheDocument()

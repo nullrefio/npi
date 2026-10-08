@@ -1,4 +1,4 @@
-# Windows CRLF everywhere (see src/AGENTS.md, Rules). Checked-in files are normalised to LF in
+# Windows CRLF everywhere (see src/AGENTS.md, Rules). Checked-in files are normalized to LF in
 # the object store and checked out as CRLF on every platform.
 * text=auto eol=crlf
 

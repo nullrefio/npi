@@ -5,7 +5,7 @@ namespace Nullref.NpiData.Import.Sources;
 /// <summary>
 /// CMS Doctors and Clinicians national downloadable file (<c>DAC_NationalDownloadableFile.csv</c>): one row per clinician x group x
 /// address. Every row is staged; the merge collapses them to one <c>provider_clinician_profile</c> per NPI and one
-/// <c>provider_group_affiliation</c> per NPI x group x address. Name, gender and enrolment-ID columns are in the file and never read
+/// <c>provider_group_affiliation</c> per NPI x group x address. Name, gender and enrollment-ID columns are in the file and never read
 /// (the NPPES row is the identity). The header contract is unverified against a real file until the E2.0 profile is run
 /// (see Import/AGENTS.md, Known gaps): unknown columns are tolerated, missing optional ones read as empty.
 /// </summary>
@@ -40,7 +40,7 @@ public sealed class CmsCliniciansSource : ISnapshotImportSource
         Telehealth, GroupName, GroupPacId, GroupMembers, Address1, Address2, City, State, Zip, Phone, IndividualAssignment, GroupAssignment,
     ];
 
-    /// <summary>Columns that are in the file and deliberately never read: names, gender, credentials, enrolment IDs, hospital slots (the affiliation file is the source for those).</summary>
+    /// <summary>Columns that are in the file and deliberately never read: names, gender, credentials, enrollment IDs, hospital slots (the affiliation file is the source for those).</summary>
     private static readonly string[] Ignored =
     [
         "Ind_enrl_ID", "lst_nm", "frst_nm", "mid_nm", "suff", "gndr", "Cred", "ln_2_sprs", "adrs_id",

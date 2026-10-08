@@ -8,7 +8,7 @@ public static class Extensions
 {
     /// <summary>
     /// "LAST, First Middle Suffix" for a person (NPPES already writes names in capitals), the legal business
-    /// name for an organisation, and the NPI for the rare row that has neither.
+    /// name for an organization, and the NPI for the rare row that has neither.
     /// </summary>
     public static string ToDisplayName(this DbEntity.Provider item)
     {
@@ -178,7 +178,7 @@ public static class Extensions
         };
     }
 
-    /// <summary>The practice activity section, or null when none of the three CMS utilisation files has the provider.</summary>
+    /// <summary>The practice activity section, or null when none of the three CMS utilization files has the provider.</summary>
     public static PracticeActivityModel? ToPracticeActivityModel(this DbEntity.Provider item)
     {
         var summary = item.PracticeSummary;

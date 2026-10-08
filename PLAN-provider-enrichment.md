@@ -1,6 +1,6 @@
 # Plan: provider enrichment (additional public sources)
 
-Companion to `PLAN.md` and `PLAN-update-search-and-site.md`. Neither of those files changes. This plan adds public datasets that describe an individual provider beyond what NPPES carries: training, where they practise, Medicare status, exclusions, practice activity, shortage-area context and, later, state licence status.
+Companion to `PLAN.md` and `PLAN-update-search-and-site.md`. Neither of those files changes. This plan adds public datasets that describe an individual provider beyond what NPPES carries: training, where they practice, Medicare status, exclusions, practice activity, shortage-area context and, later, state license status.
 
 Read order for whoever implements this: `C:\code\standards.md`, `C:\code\jacksontherapy\src\AGENTS.md`, `PLAN.md`, then this file. Implement only after `PLAN.md` phases 1–2 are done (importer, services, API, website live against the full NPPES load). If this plan and the standard disagree, **stop and ask**.
 
@@ -8,7 +8,7 @@ Read order for whoever implements this: `C:\code\standards.md`, `C:\code\jackson
 
 ## 0. Principles (apply to every phase)
 
-1. **NPPES stays the spine.** Every new source hangs off `Provider` by NPI (or by licence for state boards). No source creates providers. A record whose NPI isn't in `Provider` is counted as **Unmatched** in its `ImportRun` and skipped.
+1. **NPPES stays the spine.** Every new source hangs off `Provider` by NPI (or by license for state boards). No source creates providers. A record whose NPI isn't in `Provider` is counted as **Unmatched** in its `ImportRun` and skipped.
 2. **One source, one table set.** Each source owns its tables and replaces them as a full snapshot on each import. A source never writes another source's tables. This keeps imports independent, re-runnable and easy to roll back.
 3. **Profile first.** Each source gets a `profile` run before any schema is written, exactly like PLAN.md step 1. Max lengths, code values and row counts in this plan are **expected**, not verified. The profile wins.
 4. **Whitelist columns, never pass through.** Each source has a header contract (`<Source>Columns.Expected`). Only mapped columns are read. Fields that identify a person beyond their professional identity are **never imported**: date of birth (LEIE), SSN/EIN, home addresses. The importer also rejects any free-text value matching an SSN pattern (`^\d{3}-?\d{2}-?\d{4}$`) and logs it as a row error. The CMS National Provider Directory leaked SSNs in April 2026 through exactly this kind of field misuse.
@@ -25,13 +25,13 @@ The plan is written assuming each recommendation is accepted.
 | # | Decision | Recommendation |
 |---|---|---|
 | E-D1 | Order of sources | E2 Clinicians → E3 LEIE → E4 Medicare enrollment → E5 Practice activity → E6 Geography/HPSA → E7 Open Payments → E8 State boards. The first two change the profile page the most. |
-| E-D2 | Search flags: denormalised columns on `Provider` vs `EXISTS` on child tables | **`EXISTS` first.** Add a derived column on `Provider` only where step E9's `EXPLAIN (ANALYZE)` shows a filter is too slow, and record it as a documented derived cache (standard's exception) written in the same transaction as the child table. |
+| E-D2 | Search flags: denormalized columns on `Provider` vs `EXISTS` on child tables | **`EXISTS` first.** Add a derived column on `Provider` only where step E9's `EXPLAIN (ANALYZE)` shows a filter is too slow, and record it as a documented derived cache (standard's exception) written in the same transaction as the child table. |
 | E-D3 | LEIE matching | **Exact NPI only.** LEIE rows without an NPI, or whose NPI isn't in `Provider`, are not linked to anyone. Name matching is never published against a named person. |
-| E-D4 | Utilisation history | Keep **the latest data year only** in `ProviderPracticeSummary`/`ProviderTopService`. History is out of scope. |
+| E-D4 | Utilization history | Keep **the latest data year only** in `ProviderPracticeSummary`/`ProviderTopService`. History is out of scope. |
 | E-D5 | Open Payments (E7) | Include as **per-year totals by category only**, on a collapsed section with a neutral explainer. Say no to skip E7 entirely. |
 | E-D6 | Distance search (E6) | **Decided: ZIP → lat/lng comes from `Nullref.Geolocation.ApiGateway.ApiClient` (2026.914.1757)**, not from Census files or any other geocoder. Results are cached in `ZipGeo`; search reads that table and calls the client only for a ZIP not yet cached. **No PostGIS**: bounding-box prefilter on btree indexes, then haversine in SQL. Ask if PostGIS is acceptable instead. |
 | E-D7 | State boards (E8) | Texas and California only to start. Each further state is its own small step. |
-| E-D8 | Money columns | Utilisation and Open Payments amounts stored as whole US dollars in `long`. Confirm against the standard's money rule. |
+| E-D8 | Money columns | Utilization and Open Payments amounts stored as whole US dollars in `long`. Confirm against the standard's money rule. |
 | E-D9 | CMS National Provider Directory | **Out of scope for now.** Revisit once CMS's data quality has settled; it would be a cross-check source, not a primary one. |
 | E-D10 | Jobs (USAJOBS) | Out of scope. It isn't provider data. If wanted, it becomes a separate `Job` feature with its own plan. |
 
@@ -41,7 +41,7 @@ The plan is written assuming each recommendation is accepted.
 
 | Phase | Source | Publisher / where | Key | Expected size | Refresh | Kind (`ImportFileKindConstants`) |
 |---|---|---|---|---|---|---|
-| E2 | Doctors and Clinicians national file (`DAC_NationalDownloadableFile.csv`) | CMS Provider Data Catalog | NPI (+ PAC ID, enrolment ID) | ~2.8M clinicians, more rows (one per clinician × group × address) | ~monthly | `CmsClinicians` 4 |
+| E2 | Doctors and Clinicians national file (`DAC_NationalDownloadableFile.csv`) | CMS Provider Data Catalog | NPI (+ PAC ID, enrollment ID) | ~2.8M clinicians, more rows (one per clinician × group × address) | ~monthly | `CmsClinicians` 4 |
 | E2 | Facility affiliations (`Facility_Affiliation.csv`) | CMS Provider Data Catalog | NPI → CCN | ~2.3M | ~monthly | `CmsFacilityAffiliation` 5 |
 | E2 | Hospital General Information (+ Provider of Services file for non-hospital CCNs) | CMS Provider Data Catalog / data.cms.gov | CCN | tens of thousands | quarterly | `CmsFacility` 6 |
 | E3 | LEIE full database (`UPDATED.csv`) | HHS-OIG | NPI (when present) | ~80k | monthly | `OigLeie` 7 |
@@ -56,14 +56,14 @@ The plan is written assuming each recommendation is accepted.
 | E6 | Census ZCTA-to-county relationship file (**only if** the geolocation client returns no county, see E6.0) | US Census Bureau | ZCTA5 | ~47k pairs | per census | `CensusZctaCounty` 20 |
 | E6 | HPSA designations (primary care, mental health, dental) | HRSA data.hrsa.gov | HPSA ID, county FIPS | ~tens of thousands | daily | `HrsaHpsa` 16 |
 | E7 | Open Payments general / research / ownership (latest program year) | CMS Open Payments | Covered recipient NPI | ~17M rows/year, aggregated to ~1M | yearly + January refresh | `CmsOpenPayments` 17 |
-| E8 | Texas Medical Board licence file | data.texas.gov | Licence state + number | ~500k | daily | `StateBoardTx` 18 |
-| E8 | California DCA bulk licence data (Medical Board, Osteopathic, BRN, Pharmacy…) | CA DCA | Licence state + number | ~millions across boards | monthly | `StateBoardCa` 19 |
+| E8 | Texas Medical Board license file | data.texas.gov | License state + number | ~500k | daily | `StateBoardTx` 18 |
+| E8 | California DCA bulk license data (Medical Board, Osteopathic, BRN, Pharmacy…) | CA DCA | License state + number | ~millions across boards | monthly | `StateBoardCa` 19 |
 
 `ImportFileKindConstants` is append-only; values above follow the existing `NppesFull 1, NppesWeekly 2, NuccTaxonomy 3`.
 
 ---
 
-## 3. Phase E1: generalise the importer
+## 3. Phase E1: generalize the importer
 
 The NPPES importer was built for one file. E1 turns its proven parts into a small framework so each new source is a mapping plus tests, not a new pipeline.
 
@@ -71,19 +71,19 @@ The NPPES importer was built for one file. E1 turns its proven parts into a smal
 1. Introduce `IImportSource` with:
    - `Kind` (`ImportFileKindConstants`)
    - `Columns` (header contract, aliases, required/ignored)
-   - `MapRow(CsvRow) → TStageRow?` (normalise, validate, SSN guard)
+   - `MapRow(CsvRow) → TStageRow?` (normalize, validate, SSN guard)
    - `StageTables` and `MergeSql` (embedded SQL resource)
-2. NPPES becomes the first implementation, unchanged in behaviour. **Its existing tests must pass untouched.**
+2. NPPES becomes the first implementation, unchanged in behavior. **Its existing tests must pass untouched.**
 3. Shared pieces: header-contract check, streaming CsvHelper reader (configurable delimiter: `,` or `|`), binary `COPY` into `stage.<source>_*`, chunked transactions, `ImportRun` lifecycle, error capping, `--limit`, `--dry-run`, `profile`.
 4. Command line: `import --source <kind> --file <path>` and `profile --source <kind> --file <path>`. The existing `import --file` keeps meaning NPPES.
 
 ### Step E1.2: Snapshot-replace merge for enrichment sources
-For every source except NPPES: stage the whole file, then in **one transaction** delete the source's rows and insert from stage joined to `provider.id` (or `facility.id` / licence). Rows with no matching provider go to the Unmatched count. Tables of ~10M rows are replaced in one transaction; if E9 timing shows this locks the site too long, switch that source to the NPPES hash-merge pattern and record why.
+For every source except NPPES: stage the whole file, then in **one transaction** delete the source's rows and insert from stage joined to `provider.id` (or `facility.id` / license). Rows with no matching provider go to the Unmatched count. Tables of ~10M rows are replaced in one transaction; if E9 timing shows this locks the site too long, switch that source to the NPPES hash-merge pattern and record why.
 
 ### Step E1.3: `ImportRun` additions
 Migration `AddImportRunSourceFields`:
 - `Unmatched` (int, required)
-- `SourceAsOfDate` (`DateTime?`): the date the publisher states for the file (e.g. LEIE month, utilisation data year end)
+- `SourceAsOfDate` (`DateTime?`): the date the publisher states for the file (e.g. LEIE month, utilization data year end)
 - `SourceDataYear` (`int?`): for yearly datasets
 - `SourceUrl` (string 500): where the file came from
 
@@ -165,7 +165,7 @@ Three sources (`CmsClinicians`, `CmsFacilityAffiliation`, `CmsFacility`), all sn
 - New controller `FacilityController`: `GET api/v1/facility`, `GET api/v1/facility/{ccn:regex(^[[0-9A-Z]]{{6}}$)}`. Providers at a facility come from the existing `GET api/v1/provider?facilityCcnFilter=…`.
 
 ### Step E2.4: Website
-- Provider page: **Training & experience** section (school, graduation year, "about N years since graduation") and **Where they practise** section (groups with addresses and phones, facility affiliations linking to `/facility/:ccn`, telehealth badge, Medicare assignment).
+- Provider page: **Training & experience** section (school, graduation year, "about N years since graduation") and **Where they practice** section (groups with addresses and phones, facility affiliations linking to `/facility/:ccn`, telehealth badge, Medicare assignment).
 - New `/facility/:ccn` page: facility details plus an embedded provider search filtered to that CCN (reuses `SearchPage` results component and `Pager`).
 - Search filter panel: graduation-year range, medical school, facility (type-ahead over `GET facility`), telehealth, accepts assignment.
 
@@ -204,19 +204,19 @@ Confirm the record layout (`LASTNAME, FIRSTNAME, MIDNAME, BUSNAME, GENERAL, SPEC
 ## 6. Phase E4: Medicare enrollment status
 
 ### Step E4.0: Profile
-Profile all four files. Confirm keys, the order/refer flag columns (`PARTB, DME, HHA, PMD, HOSPICE` expected), opt-out date formats and the revoked-file fields (reason codes, re-enrolment bar dates).
+Profile all four files. Confirm keys, the order/refer flag columns (`PARTB, DME, HHA, PMD, HOSPICE` expected), opt-out date formats and the revoked-file fields (reason codes, re-enrollment bar dates).
 
 ### Step E4.1: Tables (one per source, per principle 2)
 
 | Table | Key fields |
 |---|---|
-| `ProviderMedicareEnrollment` | `ProviderId`, `EnrollmentId` 15, `ProviderTypeCode` / `ProviderTypeDescription`, `EnrollmentState` 2. One row per enrolment |
+| `ProviderMedicareEnrollment` | `ProviderId`, `EnrollmentId` 15, `ProviderTypeCode` / `ProviderTypeDescription`, `EnrollmentState` 2. One row per enrollment |
 | `ProviderOrderReferring` | 1:1. `CanOrderPartB`, `CanOrderDme`, `CanOrderHomeHealth`, `CanOrderPowerMobility`, `CanOrderHospice` (bool) |
 | `ProviderOptOut` | `OptOutEffectiveDate`, `OptOutEndDate`, `Specialty` 100. **Address columns not imported** |
 | `ProviderRevocation` | `RevocationDate`, `ReasonCode` / `ReasonDescription`, `ReenrollmentBarEndDate?` (confirm in profile) |
 
 ### Step E4.2: Services, API, website
-- Computed `MedicareStatusModel` on `ProviderModel`: `Enrolled` (any enrolment row), `EnrollmentStates`, `CanOrderAndRefer` (+ categories), `OptedOut` (current period, computed from dates and `IDateService`), `OptOutUntil`, `Revoked` (+ date and reason). **`null` when no source has the NPI** (principle 5).
+- Computed `MedicareStatusModel` on `ProviderModel`: `Enrolled` (any enrollment row), `EnrollmentStates`, `CanOrderAndRefer` (+ categories), `OptedOut` (current period, computed from dates and `IDateService`), `OptOutUntil`, `Revoked` (+ date and reason). **`null` when no source has the NPI** (principle 5).
 - Filters: `MedicareEnrolled` (bool?), `MedicareOptedOut` (bool?), `CanOrderAndRefer` (bool?).
 - Provider page: **Medicare** section with plain-language lines ("Enrolled in Medicare in GA and FL", "Can order and refer Medicare services", "Opted out of Medicare until 31 Jan 2028: sees patients privately"). Revocation shown factually with date and reason, like exclusions.
 
@@ -224,7 +224,7 @@ Profile all four files. Confirm keys, the order/refer flag columns (`PARTB, DME,
 
 ---
 
-## 7. Phase E5: practice activity (utilisation and prescribing)
+## 7. Phase E5: practice activity (utilization and prescribing)
 
 ### Step E5.0: Profile
 Profile the latest data year of all three files. Record the data year, column names (`Rndrng_NPI`, `Tot_Benes`, `Tot_Srvcs`, `Tot_Mdcr_Pymt_Amt`, `HCPCS_Cd`, `HCPCS_Desc`, `Prscrbr_NPI`, `Tot_Clms` … expected) and CMS's small-cell suppression (counts under 11 are suppressed).
@@ -263,7 +263,7 @@ The importer reduces 9.8M service rows to ≤10 per NPI before staging, so the s
 - Filters: `PerformsHcpcsFilter` (List ≤20, `EXISTS` on `ProviderTopService`; "providers who frequently perform 27447"), `PrescribesInPartD` (bool?).
 - Provider page: **Practice activity (Medicare, {DataYear})** with a short caveat line: Medicare fee-for-service only, small counts suppressed by CMS, not a measure of quality.
 
-**Done when:** a sampled orthopaedic surgeon shows the expected procedures, suppressed values render as "fewer than 11", and the section is absent for non-Medicare providers.
+**Done when:** a sampled orthopedic surgeon shows the expected procedures, suppressed values render as "fewer than 11", and the section is absent for non-Medicare providers.
 
 ---
 
@@ -288,7 +288,7 @@ Filled by the importer command `import --source NullrefGeolocation`, which runs 
 If the client doesn't return a county (E6.0 step 2), `CountyFips`/`CountyName` come from the Census ZCTA-to-county relationship file (`CensusZctaCounty`), used **for county only**, never for coordinates.
 
 ### Step E6.2: Distance search (E-D6)
-- Filter `NearPostalCode` + `RadiusMiles` (≤100). The service resolves the centre from `ZipGeo`. A ZIP not in the cache is resolved once through `IZipGeolocationService` and stored, so the search path calls the gateway at most once per new ZIP. If the gateway is unreachable, the API returns **503** with a clear message (not an empty result); an unknown ZIP returns **422** on `NearPostalCode`.
+- Filter `NearPostalCode` + `RadiusMiles` (≤100). The service resolves the center from `ZipGeo`. A ZIP not in the cache is resolved once through `IZipGeolocationService` and stored, so the search path calls the gateway at most once per new ZIP. If the gateway is unreachable, the API returns **503** with a clear message (not an empty result); an unknown ZIP returns **422** on `NearPostalCode`.
 - Then: compute a lat/lng bounding box, prefilter on btree indexes on `ZipGeo(Latitude)`/`(Longitude)` joined through `PracticePostalCode5`, then apply haversine.
 - New sortable `DistanceMiles` on `ProviderListModel`, populated only when a distance filter is set, and the default sort in that case.
 - `NearPostalCode` without `RadiusMiles` defaults to 25.
@@ -297,7 +297,7 @@ If the client doesn't return a county (E6.0 step 2), `CountyFips`/`CountyName` c
 ### Step E6.3: HPSA
 **`ShortageArea`**: `HpsaId` 20 (unique), `Discipline` (`HpsaDisciplineConstants`: PrimaryCare 1, MentalHealth 2, Dental 3), `DesignationType` (Geographic, Population, Facility), `Status`, `Score` int?, `IsRural` bool?, `CountyFips` 5 (`[Indexed]`), `Name`.
 
-The provider link is **county-level and approximate**: practice ZIP → `ZipGeo.CountyFips` → designated geographic or population HPSAs in that county. Many HPSAs are tract-level, so the UI says "practises in a county with a primary care shortage designation", never "in a shortage area". Facility HPSAs are not linked (no reliable provider→facility key).
+The provider link is **county-level and approximate**: practice ZIP → `ZipGeo.CountyFips` → designated geographic or population HPSAs in that county. Many HPSAs are tract-level, so the UI says "practices in a county with a primary care shortage designation", never "in a shortage area". Facility HPSAs are not linked (no reliable provider→facility key).
 
 - `ProviderModel.ShortageAreas` (list of discipline + designation names), filter `InShortageCountyFilter` (List of `HpsaDisciplineConstants`).
 - Useful to Locumfy for demand analysis; expose via the API only, no Locumfy changes in this plan.
@@ -320,10 +320,10 @@ A **collapsed** "Industry payments ({year})" section at the bottom of the provid
 
 ---
 
-## 10. Phase E8: state licence boards (TX, CA)
+## 10. Phase E8: state license boards (TX, CA)
 
 ### Step E8.1: Table `StateLicense`
-Keyed by licence, **not** by NPI (boards don't collect NPIs).
+Keyed by license, **not** by NPI (boards don't collect NPIs).
 
 | Property | Type | Notes |
 |---|---|---|
@@ -338,10 +338,10 @@ Keyed by licence, **not** by NPI (boards don't collect NPIs).
 | `HasPublicDiscipline` | bool? | Where the board publishes it |
 | `DisciplineSummary` | string? 500 | Board's text only, never paraphrased |
 
-The link to providers is a join from `ProviderTaxonomy.License(LicenseStateCode, LicenseNumber)` using the same normalisation, done in the service. A licence number NPPES lists that the board doesn't recognise shows as "not found in {state} board data as of {date}", not as invalid.
+The link to providers is a join from `ProviderTaxonomy.License(LicenseStateCode, LicenseNumber)` using the same normalization, done in the service. A license number NPPES lists that the board doesn't recognize shows as "not found in {state} board data as of {date}", not as invalid.
 
 ### Step E8.2: Website
-Licences in the provider page's taxonomy section gain board status, expiry and a discipline flag with the board's own link. Each further state is a new `StateBoardXx` kind plus a mapper; record each state's normalisation rule in `Import/AGENTS.md`.
+Licenses in the provider page's taxonomy section gain board status, expiry and a discipline flag with the board's own link. Each further state is a new `StateBoardXx` kind plus a mapper; record each state's normalization rule in `Import/AGENTS.md`.
 
 **Done when:** sampled TX and CA physicians show status and expiry matching the boards' own verification sites.
 
@@ -349,19 +349,19 @@ Licences in the provider page's taxonomy section gain board status, expiry and a
 
 ## 11. Phase E9: cross-cutting finish
 
-1. **Provider page order:** header (name, credential, status badges incl. Excluded) → exclusion/revocation banner if any → Overview (NPPES) → Training & experience → Where they practise → Specialties & licences (with board status) → Medicare → Practice activity → Area context (HPSA) → Industry payments (collapsed) → **Sources** footer listing every section's source, link and as-of date.
-2. **About page:** a sources table from `GET api/v1/import-run/sources` (name, publisher, refresh cadence, as-of date, coverage note), and the matching rules (exact NPI for LEIE, county-level HPSA, licence normalisation).
+1. **Provider page order:** header (name, credential, status badges incl. Excluded) → exclusion/revocation banner if any → Overview (NPPES) → Training & experience → Where they practice → Specialties & licenses (with board status) → Medicare → Practice activity → Area context (HPSA) → Industry payments (collapsed) → **Sources** footer listing every section's source, link and as-of date.
+2. **About page:** a sources table from `GET api/v1/import-run/sources` (name, publisher, refresh cadence, as-of date, coverage note), and the matching rules (exact NPI for LEIE, county-level HPSA, license normalization).
 3. **JSON-LD:** add `alumniOf` (medical school), `hospitalAffiliation`, `memberOf` (group), built from API data only.
 4. **Performance:** `EXPLAIN (ANALYZE)` against the fully loaded database for each new filter alone and combined with name + state, plus a radius search. Target under ~300 ms as in PLAN.md step 11. Apply E-D2 only where needed and record each derived column in `SCHEMA.md` with "do not fix back".
 5. **Contract:** regenerate `Website/openapi.json` and `api-schema.d.ts`. Update `ApiClient` (PLAN.md step 16) so Locumfy gets `IsExcluded` and the Medicare status.
-6. **Scheduling:** a `refresh-all` importer command (or a documented monthly job in the deploy compose) that runs each source on its cadence. NPPES monthly + weekly, LEIE monthly, CMS enrollment and clinicians monthly, geolocation of new ZIPs after every NPPES import, HPSA weekly, utilisation and Open Payments yearly.
+6. **Scheduling:** a `refresh-all` importer command (or a documented monthly job in the deploy compose) that runs each source on its cadence. NPPES monthly + weekly, LEIE monthly, CMS enrollment and clinicians monthly, geolocation of new ZIPs after every NPPES import, HPSA weekly, utilization and Open Payments yearly.
 
 ---
 
 ## 12. Tests (per phase)
 
-- **Import.Tests:** a checked-in sample per source (`Samples/<source>-sample.csv`, real header, ~20 synthetic rows) covering: unmatched NPI, duplicate rows per NPI (clinicians), suppressed values (utilisation), `0000000000` NPI (LEIE), a value matching the SSN pattern (must be rejected), blank and malformed dates, pipe-delimited input (CA). Header-contract tests (missing / unknown / aliased column) and mapper tests per source.
-- **Services.Core.Tests:** `MockData` gains enrichment for a subset of its ~25 providers, deliberately leaving some with **no** enrichment. One test per new filter and combination; `null` sections for providers absent from a source; opt-out current-period logic around the boundary dates; top-service ranking; distance calculation (with a mocked `IZipGeolocationService`, including cache hit, cache miss and gateway-down → 503); licence normalisation per state.
+- **Import.Tests:** a checked-in sample per source (`Samples/<source>-sample.csv`, real header, ~20 synthetic rows) covering: unmatched NPI, duplicate rows per NPI (clinicians), suppressed values (utilization), `0000000000` NPI (LEIE), a value matching the SSN pattern (must be rejected), blank and malformed dates, pipe-delimited input (CA). Header-contract tests (missing / unknown / aliased column) and mapper tests per source.
+- **Services.Core.Tests:** `MockData` gains enrichment for a subset of its ~25 providers, deliberately leaving some with **no** enrichment. One test per new filter and combination; `null` sections for providers absent from a source; opt-out current-period logic around the boundary dates; top-service ranking; distance calculation (with a mocked `IZipGeolocationService`, including cache hit, cache miss and gateway-down → 503); license normalization per state.
 - **Import.Tests (geolocation):** the `NullrefGeolocation` source against a mocked `IZipGeolocationService`: only uncached ZIPs are requested, batching respects the size limit, unresolved ZIPs are stored as `IsResolved = false` and not retried before 90 days, a failed batch doesn't stop the run.
 - **RestApi.Tests:** query-string binding for every new filter; `FacilityController` IT with the anonymous-access test; `ImportRun` sources endpoint.
 - **Website:** `searchParams` round-trips for the new filters; component tests for each new profile section including the "no data" state; smoke render of provider pages with full enrichment, no enrichment, and an excluded provider; Playwright: search by facility, radius search, open an excluded provider.
@@ -371,12 +371,12 @@ Licences in the provider page's taxonomy section gain board status, expiry and a
 
 ## 13. Definition of done
 
-- [ ] E1: NPPES runs through the generalised importer unchanged; `ImportRun` has Unmatched, as-of date, data year and source URL.
+- [ ] E1: NPPES runs through the generalized importer unchanged; `ImportRun` has Unmatched, as-of date, data year and source URL.
 - [ ] Each implemented source: profile committed in `docs/`, full file imported, Unmatched count recorded, re-import is idempotent.
 - [ ] No DOB, SSN, EIN or home address from any source is stored; the SSN-pattern guard has a test.
 - [ ] Provider page shows each section with its source and as-of date; providers without a source's data show "no data", never a negative.
 - [ ] All ZIP → lat/lng comes from `Nullref.Geolocation.ApiGateway.ApiClient` 2026.914.1757 through `IZipGeolocationService`, cached in `ZipGeo`; no other geocoding source in the codebase.
-- [ ] Exclusions link on exact NPI only; HPSA labelled county-level; Open Payments collapsed and neutral (if built).
+- [ ] Exclusions link on exact NPI only; HPSA labeled county-level; Open Payments collapsed and neutral (if built).
 - [ ] Every new filter combines with every existing one; timings recorded in `RestApi/AGENTS.md`.
 - [ ] `SCHEMA.md`, every affected `AGENTS.md`, `openapi.json` and `api-schema.d.ts` updated in the same commits as the changes.
-- [ ] Deliberate deviations listed with "do not fix back": snapshot-replace merges, no FK to `Facility`/`ZipGeo`/`StateLicense`, county-level HPSA link, ZIP coordinates cached from the Nullref Geolocation gateway (search never calls it except for an uncached ZIP), top-10 service reduction, latest-year-only utilisation, any E-D2 derived columns.
+- [ ] Deliberate deviations listed with "do not fix back": snapshot-replace merges, no FK to `Facility`/`ZipGeo`/`StateLicense`, county-level HPSA link, ZIP coordinates cached from the Nullref Geolocation gateway (search never calls it except for an uncached ZIP), top-10 service reduction, latest-year-only utilization, any E-D2 derived columns.

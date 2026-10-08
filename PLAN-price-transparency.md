@@ -52,7 +52,7 @@ Effort estimate: large. Ongoing monthly cost in compute, bandwidth and disk is r
 | T-D1 | Go / no-go | Decide after T0 using its measured download time, reduced row count and match rate. |
 | T-D2 | Insurers | Start with **one mid-size regional insurer** (manageable size), then add national insurers only if T0–T3 hold up. |
 | T-D3 | Services | The CMS 500-shoppable-services list (from the TiC rule), plus the top 200 codes by volume from E5. Confirm the list's source and version in T0. |
-| T-D4 | Billing class | Professional (provider) rates first. Institutional (facility) rates in T5, linked to `Facility`/organisation NPIs. |
+| T-D4 | Billing class | Professional (provider) rates first. Institutional (facility) rates in T5, linked to `Facility`/organization NPIs. |
 | T-D5 | Rate types | Store and show `negotiated` dollar amounts only. Count `percentage`, `per diem`, `fee schedule` and bundles in the run stats, don't display. |
 | T-D6 | Storage | Parquet + DuckDB for reduced rows; Postgres holds aggregates per NPI × code × insurer and per region × code × insurer. |
 | T-D7 | Refresh | Quarterly (files are monthly, but rates change slowly and each refresh is expensive). |
@@ -103,7 +103,7 @@ DuckDB queries over the Parquet partitions compute `ProviderNegotiatedRate` and 
 One at a time, each with its own measured run. Stop adding when monthly processing exceeds the agreed budget of hours/disk.
 
 ### Phase T5 (optional): Facility rates
-Institutional billing class for hospitals and ASCs, attached to organisation NPIs and `Facility`.
+Institutional billing class for hospitals and ASCs, attached to organization NPIs and `Facility`.
 
 ---
 

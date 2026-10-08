@@ -2,7 +2,7 @@
 
 A separate project, companion to `PLAN.md` and the two enrichment plans. Read order: `C:\code\standards.md`, `C:\code\jacksontherapy\src\AGENTS.md`, `PLAN.md`, `PLAN-provider-enrichment.md`, `PLAN-provider-enrichment-2.md`, then this file. If this plan and the standard disagree, **stop and ask**.
 
-**Prerequisite:** `PLAN-provider-enrichment.md` E1 (generalised importer) and E6 (ZIP geolocation) are done. X1 (secondary practice locations) is recommended first, because directory listings are per location.
+**Prerequisite:** `PLAN-provider-enrichment.md` E1 (generalized importer) and E6 (ZIP geolocation) are done. X1 (secondary practice locations) is recommended first, because directory listings are per location.
 
 ---
 
@@ -12,7 +12,7 @@ A separate project, companion to `PLAN.md` and the two enrichment plans. Read or
 "Is this provider in my insurance network?" is the question patients ask most when choosing a provider, and nothing in NPPES or the CMS files answers it. Today people call the office or trust each insurer's own directory, one insurer at a time.
 
 ### Where the data comes from
-Under the 2020 CMS Interoperability and Patient Access rule (CMS-9115-F), **Medicare Advantage organisations, Medicaid and CHIP fee-for-service programs and Medicaid/CHIP managed care plans** must publish their provider directory through a public FHIR API that **requires no authentication or registration**. Most follow the HL7 **Da Vinci PDex Plan-Net** implementation guide (FHIR R4). Qualified Health Plan issuers on the federal Marketplace are not required to offer the API; instead they publish provider data as **machine-readable JSON files**. Both are public by regulation.
+Under the 2020 CMS Interoperability and Patient Access rule (CMS-9115-F), **Medicare Advantage organizations, Medicaid and CHIP fee-for-service programs and Medicaid/CHIP managed care plans** must publish their provider directory through a public FHIR API that **requires no authentication or registration**. Most follow the HL7 **Da Vinci PDex Plan-Net** implementation guide (FHIR R4). Qualified Health Plan issuers on the federal Marketplace are not required to offer the API; instead they publish provider data as **machine-readable JSON files**. Both are public by regulation.
 
 ### Value
 - **Patients:** search "in-network for my plan near my ZIP", and see a provider's networks on the profile page.
@@ -33,9 +33,9 @@ Under the 2020 CMS Interoperability and Patient Access rule (CMS-9115-F), **Medi
 |---|---|
 | Discovery | There is no single official list of endpoints. Build and maintain a curated registry of payers and their FHIR base URLs (and QHP JSON index URLs). |
 | Crawling | A FHIR client that pages through large result sets (hundreds of thousands to millions of `PractitionerRole` records for big payers), politely, resumably, with retries. |
-| Variation | Endpoints vary in IG version, search parameters supported, paging behaviour, extension use and data quality. Each payer needs a small adapter profile. |
-| Normalisation | Map Plan-Net resources to a small relational model keyed by NPI. |
-| Storage | Raw NDJSON snapshots on disk for reproducibility; normalised rows in Postgres (likely tens of millions of participation rows at full scale). |
+| Variation | Endpoints vary in IG version, search parameters supported, paging behavior, extension use and data quality. Each payer needs a small adapter profile. |
+| Normalization | Map Plan-Net resources to a small relational model keyed by NPI. |
+| Storage | Raw NDJSON snapshots on disk for reproducibility; normalized rows in Postgres (likely tens of millions of participation rows at full scale). |
 | Operations | Scheduled re-crawls, per-payer health and change tracking, endpoint breakage alerts in the run log. |
 
 Effort estimate: medium-large. The framework and the first payer are the hard part; each further payer is mostly configuration plus a fix or two.
@@ -46,7 +46,7 @@ Effort estimate: medium-large. The framework and the first payer are the hard pa
 
 | # | Decision | Recommendation |
 |---|---|---|
-| P-D1 | Payers to start with | The 5 largest Medicare Advantage organisations by enrollment plus 2 state Medicaid programs whose endpoints work. Pick in step P0 from the survey. |
+| P-D1 | Payers to start with | The 5 largest Medicare Advantage organizations by enrollment plus 2 state Medicaid programs whose endpoints work. Pick in step P0 from the survey. |
 | P-D2 | QHP Marketplace JSON | Phase P4, after FHIR works. |
 | P-D3 | "Accepting new patients" | Show only when published, with as-of date. No filter until P5 shows it's populated for most listings. |
 | P-D4 | Raw snapshots | Keep the last 2 crawls per payer as gzipped NDJSON under `D:\npi\sources\PayerDirectory\<payer>\<date>\`. |
@@ -85,7 +85,7 @@ Snapshot replace per payer: a successful crawl replaces that payer's networks, p
    - `PlanNetMapper`: Plan-Net resources → stage rows. NPI from identifier system `http://hl7.org/fhir/sid/us-npi`; network from the Plan-Net network-reference extension; accepting-new-patients from the newpatients extension.
    - `PayerAdapterProfile` (JSON per payer in config): overrides for search parameters, page size, `_include` support, known quirks.
 2. Command: `import --source PayerDirectoryFhir --payer <slug>` (crawl + stage + merge), plus `--from-snapshot <dir>` to re-import without re-crawling.
-3. Header contract equivalent: the mapper rejects a resource profile it doesn't recognise and records a run error, so an endpoint change is visible.
+3. Header contract equivalent: the mapper rejects a resource profile it doesn't recognize and records a run error, so an endpoint change is visible.
 4. SSN-pattern guard on all text fields (enrichment principle 4).
 
 ### Phase P2: Services, API, website

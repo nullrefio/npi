@@ -23,11 +23,11 @@ export interface TaxonomyView {
   specialization: string
   licenseState: string
   licenseNumber: string
-  /** What the state board's own file says about this licence; null for a state with no board file loaded (nothing is said then). */
+  /** What the state board's own file says about this license; null for a state with no board file loaded (nothing is said then). */
   board: BoardView | null
 }
 
-/** A licence checked against a state board's public file, in the board's own words. */
+/** A license checked against a state board's public file, in the board's own words. */
 export interface BoardView {
   /** The import source that dates this section, for `SourceNote`. */
   kind: string
@@ -36,11 +36,11 @@ export interface BoardView {
   found: boolean
   /** "Texas Medical Board: Physician and Surgeon, Active, expires Jun 30, 2027", or "Not found in ..." when `found` is false. */
   summary: string
-  /** True when the board's file says there is a public disciplinary action. The board's flag, never our judgement. */
+  /** True when the board's file says there is a public disciplinary action. The board's flag, never our judgment. */
   hasDiscipline: boolean
   /** The board's own text, verbatim. */
   disciplineText: string
-  /** The board's own look-up page, for the licence holder's full record. */
+  /** The board's own look-up page, for the license holder's full record. */
   boardUrl: string
 }
 
@@ -48,7 +48,7 @@ const BOARDS: Record<string, { kind: string; label: string; url: string }> = {
   TX: { kind: 'StateBoardTx', label: 'Texas Medical Board', url: 'https://public.tmb.state.tx.us/' },
   CA: {
     kind: 'StateBoardCa',
-    label: 'California Department of Consumer Affairs licence data',
+    label: 'California Department of Consumer Affairs license data',
     url: 'https://search.dca.ca.gov/',
   },
 }
@@ -97,7 +97,7 @@ export interface FacilityView {
 export interface ProviderView {
   npi: string
   isOrg: boolean
-  /** Hero name: "Bryan R Ferroni" for a person, the legal business name for an organisation. */
+  /** Hero name: "Bryan R Ferroni" for a person, the legal business name for an organization. */
   name: string
   credential: string
   initials: string
@@ -124,7 +124,7 @@ export interface ProviderView {
   /** HHS-OIG exclusion entries in effect (no reinstatement). Empty means "not on the list", which is all the list can say. */
   currentExclusions: ExclusionView[]
   medicare: MedicareView
-  /** Medicare utilisation and Part D (not the practice address, which is `practice`). */
+  /** Medicare utilization and Part D (not the practice address, which is `practice`). */
   activity: ActivityView
   /** HRSA shortage designations in the practice ZIP's county. `found` false shows nothing at all: no data, and no designation, say nothing about the area. */
   shortage: ShortageView
@@ -142,7 +142,7 @@ export interface PaymentsView {
 /** One discipline's shortage designations, ready to print. */
 export interface ShortageItemView {
   key: string
-  /** "Practises in a county with a primary care shortage designation". Never "in a shortage area": many designations cover part of a county. */
+  /** "Practices in a county with a primary care shortage designation". Never "in a shortage area": many designations cover part of a county. */
   headline: string
   details: string[]
 }
@@ -165,7 +165,7 @@ export interface TopServiceView {
 }
 
 /**
- * Medicare utilisation and Part D, in plain language. `found` false means none of the three CMS files has the NPI. A count that is null inside
+ * Medicare utilization and Part D, in plain language. `found` false means none of the three CMS files has the NPI. A count that is null inside
  * a section CMS did publish was suppressed (under 11) and prints as "fewer than 11".
  */
 export interface ActivityView {
@@ -183,7 +183,7 @@ export const SUPPRESSED = 'fewer than 11'
 /** The Medicare section in plain language. `found` false means none of the four CMS files has the NPI: "no data", never "not enrolled". */
 export interface MedicareView {
   found: boolean
-  /** Neutral lines for what the files state: enrolment, order and refer, current opt-out, past opt-outs. */
+  /** Neutral lines for what the files state: enrollment, order and refer, current opt-out, past opt-outs. */
   lines: string[]
   /** Revocations as the file states them, kept apart from the other lines so the page can show them factually. */
   revocations: string[]
@@ -196,7 +196,7 @@ export interface ExclusionView {
   since: string
   /** The authority as OIG writes it, e.g. "1128(b)(4)". */
   authority: string
-  /** The plain text for the authority, e.g. "licence revocation, suspension or surrender"; empty when unknown. */
+  /** The plain text for the authority, e.g. "license revocation, suspension or surrender"; empty when unknown. */
   description: string
   /** How OIG lists the provider, e.g. "PHYSICIAN (MD), FAMILY PRACTICE". */
   listedAs: string
@@ -518,7 +518,7 @@ function medicareView(p: Provider): MedicareView {
     const parts = [
       r.revocationDate ? `Medicare revocation effective ${formatDate(r.revocationDate)}` : 'Listed as revoked from Medicare',
       r.reasonDescription ? `reason: ${r.reasonDescription}` : r.reasonCode ? `reason code ${r.reasonCode}` : '',
-      r.reenrollmentBarEndDate ? `re-enrolment barred until ${formatDate(r.reenrollmentBarEndDate)}` : '',
+      r.reenrollmentBarEndDate ? `re-enrollment barred until ${formatDate(r.reenrollmentBarEndDate)}` : '',
     ].filter(Boolean)
     return `${parts.join('; ')}.`
   })
@@ -558,7 +558,7 @@ function boardView(
       kind: board.kind,
       label: board.label,
       found: false,
-      summary: `Not found in ${state.toUpperCase()} board data. NPPES numbers are self-reported and boards format numbers differently, so this does not mean the licence is invalid.`,
+      summary: `Not found in ${state.toUpperCase()} board data. NPPES numbers are self-reported and boards format numbers differently, so this does not mean the license is invalid.`,
       hasDiscipline: false,
       disciplineText: '',
       boardUrl: board.url,
@@ -613,7 +613,7 @@ function shortageView(p: Provider): ShortageView {
     if (!item) {
       item = {
         key: area.discipline,
-        headline: `Practises in a county with a ${label} shortage designation`,
+        headline: `Practices in a county with a ${label} shortage designation`,
         details: [],
       }
       items.push(item)

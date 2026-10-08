@@ -119,7 +119,7 @@ export const searchFacilities = (search: string) => {
   return request<FacilityPage>(`/facility?${q.toString()}`)
 }
 
-/** Every county with a HRSA designation, one row per county and layer: what the shortage map colours by. */
+/** Every county with a HRSA designation, one row per county and layer: what the shortage map colors by. */
 export const fetchCountySummary = () =>
   request<{ items: CountySummary[] }>('/shortage-area/county-summary')
 

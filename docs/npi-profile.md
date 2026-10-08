@@ -4,7 +4,7 @@ File: `npidata_pfile_20050523-20260510.csv` (11,424,306,645 bytes)
 Profiled: 2026-10-03, full scan  
 Rows: 9,551,447  
 Rows with a wrong column count: 0  
-Individuals (type 1): 7,280,346; organisations (type 2): 1,927,780; blank type (deactivated, NPI-only): 343,321
+Individuals (type 1): 7,280,346; organizations (type 2): 1,927,780; blank type (deactivated, NPI-only): 343,321
 
 ## Fill rate and max length
 

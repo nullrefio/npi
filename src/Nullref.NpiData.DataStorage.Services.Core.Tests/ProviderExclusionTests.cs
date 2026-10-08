@@ -17,7 +17,7 @@ public class ProviderExclusionTests(ITestOutputHelper outputHelper) : TestBase(o
         var entry = Assert.Single(model.Exclusions);
         Assert.True(entry.IsCurrent);
         Assert.Equal("1128b4", entry.ExclusionTypeCode);
-        Assert.Equal("1128(b)(4): licence revocation, suspension or surrender", entry.ExclusionTypeText);
+        Assert.Equal("1128(b)(4): license revocation, suspension or surrender", entry.ExclusionTypeText);
         Assert.Equal(new NodaTime.LocalDate(2024, 3, 12), entry.ExclusionDate);
         Assert.Null(entry.ReinstatementDate);
         Assert.Equal("PHYSICIAN (MD)", entry.ListedGeneral);

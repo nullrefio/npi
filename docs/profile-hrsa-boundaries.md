@@ -18,7 +18,7 @@ Profiled 2026-10-06 from the real files on `data.hrsa.gov/DataDownload/DD_Files/
 - **Update cadence:** the files carry the data warehouse's current date (`DwRecCrtDT` / `DW_RECORD_` are 2026-10-06, the day of the profile), so they are rebuilt at least daily. The existing `HrsaHpsa` importer is already scheduled weekly (plan cross-cutting), which is enough for a map.
 - Geometry level: the polygon files hold **the designation's own shape** (one feature per HPSA or MUA/P, a multipolygon over its tracts or subdivisions). Examples read: `HPSA_PLYMH` has 2,133 features and ~110 MB of vertices; `MUA_SHP` has 4,153 features and ~115 MB of vertices (about 4.9 M vertices in the first 3,000 features alone). They are **unsimplified tract-level geometry**: far too big to ship; phase 2 would have to simplify them heavily.
 - Attributes (polygon files): HPSA: `HpsSrcID` (= HPSA ID), `HpsNM`, `HpsStatCD`/`HpsStatDes`, `HpsTypDes`, `HpsScore`, `DscpClsDes` (discipline), `RurStatDes`, state and region. MUA/P: `MUA_SOURCE` (= MUA/P ID), `MUA_SERV_3` (name), `MUA_DESI_1` (type code), `MUA_STAT_2`, `MUA_SCORE`, `RURAL_ST_1`. The IDs join to the detail CSVs the importers already read.
-- Terms: these are HHS/HRSA open data; the download page states no licence or attribution condition that I could find. The page footer links the HHS disclaimers. Attribution used on the site: "Source: HRSA data warehouse (data.hrsa.gov), as of {date}". **Not confirmed with HRSA**; recorded as an open point.
+- Terms: these are HHS/HRSA open data; the download page states no license or attribution condition that I could find. The page footer links the HHS disclaimers. Attribution used on the site: "Source: HRSA data warehouse (data.hrsa.gov), as of {date}". **Not confirmed with HRSA**; recorded as an open point.
 
 **Conclusion for phase 2 (M4):** the files exist, are free and are usable, but each discipline is 110-150 MB of unsimplified polygons. See §3 for whether it is worth it.
 
@@ -36,8 +36,8 @@ Counted from the real detail CSVs (`BCD_HPSA_FCT_DET_PC/MH/DH.csv`, `MUA_DET.csv
 Designation type mix (`shortage_area`, all three disciplines, 26,339 rows after dedupe): 4,739 geographic, 6,877 population group, **14,723 facility** (rural health clinics, FQHCs, correctional and tribal facilities).
 
 Findings that shape the map:
-1. **About two thirds of designations are sub-county.** A county colour therefore means "has at least one designation here" and the legend and panel must say so (as the plan requires). Real polygons (M4) would be much more accurate, at a high cost (§3).
-2. **Facility designations are half of all rows.** A rural health clinic or a prison being a HPSA says nothing about the county's residents, and colouring a whole county for one would mislead. Decision recorded in `PLAN-shortage-map.md`'s deviations: facility designations are listed in the county panel but **do not colour the county and are not counted** in the county summary.
+1. **About two thirds of designations are sub-county.** A county color therefore means "has at least one designation here" and the legend and panel must say so (as the plan requires). Real polygons (M4) would be much more accurate, at a high cost (§3).
+2. **Facility designations are half of all rows.** A rural health clinic or a prison being a HPSA says nothing about the county's residents, and coloring a whole county for one would mislead. Decision recorded in `PLAN-shortage-map.md`'s deviations: facility designations are listed in the county panel but **do not color the county and are not counted** in the county summary.
 3. Scores run 0-25 for primary care and mental health and **0-26 for dental**, so the legend buckets are fixed ranges (1-5, 6-10, 11-15, 16-20, 21 and above), not a 0-25 scale.
 4. 71 distinct county codes with designations are not counties in the Census 20m file (see `profile-census-county-boundaries.md`).
 

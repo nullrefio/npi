@@ -3,7 +3,7 @@ using NpgsqlTypes;
 namespace Nullref.NpiData.Import.Sources;
 
 /// <summary>
-/// CMS Medicare Fee-For-Service Public Provider Enrollment file: one row per NPI x enrolment. Replaces <c>provider_medicare_enrollment</c> as a
+/// CMS Medicare Fee-For-Service Public Provider Enrollment file: one row per NPI x enrollment. Replaces <c>provider_medicare_enrollment</c> as a
 /// snapshot. Names in the file are never read. The header contract is written from CMS's published layout and is <b>not yet verified
 /// against a real file</b> (no download has been permitted); it is non-strict so a CMS rename degrades to empty values, not a failed run.
 /// </summary>
@@ -51,7 +51,7 @@ public sealed class CmsPublicEnrollmentSource : ISnapshotImportSource
     public void MapRow(SourceRow row, IStageSink sink)
     {
         var npi = row.Npi();
-        var id = row.Code(EnrollmentId, 15)?.ToUpperInvariant() ?? throw new RowRejectedException("The enrolment ID is empty.", npi);
+        var id = row.Code(EnrollmentId, 15)?.ToUpperInvariant() ?? throw new RowRejectedException("The enrollment ID is empty.", npi);
 
         var state = row.Code(State, 20)?.ToUpperInvariant();
         if (state is not null && (state.Length != 2 || !state.All(char.IsAsciiLetter)))

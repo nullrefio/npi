@@ -70,7 +70,7 @@ export function mapLink(lines: string[]): string {
 
 export const nppesUrl = (npi: string) => `https://npiregistry.cms.hhs.gov/provider-view/${npi}`
 
-/** "0.0" is the centre ZIP itself; whole miles from ten up, one decimal below. */
+/** "0.0" is the center ZIP itself; whole miles from ten up, one decimal below. */
 export function formatMiles(miles: number): string {
   if (miles === 0) return 'same ZIP'
   return miles >= 10 ? `${Math.round(miles)} mi` : `${miles.toFixed(1)} mi`

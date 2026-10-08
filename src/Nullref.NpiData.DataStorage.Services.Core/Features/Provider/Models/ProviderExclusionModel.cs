@@ -17,7 +17,7 @@ public class ProviderExclusionModel : AbstractValidatableModel, IModel
     [MaxLength(DbEntity.ProviderExclusion.MaxLengthValues.ExclusionTypeCode)]
     public string ExclusionTypeCode { get; internal set; } = string.Empty;
 
-    /// <summary>Plain text for the code, for example "1128(b)(4): licence revocation, suspension or surrender". The code itself when OIG uses one we have no text for.</summary>
+    /// <summary>Plain text for the code, for example "1128(b)(4): license revocation, suspension or surrender". The code itself when OIG uses one we have no text for.</summary>
     [Required]
     [MaxLength(200)]
     public string ExclusionTypeText { get; internal set; } = string.Empty;

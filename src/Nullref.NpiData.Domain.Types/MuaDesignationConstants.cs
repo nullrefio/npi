@@ -3,9 +3,9 @@ namespace Nullref.NpiData.Domain.Types;
 /// <summary>The kind of HRSA Medically Underserved Area or Population designation. Stored in <c>underserved_area.designation_type</c>.</summary>
 public enum MuaDesignationConstants
 {
-    /// <summary>Not stated or not recognised.</summary>
+    /// <summary>Not stated or not recognized.</summary>
     [Display(Name = "Unknown")]
-    [Description("Not stated or not recognised.")]
+    [Description("Not stated or not recognized.")]
     Unknown = 0,
 
     /// <summary>A Medically Underserved Area (a geographic area).</summary>

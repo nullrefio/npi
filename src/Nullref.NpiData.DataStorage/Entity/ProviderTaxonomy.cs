@@ -2,7 +2,7 @@ namespace Nullref.NpiData.DataStorage.Entity;
 
 /// <summary>
 /// One non-empty taxonomy slot of a <see cref="Provider"/> (NPPES columns <c>..._1</c> to <c>..._15</c>):
-/// a specialty code, optionally the licence held for it, and whether it is the primary one.
+/// a specialty code, optionally the license held for it, and whether it is the primary one.
 /// About 11.95 million rows. Written by the importer with <c>COPY</c>, which deletes and re-inserts the
 /// slots of every new or changed provider.
 /// </summary>

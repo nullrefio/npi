@@ -67,7 +67,7 @@ public class ProviderLookupTests(ITestOutputHelper outputHelper) : TestBase(outp
     }
 
     [Fact]
-    public async Task Find_TaxonomyWithLicence_ReturnsStateAndNumber()
+    public async Task Find_TaxonomyWithLicense_ReturnsStateAndNumber()
     {
         var model = await ProviderService().Get(MockNpis.SmithJohn);
 
@@ -120,7 +120,7 @@ public class ProviderLookupTests(ITestOutputHelper outputHelper) : TestBase(outp
     }
 
     [Fact]
-    public async Task Find_Organisation_ReturnsTheAuthorizedOfficial()
+    public async Task Find_Organization_ReturnsTheAuthorizedOfficial()
     {
         var model = await ProviderService().Get(MockNpis.AcmePrimaryCare);
 
@@ -303,7 +303,7 @@ public class ProviderLookupTests(ITestOutputHelper outputHelper) : TestBase(outp
     }
 
     [Fact]
-    public async Task Verify_Organisation_HasNoLastNameSoNeverMatches()
+    public async Task Verify_Organization_HasNoLastNameSoNeverMatches()
     {
         var result = await ProviderService().Verify(new ProviderVerifyModel { Npi = MockNpis.AcmePrimaryCare, LastName = "Acme" });
 

@@ -86,7 +86,7 @@ Each is recorded here with a "do not fix this back" note once the code exists.
 - NPI is the public route key (`{npi:regex(^\d{10}$)}`), not a GUID (step 10).
 - Derived search columns `CredentialNormalized`, `PracticePostalCode5`, `PrimaryTaxonomyCode` and `SourceHash` are written by the importer in the same statement as their source (step 3/5).
 - No `MockData.TestHarness`; the importer with `--limit` and the sample CSV replaces it (step 9).
-- `SecureToken` and the HTML sanitiser were not copied from jacksontherapy (no accounts, no free-text input).
+- `SecureToken` and the HTML sanitizer were not copied from jacksontherapy (no accounts, no free-text input).
 
 ## Environment notes
 
@@ -102,7 +102,7 @@ Each is recorded here with a "do not fix this back" note once the code exists.
 
 | Phase | State |
 |---|---|
-| E1 generalise the importer (`Sources/`, `--Source=`, snapshot replace, `ImportRun` source fields, `import-run/sources`) | done (see `Import/AGENTS.md`) |
+| E1 generalize the importer (`Sources/`, `--Source=`, snapshot replace, `ImportRun` source fields, `import-run/sources`) | done (see `Import/AGENTS.md`) |
 | E2.1, E2.2 | done: tables; `CmsClinicians`, `CmsFacilityAffiliation`, `CmsFacility` importers |
 | E2.3 | done: `ProviderModel` training / groups / facilities, seven new search filters, `Features/Facility`, `FacilityController`, mock enrichment fixtures |
 | E2.4 | done: provider page sections, `/facility/:ccn`, filter section, `SourceNote`, tests and smoke renders (Playwright specs not added or run) |
@@ -114,10 +114,10 @@ Each is recorded here with a "do not fix this back" note once the code exists.
 | E5.2 | done: `ProviderModel.PracticeActivity`, `PerformsHcpcsFilter`, `PrescribesInPartD`, activity panel, HCPCS input, About text (Playwright specs not added or run) |
 | E6.0 | done: client pin, `Geolocation` settings, `IZipGeolocationService` (Infrastructure), stubbed-HTTP tests |
 | E6.1 | done: `ZipGeo` cache and `ZipCounty` tables, `NullrefGeolocation` cache-fill command, `CensusZctaCounty` source (county has its own table: deviation) |
-| E6.2 | done: `NearPostalCode` / `RadiusMiles`, `DistanceMiles`, 503/422 behaviour, tests incl. PostgreSQL, website radius filter and distance display, About text (coverage share not measured: no real data) |
+| E6.2 | done: `NearPostalCode` / `RadiusMiles`, `DistanceMiles`, 503/422 behavior, tests incl. PostgreSQL, website radius filter and distance display, About text (coverage share not measured: no real data) |
 | E6.3 | done: `ShortageArea` table, `HrsaHpsa` source, `ProviderModel.ShortageAreas`, `InShortageCountyFilter`, website filter and panel, About text (county link approximate; HpsaId not unique alone: deviation) |
 | E7 | done: `ProviderIndustryPayment`, three Open Payments file sources (kind 17), `ProviderModel.IndustryPayments`, collapsed website section, About text (totals only; no filter or sort) |
-| E8 | done: `StateLicense` table, `StateBoardTx` / `StateBoardCa` sources, `ProviderModel.StateLicenses`, website licence status and discipline flag, About text (header names and board URLs unverified) |
+| E8 | done: `StateLicense` table, `StateBoardTx` / `StateBoardCa` sources, `ProviderModel.StateLicenses`, website license status and discipline flag, About text (header names and board URLs unverified) |
 | E9 | done: provider page order and Sources footer, About "Every source" table, JSON-LD, `refresh-all` drop-folder command, shortage index reordered county-first, performance notes (not measured at scale) |
 
 ## Enrichment, part 2 (PLAN-provider-enrichment-2.md)
@@ -125,7 +125,7 @@ Each is recorded here with a "do not fix this back" note once the code exists.
 | Phase | State |
 |---|---|
 | X7.1 | done: `UnderservedArea` and `HealthCenterSite` tables, `MuaDesignationConstants`, kinds `HrsaMuaP` 32 and `HrsaHealthCenterSites` 33 (one row per MUA/P and county: deviation) |
-| X7.2 | importers done, run on the real HRSA files; **the provider-facing part of X7.2 (`AreaContext`, `InUnderservedCounty`, "health centre sites within 10 miles") is not built**: the shortage map (PLAN-shortage-map.md) needs only the tables and importers. X1 to X6 and X8 are not started |
+| X7.2 | importers done, run on the real HRSA files; **the provider-facing part of X7.2 (`AreaContext`, `InUnderservedCounty`, "health center sites within 10 miles") is not built**: the shortage map (PLAN-shortage-map.md) needs only the tables and importers. X1 to X6 and X8 are not started |
 
 ## Shortage map (PLAN-shortage-map.md)
 
@@ -133,7 +133,7 @@ Each is recorded here with a "do not fix this back" note once the code exists.
 |---|---|
 | M0 | done: profiles of the HRSA and Census boundary files, `docs/shortage-map-basemap-decision.md` (no basemap tiles) |
 | M1 | done: `tools/build-county-geojson`, `Website/public/geo/*` (generated; see Website/AGENTS.md) |
-| M2 | done: `Features/ShortageArea` (county summary and detail), `ShortageAreaController`, provider `CountyFipsFilter`; deviation: no `CountyName` or `StateCode` columns (the GeoJSON carries the names). Facility HPSA designations are left out of counts and colours: do not fix back |
+| M2 | done: `Features/ShortageArea` (county summary and detail), `ShortageAreaController`, provider `CountyFipsFilter`; deviation: no `CountyName` or `StateCode` columns (the GeoJSON carries the names). Facility HPSA designations are left out of counts and colors: do not fix back |
 | M3 | done: `/shortage-areas[/:fips]` (MapLibre, no basemap), county panel, table view, both themes, links from header, footer, home and About, smoke and unit tests, a Playwright spec (not run). Deviations (do not fix back): no sitemap (the site has none yet), the HRSA finder link address is unverified, no `maxBounds` (longitude wrapping breaks the shifted Alaska), territories other than Puerto Rico are in the table only |
 | M4 | optional, not started |
 

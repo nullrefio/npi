@@ -12,7 +12,7 @@ Mirrors `RestApi`. `CustomWebApplicationFactory` seeds `MockDataSeeder` into an 
 
 ## Conventions
 
-- Test parallelisation is disabled (Serilog static logger).
+- Test parallelization is disabled (Serilog static logger).
 - `ApiSpecTest` writes `Nullref.NpiData.Website/openapi.json` (the website's source of truth). On Linux set `NPI_SRC_DIR` to the `src` folder. It runs `npm run generate:test` only once the website has a `package.json`.
 
 ## Tests
@@ -21,4 +21,4 @@ Mirrors `RestApi`. `CustomWebApplicationFactory` seeds `MockDataSeeder` into an 
 
 ## Known gaps / verification status
 
-- Tests run on the EF in-memory provider, so ILIKE/trigram behaviour is not exercised here.
+- Tests run on the EF in-memory provider, so ILIKE/trigram behavior is not exercised here.

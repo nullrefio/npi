@@ -25,7 +25,7 @@ export const SOURCES: SourceInfo[] = [
     name: 'Doctors and Clinicians',
     publisher: 'CMS',
     cadence: 'Monthly',
-    coverage: 'Clinicians who bill Medicare. A provider the file does not list may still practise.',
+    coverage: 'Clinicians who bill Medicare. A provider the file does not list may still practice.',
   },
   {
     kind: 'CmsFacilityAffiliation',
@@ -53,7 +53,7 @@ export const SOURCES: SourceInfo[] = [
     name: 'Medicare Public Provider Enrollment',
     publisher: 'CMS',
     cadence: 'Monthly',
-    coverage: 'Medicare enrolment by state. Not being listed does not mean not enrolled.',
+    coverage: 'Medicare enrollment by state. Not being listed does not mean not enrolled.',
   },
   {
     kind: 'CmsOrderReferring',
@@ -102,7 +102,7 @@ export const SOURCES: SourceInfo[] = [
     name: 'ZIP code locations',
     publisher: 'Nullref Geolocation service',
     cadence: 'After each registry load, for new ZIP codes',
-    coverage: 'The centre of a ZIP code, so distances are approximate.',
+    coverage: 'The center of a ZIP code, so distances are approximate.',
   },
   {
     kind: 'CensusZctaCounty',
@@ -120,17 +120,17 @@ export const SOURCES: SourceInfo[] = [
   },
   {
     kind: 'StateBoardTx',
-    name: 'Texas Medical Board licence data',
+    name: 'Texas Medical Board license data',
     publisher: 'Texas Medical Board',
     cadence: 'Daily at the board, loaded monthly',
-    coverage: 'Matched by licence number, not NPI. Texas licences only.',
+    coverage: 'Matched by license number, not NPI. Texas licenses only.',
   },
   {
     kind: 'StateBoardCa',
-    name: 'California Department of Consumer Affairs licence data',
+    name: 'California Department of Consumer Affairs license data',
     publisher: 'California Department of Consumer Affairs',
     cadence: 'Monthly',
-    coverage: 'Matched by licence number, not NPI. California licences only.',
+    coverage: 'Matched by license number, not NPI. California licenses only.',
   },
   {
     kind: 'CmsOpenPayments',
@@ -156,7 +156,7 @@ export interface DataGroup {
 export const DATA_GROUPS: DataGroup[] = [
   {
     title: 'Identity and practice',
-    value: 'The registry itself: name, credentials, specialties, practice and mailing address, phone and state licence numbers for every NPI.',
+    value: 'The registry itself: name, credentials, specialties, practice and mailing address, phone and state license numbers for every NPI.',
     from: 'CMS NPPES registry, NUCC specialty codes',
     updated: 'Weekly updates, monthly full file',
     kinds: ['NppesFull'],
@@ -169,8 +169,8 @@ export const DATA_GROUPS: DataGroup[] = [
     kinds: ['CmsClinicians', 'CmsFacilityAffiliation', 'CmsFacility'],
   },
   {
-    title: 'Exclusions and licences',
-    value: 'A clear notice when a provider is on the federal exclusion list, plus the state board\u2019s own licence status and expiry for Texas and California.',
+    title: 'Exclusions and licenses',
+    value: 'A clear notice when a provider is on the federal exclusion list, plus the state board\u2019s own license status and expiry for Texas and California.',
     from: 'HHS Office of Inspector General, Texas Medical Board, California DCA',
     updated: 'Monthly',
     kinds: ['OigLeie', 'StateBoardTx', 'StateBoardCa'],

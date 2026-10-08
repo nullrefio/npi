@@ -68,7 +68,7 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
 
     public List<NpiEntityTypeConstants>? EntityTypeFilter { get; set; }
 
-    /// <summary>Credentials as people write them (<c>M.D.</c>, <c>MD</c>); matched on the normalised form.</summary>
+    /// <summary>Credentials as people write them (<c>M.D.</c>, <c>MD</c>); matched on the normalized form.</summary>
     public List<string>? CredentialFilter { get; set; }
 
     public List<ProviderSexConstants>? SexFilter { get; set; }
@@ -87,8 +87,8 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
     public string? PostalCode { get; set; }
 
     /// <summary>
-    /// Distance search: a US ZIP (or ZIP+4) whose centre the practice locations are measured from. Combines with every other filter. Only
-    /// providers whose practice ZIP has coordinates can match, and the distance is from ZIP centre to ZIP centre (a ZIP is not a point). Needs
+    /// Distance search: a US ZIP (or ZIP+4) whose center the practice locations are measured from. Combines with every other filter. Only
+    /// providers whose practice ZIP has coordinates can match, and the distance is from ZIP center to ZIP center (a ZIP is not a point). Needs
     /// the geolocation gateway for a ZIP not seen before: 503 when it is down, 422 when it does not know the ZIP.
     /// </summary>
     [AutoTrim]
@@ -143,7 +143,7 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
     /// <summary>Disciplines (at most three, no repeats). A provider matches when the county of their practice ZIP code has a HRSA geographic or population shortage designation in any of them. Approximate: many designations cover only part of a county, and facility designations are not linked.</summary>
     public List<HpsaDisciplineConstants>? InShortageCountyFilter { get; set; }
 
-    /// <summary><c>true</c> keeps providers with a Medicare enrolment in the CMS Public Provider Enrollment file. <c>false</c> or unset applies no filter: not being in the file is not a "no".</summary>
+    /// <summary><c>true</c> keeps providers with a Medicare enrollment in the CMS Public Provider Enrollment file. <c>false</c> or unset applies no filter: not being in the file is not a "no".</summary>
     public bool? MedicareEnrolled { get; set; }
 
     /// <summary><c>true</c> keeps providers with a Medicare opt-out period in effect today (no end date counts as open-ended). <c>false</c> or unset applies no filter.</summary>
@@ -173,7 +173,7 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
     [Required]
     public bool IncludeOtherNames { get; set; }
 
-    /// <summary>Starts with, case-insensitive; organisations only.</summary>
+    /// <summary>Starts with, case-insensitive; organizations only.</summary>
     [AutoTrim]
     [MaxLength(DbEntity.Provider.MaxLengthValues.AuthorizedOfficialLastName)]
     public string? AuthorizedOfficialLastName { get; set; }

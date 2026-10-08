@@ -85,19 +85,19 @@ There is no `MockData.TestHarness`. The importer with `--limit` plus the checked
 |---|---|
 | Rows | **9,551,447**, every one with exactly 330 columns |
 | Individuals (type 1) | 7,280,346 |
-| Organisations (type 2) | 1,927,780 |
+| Organizations (type 2) | 1,927,780 |
 | Deactivated, NPI-only rows (blank type, only NPI + deactivation date) | 343,321 |
 | Taxonomies per provider | 0 slots: 343k (the deactivated rows); **1 slot: 7.46M**; 2: 1.22M; 3+: 0.53M. 11.95M taxonomy cells in total. |
-| Licences | 7.5M cells, paired with taxonomy slots |
+| Licenses | 7.5M cells, paired with taxonomy slots |
 | Other Provider Identifier slots | 84% of rows have none. **2.76M identifier cells** in total, up to 50 per provider. Type codes are only `01` (other) and `05` (Medicaid, 1.4M). The issuer is free text with 155,922 distinct spellings. |
 
 ### 3.1 What is kept and what is ignored
 
-**Everything with real data is kept. NPPES is a public registry, so nothing is left out for privacy.** That includes mailing addresses, fax numbers, former and maiden names, sex, other and Medicaid identifiers, authorized-official details and the organisation flags.
+**Everything with real data is kept. NPPES is a public registry, so nothing is left out for privacy.** That includes mailing addresses, fax numbers, former and maiden names, sex, other and Medicaid identifiers, authorized-official details and the organization flags.
 
 The layout follows one rule:
 - **Every one-per-provider field is a column on `Provider`.**
-- **Only the repeating groups become child tables:** taxonomies/licences (15 slots) and other identifiers (50 slots).
+- **Only the repeating groups become child tables:** taxonomies/licenses (15 slots) and other identifiers (50 slots).
 
 **325 of 330 columns are imported. Only these 5 are ignored, because they hold no information in the public file:**
 
@@ -111,7 +111,7 @@ The layout follows one rule:
 
 They stay in the header contract. If CMS ever starts filling one, step 1's profiler shows it and the column can be added (§3.5).
 
-Max lengths below are the **observed** maxima from the scan, rounded up, where those exceed the NPPES spec. For example, organisation name is 100 (spec 70), first name is 35 (spec 20), parent organisation name is 100, and taxonomy group is 50.
+Max lengths below are the **observed** maxima from the scan, rounded up, where those exceed the NPPES spec. For example, organization name is 100 (spec 70), first name is 35 (spec 20), parent organization name is 100, and taxonomy group is 50.
 
 ### 3.2 Enums (`Nullref.NpiData.Domain.Types`)
 
@@ -131,7 +131,7 @@ All are int-backed, start with `Unknown = 0`, carry `[Display]`/`[Description]`,
 
 ### 3.3 Tables
 
-Normalisation applied on import:
+Normalization applied on import:
 - trim
 - empty → null
 - `<UNAVAIL>` → null
@@ -155,7 +155,7 @@ Normalisation applied on import:
 | `NamePrefix` | string? 5 | `Provider Name Prefix Text` | `DR.`, `MRS.` … |
 | `NameSuffix` | string? 5 | `Provider Name Suffix Text` | `JR.`, `III` … |
 | `Credential` | string? 20 | `Provider Credential Text` | As written (`M.D.`) |
-| `CredentialNormalized` | string? 20 | (computed) | `M.D.` → `MD`. `[Indexed]`. A documented denormalised search column. |
+| `CredentialNormalized` | string? 20 | (computed) | `M.D.` → `MD`. `[Indexed]`. A documented denormalized search column. |
 | `Sex` | enum | `Provider Sex Code` | |
 
 *Other name (former, maiden, professional, DBA). The file carries at most one per provider.*
@@ -205,7 +205,7 @@ Indexes: named composite `MailingLocation(MailingState, MailingCity)`.
 | `ReactivationDate` | DateTime? | `NPI Reactivation Date` | |
 | `IsActive` | `[NotMapped]` | | `DeactivationDate == null \|\| ReactivationDate > DeactivationDate` |
 
-*Organisation details*
+*Organization details*
 
 | Property | Type / length | Source column |
 |---|---|---|
@@ -225,7 +225,7 @@ Indexes: named composite `MailingLocation(MailingState, MailingCity)`.
 | Property | Type | Notes |
 |---|---|---|
 | `PrimaryTaxonomyCode` | string? 10 | Copied from the taxonomy slot with switch `Y`. `[Indexed]`. Derived. 78% of providers have only one taxonomy, so most specialty searches never touch the child table. |
-| `SourceHash` | string 44 | Base64 SHA-256 of the normalised row, including its child rows. The importer's change detector. |
+| `SourceHash` | string 44 | Base64 SHA-256 of the normalized row, including its child rows. The importer's change detector. |
 | `LastImportRunId` | Guid | `[Required][Indexed]`. FK to `ImportRun`, `Restrict` |
 
 **`ProviderTaxonomy`**: one row per non-empty slot, about 11.95M rows (`AuditableEntityBase`)
@@ -259,7 +259,7 @@ Indexes: named composite `MailingLocation(MailingState, MailingCity)`.
 
 That is **3 data tables, 1 lookup and 2 bookkeeping tables**. There is no user or API-client table, because the API is open (D1).
 
-`CredentialNormalized`, `PracticePostalCode5` and `PrimaryTaxonomyCode` are derived columns. The importer writes them **in the same statement as their source values**, which is the standard's allowed exception for a documented denormalised cache. List them in `SCHEMA.md`.
+`CredentialNormalized`, `PracticePostalCode5` and `PrimaryTaxonomyCode` are derived columns. The importer writes them **in the same statement as their source values**, which is the standard's allowed exception for a documented denormalized cache. List them in `SCHEMA.md`.
 
 ### 3.4 Indexes that EF can't express
 
@@ -302,7 +302,7 @@ When the C# importer exists, give it a `profile` command that produces the same 
 2. In `Configuration/`, add the relationships for each child with `OnDelete` chosen and commented. Note that `ContextBase` forces `Restrict`, so the importer deletes children itself (§5). No `HasIndex`, no `ToTable`, no `HasData`.
 3. Build `DataContext.cs` from the jacksontherapy template.
 4. Add `DataContextOptionsExtensions.UseNpiDataNpgsql(connStr, loggerFactory?)` with the `SlowQueryInterceptor`.
-5. Write `SCHEMA.md`: every table, column, index and delete behaviour.
+5. Write `SCHEMA.md`: every table, column, index and delete behavior.
 
 **Done when:** a smoke test builds the context, which catches missing `MaxLength`/`Required`.
 
@@ -313,7 +313,7 @@ When the C# importer exists, give it a `profile` command that produces the same 
    - `appsettings.json` with an empty `ConnectionStrings:Default`
 2. Run `dotnet ef migrations add InitialCreate`. Move the `[DbContext]`/`[Migration]` attributes onto the class, delete `.Designer.cs`, and commit the snapshot.
 3. **Read the generated SQL.** Check the snake-case names, the unique `npi` index, the composite indexes, the enum check constraints and the `numeric` columns (there should be none).
-4. Add `rebuild-db.bat` at the root, modelled on jacksontherapy's: drop/create `npidata`, then run the runner.
+4. Add `rebuild-db.bat` at the root, modeled on jacksontherapy's: drop/create `npidata`, then run the runner.
 
 **Done when:** the runner applies `InitialCreate` and the scripts to an empty PostgreSQL 16 database, and the model differ reports zero pending operations.
 
@@ -334,8 +334,8 @@ dotnet run --project Nullref.NpiData.Import -- import-taxonomy --file <nucc.csv>
 ### Step 5: Build the importer
 
 1. **Header contract.** Keep `NppesColumns.Expected` as the full list of header names, and the old-name aliases (`Provider Gender Code` → `Provider Sex Code`). Before reading any data row, fail fast with a clear message if a column is missing or unknown. A format change then stops the import instead of silently skipping data.
-2. **Streaming parse.** Use CsvHelper with field access by header index, resolved once. Read row by row with constant memory. Each row is mapped to an in-memory `NppesRow` record (Provider + children), with the §3.1 normalisation applied. Rows that fail are written to `ImportRunError` (capped) and counted. They don't stop the run.
-3. **Hash.** Compute `SourceHash` over the normalised row, children included, in a fixed order.
+2. **Streaming parse.** Use CsvHelper with field access by header index, resolved once. Read row by row with constant memory. Each row is mapped to an in-memory `NppesRow` record (Provider + children), with the §3.1 normalization applied. Rows that fail are written to `ImportRunError` (capped) and counted. They don't stop the run.
+3. **Hash.** Compute `SourceHash` over the normalized row, children included, in a fixed order.
 4. **Stage.** `TRUNCATE` the `stage.*` tables. Binary `COPY` providers into `stage.provider` (with a new `Guid` per row), and the non-empty taxonomy and identifier slots into `stage.provider_taxonomy` / `stage.provider_identifier`, keyed by NPI. All columns except the 5 ignored ones (§3.1) are read.
 5. **Merge, in NPI-range chunks.** Each chunk is its own transaction (e.g. 250k NPIs), which keeps the run re-runnable and shows progress.
    - Insert NPIs that are new.
@@ -351,7 +351,7 @@ dotnet run --project Nullref.NpiData.Import -- import-taxonomy --file <nucc.csv>
 ### Step 5a: Importer tests (`Nullref.NpiData.Import.Tests`)
 - A checked-in `Samples/nppes-sample.csv` with the **real header** and about 20 synthetic rows. Cover:
   - an individual
-  - an organisation with an authorized official
+  - an organization with an authorized official
   - an individual with a credential written with punctuation (`M.D.`)
   - a deactivated row (NPI and dates only)
   - a reactivated row
@@ -364,7 +364,7 @@ dotnet run --project Nullref.NpiData.Import -- import-taxonomy --file <nucc.csv>
   - a foreign address
   - a Y/N/X flag
   - malformed dates
-- Tests for the header contract (missing column, unknown column, the Gender→Sex alias), the normaliser, the mapping to `NppesRow`, and hash stability.
+- Tests for the header contract (missing column, unknown column, the Gender→Sex alias), the normalizer, the mapping to `NppesRow`, and hash stability.
 - Merge SQL needs a real PostgreSQL. As in jacksontherapy, the relational path is checked by hand against PG16 and recorded under "Known gaps". Adding Testcontainers would close that gap, but it is outside the standard's test stack, so ask first.
 
 **Done when:** the full 2026-05 file imports into a clean database. A second run of the same file reports everything Unchanged. The row count matches the profile. Run time is recorded in `Import/AGENTS.md`.
@@ -429,13 +429,13 @@ Every dimension can be combined with every other, and all of them are ANDed. Mul
 
 | Dimension | Property | Matches | Index used |
 |---|---|---|---|
-| Free text | `Search` (from `PagingCriteriaModel`) | Exactly 10 digits means **an exact NPI**. Anything else is a case-insensitive contains (`WhereContainsCi`) across first, last and organisation name. | `npi` unique / trigram |
+| Free text | `Search` (from `PagingCriteriaModel`) | Exactly 10 digits means **an exact NPI**. Anything else is a case-insensitive contains (`WhereContainsCi`) across first, last and organization name. | `npi` unique / trigram |
 | NPI | `NpiFilter` (List, ≤100) | exact | `npi` unique |
 | Last name | `LastName` | prefix, case-insensitive | trigram + `ProviderName` composite |
 | First name | `FirstName` | prefix | `ProviderName` composite |
-| Organisation name | `OrganizationName` | contains | trigram |
+| Organization name | `OrganizationName` | contains | trigram |
 | Entity type | `EntityTypeFilter` (List enum) | Individual / Organization | `entity_type` |
-| Credential | `CredentialFilter` (List) | normalised (`M.D.` = `MD`), compared on `CredentialNormalized` | `credential_normalized` |
+| Credential | `CredentialFilter` (List) | normalized (`M.D.` = `MD`), compared on `CredentialNormalized` | `credential_normalized` |
 | Sex | `SexFilter` (List enum) | | none needed (only combined with others) |
 | State | `StateFilter` (List of 2-letter codes) | practice location | `PracticeLocation` composite |
 | City | `City` | exact, case-insensitive (collation) | `PracticeLocation` composite |
@@ -444,15 +444,15 @@ Every dimension can be combined with every other, and all of them are ANDed. Mul
 | Phone / fax | `Phone` | digits, exact. Matches the practice, mailing or authorized-official phone, or either fax. | none, combined with others |
 | Taxonomy code | `TaxonomyFilter` (List of codes) | Any taxonomy slot (`EXISTS` on `ProviderTaxonomy`), or only the primary one when `PrimaryTaxonomyOnly = true` (uses `PrimaryTaxonomyCode`) | `taxonomy_code` / `primary_taxonomy_code` |
 | Specialty text | `Specialty` | Text such as "cardio" is first resolved to NUCC codes through `ITaxonomyService` (step 6, in memory, cached), then applied as a taxonomy filter | as above |
-| Licence | `LicenseStateCode` + `LicenseNumber` | exact | `License` composite |
+| License | `LicenseStateCode` + `LicenseNumber` | exact | `License` composite |
 | Status | `Status` (`ProviderStatusFilterConstants`, default `Active`) | Active / Deactivated / All, from the deactivation and reactivation dates | `deactivation_date` |
 | Enumerated between | `EnumerationDateFrom` / `To` (`LocalDate`) | | `WhereNotNullGreaterThanOrEqual` / `LessThanOrEqual` |
 | Updated between | `LastUpdateDateFrom` / `To` (`LocalDate`) | | `last_update_date` |
 | Include former/other names | `IncludeOtherNames` (bool) | Last/first name filters and free text also match `OtherLastName`/`OtherFirstName` | trigram on `other_last_name` |
 | Other identifier | `OtherIdentifier` (+ optional `OtherIdentifierType`, `OtherIdentifierState`) | exact match on `ProviderIdentifier.Identifier` (for example a Medicaid number), through `EXISTS` | `identifier` |
-| Authorized official | `AuthorizedOfficialLastName` | prefix (organisations only) | none, combined with others |
-| Organisation flags | `IsSoleProprietor`, `IsOrganizationSubpart` (bool?) | | |
-| Parent organisation | `ParentOrganizationName` | contains | trigram |
+| Authorized official | `AuthorizedOfficialLastName` | prefix (organizations only) | none, combined with others |
+| Organization flags | `IsSoleProprietor`, `IsOrganizationSubpart` (bool?) | | |
+| Parent organization | `ParentOrganizationName` | contains | trigram |
 
 Validation (`IValidatableObject.Validate`):
 - **No criterion is required.** A request with nothing set is valid and returns every provider with the chosen `Status` (Active by default), sorted by last name. Deep paging is still capped (`PageNumber * PageSize > 10,000` is a 422), so the full list cannot be walked past 10,000 rows. The website runs this empty search when `/search` opens, and its Search button is always enabled.
@@ -470,7 +470,7 @@ Validation (`IValidatableObject.Validate`):
 | Method | Generated request | Notes |
 |---|---|---|
 | `[QueryMethod] Get(ProviderListQueryModel)` | `GetProviderQuery` | The search in §8.1/8.2. `ProviderListModel` holds the NPI, the display name, entity type, credential, primary taxonomy (code and NUCC name), practice city/state/ZIP/phone, and status. |
-| `[QueryMethod("Find")] Get(string npi)` | `FindProviderQuery` | Returns the detail `ProviderModel` (a strict superset of the list model): **every stored field**. That covers both addresses with phones and faxes, the other/former name, every taxonomy with its NUCC name, licence, primary flag and group, every other identifier, the full authorized official, the organisation flags, all dates, and the computed `IsActive`, `MedicaidIdentifiers` (type `05`) and `DeaNumber` (issuer contains `DEA`, best effort, as Locumfy did). An unknown NPI is a 404 (`ThrowIfNotFoundAsync`). The NPI is checked for 10 digits and a valid check digit (`NpiValidator` in Infrastructure). |
+| `[QueryMethod("Find")] Get(string npi)` | `FindProviderQuery` | Returns the detail `ProviderModel` (a strict superset of the list model): **every stored field**. That covers both addresses with phones and faxes, the other/former name, every taxonomy with its NUCC name, license, primary flag and group, every other identifier, the full authorized official, the organization flags, all dates, and the computed `IsActive`, `MedicaidIdentifiers` (type `05`) and `DeaNumber` (issuer contains `DEA`, best effort, as Locumfy did). An unknown NPI is a 404 (`ThrowIfNotFoundAsync`). The NPI is checked for 10 digits and a valid check digit (`NpiValidator` in Infrastructure). |
 | `[QueryMethod("FindMany")] Get(ProviderBatchQueryModel)` | `FindManyProviderQuery` | Up to `BatchMaxItems = 100` NPIs in one query, returning `ListItemsModel<ProviderModel>`. For Locumfy; avoids N+1. |
 | `[QueryMethod("Verify")] Verify(ProviderVerifyModel)` | `VerifyProviderQuery` | `{ Npi, LastName }` → `ProviderVerifyResultModel { IsMatch }`, case-insensitive and active providers only. This is what Locumfy's sign-up-with-NPI flow needs. |
 
@@ -484,7 +484,7 @@ Validation (`IValidatableObject.Validate`):
 
 ### Step 9: Service tests (`…Services.Core.Tests`)
 - `TestBase` copied from jacksontherapy: a fresh InMemory database per test, seeded by `MockData` (about 25 providers covering each shape), and `GetService<T>`. There is no `SignInAs`, since there are no users.
-- **One test per search dimension**, plus combinations: name + state + taxonomy, credential + city, licence state + number.
+- **One test per search dimension**, plus combinations: name + state + taxonomy, credential + city, license state + number.
 - Also cover:
   - the empty search: lists active providers sorted by last name with an exact total, and the same for `Status` = All / Deactivated
   - the deep-paging 422
@@ -539,7 +539,7 @@ Validation (`IValidatableObject.Validate`):
   - query-string binding tests for every search dimension, including repeated-key lists and `LocalDate` ranges
   - `ServiceInstallerTests`
   - `ApiSpecTest`, which generates the committed contract into **`Nullref.NpiData.Website/openapi.json`** (jacksontherapy's location) and runs `npm run generate:test` in Debug. It fails in Release when the file is stale.
-  - `AssemblyInfo` disabling parallelisation
+  - `AssemblyInfo` disabling parallelization
 - **`RestApi.ValidatorTests`:** copy jacksontherapy's convention tests and point them at this assembly. Adjust the "IT class has a 401 test" convention to "IT class has an anonymous-access test", and record that. Call `DefaultApiResponses.CheckControllerActions`.
 - **Against the fully imported PostgreSQL database**, run `EXPLAIN (ANALYZE)` on these searches and record the timings in `RestApi/AGENTS.md`:
   - NPI
@@ -547,8 +547,8 @@ Validation (`IValidatableObject.Validate`):
   - last name + state
   - state + city + taxonomy
   - ZIP + credential
-  - licence
-  - organisation contains
+  - license
+  - organization contains
   - the broadest allowed count
   - the empty search: first page and its exact count (every active provider)
 
@@ -585,26 +585,26 @@ The website copies `C:\code\jacksontherapy\src\Nullref.JacksonTherapy.Website`: 
 | Route | Page | What it does |
 |---|---|---|
 | `/` | `HomePage` | A marketing page. **Hero** (gradient, ECG pulse line): "Find any U.S. healthcare provider in seconds.", the "NPI number or name" box (10 digits go straight to `/provider/{npi}`, anything else to `/search?search=…`) and a "Browse all providers" link to `/search`. **Live stats** (providers, individuals, organizations, counting up once; hidden when the latest run has no counts) and "data current as of", from `import-run/latest`. **What you can do**: verify an NPI, search by specialty, by place, check a license. **Popular searches**: real `/search` links (family medicine in Texas, nurse practitioners in Florida, pharmacies in California, cardiologists in Texas, physical therapists in Florida, hospitals in New York). A **What is an NPI?** teaser linking to `/about`. An **open API** band with `curl` examples and a link to `api/swagger`. Footer with the data source, links and the not-affiliated-with-CMS disclaimer. |
-| `/search` | `SearchPage` | **Multi-dimensional search.** A filter panel on the left (a drawer on mobile) with a field for every §8.2 dimension: name / organisation, "include former names", entity type, credential (multi), sex, state (multi-select of the 50 states + DC + territories), city, ZIP, which address (practice / mailing / either), phone or fax, specialty (type-ahead over `GET taxonomy`, multi), primary-only toggle, licence state + number, other identifier (e.g. Medicaid number), authorized official, sole proprietor / subpart, parent organisation, status (Active / Deactivated / All), enumeration and last-updated date ranges. Results show as a table on desktop and cards on mobile, with sortable columns (the `[Sortable]` fields), a result count, and the **`Pager`** with page-size choice (25 / 50 / 100). **It runs the empty search on load**, so the first page of providers is shown at once ("All active providers"). Search is always enabled, and **Clear all** (top of the filter panel, and in the no-results and result-count rows) removes every filter, keeps the page size and sort, and shows everyone. |
-| `/provider/:npi` | `ProviderPage` | The full record: name and credential, **every field in the database**: status badge (Active / Deactivated with date), entity type, name prefix/suffix, other/former name, practice and mailing addresses (with map links), phones and faxes, every taxonomy with NUCC names, groups and primary marked, licences by state, all other identifiers (type, state, issuer), the full authorized official, organisation flags and parent organisation, and enumeration, update and certification dates. Includes "Copy NPI" and a link to the official CMS NPPES registry page for the same NPI. |
+| `/search` | `SearchPage` | **Multi-dimensional search.** A filter panel on the left (a drawer on mobile) with a field for every §8.2 dimension: name / organization, "include former names", entity type, credential (multi), sex, state (multi-select of the 50 states + DC + territories), city, ZIP, which address (practice / mailing / either), phone or fax, specialty (type-ahead over `GET taxonomy`, multi), primary-only toggle, license state + number, other identifier (e.g. Medicaid number), authorized official, sole proprietor / subpart, parent organization, status (Active / Deactivated / All), enumeration and last-updated date ranges. Results show as a table on desktop and cards on mobile, with sortable columns (the `[Sortable]` fields), a result count, and the **`Pager`** with page-size choice (25 / 50 / 100). **It runs the empty search on load**, so the first page of providers is shown at once ("All active providers"). Search is always enabled, and **Clear all** (top of the filter panel, and in the no-results and result-count rows) removes every filter, keeps the page size and sort, and shows everyone. |
+| `/provider/:npi` | `ProviderPage` | The full record: name and credential, **every field in the database**: status badge (Active / Deactivated with date), entity type, name prefix/suffix, other/former name, practice and mailing addresses (with map links), phones and faxes, every taxonomy with NUCC names, groups and primary marked, licenses by state, all other identifiers (type, state, issuer), the full authorized official, organization flags and parent organization, and enumeration, update and certification dates. Includes "Copy NPI" and a link to the official CMS NPPES registry page for the same NPI. |
 | `/about` | `AboutPage` | **What is an NPI?** What the number is (10 digits, issued free by CMS through NPPES under HIPAA), who has one (Type 1 individuals, Type 2 organizations; permanent for life, can be deactivated and reactivated), what the number does and does not tell you (no meaning of its own, the last digit is a check digit), what is in each record, where the data comes from and how fresh it is (import date), and how to request a correction (only through NPPES, not here). |
 | `*` | `NotFoundPage` | |
 
-**Search state lives in the URL.** Every filter, the page, the page size and the sort are query parameters, parsed and serialised in `src/lib/searchParams.ts` (the jacksontherapy pattern, with a `searchParams.test.ts`). As a result:
+**Search state lives in the URL.** Every filter, the page, the page size and the sort are query parameters, parsed and serialized in `src/lib/searchParams.ts` (the jacksontherapy pattern, with a `searchParams.test.ts`). As a result:
 - a search can be shared and bookmarked
 - the back button works
 - `useProviderSearch(params)` keys TanStack Query on the parsed params
 - changing a filter resets to page 1
-- lists serialise as repeated keys, matching the API
+- lists serialize as repeated keys, matching the API
 
 Every route is lazy-loaded (`React.lazy`).
 
-Behaviour:
+Behavior:
 - **No required input:** the Search button is always enabled. A 422 from the API (a license number without its state, a bad date range, paging past 10,000) is shown inline next to the field it names. **Clear all** is disabled only when nothing differs from "everyone" (status, address type and the option toggles count too).
 - **States:** explicit loading (skeleton rows), empty ("no providers match — try removing a filter", with one-click chips to remove each active filter), and error states. **Never show stub data on error.** A 429 shows "too many searches, wait a moment".
 - **One `StatusBadge` component** for Active/Deactivated. Enums are compared as strings.
-- **Accessibility:** labelled inputs, keyboard-operable filter panel and pager, and `aria-live` for the result count.
-- **SEO:** each `/provider/:npi` page sets its title and meta description. JSON-LD uses `Physician` for individuals and `MedicalOrganization` for organisations, built from API data only and leaving out missing fields. Public URLs use the NPI, never a GUID.
+- **Accessibility:** labeled inputs, keyboard-operable filter panel and pager, and `aria-live` for the result count.
+- **SEO:** each `/provider/:npi` page sets its title and meta description. JSON-LD uses `Physician` for individuals and `MedicalOrganization` for organizations, built from API data only and leaving out missing fields. Public URLs use the NPI, never a GUID.
 
 ### Step 14: Website tests
 - **Vitest:** `searchParams` round-trips for every dimension, `format` helpers (phone, ZIP+4, names, credential), and component tests for `Pager`, `StatusBadge`, the filter panel (chip removal resets the page) and the NPI box routing.
@@ -641,7 +641,7 @@ Create `Nullref.NpiData.ApiClient` from `swagger.json`, following the risk-gauge
 
    | Locumfy method | Replacement |
    |---|---|
-   | `CreateAccountWithNpi` | `Verify` + `Find`, then map exactly what Locumfy maps today: name, **mailing** address, phone, sex, licences (`ProviderTaxonomy` rows with a licence), and `DeaNumber` / Medicaid from the identifiers. The full scan shows DEA is rare in the identifier data, so expect it to be mostly empty, as it already is today. |
+   | `CreateAccountWithNpi` | `Verify` + `Find`, then map exactly what Locumfy maps today: name, **mailing** address, phone, sex, licenses (`ProviderTaxonomy` rows with a license), and `DeaNumber` / Medicaid from the identifiers. The full scan shows DEA is rare in the identifier data, so expect it to be mostly empty, as it already is today. |
    | `GetMyNpiData` | `Find` |
    | `EmployerService.GetCandidateNpiData` | `Find` |
    | `OperationalHealthService` | `ImportRun` |

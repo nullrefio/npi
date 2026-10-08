@@ -84,7 +84,7 @@ describe('county index and table', () => {
     expect(index.get('48453')).toEqual({ count: 1, score: null, bucket: 1 })
   })
 
-  it('groups FIPS codes by step for the map colours', () => {
+  it('groups FIPS codes by step for the map colors', () => {
     expect(fipsByBucket(countyIndex(items, 'PrimaryCare'))).toEqual({
       1: ['48453'],
       2: [],
@@ -157,7 +157,7 @@ describe('URL state', () => {
 })
 
 /** The ramp lives in index.css so both themes keep it in step with the rest of the palette. */
-describe('shortage colour ramp', () => {
+describe('shortage color ramp', () => {
   const css = readFileSync(new URL('../index.css', import.meta.url), 'utf8')
   const block = (selector: RegExp) => {
     const out: Record<string, string> = {}
@@ -178,12 +178,12 @@ describe('shortage colour ramp', () => {
     const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x)
     return (hi + 0.05) / (lo + 0.05)
   }
-  const colour = (theme: 'light' | 'dark', bucket: 0 | 1 | 2 | 3 | 4 | 5) =>
+  const color = (theme: 'light' | 'dark', bucket: 0 | 1 | 2 | 3 | 4 | 5) =>
     themes[theme][bucketToken(bucket).slice(2)]
 
   for (const theme of ['light', 'dark'] as const) {
     it(`${theme}: every step is defined and the order is carried by lightness`, () => {
-      const ramp = ([0, 1, 2, 3, 4, 5] as const).map((b) => colour(theme, b))
+      const ramp = ([0, 1, 2, 3, 4, 5] as const).map((b) => color(theme, b))
       expect(ramp.every((c) => /^#[0-9a-f]{6}$/i.test(c ?? ''))).toBe(true)
       const steps = ramp.slice(1).map(lum)
       const sorted = [...steps].sort((a, b) => (theme === 'light' ? b - a : a - b))
@@ -193,16 +193,16 @@ describe('shortage colour ramp', () => {
     it(`${theme}: neighbouring steps and the no-designation fill are told apart`, () => {
       for (const b of [2, 3, 4, 5] as const)
         expect(
-          ratio(colour(theme, b), colour(theme, (b - 1) as 1 | 2 | 3 | 4)),
+          ratio(color(theme, b), color(theme, (b - 1) as 1 | 2 | 3 | 4)),
         ).toBeGreaterThanOrEqual(1.25)
-      expect(ratio(colour(theme, 1), colour(theme, 0))).toBeGreaterThanOrEqual(1.1)
+      expect(ratio(color(theme, 1), color(theme, 0))).toBeGreaterThanOrEqual(1.1)
     })
 
     it(`${theme}: the strongest step stands out from the page background (3:1)`, () => {
-      expect(ratio(colour(theme, 5), themes[theme]['color-bg'])).toBeGreaterThanOrEqual(3)
+      expect(ratio(color(theme, 5), themes[theme]['color-bg'])).toBeGreaterThanOrEqual(3)
     })
 
-    it(`${theme}: the selected outline contrasts with the page (3:1); the map also draws it with a page-coloured halo`, () => {
+    it(`${theme}: the selected outline contrasts with the page (3:1); the map also draws it with a page-colored halo`, () => {
       expect(
         ratio(themes[theme]['color-shortage-selected'], themes[theme]['color-bg']),
       ).toBeGreaterThanOrEqual(3)

@@ -8,7 +8,7 @@ public static class ModelMaxLengthValues
 {
     /// <summary>
     /// "LAST, First Middle Suffix" composed from the name columns (35 + 35 + 20 + 5 plus separators), or the
-    /// organisation name (100). Rounded up.
+    /// organization name (100). Rounded up.
     /// </summary>
     public const int DisplayName = 120;
 

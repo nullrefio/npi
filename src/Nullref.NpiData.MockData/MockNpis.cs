@@ -9,10 +9,10 @@ public static class MockNpis
 {
     private static string Make(int n) => NpiValidator.Complete($"100000{n:000}");
 
-    /// <summary>SMITH, Jane A, MD. Individual, Atlanta GA 30342, primary Family Medicine, GA licence 12345.</summary>
+    /// <summary>SMITH, Jane A, MD. Individual, Atlanta GA 30342, primary Family Medicine, GA license 12345.</summary>
     public static readonly string SmithJane = Make(1);
 
-    /// <summary>SMITH, John, D.O. Atlanta GA 30303; Cardiovascular Disease primary plus Internal Medicine; GA and FL licences.</summary>
+    /// <summary>SMITH, John, D.O. Atlanta GA 30303; Cardiovascular Disease primary plus Internal Medicine; GA and FL licenses.</summary>
     public static readonly string SmithJohn = Make(2);
 
     /// <summary>JONES, Maria, N.P. Austin TX 78701; Nurse Practitioner (Family).</summary>
@@ -27,13 +27,13 @@ public static class MockNpis
     /// <summary>LEE, Sam. Seattle WA 98109; sex not stated, no credential.</summary>
     public static readonly string LeeSam = Make(6);
 
-    /// <summary>ACME PRIMARY CARE LLC. Organisation, Austin TX 78701; authorized official JONES, Bob.</summary>
+    /// <summary>ACME PRIMARY CARE LLC. Organization, Austin TX 78701; authorized official JONES, Bob.</summary>
     public static readonly string AcmePrimaryCare = Make(7);
 
-    /// <summary>GENERAL HOSPITAL OF ATLANTA. Organisation, Atlanta GA 30303; mailing address in Marietta GA 30060.</summary>
+    /// <summary>GENERAL HOSPITAL OF ATLANTA. Organization, Atlanta GA 30303; mailing address in Marietta GA 30060.</summary>
     public static readonly string GeneralHospital = Make(8);
 
-    /// <summary>MAIN STREET PHARMACY. Organisation, Miami FL 33101.</summary>
+    /// <summary>MAIN STREET PHARMACY. Organization, Miami FL 33101.</summary>
     public static readonly string MainStreetPharmacy = Make(9);
 
     /// <summary>ADAMS, Carl, MD. Deactivated 2020-06-30, never reactivated.</summary>
@@ -81,7 +81,7 @@ public static class MockNpis
     /// <summary>OKAFOR, Chidi, MD. Houston TX 77002; Family Medicine; enumerated 2024-03-15, updated 2026-04-01.</summary>
     public static readonly string OkaforChidiRecent = Make(24);
 
-    /// <summary>ROSSI, Marco, MD. Boston MA 02101; Neurology; GA licence 99001.</summary>
+    /// <summary>ROSSI, Marco, MD. Boston MA 02101; Neurology; GA license 99001.</summary>
     public static readonly string RossiMarcoNeurology = Make(25);
 
     /// <summary>The number of fixed fixture providers.</summary>

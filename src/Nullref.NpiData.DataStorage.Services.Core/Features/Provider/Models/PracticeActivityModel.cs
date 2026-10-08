@@ -5,7 +5,7 @@ using Nullref.Common.ModelBases.Attributes;
 namespace Nullref.NpiData.DataStorage.Services.Core.Features.Provider.Models;
 
 /// <summary>
-/// What CMS's Medicare utilisation files say a provider did, per file and with each file's own data year. The whole model is <c>null</c> on
+/// What CMS's Medicare utilization files say a provider did, per file and with each file's own data year. The whole model is <c>null</c> on
 /// <see cref="ProviderModel.PracticeActivity"/> when none of the three files has the NPI. Medicare fee-for-service only: it says nothing about
 /// a provider's other patients, and it is not a measure of quality.
 /// </summary>

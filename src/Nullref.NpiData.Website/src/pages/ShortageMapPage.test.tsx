@@ -15,7 +15,7 @@ vi.mock('../components/ShortageMap', async () => {
       React.createElement('div', {
         'data-testid': 'map',
         'data-selected': props.selected ?? '',
-        'data-coloured': props.index.size,
+        'data-colored': props.index.size,
       }),
   }
 })
@@ -221,12 +221,12 @@ describe('ShortageMapPage', () => {
     ).toBeInTheDocument()
   })
 
-  it('draws the map when WebGL is available and gives it the coloured counties and the selection', async () => {
+  it('draws the map when WebGL is available and gives it the colored counties and the selection', async () => {
     webgl.value = true
     stubApi()
     setup('/shortage-areas/13121')
     const map = await screen.findByTestId('map')
-    expect(map).toHaveAttribute('data-coloured', '3')
+    expect(map).toHaveAttribute('data-colored', '3')
     expect(map).toHaveAttribute('data-selected', '13121')
     expect(screen.getByRole('button', { name: 'Reset view' })).toBeEnabled()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()

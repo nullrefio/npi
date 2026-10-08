@@ -38,7 +38,7 @@ public class TaxonomyServiceTests(ITestOutputHelper outputHelper) : TestBase(out
     }
 
     [Fact]
-    public async Task Get_SectionNonIndividual_ReturnsOnlyOrganisationCodes()
+    public async Task Get_SectionNonIndividual_ReturnsOnlyOrganizationCodes()
     {
         var page = await Service().Get(new TaxonomyListQueryModel { Section = "non-individual" });
 

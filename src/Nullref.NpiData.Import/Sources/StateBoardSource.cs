@@ -3,10 +3,10 @@ using NpgsqlTypes;
 namespace Nullref.NpiData.Import.Sources;
 
 /// <summary>
-/// A state licence board's public file (plan E8), one source per state, all filling <c>state_license</c> and each replacing only the rows of its
-/// own state. Keyed by licence, not NPI (<see cref="MatchTable"/> is null). Only the licence number, type, status, dates, the board's public
-/// discipline flag and its own discipline text are mapped: <b>no licensee name, address or date of birth can be read</b>. The licence number is
-/// stored as written and normalised with <see cref="NpiNormalization.LicenseNumberNormalized"/>, the same call the provider service uses to link.
+/// A state license board's public file (plan E8), one source per state, all filling <c>state_license</c> and each replacing only the rows of its
+/// own state. Keyed by license, not NPI (<see cref="MatchTable"/> is null). Only the license number, type, status, dates, the board's public
+/// discipline flag and its own discipline text are mapped: <b>no licensee name, address or date of birth can be read</b>. The license number is
+/// stored as written and normalized with <see cref="NpiNormalization.LicenseNumberNormalized"/>, the same call the provider service uses to link.
 /// A repeated state, number and type keeps the row with the latest expiry. Header names are written from the boards' published layouts and are
 /// <b>unverified against real files</b>.
 /// </summary>
@@ -81,7 +81,7 @@ public abstract class StateBoardSource : ISnapshotImportSource
         var normalized = NpiNormalization.LicenseNumberNormalized(number);
         if (number is null || normalized is null)
         {
-            throw new RowRejectedException("The licence number is empty.");
+            throw new RowRejectedException("The license number is empty.");
         }
 
         var board = row.Text(_boardColumn, 100) ?? DefaultBoard;
@@ -124,7 +124,7 @@ public sealed class StateBoardTxSource() : StateBoardSource(
     public static readonly StateBoardTxSource Instance = new();
 }
 
-/// <summary>California Department of Consumer Affairs bulk licence data (the Medical Board and other healing arts boards).</summary>
+/// <summary>California Department of Consumer Affairs bulk license data (the Medical Board and other healing arts boards).</summary>
 public sealed class StateBoardCaSource() : StateBoardSource(
     "StateBoardCa", ImportFileKindConstants.StateBoardCa, "CA", "California Department of Consumer Affairs", "https://www.dca.ca.gov/",
     "License Number", "License Type", "Primary Status", "Issue Date", "Expiration Date", "Board", "Discipline", "Discipline Summary")

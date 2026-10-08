@@ -2,7 +2,7 @@
 
 ## What this is
 
-Tests for the importer: header contract, normaliser, row mapping, hash stability, the weekly updater (page parser, planning, history), the deactivation report reader and applier.
+Tests for the importer: header contract, normalizer, row mapping, hash stability, the weekly updater (page parser, planning, history), the deactivation report reader and applier.
 
 Master rules: [`../AGENTS.md`](../AGENTS.md). The coding standard is `C:\code\standards.md`.
 

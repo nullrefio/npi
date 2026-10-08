@@ -21,7 +21,7 @@ import type { SearchState } from '../lib/searchParams'
 import { FACILITY_TYPE_LABELS } from '../lib/providerView'
 import { useDocumentMeta } from '../lib/useDocumentMeta'
 
-/** Whole stars out of five; the label is text so the rating is not colour-only. */
+/** Whole stars out of five; the label is text so the rating is not color-only. */
 function Stars({ rating }: { rating: number }) {
   return (
     <span aria-label={`${rating} out of 5 stars`}>
