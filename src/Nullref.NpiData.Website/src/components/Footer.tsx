@@ -31,6 +31,9 @@ export function Footer() {
                 <Link to="/about">What is an NPI?</Link>
               </li>
               <li>
+                <Link to="/documentation">Documentation</Link>
+              </li>
+              <li>
                 <ExternalLink href="/api/swagger">Open API</ExternalLink>
               </li>
             </ul>

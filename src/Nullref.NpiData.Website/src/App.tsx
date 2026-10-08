@@ -9,6 +9,7 @@ const ProviderPage = lazy(() => import('./pages/ProviderPage'))
 const FacilityPage = lazy(() => import('./pages/FacilityPage'))
 const ShortageMapPage = lazy(() => import('./pages/ShortageMapPage'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
+const DocumentationPage = lazy(() => import('./pages/DocumentationPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
 export function App() {
@@ -33,6 +34,7 @@ export function App() {
             <Route path="/facility/:ccn" element={<FacilityPage />} />
             <Route path="/shortage-areas/:fips?" element={<ShortageMapPage />} />
             <Route path="/about" element={<AboutPage />} />
+            <Route path="/documentation" element={<DocumentationPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>

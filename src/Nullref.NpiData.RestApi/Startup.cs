@@ -15,6 +15,7 @@ using Nullref.NpiData.Infrastructure;
 using Nullref.NpiData.RestApi.Controllers;
 using Nullref.NpiData.RestApi.Exceptions;
 using Nullref.NpiData.RestApi.Middleware;
+using Nullref.NpiData.RestApi.ServiceInstallers;
 using Serilog;
 
 [assembly: ApiConventionType(typeof(DefaultApiResponses))]

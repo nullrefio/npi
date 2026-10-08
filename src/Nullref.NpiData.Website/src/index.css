@@ -1890,3 +1890,74 @@ label {
     transition: none !important;
   }
 }
+
+/* ---- Documentation page (built from the home page pieces above) ---- */
+/* Grid children default to their min-content width; the wide tables would otherwise widen the page on phones. */
+.documentation > * {
+  min-width: 0;
+}
+.documentation .doc-step {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.2rem;
+}
+.doc-steps {
+  list-style: none;
+}
+.documentation .feature > .badge {
+  margin-bottom: 0.75rem;
+}
+.doc-list {
+  margin: 0.35rem 0 0;
+  padding-left: 1.1rem;
+  color: var(--color-ink-muted);
+  font-size: 0.95rem;
+}
+.doc-list li + li {
+  margin-top: 0.35rem;
+}
+.doc-warn {
+  grid-template-columns: 1fr;
+  border-left-color: var(--color-amber);
+  background:
+    radial-gradient(50% 140% at 0% 50%, var(--color-amber-soft) 0%, transparent 70%),
+    var(--color-surface);
+}
+.doc-calc {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+}
+.doc-calc input {
+  margin-top: 0.3rem;
+}
+.doc-calc-out {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin: 0;
+  align-content: start;
+}
+.doc-calc-out div {
+  background: var(--color-surface-raised);
+  border-radius: var(--radius);
+  padding: 1rem;
+}
+.doc-calc-out dd {
+  margin: 0;
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  color: var(--color-accent);
+}
+.doc-calc-out dt {
+  margin-top: 0.4rem;
+  color: var(--color-ink-muted);
+  font-size: 0.88rem;
+}
+@media (max-width: 760px) {
+  .doc-calc,
+  .doc-calc-out {
+    grid-template-columns: 1fr;
+  }
+}
