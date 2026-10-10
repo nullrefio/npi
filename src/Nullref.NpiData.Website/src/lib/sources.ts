@@ -119,6 +119,13 @@ export const SOURCES: SourceInfo[] = [
     coverage: 'County level and approximate: many designations cover only part of a county.',
   },
   {
+    kind: 'HrsaMuaP',
+    name: 'Medically Underserved Areas and Populations',
+    publisher: 'HRSA',
+    cadence: 'Weekly',
+    coverage: 'County level and approximate: many designations cover only part of a county or one population group.',
+  },
+  {
     kind: 'StateBoardTx',
     name: 'Texas Medical Board license data',
     publisher: 'Texas Medical Board',
@@ -184,10 +191,10 @@ export const DATA_GROUPS: DataGroup[] = [
   },
   {
     title: 'Distance and shortage areas',
-    value: 'Find providers within a radius of any ZIP code, and see whether a practice is in a county with a primary care, mental health or dental shortage designation.',
+    value: 'Find providers within a radius of any ZIP code, and see whether a practice is in a county with a primary care, mental health or dental shortage designation. The shortage map adds medically underserved areas, county by county.',
     from: 'Nullref Geolocation, US Census Bureau, HRSA',
-    updated: 'New ZIP codes after each registry load, shortage areas weekly',
-    kinds: ['NullrefGeolocation', 'CensusZctaCounty', 'HrsaHpsa'],
+    updated: 'New ZIP codes after each registry load, shortage and underserved areas weekly',
+    kinds: ['NullrefGeolocation', 'CensusZctaCounty', 'HrsaHpsa', 'HrsaMuaP'],
   },
   {
     title: 'Industry payments',

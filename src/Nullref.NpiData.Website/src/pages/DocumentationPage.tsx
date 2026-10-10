@@ -107,7 +107,7 @@ const QUESTIONS = [
   ],
   [
     'Can they bill Medicare?',
-    'Enrolment by state, ordering and referring eligibility, opt-out periods and revocations.',
+    'Enrollment by state, ordering and referring eligibility, opt-out periods and revocations.',
     'CMS enrollment, order and referring, opt-out and revoked files',
   ],
   [
@@ -143,7 +143,7 @@ const CAPABILITIES = [
   ],
   [
     'One page per provider',
-    'Every source on one profile, each section labelled with its publisher and as-of date.',
+    'Every source on one profile, each section labeled with its publisher and as-of date.',
   ],
   [
     'Downloadable PDF',
@@ -163,7 +163,7 @@ const CAPABILITIES = [
   ],
   [
     'Open REST API',
-    'Search, single and batch lookup (100 NPIs per call), NPI and name verification, facilities and data freshness.',
+    'Search, single and batch lookup (100 NPIs per call), NPI and name verification, facilities, shortage areas by county and data freshness.',
   ],
 ] as const
 
@@ -316,7 +316,9 @@ export default function DocumentationPage() {
           </div>
           <div className="stat">
             <span className="stat-value">{SOURCES.length}</span>
-            <span className="stat-label">public sources joined to each profile</span>
+            <span className="stat-label">
+              public sources behind the profiles and the shortage map
+            </span>
           </div>
           <div className="stat">
             <span className="stat-value">Weekly</span>
