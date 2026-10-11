@@ -9222,44 +9222,47 @@ namespace Nullref.NpiData.ApiClient
         [System.Runtime.Serialization.EnumMember(Value = @"CensusZctaCounty")]
         CensusZctaCounty = 20,
 
+        [System.Runtime.Serialization.EnumMember(Value = @"CmsTaxonomyCrosswalk")]
+        CmsTaxonomyCrosswalk = 21,
+
         [System.Runtime.Serialization.EnumMember(Value = @"CmsOtpProviders")]
-        CmsOtpProviders = 21,
+        CmsOtpProviders = 22,
 
         [System.Runtime.Serialization.EnumMember(Value = @"HrsaMuaP")]
-        HrsaMuaP = 22,
+        HrsaMuaP = 23,
 
         [System.Runtime.Serialization.EnumMember(Value = @"HrsaHealthCenterSites")]
-        HrsaHealthCenterSites = 23,
+        HrsaHealthCenterSites = 24,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsDmeSuppliers")]
-        CmsDmeSuppliers = 24,
+        CmsDmeSuppliers = 25,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsPendingPhysician")]
-        CmsPendingPhysician = 25,
+        CmsPendingPhysician = 26,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsRevalidationDue")]
-        CmsRevalidationDue = 26,
+        CmsRevalidationDue = 27,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsPendingNonPhysician")]
-        CmsPendingNonPhysician = 27,
+        CmsPendingNonPhysician = 28,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CensusAcs")]
-        CensusAcs = 28,
+        CensusAcs = 29,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CensusCbsaDelineation")]
-        CensusCbsaDelineation = 29,
+        CensusCbsaDelineation = 30,
 
         [System.Runtime.Serialization.EnumMember(Value = @"BlsOews")]
-        BlsOews = 30,
+        BlsOews = 31,
 
         [System.Runtime.Serialization.EnumMember(Value = @"Hrsa340B")]
-        Hrsa340B = 31,
+        Hrsa340B = 32,
 
         [System.Runtime.Serialization.EnumMember(Value = @"VaFacilities")]
-        VaFacilities = 32,
+        VaFacilities = 33,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsPhysicianFeeSchedule")]
-        CmsPhysicianFeeSchedule = 33,
+        CmsPhysicianFeeSchedule = 34,
 
     }
 

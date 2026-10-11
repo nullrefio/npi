@@ -3342,7 +3342,7 @@ export interface components {
         /** @enum {string} */
         HpsaStatusConstants: "Designated" | "ProposedForWithdrawal";
         /** @enum {string} */
-        ImportFileKindConstants: "Unknown" | "NppesFull" | "NppesWeekly" | "NuccTaxonomy" | "CmsClinicians" | "CmsFacilityAffiliation" | "CmsFacility" | "OigLeie" | "CmsPublicEnrollment" | "CmsOrderReferring" | "CmsOptOut" | "CmsRevoked" | "CmsUtilizationByProvider" | "CmsUtilizationByService" | "CmsPartDByProvider" | "NullrefGeolocation" | "HrsaHpsa" | "CmsOpenPayments" | "StateBoardTx" | "StateBoardCa" | "CensusZctaCounty" | "CmsOtpProviders" | "HrsaMuaP" | "HrsaHealthCenterSites" | "CmsDmeSuppliers" | "CmsPendingPhysician" | "CmsRevalidationDue" | "CmsPendingNonPhysician" | "CensusAcs" | "CensusCbsaDelineation" | "BlsOews" | "Hrsa340B" | "VaFacilities" | "CmsPhysicianFeeSchedule";
+        ImportFileKindConstants: "Unknown" | "NppesFull" | "NppesWeekly" | "NuccTaxonomy" | "CmsClinicians" | "CmsFacilityAffiliation" | "CmsFacility" | "OigLeie" | "CmsPublicEnrollment" | "CmsOrderReferring" | "CmsOptOut" | "CmsRevoked" | "CmsUtilizationByProvider" | "CmsUtilizationByService" | "CmsPartDByProvider" | "NullrefGeolocation" | "HrsaHpsa" | "CmsOpenPayments" | "StateBoardTx" | "StateBoardCa" | "CensusZctaCounty" | "CmsTaxonomyCrosswalk" | "CmsOtpProviders" | "HrsaMuaP" | "HrsaHealthCenterSites" | "CmsDmeSuppliers" | "CmsPendingPhysician" | "CmsRevalidationDue" | "CmsPendingNonPhysician" | "CensusAcs" | "CensusCbsaDelineation" | "BlsOews" | "Hrsa340B" | "VaFacilities" | "CmsPhysicianFeeSchedule";
         ImportRunErrorModel: {
             /** Format: int32 */
             readonly rowNumber: number;

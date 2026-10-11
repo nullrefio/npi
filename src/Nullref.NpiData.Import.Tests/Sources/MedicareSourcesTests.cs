@@ -178,6 +178,37 @@ public class MedicareSourcesTests
         Assert.Equal(3, await Scalar("SELECT count(*) FROM public.provider_otp_enrollment"));
     }
 
+    // ---- taxonomy crosswalk ----
+
+    [PostgresFact]
+    public async Task TaxonomyCrosswalk_StripsFootnotesTrimsCodesAndKeepsOneRowPerPair()
+    {
+        await Arrange();
+
+        var result = await Import(CmsTaxonomyCrosswalkSource.Instance, "cms-taxonomy-crosswalk-sample.csv");
+
+        Assert.True(result.Finished);
+        Assert.Equal(7, result.RowsRead);
+        Assert.Equal(1, result.Rejected);
+        Assert.Equal(4, await Scalar("SELECT count(*) FROM public.medicare_specialty_taxonomy"));
+        Assert.Equal(1, await Scalar("SELECT count(*) FROM public.medicare_specialty_taxonomy WHERE medicare_specialty_code = '01' AND taxonomy_code = '208D00000X'"));
+        Assert.Equal(1, await Scalar("SELECT count(*) FROM public.medicare_specialty_taxonomy WHERE medicare_specialty_code = 'A0' AND taxonomy_code = '282N00000X' AND provider_supplier_type_description = 'Hospital-Acute Care'"));
+        Assert.Equal(2, result.Counters["footnote_stripped"]);
+        Assert.Equal(1, result.Counters["no_taxonomy"]);
+    }
+
+    [PostgresFact]
+    public async Task TaxonomyCrosswalk_RunTwice_IsIdempotent()
+    {
+        await Arrange();
+        await Import(CmsTaxonomyCrosswalkSource.Instance, "cms-taxonomy-crosswalk-sample.csv");
+
+        var second = await Import(CmsTaxonomyCrosswalkSource.Instance, "cms-taxonomy-crosswalk-sample.csv");
+
+        Assert.True(second.Finished);
+        Assert.Equal(4, await Scalar("SELECT count(*) FROM public.medicare_specialty_taxonomy"));
+    }
+
     // ---- revoked ----
 
     [PostgresFact]

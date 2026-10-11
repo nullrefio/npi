@@ -27,6 +27,7 @@ public class DataContext : Nullref.EFCore.Extensions.ContextBase
     public virtual DbSet<ProviderMedicareEnrollment> ProviderMedicareEnrollment { get; protected set; } = null!;
     public virtual DbSet<ProviderOrderReferring> ProviderOrderReferring { get; protected set; } = null!;
     public virtual DbSet<ProviderOtpEnrollment> ProviderOtpEnrollment { get; protected set; } = null!;
+    public virtual DbSet<MedicareSpecialtyTaxonomy> MedicareSpecialtyTaxonomy { get; protected set; } = null!;
     public virtual DbSet<ProviderOptOut> ProviderOptOut { get; protected set; } = null!;
     public virtual DbSet<ProviderRevocation> ProviderRevocation { get; protected set; } = null!;
     public virtual DbSet<ProviderMedicarePending> ProviderMedicarePending { get; protected set; } = null!;

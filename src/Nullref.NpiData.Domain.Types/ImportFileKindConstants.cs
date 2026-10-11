@@ -110,6 +110,11 @@ public enum ImportFileKindConstants
     [Description("The US Census ZCTA-to-county relationship file.")]
     CensusZctaCounty = 20,
 
+    /// <summary>CMS Medicare Provider and Supplier Taxonomy Crosswalk.</summary>
+    [Display(Name = "Medicare specialty crosswalk")]
+    [Description("CMS Medicare Provider and Supplier Taxonomy Crosswalk.")]
+    CmsTaxonomyCrosswalk = 24,
+
     /// <summary>CMS Opioid Treatment Program Providers (Medicare-enrolled OTPs).</summary>
     [Display(Name = "Medicare opioid treatment programs")]
     [Description("CMS Opioid Treatment Program Providers.")]

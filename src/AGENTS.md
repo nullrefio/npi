@@ -127,6 +127,7 @@ Each is recorded here with a "do not fix this back" note once the code exists.
 | X7.1 | done: `UnderservedArea` and `HealthCenterSite` tables, `MuaDesignationConstants`, kinds `HrsaMuaP` 32 and `HrsaHealthCenterSites` 33 (one row per MUA/P and county: deviation) |
 | X7.2 | importers done, run on the real HRSA files; provider-facing part built in code on fixtures: `AreaContext.UnderservedAreas` (MUA/P lines, county level), `AreaContext.HealthCenterSitesWithin10Miles`, filter `InUnderservedCounty`, website lines; **not checked against HRSA's own lookup for sampled counties (the plan's done-when) or at real scale**. X1 to X6 and X8 are not started |
 | X6.1 (OTP part) | done and tested on a sample shaped like the real file: kind `CmsOtpProviders` 29, table `provider_otp_enrollment`, `Medicare.OpioidTreatmentProgramSince`, filter `IsOpioidTreatmentProgram`, website filter, line and source note. **Profiled on the real 2026-10-05 file (`docs/profile-cms-otp.md`) but the importer was not run on it.** Facility enrollment and owners (X6.2 onward) are not started |
+| X3.1 | done and **run on the real August 2026 file** (`docs/profile-cms-taxonomy-crosswalk.md`): kind `CmsTaxonomyCrosswalk` 24, table `medicare_specialty_taxonomy`, 557 rows. X3.2 (resolve, harmonized specialty list) is not built: it needs X2 |
 
 ## Shortage map (PLAN-shortage-map.md)
 

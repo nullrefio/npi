@@ -1,0 +1,8 @@
+MEDICARE SPECIALTY CODE,MEDICARE PROVIDER/SUPPLIER TYPE DESCRIPTION,PROVIDER TAXONOMY CODE,"PROVIDER TAXONOMY DESCRIPTION:  TYPE, CLASSIFICATION, SPECIALIZATION"
+01,Physician/General Practice,208D00000X ,Allopathic & Osteopathic Physicians/General Practice
+02,Physician/General Surgery,208600000X,Allopathic & Osteopathic Physicians/Surgery
+02,Physician/General Surgery,2086S0120X,Allopathic & Osteopathic Physicians/Surgery/Pediatric Surgery
+A0[7],Hospital-General,282N00000X,Hospitals/General Acute Care Hospital
+A0[7],Hospital-Acute Care,282N00000X,Hospitals/General Acute Care Hospital
+99,Unlisted Specialty,,
+03,Physician/Allergy/Immunology,207K0000,Short code row
