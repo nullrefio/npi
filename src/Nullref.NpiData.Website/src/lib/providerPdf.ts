@@ -18,24 +18,20 @@ const CONTENT_W = PAGE_W - M * 2
 const FOOTER_H = 54
 
 type Rgb = [number, number, number]
-const INK: Rgb = [24, 25, 40]
-const MUTED: Rgb = [102, 106, 134]
-const RULE: Rgb = [222, 224, 236]
-const PANEL: Rgb = [246, 246, 252]
-const INDIGO: Rgb = [91, 76, 240]
-const MINT: Rgb = [20, 184, 125]
-const MINT_SOFT: Rgb = [220, 247, 237]
-const RED: Rgb = [214, 62, 98]
+// Navy, teal and ink: the Clinical palette (jsPDF cannot read CSS variables, so keep in step with src/index.css).
+const INK: Rgb = [14, 27, 44]
+const MUTED: Rgb = [71, 85, 105]
+const RULE: Rgb = [222, 229, 238]
+const PANEL: Rgb = [243, 246, 250]
+const NAVY: Rgb = [11, 37, 69]
+const TEAL: Rgb = [10, 110, 143]
+const GREEN: Rgb = [21, 128, 61]
+const GREEN_SOFT: Rgb = [220, 240, 228]
+const RED: Rgb = [192, 20, 60]
 const RED_SOFT: Rgb = [252, 232, 238]
 const WHITE: Rgb = [255, 255, 255]
-const SECTION_COLORS: Rgb[] = [
-  [20, 184, 125],
-  [237, 160, 30],
-  [140, 120, 250],
-  [235, 85, 150],
-  [50, 150, 225],
-  [91, 76, 240],
-]
+const ON_NAVY_MUTED: Rgb = [203, 216, 232]
+const SECTION_COLORS: Rgb[] = [TEAL, NAVY, TEAL, NAVY, TEAL, NAVY]
 
 /** jsPDF's built-in fonts only cover WinAnsi; anything else becomes a plain approximation. */
 export function pdfSafe(value: string): string {
@@ -151,20 +147,20 @@ class Layout {
 
   private cover() {
     const d = this.doc
-    // Indigo band with a mint rule: the site's brand, in print.
-    this.fill(INDIGO)
+    // Navy band with a teal rule: the site's brand, in print.
+    this.fill(NAVY)
     d.rect(0, 0, PAGE_W, 92, 'F')
-    this.fill(MINT)
+    this.fill(TEAL)
     d.rect(0, 92, PAGE_W, 4, 'F')
     this.fill(WHITE)
     d.roundedRect(M, 28, 34, 34, 8, 8, 'F')
-    this.text('NPI', M + 17, 50, 12, true, INDIGO, { align: 'center' })
+    this.text('N', M + 17, 51, 16, true, NAVY, { align: 'center' })
     this.text('NPI Data', M + 46, 43, 15, true, WHITE)
-    this.text('Provider profile', M + 46, 58, 9.5, false, [214, 209, 255])
-    this.text(this.longDate(this.now), PAGE_W - M, 43, 9, false, [214, 209, 255], {
+    this.text('Provider profile', M + 46, 58, 9.5, false, ON_NAVY_MUTED)
+    this.text(this.longDate(this.now), PAGE_W - M, 43, 9, false, ON_NAVY_MUTED, {
       align: 'right',
     })
-    this.text('From the CMS NPPES registry and other public data', PAGE_W - M, 58, 9, false, [214, 209, 255], {
+    this.text('From the CMS NPPES registry and other public data', PAGE_W - M, 58, 9, false, ON_NAVY_MUTED, {
       align: 'right',
     })
 
@@ -173,11 +169,11 @@ class Layout {
     const nameLines = this.wrap(this.v.name || this.v.npi, CONTENT_W - 170, 24, true)
     nameLines.forEach((line, i) => this.text(line, M, this.y + i * 28, 24, true))
     let y = this.y + (nameLines.length - 1) * 28
-    if (this.v.credential) this.text(this.v.credential, M, y + 20, 13, true, MINT)
+    if (this.v.credential) this.text(this.v.credential, M, y + 20, 13, true, TEAL)
     y += this.v.credential ? 38 : 20
     if (this.v.specialty) {
       this.wrap(this.v.specialty, CONTENT_W - 170, 12, true).forEach((l, i) =>
-        this.text(l, M, y + i * 15, 12, true, INDIGO),
+        this.text(l, M, y + i * 15, 12, true, NAVY),
       )
       y += 18
     }
@@ -187,9 +183,9 @@ class Layout {
     d.setFont('helvetica', 'bold')
     d.setFontSize(8.5)
     const pillW = d.getTextWidth(pill) + 22
-    this.fill(this.v.isActive ? MINT_SOFT : RED_SOFT)
+    this.fill(this.v.isActive ? GREEN_SOFT : RED_SOFT)
     d.roundedRect(M, y + 2, pillW, 18, 9, 9, 'F')
-    this.text(pill, M + pillW / 2, y + 14, 8.5, true, this.v.isActive ? MINT : RED, {
+    this.text(pill, M + pillW / 2, y + 14, 8.5, true, this.v.isActive ? GREEN : RED, {
       align: 'center',
     })
     this.text(
@@ -326,7 +322,7 @@ class Layout {
       { label: 'LICENSE', x: M + 360, w: CONTENT_W - 368 },
     ]
     const header = () => {
-      this.fill(INDIGO)
+      this.fill(NAVY)
       this.doc.roundedRect(M, this.y - 8, CONTENT_W, 18, 4, 4, 'F')
       cols.forEach((c) => this.text(c.label, c.x, this.y + 4, 7.5, true, WHITE))
       this.y += 20
@@ -355,12 +351,12 @@ class Layout {
         this.doc.rect(M, this.y - 8, CONTENT_W, h, 'F')
       }
       nameLines.forEach((l, k) =>
-        this.text(l, cols[0].x, this.y + 4 + k * 12, 9.5, t.isPrimary, t.isPrimary ? MINT : INK),
+        this.text(l, cols[0].x, this.y + 4 + k * 12, 9.5, t.isPrimary, t.isPrimary ? GREEN : INK),
       )
       pathLines.forEach((l, k) =>
         this.text(l, cols[0].x, this.y + 4 + nameLines.length * 12 + k * 10, 8, false, MUTED),
       )
-      this.text(t.code, cols[1].x, this.y + 4, 9, true, INDIGO)
+      this.text(t.code, cols[1].x, this.y + 4, 9, true, TEAL)
       this.text(license, cols[2].x, this.y + 4, 9.5, false, t.licenseNumber ? INK : MUTED)
       this.y += h
     })
@@ -378,7 +374,7 @@ class Layout {
     this.doc.line(lineX, this.y - 2, lineX, this.y + (events.length - 1) * 17 + 2)
     events.forEach((e, i) => {
       const c =
-        e.label === 'Deactivated' ? RED : e.label === 'Reactivated' ? MINT : SECTION_COLORS[4]
+        e.label === 'Deactivated' ? RED : e.label === 'Reactivated' ? GREEN : SECTION_COLORS[4]
       this.fill(c)
       this.doc.circle(lineX, this.y + 2, 3.6, 'F')
       this.text(`${e.label}: ${e.date}`, M + 22, this.y + 4, 9.5, true, INK)

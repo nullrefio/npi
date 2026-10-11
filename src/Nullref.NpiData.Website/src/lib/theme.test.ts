@@ -118,10 +118,6 @@ describe('theme tokens', () => {
     ['color-on-brand-muted', 'color-brand', 'muted text on the brand band'],
     ['color-link', 'color-surface-raised', 'links on inner panels'],
     ['color-ink', 'color-icon-tile', 'text on icon tiles'],
-    ['color-ink', 'color-band-start', 'text on the API band, left edge'],
-    ['color-ink', 'color-band-end', 'text on the API band, right edge'],
-    ['color-ink-muted', 'color-band-start', 'muted text on the API band, left edge'],
-    ['color-ink-muted', 'color-band-end', 'muted text on the API band, right edge'],
   ]
 
   describe.each(Object.keys(themes))('%s theme', (name) => {

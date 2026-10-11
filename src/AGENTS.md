@@ -145,3 +145,15 @@ Each is recorded here with a "do not fix this back" note once the code exists.
 - Geolocation client: the real gateway was not reachable (stubbed HTTP only); a newer client version (2026.927.515) exists.
 - `refresh-all` was not run against real files. Playwright specs for the enrichment features were not added. `standards.md` was unreachable; this file was used instead.
 - Deliberate deviations (do not fix back): `ProviderPartDSummary` is its own table; `PartDBrandSharePercent` is skipped; `ZipCounty` is its own table; Haversine is computed in C#; `NullrefGeolocation` is a cache-fill command; `ShortageArea` has one row per HPSA and county; Open Payments is three sources sharing kind 17; `StateLicense` index is non-unique with dedupe in SQL and `IsCurrent` always null; `refresh-all` does not download.
+
+## Clinical restyle (PLAN-restyle-clinical.md)
+
+| Phase | State |
+|---|---|
+| R1 tokens, fonts, favicon, `theme.test.ts` | done |
+| R2 header and footer | done |
+| R3 Home page | done (no sales elements, no verification promise, no fake provider card: see Website/AGENTS.md) |
+| R4 inner pages | done (styling pass; shortage ramp re-tuned, `shortageMap.test.ts` unchanged) |
+| R5 PDF palette and brand name | done |
+
+Details and what was not checked: `Nullref.NpiData.Website/AGENTS.md`, last section.
