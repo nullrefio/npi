@@ -63,6 +63,21 @@ services:
       # reachable over the docker networks below.
       ForwardedHeaders__Enabled: "true"
       RateLimiting__PermitPerMinute: "120"
+      Ops__WebhookUrl: ${OPS_WEBHOOK_URL:-}
+      # Unreleased features (plan W-D8). Off until the legal review outcome is recorded in src/AGENTS.md.
+      Features__BulkVerify: ${FEATURE_BULK_VERIFY:-false}
+      Features__ExclusionBanner: ${FEATURE_EXCLUSION_BANNER:-false}
+      # Request logs (they carry the client IP) go to the 30-day file sink, not to docker's own log, which has no age limit.
+      # Index 0 of Serilog:WriteTo is the Console sink in appsettings.json.
+      Serilog__WriteTo__0__Args__restrictedToMinimumLevel: Warning
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    volumes:
+      # Rolling log files, 30 days kept (plan W1.4). Create ~/npi/logs once, owned by the deploy user.
+      - ./logs:/app/logs
     depends_on:
       migrate:
         condition: service_completed_successfully
