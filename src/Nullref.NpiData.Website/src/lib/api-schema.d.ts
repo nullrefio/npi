@@ -157,6 +157,132 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/feature": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reports which unreleased features are switched on: the bulk verify upload and the public exclusion notice. Both are off unless the operator enables them */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FeatureFlagsModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reports whether the database answers and whether every monitored source has loaded within its cadence: Healthy, Degraded (a source is stale or missing) or Unhealthy (database down, answered with 503) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HealthModel"];
+                    };
+                };
+                /** @description Service Unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HealthModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/import-run": {
         parameters: {
             query?: never;
@@ -803,6 +929,282 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/provider/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The change feed: every detected change to a provider's public record, oldest first. Page with nextAfterSequence, not with page numbers. */
+        get: {
+            parameters: {
+                query: {
+                    AfterSequence: number;
+                    NewestFirst: boolean;
+                    BeforeSequence?: number;
+                    ChangeTypeFilter?: components["schemas"]["ProviderChangeTypeConstants"][];
+                    StateFilter?: string[];
+                    Limit: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProviderChangeFeedModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/provider/{npi}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One provider's change history, newest first */
+        get: {
+            parameters: {
+                query: {
+                    PageNumber: number;
+                    PageSize: number;
+                    Order?: string;
+                    Search?: string;
+                };
+                header?: never;
+                path: {
+                    npi: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProviderChangeModelPaginatedResponseModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/provider/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exports the first 10,000 rows of a search (same query as the search) as CSV. The headers X-Export-Total and X-Export-Truncated say how many rows the search matched and whether the file is cut short. Limited separately from normal browsing. */
+        get: {
+            parameters: {
+                query: {
+                    NpiFilter?: string[];
+                    LastName?: string;
+                    FirstName?: string;
+                    OrganizationName?: string;
+                    EntityTypeFilter?: components["schemas"]["NpiEntityTypeConstants"][];
+                    CredentialFilter?: string[];
+                    SexFilter?: components["schemas"]["ProviderSexConstants"][];
+                    StateFilter?: string[];
+                    City?: string;
+                    PostalCode?: string;
+                    NearPostalCode?: string;
+                    RadiusMiles?: number;
+                    AddressType: components["schemas"]["ProviderSearchAddressConstants"];
+                    Phone?: string;
+                    TaxonomyFilter?: string[];
+                    PrimaryTaxonomyOnly: boolean;
+                    Specialty?: string;
+                    LicenseStateCode?: string;
+                    LicenseNumber?: string;
+                    Status: components["schemas"]["ProviderStatusFilterConstants"];
+                    PerformsHcpcsFilter?: string[];
+                    PrescribesInPartD?: boolean;
+                    InShortageCountyFilter?: components["schemas"]["HpsaDisciplineConstants"][];
+                    MedicareEnrolled?: boolean;
+                    MedicareOptedOut?: boolean;
+                    CanOrderAndRefer?: boolean;
+                    ExclusionStatus: components["schemas"]["ExclusionFilterConstants"];
+                    EnumerationDateFrom?: string;
+                    EnumerationDateTo?: string;
+                    LastUpdateDateFrom?: string;
+                    LastUpdateDateTo?: string;
+                    IncludeOtherNames: boolean;
+                    AuthorizedOfficialLastName?: string;
+                    GraduationYearFrom?: number;
+                    GraduationYearTo?: number;
+                    MedicalSchool?: string;
+                    FacilityCcnFilter?: string[];
+                    CountyFipsFilter?: string[];
+                    GroupPacId?: string;
+                    OffersTelehealth?: boolean;
+                    AcceptsMedicareAssignment?: boolean;
+                    PageNumber: number;
+                    PageSize: number;
+                    Order?: string;
+                    Search?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": string;
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/provider/verify": {
         parameters: {
             query?: never;
@@ -833,6 +1235,241 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["ProviderVerifyResultModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/provider/changes/query": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The watch list: the changes for up to 5,000 NPIs, with the same cursor as the feed. Limited separately from normal browsing. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ProviderChangeWatchQueryModel"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProviderChangeFeedModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/provider/verify-batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bulk verify: up to 5,000 rows of NPI (with optional last name and license) as JSON, answered with one CSV row each. Off unless the operator has released it (404 until then). Nothing is stored. Limited separately from normal browsing. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ProviderVerifyBatchModel"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": string;
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/provider/verify-batch/upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bulk verify with an uploaded CSV file (an npi column, optionally last_name, license_state, license_number; or one NPI per line). Same answer and limits as the JSON form (POST verify-batch). */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "multipart/form-data": {
+                        /** Format: binary */
+                        File: string;
+                    };
+                    "application/json": {
+                        /** Format: binary */
+                        File: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": string;
                     };
                 };
                 /** @description Not Found */
@@ -1167,6 +1804,10 @@ export interface components {
         };
         /** @enum {string} */
         FacilityTypeConstants: "Unknown" | "Hospital" | "InpatientRehab" | "LongTermCare" | "Hospice" | "HomeHealth" | "Dialysis" | "SkilledNursing" | "Other";
+        FeatureFlagsModel: {
+            readonly bulkVerify: boolean;
+            readonly exclusionBanner: boolean;
+        };
         FieldErrorModel: {
             message: string;
             /** Format: int32 */
@@ -1175,6 +1816,25 @@ export interface components {
             /** Format: uuid */
             attributeId?: string | null;
         };
+        HealthModel: {
+            readonly status: components["schemas"]["HealthStatusConstants"];
+            readonly databaseReachable: boolean;
+            /** @example 2018-01-09T14:04:06Z */
+            readonly checkedTimestamp: string;
+            readonly sources: components["schemas"]["HealthSourceModel"][];
+        };
+        HealthSourceModel: {
+            readonly fileKind: components["schemas"]["ImportFileKindConstants"];
+            readonly state: components["schemas"]["SourceFreshnessConstants"];
+            /** Format: int32 */
+            readonly cadenceHours: number;
+            /** @example 2018-01-09T14:04:06Z */
+            readonly lastSucceededTimestamp?: string | null;
+            /** @example 2018-01-09T14:04:06Z */
+            readonly dueByTimestamp?: string | null;
+        };
+        /** @enum {string} */
+        HealthStatusConstants: "Unknown" | "Healthy" | "Degraded" | "Unhealthy";
         /** @enum {string} */
         HpsaDesignationTypeConstants: "Geographic" | "Population" | "Facility";
         /** @enum {string} */
@@ -1397,6 +2057,58 @@ export interface components {
             /** Format: int32 */
             readonly beneficiaries?: number | null;
         };
+        ProviderChangeFeedModel: {
+            readonly items: components["schemas"]["ProviderChangeModel"][];
+            /** Format: int64 */
+            readonly nextAfterSequence: number;
+            readonly hasMore: boolean;
+            /** Format: int64 */
+            readonly nextBeforeSequence?: number | null;
+        };
+        ProviderChangeModel: {
+            /** Format: int64 */
+            readonly sequence: number;
+            readonly npi: string;
+            readonly changeType: components["schemas"]["ProviderChangeTypeConstants"];
+            /** @example 2018-01-09T14:04:06Z */
+            readonly detectedTimestamp: string;
+            readonly summary: string;
+            readonly oldValue?: string | null;
+            readonly newValue?: string | null;
+        };
+        ProviderChangeModelPaginatedResponseModel: {
+            items: components["schemas"]["ProviderChangeModel"][];
+            search?: string | null;
+            order?: string | null;
+            /** Format: int32 */
+            totalItems: number;
+            /** Format: int32 */
+            pageNumber: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            readonly totalPages: number;
+            sortableFields: string[];
+            noCount: boolean;
+            /** Format: int32 */
+            noCountLookAhead: number;
+            isLastPage: boolean;
+        };
+        /** @enum {string} */
+        ProviderChangeTypeConstants: "Unknown" | "NewProvider" | "Deactivated" | "Reactivated" | "NameChanged" | "PracticeAddressChanged" | "MailingAddressChanged" | "TaxonomyChanged" | "CredentialChanged" | "ExclusionAdded" | "ExclusionRemoved" | "MedicareRevoked" | "MedicareOptOutStarted" | "MedicareOptOutEnded" | "LicenseStatusChanged" | "PendingEnrollmentAdded" | "PendingEnrollmentCleared";
+        ProviderChangeWatchQueryModel: {
+            npis: string[];
+            /** Format: int64 */
+            afterSequence: number;
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            since?: string | null;
+            changeTypeFilter?: components["schemas"]["ProviderChangeTypeConstants"][] | null;
+            /** Format: int32 */
+            limit: number;
+        };
         ProviderExclusionModel: {
             readonly exclusionTypeCode: string;
             readonly exclusionTypeText: string;
@@ -1460,6 +2172,7 @@ export interface components {
             readonly practicePhone?: string | null;
             readonly isActive: boolean;
             readonly isExcluded: boolean;
+            readonly addressSuppressed: boolean;
             /**
              * Format: date
              * @example 2018-01-09
@@ -1535,6 +2248,7 @@ export interface components {
             readonly shortageAreas?: components["schemas"]["ShortageAreaModel"][] | null;
             readonly medicare?: components["schemas"]["MedicareStatusModel"] | null;
             readonly isExcluded: boolean;
+            readonly addressSuppressed: boolean;
             readonly exclusions: components["schemas"]["ProviderExclusionModel"][];
             /**
              * Format: date
@@ -1596,6 +2310,15 @@ export interface components {
             readonly cmsPrimarySpecialty?: string | null;
             readonly cmsSecondarySpecialties?: string | null;
         };
+        ProviderVerifyBatchModel: {
+            rows: components["schemas"]["ProviderVerifyBatchRowModel"][];
+        };
+        ProviderVerifyBatchRowModel: {
+            npi?: string | null;
+            lastName?: string | null;
+            licenseState?: string | null;
+            licenseNumber?: string | null;
+        };
         ProviderVerifyModel: {
             npi: string;
             lastName: string;
@@ -1654,6 +2377,8 @@ export interface components {
         };
         /** @enum {string} */
         ShortageMapLayerConstants: "Unknown" | "PrimaryCare" | "MentalHealth" | "Dental" | "MedicallyUnderserved";
+        /** @enum {string} */
+        SourceFreshnessConstants: "Unknown" | "Fresh" | "Stale" | "Missing";
         StateLicenseModel: {
             readonly licenseStateCode: string;
             readonly licenseNumber: string;

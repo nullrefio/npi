@@ -12,8 +12,14 @@ import SearchPage from '../src/pages/SearchPage'
 import ProviderPage from '../src/pages/ProviderPage'
 import FacilityPage from '../src/pages/FacilityPage'
 import AboutPage from '../src/pages/AboutPage'
+import ChangesPage from '../src/pages/ChangesPage'
+import VerifyPage from '../src/pages/VerifyPage'
 import ShortageMapPage from '../src/pages/ShortageMapPage'
 import NotFoundPage from '../src/pages/NotFoundPage'
+import TermsPage from '../src/pages/TermsPage'
+import PrivacyPage from '../src/pages/PrivacyPage'
+import DataDisclaimerPage from '../src/pages/DataDisclaimerPage'
+import RemovalPage from '../src/pages/RemovalPage'
 import { queryKeys } from '../src/lib/queries'
 import { EMPTY_SEARCH, parseSearchParams } from '../src/lib/searchParams'
 
@@ -92,7 +98,13 @@ function render(url: string, seed?: (c: QueryClient) => void): string {
           <Route path="/provider/:npi" element={<ProviderPage />} />
           <Route path="/facility/:ccn" element={<FacilityPage />} />
           <Route path="/shortage-areas/:fips?" element={<ShortageMapPage />} />
+          <Route path="/changes" element={<ChangesPage />} />
+          <Route path="/verify" element={<VerifyPage />} />
           <Route path="/about" element={<AboutPage />} />
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/data-disclaimer" element={<DataDisclaimerPage />} />
+          <Route path="/removal" element={<RemovalPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </StaticRouter>
@@ -111,6 +123,10 @@ check('/ (with the latest import)', render('/', (c) => c.setQueryData(queryKeys.
 check('/ (run without counts)', render('/', (c) => c.setQueryData(queryKeys.latestImport(), { ...latestRun, totalProviders: 0, individualCount: 0, organizationCount: 0 })))
 check('/about', render('/about'))
 check('/about (with the latest import)', render('/about', (c) => c.setQueryData(queryKeys.latestImport(), latestRun)), 400)
+check('/terms', render('/terms'), 600)
+check('/privacy', render('/privacy'), 600)
+check('/data-disclaimer', render('/data-disclaimer'), 1500)
+check('/removal', render('/removal'), 600)
 check('/shortage-areas (loading)', render('/shortage-areas'))
 check('/shortage-areas', render('/shortage-areas', seedShortage), 600)
 check('/shortage-areas (layers and view)', render('/shortage-areas?discipline=Dental&lng=-98.5&lat=39.8&zoom=3.5', seedShortage), 600)
@@ -125,6 +141,29 @@ check('/shortage-areas/13121 (no designation)', render('/shortage-areas/13121', 
 }), 800)
 check('/shortage-areas/bad', render('/shortage-areas/bad', seedShortage), 600)
 check('/nope', render('/nope'), 40)
+check('/verify (features loading)', render('/verify'), 20)
+const verifyOff = render('/verify', (c) => c.setQueryData(queryKeys.features(), { bulkVerify: false, exclusionBanner: false }))
+if (!verifyOff.includes('Page not found')) failures.push('/verify (switch off): the page is reachable although the feature is off')
+const verifyOn = render('/verify', (c) => c.setQueryData(queryKeys.features(), { bulkVerify: true, exclusionBanner: false }))
+check('/verify (switch on)', verifyOn, 600)
+if (!verifyOn.includes('not primary-source verification') || !verifyOn.includes('Check list')) failures.push('/verify (switch on): the notice or the form is missing')
+const feedItems = [
+  { sequence: 12, npi: '1508836339', changeType: 'ExclusionAdded', detectedTimestamp: '2026-09-02T10:00:00Z', summary: 'Exclusion listed (1128b4) dated 2026-08-01' },
+  { sequence: 11, npi: '1508836339', changeType: 'PracticeAddressChanged', detectedTimestamp: '2026-09-01T10:00:00Z', summary: 'Practice address changed to Atlanta, GA 30342' },
+]
+const feedKey = (before: number | null, states: string[] = [], types: string[] = []) =>
+  queryKeys.changeFeed({ changeTypes: types as never, states, before, limit: 50 })
+check('/changes (loading)', render('/changes'))
+check('/changes', render('/changes', (c) => c.setQueryData(feedKey(null), { items: feedItems, nextAfterSequence: 0, hasMore: true, nextBeforeSequence: 11 })), 600)
+check('/changes (empty)', render('/changes', (c) => c.setQueryData(feedKey(null), { items: [], nextAfterSequence: 0, hasMore: false, nextBeforeSequence: null })), 400)
+check('/changes (filters, second page)', render('/changes?type=ExclusionAdded&state=GA&before=11&trail=0', (c) => c.setQueryData(feedKey(11, ['GA'], ['ExclusionAdded']), { items: feedItems, nextAfterSequence: 0, hasMore: false, nextBeforeSequence: null })), 600)
+check('/changes (bad parameters)', render('/changes?type=Nope&state=Georgia&before=abc&trail=x'))
+const withHistory = render('/provider/1508836339', (c) => {
+  c.setQueryData(queryKeys.provider('1508836339'), detail)
+  c.setQueryData(queryKeys.history('1508836339'), { items: feedItems, totalItems: 2, totalPages: 1, pageNumber: 1, pageSize: 100, isLastPage: true })
+})
+if (!withHistory.includes('Record history')) failures.push('/provider/person (history): the Record history section is missing')
+check('/provider/person (history)', withHistory, 600)
 check('/provider/bad', render('/provider/bad'))
 check('/provider/unknown (loading)', render('/provider/1234567890'))
 check('/provider/person', render('/provider/1508836339', (c) => c.setQueryData(queryKeys.provider('1508836339'), detail)))
@@ -137,11 +176,26 @@ const excludedDetail = {
   isExcluded: true,
   exclusions: [{ exclusionTypeCode: '1128b4', exclusionTypeText: '1128(b)(4): license revocation, suspension or surrender', exclusionDate: '2024-03-12', isCurrent: true, listedGeneral: 'PHYSICIAN (MD)', listedSpecialty: null }],
 }
+const bannerOn = { bulkVerify: false, exclusionBanner: true }
+const excludedHtml = render('/provider/1508836339', (c) => {
+  c.setQueryData(queryKeys.provider('1508836339'), excludedDetail)
+  c.setQueryData(queryKeys.features(), bannerOn)
+})
+if (!excludedHtml.includes('exclusion-banner')) failures.push('/provider/person (excluded, banner on): the banner is missing')
+const hiddenHtml = render('/provider/1508836339', (c) => c.setQueryData(queryKeys.provider('1508836339'), excludedDetail))
+if (hiddenHtml.includes('exclusion-banner')) failures.push('/provider/person (excluded, banner off): the banner shows although the feature is off')
 check('/provider/person (excluded)', render('/provider/1508836339', (c) => {
   c.setQueryData(queryKeys.provider('1508836339'), excludedDetail)
+  c.setQueryData(queryKeys.features(), bannerOn)
   c.setQueryData(queryKeys.sourceRun('OigLeie'), { importRunId: 'r3', fileName: 'UPDATED.csv', fileKind: 'OigLeie', status: 'Succeeded', sourceAsOfDate: '2026-09-01', sourceDataYear: null, sourceUrl: null })
 }), 800)
 check('/provider/person (reinstated)', render('/provider/1508836339', (c) => c.setQueryData(queryKeys.provider('1508836339'), { ...enriched, exclusions: [{ exclusionTypeCode: '1128a1', exclusionTypeText: '1128(a)(1): x', exclusionDate: '2019-01-01', reinstatementDate: '2023-06-01', isCurrent: false }] })), 600)
+const suppressedHtml = render('/provider/1508836339', (c) => c.setQueryData(queryKeys.provider('1508836339'), {
+  ...enriched, addressSuppressed: true, practiceAddressLine1: null, mailingAddressLine1: null, practicePostalCode: '30342', mailingPostalCode: '30301',
+}))
+check('/provider/person (address withheld)', suppressedHtml, 600)
+if (!suppressedHtml.includes('withheld')) failures.push('/provider/person (address withheld): the note is missing')
+if (suppressedHtml.includes('1 MAIN ST') || suppressedHtml.includes('PO BOX 1')) failures.push('/provider/person (address withheld): a street line is shown')
 check('/provider/person (Medicare)', render('/provider/1508836339', (c) => c.setQueryData(queryKeys.provider('1508836339'), {
   ...enriched,
   medicare: {
@@ -180,10 +234,14 @@ for (const q of searches) {
   check(`${url} (results)`, render(url, (c) => c.setQueryData(queryKeys.providerSearch(state), page([person, org], 3))))
   check(`${url} (empty)`, render(url, (c) => c.setQueryData(queryKeys.providerSearch(state), page([]))))
 }
+const exportHtml = render('/search?lastName=Smith', (c) => c.setQueryData(queryKeys.providerSearch(parseSearchParams(new URLSearchParams('lastName=Smith'))), page([person, org], 3)))
+const exportButton = /<button[^>]*>Export CSV<\/button>/.exec(exportHtml)?.[0]
+if (!exportButton) failures.push('/search (results): the Export CSV button is missing')
+else if (/\sdisabled[=\s>]/.test(exportButton)) failures.push('/search (results): the Export CSV button is disabled')
 check('/search (empty state object)', render('/search', (c) => c.setQueryData(queryKeys.providerSearch(EMPTY_SEARCH), page([person]))))
 
 if (failures.length > 0) {
   console.error(failures.join('\n'))
   process.exit(1)
 }
-console.log(`smoke ok: ${searches.length * 3 + 28} renders`)
+console.log(`smoke ok: ${searches.length * 3 + 38} renders`)

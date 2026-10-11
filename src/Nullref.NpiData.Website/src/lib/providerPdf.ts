@@ -244,8 +244,9 @@ class Layout {
     this.y += 22
   }
 
-  private addressRows(a: { lines: string[]; phone: string }): Row[] {
+  private addressRows(a: { lines: string[]; phone: string; withheld: boolean }): Row[] {
     const rows: Row[] = a.lines.map((l, i) => ({ label: i === 0 ? 'Address' : '', value: l }))
+    if (a.withheld) rows.push({ label: '', value: 'Street address withheld at the provider’s request' })
     if (a.phone) rows.push({ label: 'Phone', value: a.phone })
     return rows
   }

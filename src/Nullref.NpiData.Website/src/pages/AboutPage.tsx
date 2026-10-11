@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { formatDate } from '../lib/format'
-import { useImportSources, useLatestImport } from '../lib/queries'
+import { useHealth, useImportSources, useLatestImport } from '../lib/queries'
 import { sourceRows } from '../lib/sources'
 import { useDocumentMeta } from '../lib/useDocumentMeta'
 
@@ -8,7 +8,8 @@ export default function AboutPage() {
   const latest = useLatestImport()
   const finished = latest.data?.finishedTimestamp ?? latest.data?.startedTimestamp
   const sources = useImportSources()
-  const rows = sourceRows(sources.data?.items)
+  const health = useHealth()
+  const rows = sourceRows(sources.data?.items, health.data?.sources)
   useDocumentMeta(
     'What is an NPI? About this data | NPI Data',
     'What a National Provider Identifier is, what is in a record, where the data comes from and how fresh it is.',
@@ -22,6 +23,12 @@ export default function AboutPage() {
         (CMS) through the National Plan and Provider Enumeration System (NPPES). It was created under
         HIPAA so that doctors, hospitals, insurers and software all refer to a provider by the same
         number on claims, referrals and prescriptions.
+      </p>
+
+      <p>
+        What this data is, and is not: <Link to="/data-disclaimer">data disclaimer</Link>,{' '}
+        <Link to="/terms">terms of use</Link>, <Link to="/privacy">privacy</Link> and{' '}
+        <Link to="/removal">corrections and removal</Link>.
       </p>
 
       <h2>Who has one?</h2>
@@ -95,7 +102,8 @@ export default function AboutPage() {
         Each section of a provider page names its source and the date it is current as of. This is
         the full list: who publishes each one, how often it is refreshed, and what it can and cannot
         tell you. A source that has not been loaded yet shows no date, and its section does not
-        appear.
+        appear. A <strong>Stale</strong> marker means we have not refreshed the source as often as
+        its publisher releases it, so its date may be older than the publisher&rsquo;s latest file.
       </p>
       <div className="table-scroll">
         <table>
@@ -114,7 +122,17 @@ export default function AboutPage() {
                 <td>{r.name}</td>
                 <td>{r.publisher}</td>
                 <td>{r.cadence}</td>
-                <td>{r.loaded ? formatDate(r.asOf) : 'Not loaded'}</td>
+                <td>
+                  {r.loaded ? formatDate(r.asOf) : 'Not loaded'}
+                  {r.stale && (
+                    <>
+                      {' '}
+                      <span className="badge badge-amber" title="Older than expected for how often this source is refreshed">
+                        Stale
+                      </span>
+                    </>
+                  )}
+                </td>
                 <td>{r.coverage}</td>
               </tr>
             ))}

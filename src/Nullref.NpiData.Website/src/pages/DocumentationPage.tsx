@@ -522,8 +522,9 @@ export default function DocumentationPage() {
             <span className="badge badge-amber">Ongoing</span>
             <h3>Roster monitoring</h3>
             <p>
-              A scheduled job sends the active roster through the batch endpoint, 100 NPIs per call,
-              after each monthly refresh, and reports what changed.
+              A scheduled job sends the roster to the change feed (up to 5,000 NPIs per call) and
+              acts on what changed since its last cursor: deactivations, exclusions, revocations,
+              name and address changes. The batch endpoint, 100 NPIs per call, re-reads full records.
             </p>
           </li>
         </ul>
@@ -576,7 +577,7 @@ export default function DocumentationPage() {
           </ExternalLink>
         </div>
         <pre className="code" aria-label="Example requests">
-          <code>{`GET  /api/v1/provider/{npi}\nGET  /api/v1/provider/batch?npiFilter=...&npiFilter=...\nPOST /api/v1/provider/verify\nGET  /api/v1/provider?licenseStateCode=TX&taxonomyFilter=...`}</code>
+          <code>{`GET  /api/v1/provider/{npi}\nGET  /api/v1/provider/batch?npiFilter=...&npiFilter=...\nPOST /api/v1/provider/verify\nPOST /api/v1/provider/changes/query\nGET  /api/v1/provider/changes?afterSequence=...\nGET  /api/v1/provider/{npi}/history\nGET  /api/v1/provider/export?lastName=...   (CSV, first 10,000 rows)\nGET  /api/v1/provider?licenseStateCode=TX&taxonomyFilter=...`}</code>
         </pre>
       </section>
     </div>

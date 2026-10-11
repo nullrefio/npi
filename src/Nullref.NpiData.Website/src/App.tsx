@@ -8,8 +8,14 @@ const SearchPage = lazy(() => import('./pages/SearchPage'))
 const ProviderPage = lazy(() => import('./pages/ProviderPage'))
 const FacilityPage = lazy(() => import('./pages/FacilityPage'))
 const ShortageMapPage = lazy(() => import('./pages/ShortageMapPage'))
+const ChangesPage = lazy(() => import('./pages/ChangesPage'))
+const VerifyPage = lazy(() => import('./pages/VerifyPage'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
 const DocumentationPage = lazy(() => import('./pages/DocumentationPage'))
+const TermsPage = lazy(() => import('./pages/TermsPage'))
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage'))
+const DataDisclaimerPage = lazy(() => import('./pages/DataDisclaimerPage'))
+const RemovalPage = lazy(() => import('./pages/RemovalPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
 export function App() {
@@ -35,8 +41,14 @@ export function App() {
             <Route path="/provider/:npi" element={<ProviderPage />} />
             <Route path="/facility/:ccn" element={<FacilityPage />} />
             <Route path="/shortage-areas/:fips?" element={<ShortageMapPage />} />
+            <Route path="/changes" element={<ChangesPage />} />
+            <Route path="/verify" element={<VerifyPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/documentation" element={<DocumentationPage />} />
+            <Route path="/terms" element={<TermsPage />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="/data-disclaimer" element={<DataDisclaimerPage />} />
+            <Route path="/removal" element={<RemovalPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>

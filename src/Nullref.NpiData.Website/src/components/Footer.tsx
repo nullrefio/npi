@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
 import { ExternalLink } from './ExternalLink'
 import { formatDate } from '../lib/format'
-import { useLatestImport } from '../lib/queries'
+import { useFeatures, useLatestImport } from '../lib/queries'
 
 export function Footer() {
   const latest = useLatestImport()
+  const features = useFeatures()
   const finished = latest.data?.finishedTimestamp ?? latest.data?.startedTimestamp
   return (
     <footer className="site-footer">
@@ -28,6 +29,14 @@ export function Footer() {
                 <Link to="/shortage-areas">Shortage areas map</Link>
               </li>
               <li>
+                <Link to="/changes">Recent changes</Link>
+              </li>
+              {features.data?.bulkVerify ? (
+                <li>
+                  <Link to="/verify">Check a list of NPIs</Link>
+                </li>
+              ) : null}
+              <li>
                 <Link to="/about">What is an NPI?</Link>
               </li>
               <li>
@@ -48,6 +57,23 @@ export function Footer() {
               <li>{finished ? `Registry current as of ${formatDate(finished)}` : 'Updated from CMS releases'}</li>
             </ul>
           </div>
+          <nav aria-label="Legal">
+            <h2>Legal</h2>
+            <ul>
+              <li>
+                <Link to="/terms">Terms of use</Link>
+              </li>
+              <li>
+                <Link to="/privacy">Privacy</Link>
+              </li>
+              <li>
+                <Link to="/data-disclaimer">Data disclaimer</Link>
+              </li>
+              <li>
+                <Link to="/removal">Corrections and removal</Link>
+              </li>
+            </ul>
+          </nav>
         </div>
         <div className="footer-fine">
           Not affiliated with or endorsed by the Centers for Medicare &amp; Medicaid Services. This is

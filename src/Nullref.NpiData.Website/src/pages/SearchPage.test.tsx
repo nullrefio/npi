@@ -43,6 +43,18 @@ const json = (body: unknown, status = 200) =>
 afterEach(() => vi.unstubAllGlobals())
 
 describe('SearchPage', () => {
+  it('offers Export CSV beside the results, always enabled, and explains the cap instead of downloading past 10,000', async () => {
+    const fetchMock = setup('/search', () => json(page([person], 10_001)))
+    await screen.findAllByRole('link', { name: /ferroni/i })
+
+    const button = screen.getByRole('button', { name: 'Export CSV' })
+    expect(button).toBeEnabled()
+    await userEvent.click(button)
+
+    expect(screen.getByText(/at most 10,000 providers and this search has 10,001/)).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
   it('runs the empty search on load and shows people, with no filters', async () => {
     const fetchMock = setup('/search', () => json(page([person], 9_100_000)))
 

@@ -1,4 +1,4 @@
-import type { ImportRun } from './api'
+import type { HealthSource, ImportRun } from './api'
 
 /** What the About page's sources table says about one data source. Cadence is how often the publisher refreshes it, and how often we plan to load it. */
 export interface SourceInfo {
@@ -209,13 +209,20 @@ export interface SourceRow extends SourceInfo {
   /** The date the publisher states, else the day we loaded it; empty when never loaded. */
   asOf: string
   loaded: boolean
+  /** True only when the health check monitors this source and says it is older than its refresh cadence. Never true for an unmonitored source. */
+  stale: boolean
 }
 
-/** Joins the static descriptions with the last successful load of each source (`GET import-run/sources`). A source that never loaded has no date, never a guess. */
-export function sourceRows(runs: readonly ImportRun[] | undefined): SourceRow[] {
+/**
+ * Joins the static descriptions with the last successful load of each source (`GET import-run/sources`) and the health check's
+ * stale flag (`GET health`). A source that never loaded has no date, never a guess; one the health check does not monitor is
+ * never marked stale.
+ */
+export function sourceRows(runs: readonly ImportRun[] | undefined, health?: readonly HealthSource[]): SourceRow[] {
   return SOURCES.map((info) => {
     const run = runs?.find((r) => r.fileKind === info.kind)
     const asOf = run?.sourceAsOfDate ?? run?.finishedTimestamp ?? run?.startedTimestamp ?? ''
-    return { ...info, asOf, loaded: !!run }
+    const stale = health?.some((h) => h.fileKind === info.kind && h.state === 'Stale') ?? false
+    return { ...info, asOf, loaded: !!run, stale }
   })
 }

@@ -69,6 +69,8 @@ export interface Fact {
 export interface AddressView {
   lines: string[]
   phone: string
+  /** True when the street address is withheld at the provider's documented request (W-D9). City, state and ZIP still show. */
+  withheld: boolean
 }
 
 /** One group practice from CMS Doctors and Clinicians. */
@@ -416,6 +418,7 @@ export function providerView(p: Provider, now: Date = new Date()): ProviderView 
         p.practiceCountryCode,
       ),
       phone: formatPhone(p.practicePhone),
+      withheld: p.addressSuppressed === true && !p.practiceAddressLine1,
     },
     mailing: {
       lines: address(
@@ -429,6 +432,7 @@ export function providerView(p: Provider, now: Date = new Date()): ProviderView 
         null,
       ),
       phone: formatPhone(p.mailingPhone),
+      withheld: p.addressSuppressed === true && !p.mailingAddressLine1 && Boolean(p.mailingCity),
     },
     identity: rows([
       row('Entity type', isOrg ? 'Organization' : 'Individual'),
