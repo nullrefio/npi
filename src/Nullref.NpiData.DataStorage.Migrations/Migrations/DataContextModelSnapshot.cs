@@ -27,6 +27,234 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.AreaDemographics", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AreaName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("area_name")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<string>("GeographyCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("geography_code")
+                        .UseCollation("ci_collation");
+
+                    b.Property<int>("GeographyType")
+                        .HasColumnType("integer")
+                        .HasColumnName("geography_type");
+
+                    b.Property<decimal?>("MedianAge")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("median_age");
+
+                    b.Property<int?>("MedianHouseholdIncome")
+                        .HasColumnType("integer")
+                        .HasColumnName("median_household_income");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<decimal?>("Percent65Plus")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("percent65plus");
+
+                    b.Property<decimal?>("PercentNonEnglishAtHome")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("percent_non_english_at_home");
+
+                    b.Property<decimal?>("PercentUninsured")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("percent_uninsured");
+
+                    b.Property<decimal?>("PercentWithDisability")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("percent_with_disability");
+
+                    b.Property<int?>("Population")
+                        .HasColumnType("integer")
+                        .HasColumnName("population");
+
+                    b.Property<int>("SurveyYear")
+                        .HasColumnType("integer")
+                        .HasColumnName("survey_year");
+
+                    b.HasKey("Id")
+                        .HasName("pk_area_demographics");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_AreaDemographics_Id");
+
+                    b.HasIndex("GeographyType", "GeographyCode")
+                        .HasDatabaseName("ix_area_demographics_geography_type_geography_code");
+
+                    b.ToTable("area_demographics", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.AreaProviderSupply", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("ComputedFromRunId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("computed_from_run_id");
+
+                    b.Property<DateTime>("ComputedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("computed_timestamp");
+
+                    b.Property<string>("CountyFips")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("county_fips")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<decimal?>("Per100k")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("per100k");
+
+                    b.Property<int>("ProviderCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("provider_count");
+
+                    b.Property<string>("TaxonomyGroup")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("taxonomy_group")
+                        .UseCollation("ci_collation");
+
+                    b.HasKey("Id")
+                        .HasName("pk_area_provider_supply");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_AreaProviderSupply_Id");
+
+                    b.HasIndex("CountyFips", "TaxonomyGroup")
+                        .HasDatabaseName("ix_area_provider_supply_county_fips_taxonomy_group");
+
+                    b.ToTable("area_provider_supply", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.CountyCbsa", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CbsaCode")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("cbsa_code")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("CbsaTitle")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("cbsa_title")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("CountyFips")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("county_fips")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<int>("MetroType")
+                        .HasColumnType("integer")
+                        .HasColumnName("metro_type");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.HasKey("Id")
+                        .HasName("pk_county_cbsa");
+
+                    b.HasIndex("CbsaCode")
+                        .HasDatabaseName("ix_county_cbsa_cbsa_code");
+
+                    b.HasIndex("CountyFips")
+                        .IsUnique()
+                        .HasDatabaseName("ix_county_cbsa_county_fips");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_CountyCbsa_Id");
+
+                    b.ToTable("county_cbsa", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.Facility", b =>
                 {
                     b.Property<Guid>("Id")
@@ -134,6 +362,340 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                         .HasDatabaseName("ix_facility_state");
 
                     b.ToTable("facility", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.Facility340BEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AddressLine1")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("address_line1")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("Ccn")
+                        .HasMaxLength(6)
+                        .HasColumnType("character varying(6)")
+                        .HasColumnName("ccn")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("City")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("city")
+                        .UseCollation("ci_collation");
+
+                    b.Property<int?>("ContractPharmacyCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("contract_pharmacy_count");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<string>("Entity340BId")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("entity340b_id")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("entity_type")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime?>("ParticipatingSince")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("participating_since");
+
+                    b.Property<string>("State")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("state")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime?>("TerminatedDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("terminated_date");
+
+                    b.Property<string>("Zip5")
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("zip5")
+                        .UseCollation("ci_collation");
+
+                    b.HasKey("Id")
+                        .HasName("pk_facility340b_entity");
+
+                    b.HasIndex("Ccn")
+                        .HasDatabaseName("ix_facility340b_entity_ccn");
+
+                    b.HasIndex("Entity340BId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_facility340b_entity_entity340b_id");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_Facility340BEntity_Id");
+
+                    b.HasIndex("State")
+                        .HasDatabaseName("ix_facility340b_entity_state");
+
+                    b.HasIndex("Zip5")
+                        .HasDatabaseName("ix_facility340b_entity_zip5");
+
+                    b.ToTable("facility340b_entity", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.FeeScheduleLocality", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CarrierNumber")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("carrier_number")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<string>("LocalityCode")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("locality_code")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("State")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("state")
+                        .UseCollation("ci_collation");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("integer")
+                        .HasColumnName("year");
+
+                    b.HasKey("Id")
+                        .HasName("pk_fee_schedule_locality");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_FeeScheduleLocality_Id");
+
+                    b.HasIndex("Year", "CarrierNumber", "LocalityCode")
+                        .HasDatabaseName("ix_fee_schedule_locality_year_carrier_number_locality_code");
+
+                    b.ToTable("fee_schedule_locality", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.FeeScheduleLocalityCounty", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CarrierNumber")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("carrier_number")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("CountyFips")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("county_fips")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<string>("LocalityCode")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("locality_code")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("integer")
+                        .HasColumnName("year");
+
+                    b.HasKey("Id")
+                        .HasName("pk_fee_schedule_locality_county");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_FeeScheduleLocalityCounty_Id");
+
+                    b.HasIndex("Year", "CountyFips")
+                        .HasDatabaseName("ix_fee_schedule_locality_county_year_county_fips");
+
+                    b.ToTable("fee_schedule_locality_county", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.FeeScheduleRate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CarrierNumber")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("carrier_number")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<decimal?>("FacilityAmount")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("facility_amount");
+
+                    b.Property<string>("GlobalDays")
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("global_days")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("HcpcsCode")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("hcpcs_code")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("LocalityCode")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("locality_code")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<string>("Modifier")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("modifier")
+                        .UseCollation("ci_collation");
+
+                    b.Property<decimal?>("NonFacilityAmount")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("non_facility_amount");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("integer")
+                        .HasColumnName("year");
+
+                    b.HasKey("Id")
+                        .HasName("pk_fee_schedule_rate");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_FeeScheduleRate_Id");
+
+                    b.HasIndex("Year", "HcpcsCode")
+                        .HasDatabaseName("ix_fee_schedule_rate_year_hcpcs_code");
+
+                    b.ToTable("fee_schedule_rate", (string)null);
 
                     b.HasAnnotation("PrimaryKeyClustered", false);
                 });
@@ -428,6 +990,439 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                         .HasDatabaseName("ix_import_run_error_import_run_id");
 
                     b.ToTable("import_run_error", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.LandingCity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CityName")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("city_name")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("CitySlug")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("city_slug")
+                        .UseCollation("ci_collation");
+
+                    b.Property<Guid?>("ComputedFromRunId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("computed_from_run_id");
+
+                    b.Property<DateTime>("ComputedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("computed_timestamp");
+
+                    b.Property<string>("CountyFips")
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("county_fips")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("CountyName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("county_name")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<int>("ProviderCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("provider_count");
+
+                    b.Property<bool>("SplitByCounty")
+                        .HasColumnType("boolean")
+                        .HasColumnName("split_by_county");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("state")
+                        .UseCollation("ci_collation");
+
+                    b.HasKey("Id")
+                        .HasName("pk_landing_city");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_LandingCity_Id");
+
+                    b.HasIndex("State", "CitySlug")
+                        .HasDatabaseName("ix_landing_city_state_city_slug");
+
+                    b.ToTable("landing_city", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.LandingSpecialtyArea", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CitySlug")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("city_slug")
+                        .UseCollation("ci_collation");
+
+                    b.Property<Guid?>("ComputedFromRunId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("computed_from_run_id");
+
+                    b.Property<DateTime>("ComputedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("computed_timestamp");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<int>("ProviderCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("provider_count");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("state")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("TaxonomyCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("taxonomy_code")
+                        .UseCollation("ci_collation");
+
+                    b.HasKey("Id")
+                        .HasName("pk_landing_specialty_area");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_LandingSpecialtyArea_Id");
+
+                    b.HasIndex("State", "CitySlug")
+                        .HasDatabaseName("ix_landing_specialty_area_state_city_slug");
+
+                    b.HasIndex("TaxonomyCode", "State")
+                        .HasDatabaseName("ix_landing_specialty_area_taxonomy_code_state");
+
+                    b.ToTable("landing_specialty_area", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.MedicalEquipmentSupplier", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool?>("AcceptsAssignment")
+                        .HasColumnType("boolean")
+                        .HasColumnName("accepts_assignment");
+
+                    b.Property<string>("AddressLine1")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("address_line1")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("BusinessName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("business_name")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("City")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("city")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("latitude");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("longitude");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<DateTime?>("ParticipationBeginDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("participation_begin_date");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("phone")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("PracticeName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("practice_name")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("Specialties")
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)")
+                        .HasColumnName("specialties")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("State")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("state")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("SupplierId")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)")
+                        .HasColumnName("supplier_id")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("Zip5")
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("zip5")
+                        .UseCollation("ci_collation");
+
+                    b.HasKey("Id")
+                        .HasName("pk_medical_equipment_supplier");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_MedicalEquipmentSupplier_Id");
+
+                    b.HasIndex("State")
+                        .HasDatabaseName("ix_medical_equipment_supplier_state");
+
+                    b.HasIndex("SupplierId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_medical_equipment_supplier_supplier_id");
+
+                    b.HasIndex("Zip5")
+                        .HasDatabaseName("ix_medical_equipment_supplier_zip5");
+
+                    b.ToTable("medical_equipment_supplier", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.MedicalEquipmentSupplierCategory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("category")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<Guid>("SupplierId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("supplier_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_medical_equipment_supplier_category");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_MedicalEquipmentSupplierCategory_Id");
+
+                    b.HasIndex("SupplierId", "Category")
+                        .HasDatabaseName("ix_medical_equipment_supplier_category_supplier_id_category");
+
+                    b.ToTable("medical_equipment_supplier_category", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.OccupationWage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal?>("AnnualMedian")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("annual_median");
+
+                    b.Property<decimal?>("AnnualP10")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("annual_p10");
+
+                    b.Property<decimal?>("AnnualP25")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("annual_p25");
+
+                    b.Property<decimal?>("AnnualP75")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("annual_p75");
+
+                    b.Property<decimal?>("AnnualP90")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("annual_p90");
+
+                    b.Property<string>("AreaCode")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("character varying(7)")
+                        .HasColumnName("area_code")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("AreaName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("area_name")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<int?>("Employment")
+                        .HasColumnType("integer")
+                        .HasColumnName("employment");
+
+                    b.Property<decimal?>("HourlyMedian")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("hourly_median");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<string>("OccupationTitle")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("occupation_title")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("SocCode")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("character varying(7)")
+                        .HasColumnName("soc_code")
+                        .UseCollation("ci_collation");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("integer")
+                        .HasColumnName("year");
+
+                    b.HasKey("Id")
+                        .HasName("pk_occupation_wage");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_OccupationWage_Id");
+
+                    b.HasIndex("AreaCode", "SocCode")
+                        .HasDatabaseName("ix_occupation_wage_area_code_soc_code");
+
+                    b.ToTable("occupation_wage", (string)null);
 
                     b.HasAnnotation("PrimaryKeyClustered", false);
                 });
@@ -786,6 +1781,7 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                         .HasColumnName("provider_id");
 
                     b.Property<long>("Sequence")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("bigint")
                         .HasColumnName("sequence");
 
@@ -1367,6 +2363,54 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.HasAnnotation("PrimaryKeyClustered", false);
                 });
 
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderMedicarePending", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Category")
+                        .HasColumnType("integer")
+                        .HasColumnName("category");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<Guid>("ProviderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("provider_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_provider_medicare_pending");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_ProviderMedicarePending_Id");
+
+                    b.HasIndex("ProviderId", "Category")
+                        .HasDatabaseName("ix_provider_medicare_pending_provider_id_category");
+
+                    b.ToTable("provider_medicare_pending", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderOptOut", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1604,6 +2648,64 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                         .HasDatabaseName("ix_provider_practice_summary_provider_id");
 
                     b.ToTable("provider_practice_summary", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderRevalidationDue", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<DateTime>("DueDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("due_date");
+
+                    b.Property<string>("EnrollmentId")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("enrollment_id")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<Guid>("ProviderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("provider_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_provider_revalidation_due");
+
+                    b.HasIndex("DueDate")
+                        .HasDatabaseName("ix_provider_revalidation_due_due_date");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_ProviderRevalidationDue_Id");
+
+                    b.HasIndex("ProviderId", "EnrollmentId")
+                        .HasDatabaseName("ix_provider_revalidation_due_provider_id_enrollment_id");
+
+                    b.ToTable("provider_revalidation_due", (string)null);
 
                     b.HasAnnotation("PrimaryKeyClustered", false);
                 });
@@ -2179,6 +3281,117 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.HasAnnotation("PrimaryKeyClustered", false);
                 });
 
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.VaFacility", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AddressLine1")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("address_line1")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("City")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("city")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("Classification")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("classification")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("latitude");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("longitude");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("phone")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("Services")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("services")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("State")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("state")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("VaFacilityId")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("va_facility_id")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("Zip5")
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("zip5")
+                        .UseCollation("ci_collation");
+
+                    b.HasKey("Id")
+                        .HasName("pk_va_facility");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_VaFacility_Id");
+
+                    b.HasIndex("State")
+                        .HasDatabaseName("ix_va_facility_state");
+
+                    b.HasIndex("VaFacilityId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_va_facility_va_facility_id");
+
+                    b.HasIndex("Zip5")
+                        .HasDatabaseName("ix_va_facility_zip5");
+
+                    b.ToTable("va_facility", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ZipCounty", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2335,6 +3548,18 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.Navigation("ImportRun");
                 });
 
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.MedicalEquipmentSupplierCategory", b =>
+                {
+                    b.HasOne("Nullref.NpiData.DataStorage.Entity.MedicalEquipmentSupplier", "Supplier")
+                        .WithMany("CategoryList")
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_medical_equipment_supplier_category_medical_equipment_suppl");
+
+                    b.Navigation("Supplier");
+                });
+
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.Provider", b =>
                 {
                     b.HasOne("Nullref.NpiData.DataStorage.Entity.ImportRun", "LastImportRun")
@@ -2452,6 +3677,18 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.Navigation("Provider");
                 });
 
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderMedicarePending", b =>
+                {
+                    b.HasOne("Nullref.NpiData.DataStorage.Entity.Provider", "Provider")
+                        .WithMany("PendingList")
+                        .HasForeignKey("ProviderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_provider_medicare_pending_provider_provider_id");
+
+                    b.Navigation("Provider");
+                });
+
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderOptOut", b =>
                 {
                     b.HasOne("Nullref.NpiData.DataStorage.Entity.Provider", "Provider")
@@ -2500,6 +3737,18 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.Navigation("Provider");
                 });
 
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderRevalidationDue", b =>
+                {
+                    b.HasOne("Nullref.NpiData.DataStorage.Entity.Provider", "Provider")
+                        .WithMany("RevalidationDueList")
+                        .HasForeignKey("ProviderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_provider_revalidation_due_provider_provider_id");
+
+                    b.Navigation("Provider");
+                });
+
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderRevocation", b =>
                 {
                     b.HasOne("Nullref.NpiData.DataStorage.Entity.Provider", "Provider")
@@ -2543,6 +3792,11 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.Navigation("ProviderList");
                 });
 
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.MedicalEquipmentSupplier", b =>
+                {
+                    b.Navigation("CategoryList");
+                });
+
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.Provider", b =>
                 {
                     b.Navigation("ClinicianProfile");
@@ -2565,9 +3819,13 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
 
                     b.Navigation("PartDSummary");
 
+                    b.Navigation("PendingList");
+
                     b.Navigation("PracticeSummary");
 
                     b.Navigation("ProviderTaxonomyList");
+
+                    b.Navigation("RevalidationDueList");
 
                     b.Navigation("RevocationList");
 

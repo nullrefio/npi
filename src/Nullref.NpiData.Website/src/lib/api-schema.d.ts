@@ -4,6 +4,226 @@
  */
 
 export interface paths {
+    "/api/v1/area/{fips}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets one county as a place: population and household figures, metro area, active providers per field per 100,000 residents next to the state, and metro wages */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    fips: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AreaCountyModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/area/county-supply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists every county's active provider count and rate per 100,000 residents in one field, for coloring the shortage map's supply layer */
+        get: {
+            parameters: {
+                query: {
+                    taxonomyGroup: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AreaCountySupplyModelListItemsModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/area/supply-group": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the fields the provider supply is counted for */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AreaSupplyGroupModelListItemsModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facility": {
         parameters: {
             query?: never;
@@ -17,6 +237,7 @@ export interface paths {
                 query: {
                     StateFilter?: string[];
                     FacilityTypeFilter?: components["schemas"]["FacilityTypeConstants"][];
+                    Is340B?: boolean;
                     PageNumber: number;
                     PageSize: number;
                     Order?: string;
@@ -181,6 +402,158 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["FeatureFlagsModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fee-schedule/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets what Medicare pays for one code in every payment locality for a year (the newest loaded by default), next to the previous year */
+        get: {
+            parameters: {
+                query?: {
+                    Year?: number;
+                };
+                header?: never;
+                path: {
+                    code: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FeeScheduleCodeModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fee-schedule/{code}/county-amounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the amount of one code in the locality of every county, for coloring a price map */
+        get: {
+            parameters: {
+                query?: {
+                    Year?: number;
+                };
+                header?: never;
+                path: {
+                    code: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FeeScheduleCountyAmountModelListItemsModel"];
                     };
                 };
                 /** @description Not Found */
@@ -654,6 +1027,825 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/landing/specialty": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists every specialty that has providers, with the national count */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LandingSpecialtyCountModelListItemsModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/landing/specialty/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets a specialty nationwide: the count and the states with the most providers */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LandingSpecialtyPageModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/landing/specialty/{slug}/{state}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets a specialty in one state: the count, the top cities and the supply rate */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                    state: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LandingSpecialtyStatePageModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/landing/specialty/{slug}/{state}/{city}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets a specialty in one city */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                    state: string;
+                    city: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LandingSpecialtyCityPageModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/landing/location": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists every state and territory that has providers */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LandingStateCountModelListItemsModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/landing/location/{state}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets one state: its count, top cities and top specialties */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    state: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LandingLocationStatePageModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/landing/location/{state}/{city}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets one city: every specialty with at least five providers */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    state: string;
+                    city: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LandingLocationCityPageModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/map-point/{layer}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the markers of one map layer: hrsa340b (entities that currently participate, at the center of their ZIP code) or vafacilities */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    layer: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MapPointModelListItemsModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/equipment-supplier": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Searches equipment suppliers by name or city, optionally by state, ZIP code and kinds of equipment */
+        get: {
+            parameters: {
+                query: {
+                    StateFilter?: string[];
+                    Zip5Filter?: string;
+                    CategoryFilter?: string[];
+                    AcceptsAssignment?: boolean;
+                    PageNumber: number;
+                    PageSize: number;
+                    Order?: string;
+                    Search?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MedicalEquipmentSupplierListModelPaginatedResponseModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/equipment-supplier/category": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the kinds of equipment and supplies in the directory with the number of locations that carry each */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MedicalEquipmentSupplierCategoryCountModelListItemsModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/equipment-supplier/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets one equipment supplier location by its CMS id, with every kind of equipment it lists */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MedicalEquipmentSupplierModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/provider": {
         parameters: {
             query?: never;
@@ -690,6 +1882,7 @@ export interface paths {
                     InShortageCountyFilter?: components["schemas"]["HpsaDisciplineConstants"][];
                     MedicareEnrolled?: boolean;
                     MedicareOptedOut?: boolean;
+                    MedicareEnrollmentPending?: boolean;
                     CanOrderAndRefer?: boolean;
                     ExclusionStatus: components["schemas"]["ExclusionFilterConstants"];
                     EnumerationDateFrom?: string;
@@ -1123,6 +2316,7 @@ export interface paths {
                     InShortageCountyFilter?: components["schemas"]["HpsaDisciplineConstants"][];
                     MedicareEnrolled?: boolean;
                     MedicareOptedOut?: boolean;
+                    MedicareEnrollmentPending?: boolean;
                     CanOrderAndRefer?: boolean;
                     ExclusionStatus: components["schemas"]["ExclusionFilterConstants"];
                     EnumerationDateFrom?: string;
@@ -1740,10 +2934,245 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/va-facility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Searches VA health facilities by name, city or id, optionally by state */
+        get: {
+            parameters: {
+                query: {
+                    StateFilter?: string[];
+                    PageNumber: number;
+                    PageSize: number;
+                    Order?: string;
+                    Search?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VaFacilityModelPaginatedResponseModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/va-facility/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets one VA health facility by its id */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VaFacilityModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AreaCbsaModel: {
+            readonly cbsaCode: string;
+            readonly cbsaTitle: string;
+            readonly metroType: components["schemas"]["CbsaMetroTypeConstants"];
+        };
+        AreaCountyModel: {
+            readonly countyFips: string;
+            readonly countyName?: string | null;
+            readonly demographics?: components["schemas"]["AreaDemographicsModel"] | null;
+            readonly cbsa?: components["schemas"]["AreaCbsaModel"] | null;
+            readonly supply: components["schemas"]["AreaSupplyLineModel"][];
+            readonly wages: components["schemas"]["AreaWageModel"][];
+        };
+        AreaCountySupplyModel: {
+            readonly countyFips: string;
+            /** Format: int32 */
+            readonly providerCount: number;
+            /** Format: decimal */
+            readonly per100k?: number | null;
+        };
+        AreaCountySupplyModelListItemsModel: {
+            items: components["schemas"]["AreaCountySupplyModel"][];
+            search?: string | null;
+            order?: string | null;
+        };
+        AreaDemographicsModel: {
+            /** Format: int32 */
+            readonly surveyYear: number;
+            /** Format: int32 */
+            readonly population?: number | null;
+            /** Format: decimal */
+            readonly medianAge?: number | null;
+            /** Format: decimal */
+            readonly percent65Plus?: number | null;
+            /** Format: int32 */
+            readonly medianHouseholdIncome?: number | null;
+            /** Format: decimal */
+            readonly percentUninsured?: number | null;
+            /** Format: decimal */
+            readonly percentWithDisability?: number | null;
+            /** Format: decimal */
+            readonly percentNonEnglishAtHome?: number | null;
+        };
+        AreaSupplyGroupModel: {
+            readonly name: string;
+        };
+        AreaSupplyGroupModelListItemsModel: {
+            items: components["schemas"]["AreaSupplyGroupModel"][];
+            search?: string | null;
+            order?: string | null;
+        };
+        AreaSupplyLineModel: {
+            readonly taxonomyGroup: string;
+            /** Format: int32 */
+            readonly providerCount: number;
+            /** Format: decimal */
+            readonly per100k?: number | null;
+            /** Format: decimal */
+            readonly statePer100k?: number | null;
+        };
+        AreaWageModel: {
+            readonly socCode: string;
+            readonly occupationTitle: string;
+            readonly areaName?: string | null;
+            /** Format: int32 */
+            readonly year: number;
+            /** Format: int32 */
+            readonly employment?: number | null;
+            /** Format: decimal */
+            readonly hourlyMedian?: number | null;
+            /** Format: decimal */
+            readonly annualP10?: number | null;
+            /** Format: decimal */
+            readonly annualP25?: number | null;
+            /** Format: decimal */
+            readonly annualMedian?: number | null;
+            /** Format: decimal */
+            readonly annualP75?: number | null;
+            /** Format: decimal */
+            readonly annualP90?: number | null;
+        };
+        /** @enum {string} */
+        CbsaMetroTypeConstants: "Metro" | "Micro";
         ErrorMessageResponseModel: {
             title: string;
             /** Format: int32 */
@@ -1754,6 +3183,23 @@ export interface components {
         };
         /** @enum {string} */
         ExclusionFilterConstants: "Unknown" | "Any" | "ExcludedOnly" | "NotExcluded";
+        Facility340BModel: {
+            readonly entity340BId: string;
+            readonly entityType: string;
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly participatingSince?: string | null;
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly terminatedDate?: string | null;
+            readonly isActive: boolean;
+            /** Format: int32 */
+            readonly contractPharmacyCount?: number | null;
+        };
         FacilityListModel: {
             readonly ccn: string;
             readonly name: string;
@@ -1801,12 +3247,62 @@ export interface components {
             readonly overallStarRating?: number | null;
             /** Format: int32 */
             readonly affiliatedProviderCount: number;
+            readonly program340B?: components["schemas"]["Facility340BModel"] | null;
         };
         /** @enum {string} */
         FacilityTypeConstants: "Unknown" | "Hospital" | "InpatientRehab" | "LongTermCare" | "Hospice" | "HomeHealth" | "Dialysis" | "SkilledNursing" | "Other";
         FeatureFlagsModel: {
             readonly bulkVerify: boolean;
             readonly exclusionBanner: boolean;
+        };
+        FeeScheduleCodeModel: {
+            readonly hcpcsCode: string;
+            /** Format: int32 */
+            readonly year: number;
+            /** Format: int32 */
+            readonly previousYear?: number | null;
+            readonly description?: string | null;
+            readonly years: number[];
+            readonly localities: components["schemas"]["FeeScheduleLocalityRateModel"][];
+        };
+        FeeScheduleCountyAmountModel: {
+            readonly countyFips: string;
+            readonly carrierNumber: string;
+            readonly localityCode: string;
+            /** Format: decimal */
+            readonly nonFacilityAmount?: number | null;
+            /** Format: decimal */
+            readonly facilityAmount?: number | null;
+        };
+        FeeScheduleCountyAmountModelListItemsModel: {
+            items: components["schemas"]["FeeScheduleCountyAmountModel"][];
+            search?: string | null;
+            order?: string | null;
+        };
+        FeeScheduleLocalityRateModel: {
+            readonly carrierNumber: string;
+            readonly localityCode: string;
+            readonly name: string;
+            readonly state?: string | null;
+            /** Format: int32 */
+            readonly countyCount: number;
+            /** Format: decimal */
+            readonly nonFacilityAmount?: number | null;
+            /** Format: decimal */
+            readonly facilityAmount?: number | null;
+            /** Format: decimal */
+            readonly previousNonFacilityAmount?: number | null;
+            /** Format: decimal */
+            readonly previousFacilityAmount?: number | null;
+        };
+        FeeScheduleProviderRateModel: {
+            /** Format: int32 */
+            readonly year: number;
+            readonly localityName: string;
+            /** Format: decimal */
+            readonly nonFacilityAmount?: number | null;
+            /** Format: decimal */
+            readonly facilityAmount?: number | null;
         };
         FieldErrorModel: {
             message: string;
@@ -1842,7 +3338,7 @@ export interface components {
         /** @enum {string} */
         HpsaStatusConstants: "Designated" | "ProposedForWithdrawal";
         /** @enum {string} */
-        ImportFileKindConstants: "Unknown" | "NppesFull" | "NppesWeekly" | "NuccTaxonomy" | "CmsClinicians" | "CmsFacilityAffiliation" | "CmsFacility" | "OigLeie" | "CmsPublicEnrollment" | "CmsOrderReferring" | "CmsOptOut" | "CmsRevoked" | "CmsUtilizationByProvider" | "CmsUtilizationByService" | "CmsPartDByProvider" | "NullrefGeolocation" | "HrsaHpsa" | "CmsOpenPayments" | "StateBoardTx" | "StateBoardCa" | "CensusZctaCounty" | "HrsaMuaP" | "HrsaHealthCenterSites";
+        ImportFileKindConstants: "Unknown" | "NppesFull" | "NppesWeekly" | "NuccTaxonomy" | "CmsClinicians" | "CmsFacilityAffiliation" | "CmsFacility" | "OigLeie" | "CmsPublicEnrollment" | "CmsOrderReferring" | "CmsOptOut" | "CmsRevoked" | "CmsUtilizationByProvider" | "CmsUtilizationByService" | "CmsPartDByProvider" | "NullrefGeolocation" | "HrsaHpsa" | "CmsOpenPayments" | "StateBoardTx" | "StateBoardCa" | "CensusZctaCounty" | "HrsaMuaP" | "HrsaHealthCenterSites" | "CmsDmeSuppliers" | "CmsPendingPhysician" | "CmsRevalidationDue" | "CmsPendingNonPhysician" | "CensusAcs" | "CensusCbsaDelineation" | "BlsOews" | "Hrsa340B" | "VaFacilities" | "CmsPhysicianFeeSchedule";
         ImportRunErrorModel: {
             /** Format: int32 */
             readonly rowNumber: number;
@@ -1967,6 +3463,185 @@ export interface components {
             readonly paymentCount: number;
             readonly topNatureOfPayment?: string | null;
         };
+        LandingCityCountModel: {
+            readonly citySlug: string;
+            readonly cityName: string;
+            /** Format: int32 */
+            readonly providerCount: number;
+        };
+        LandingCityModel: {
+            readonly state: string;
+            readonly stateName: string;
+            readonly citySlug: string;
+            readonly cityName: string;
+            readonly countyFips?: string | null;
+            readonly countyName?: string | null;
+            readonly splitByCounty: boolean;
+            /** Format: int32 */
+            readonly providerCount: number;
+        };
+        LandingLocationCityPageModel: {
+            readonly city: components["schemas"]["LandingCityModel"];
+            readonly specialties: components["schemas"]["LandingSpecialtyCountModel"][];
+            readonly isIndexable: boolean;
+        };
+        LandingLocationStatePageModel: {
+            readonly state: string;
+            readonly stateName: string;
+            /** Format: int32 */
+            readonly providerCount: number;
+            readonly topCities: components["schemas"]["LandingCityCountModel"][];
+            readonly topSpecialties: components["schemas"]["LandingSpecialtyCountModel"][];
+            readonly isIndexable: boolean;
+        };
+        LandingSpecialtyCityPageModel: {
+            readonly specialty: components["schemas"]["LandingSpecialtyModel"];
+            readonly city: components["schemas"]["LandingCityModel"];
+            /** Format: int32 */
+            readonly providerCount?: number | null;
+            readonly isIndexable: boolean;
+        };
+        LandingSpecialtyCountModel: {
+            readonly slug: string;
+            readonly name: string;
+            /** Format: int32 */
+            readonly providerCount: number;
+        };
+        LandingSpecialtyCountModelListItemsModel: {
+            items: components["schemas"]["LandingSpecialtyCountModel"][];
+            search?: string | null;
+            order?: string | null;
+        };
+        LandingSpecialtyModel: {
+            readonly slug: string;
+            readonly name: string;
+            readonly taxonomyCode: string;
+            readonly classification: string;
+            readonly specialization?: string | null;
+        };
+        LandingSpecialtyPageModel: {
+            readonly specialty: components["schemas"]["LandingSpecialtyModel"];
+            /** Format: int32 */
+            readonly providerCount: number;
+            readonly topStates: components["schemas"]["LandingStateCountModel"][];
+            readonly isIndexable: boolean;
+        };
+        LandingSpecialtyStatePageModel: {
+            readonly specialty: components["schemas"]["LandingSpecialtyModel"];
+            readonly state: string;
+            readonly stateName: string;
+            /** Format: int32 */
+            readonly providerCount: number;
+            readonly topCities: components["schemas"]["LandingCityCountModel"][];
+            readonly supply?: components["schemas"]["LandingSupplyModel"] | null;
+            readonly isIndexable: boolean;
+        };
+        LandingStateCountModel: {
+            readonly state: string;
+            readonly stateName: string;
+            /** Format: int32 */
+            readonly providerCount: number;
+        };
+        LandingStateCountModelListItemsModel: {
+            items: components["schemas"]["LandingStateCountModel"][];
+            search?: string | null;
+            order?: string | null;
+        };
+        LandingSupplyModel: {
+            readonly taxonomyGroup: string;
+            /** Format: decimal */
+            readonly statePer100k?: number | null;
+            /** Format: decimal */
+            readonly nationalPer100k?: number | null;
+        };
+        MapPointModel: {
+            readonly id: string;
+            readonly name: string;
+            readonly detail?: string | null;
+            readonly city?: string | null;
+            readonly state?: string | null;
+            /** Format: double */
+            readonly latitude: number;
+            /** Format: double */
+            readonly longitude: number;
+            readonly ccn?: string | null;
+        };
+        MapPointModelListItemsModel: {
+            items: components["schemas"]["MapPointModel"][];
+            search?: string | null;
+            order?: string | null;
+        };
+        MedicalEquipmentSupplierCategoryCountModel: {
+            readonly category: string;
+            /** Format: int32 */
+            readonly supplierCount: number;
+        };
+        MedicalEquipmentSupplierCategoryCountModelListItemsModel: {
+            items: components["schemas"]["MedicalEquipmentSupplierCategoryCountModel"][];
+            search?: string | null;
+            order?: string | null;
+        };
+        MedicalEquipmentSupplierListModel: {
+            readonly supplierId: string;
+            readonly businessName: string;
+            readonly practiceName?: string | null;
+            readonly addressLine1?: string | null;
+            readonly city?: string | null;
+            readonly state?: string | null;
+            readonly zip5?: string | null;
+            readonly phone?: string | null;
+            readonly acceptsAssignment?: boolean | null;
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly participationBeginDate?: string | null;
+            readonly specialties?: string | null;
+            /** Format: double */
+            readonly latitude?: number | null;
+            /** Format: double */
+            readonly longitude?: number | null;
+        };
+        MedicalEquipmentSupplierListModelPaginatedResponseModel: {
+            items: components["schemas"]["MedicalEquipmentSupplierListModel"][];
+            search?: string | null;
+            order?: string | null;
+            /** Format: int32 */
+            totalItems: number;
+            /** Format: int32 */
+            pageNumber: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            readonly totalPages: number;
+            sortableFields: string[];
+            noCount: boolean;
+            /** Format: int32 */
+            noCountLookAhead: number;
+            isLastPage: boolean;
+        };
+        MedicalEquipmentSupplierModel: {
+            readonly supplierId: string;
+            readonly businessName: string;
+            readonly practiceName?: string | null;
+            readonly addressLine1?: string | null;
+            readonly city?: string | null;
+            readonly state?: string | null;
+            readonly zip5?: string | null;
+            readonly phone?: string | null;
+            readonly acceptsAssignment?: boolean | null;
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly participationBeginDate?: string | null;
+            readonly specialties?: string | null;
+            /** Format: double */
+            readonly latitude?: number | null;
+            /** Format: double */
+            readonly longitude?: number | null;
+            readonly categories: string[];
+        };
         /** @enum {string} */
         MedicareAssignmentConstants: "Unknown" | "Yes" | "Maybe";
         MedicareOptOutModel: {
@@ -2019,9 +3694,18 @@ export interface components {
             readonly optOuts: components["schemas"]["MedicareOptOutModel"][];
             readonly revoked: boolean;
             readonly revocations: components["schemas"]["MedicareRevocationModel"][];
+            readonly enrollmentPending: boolean;
+            readonly enrollmentPendingCategories: components["schemas"]["PendingEnrollmentCategoryConstants"][];
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly revalidationDueDate?: string | null;
         };
         /** @enum {string} */
         NpiEntityTypeConstants: "Unknown" | "Individual" | "Organization";
+        /** @enum {string} */
+        PendingEnrollmentCategoryConstants: "Physician" | "NonPhysician";
         PracticeActivityModel: {
             readonly medicare?: components["schemas"]["PracticeMedicareModel"] | null;
             /** Format: int32 */
@@ -2056,6 +3740,25 @@ export interface components {
             readonly services?: number | null;
             /** Format: int32 */
             readonly beneficiaries?: number | null;
+            readonly medicareRate?: components["schemas"]["FeeScheduleProviderRateModel"] | null;
+        };
+        ProviderAreaContextModel: {
+            readonly countyFips: string;
+            readonly countyName?: string | null;
+            /** Format: int32 */
+            readonly population?: number | null;
+            /** Format: int32 */
+            readonly populationYear?: number | null;
+            readonly supplyGroup?: string | null;
+            /** Format: int32 */
+            readonly supplyCount?: number | null;
+            /** Format: decimal */
+            readonly supplyPer100k?: number | null;
+            /** Format: decimal */
+            readonly stateSupplyPer100k?: number | null;
+            readonly wage?: components["schemas"]["AreaWageModel"] | null;
+            /** Format: int32 */
+            readonly vaFacilitiesWithin25Miles?: number | null;
         };
         ProviderChangeFeedModel: {
             readonly items: components["schemas"]["ProviderChangeModel"][];
@@ -2246,6 +3949,7 @@ export interface components {
             readonly stateLicenses?: components["schemas"]["StateLicenseModel"][] | null;
             readonly industryPayments?: components["schemas"]["IndustryPaymentModel"][] | null;
             readonly shortageAreas?: components["schemas"]["ShortageAreaModel"][] | null;
+            readonly areaContext?: components["schemas"]["ProviderAreaContextModel"] | null;
             readonly medicare?: components["schemas"]["MedicareStatusModel"] | null;
             readonly isExcluded: boolean;
             readonly addressSuppressed: boolean;
@@ -2435,6 +4139,39 @@ export interface components {
             errors: {
                 [key: string]: components["schemas"]["FieldErrorModel"][];
             };
+        };
+        VaFacilityModel: {
+            readonly vaFacilityId: string;
+            readonly name: string;
+            readonly classification?: string | null;
+            readonly addressLine1?: string | null;
+            readonly city?: string | null;
+            readonly state?: string | null;
+            readonly zip5?: string | null;
+            readonly phone?: string | null;
+            /** Format: double */
+            readonly latitude?: number | null;
+            /** Format: double */
+            readonly longitude?: number | null;
+            readonly services?: string | null;
+        };
+        VaFacilityModelPaginatedResponseModel: {
+            items: components["schemas"]["VaFacilityModel"][];
+            search?: string | null;
+            order?: string | null;
+            /** Format: int32 */
+            totalItems: number;
+            /** Format: int32 */
+            pageNumber: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            readonly totalPages: number;
+            sortableFields: string[];
+            noCount: boolean;
+            /** Format: int32 */
+            noCountLookAhead: number;
+            isLastPage: boolean;
         };
         ValidationResponseModel: {
             title: string;

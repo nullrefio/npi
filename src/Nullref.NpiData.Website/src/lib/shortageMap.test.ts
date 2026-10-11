@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import type { CountySummary } from './api'
+import type { AreaCountySupply, CountySummary } from './api'
 import {
   BUCKETS,
   EMPTY_MAP_STATE,
@@ -12,6 +12,8 @@ import {
   scoreBucket,
   serializeMapParams,
   shortagePath,
+  supplyBucket,
+  supplyIndex,
   tableRows,
 } from './shortageMap'
 import type { CountyFeatureProps } from './shortageMap'
@@ -178,8 +180,8 @@ describe('shortage color ramp', () => {
     const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x)
     return (hi + 0.05) / (lo + 0.05)
   }
-  const color = (theme: 'light' | 'dark', bucket: 0 | 1 | 2 | 3 | 4 | 5) =>
-    themes[theme][bucketToken(bucket).slice(2)]
+  const color = (theme: 'light' | 'dark', bucket: 0 | 1 | 2 | 3 | 4 | 5, layer?: 'Supply') =>
+    themes[theme][bucketToken(bucket, layer).slice(2)]
 
   for (const theme of ['light', 'dark'] as const) {
     it(`${theme}: every step is defined and the order is carried by lightness`, () => {
@@ -202,10 +204,85 @@ describe('shortage color ramp', () => {
       expect(ratio(color(theme, 5), themes[theme]['color-bg'])).toBeGreaterThanOrEqual(3)
     })
 
+    it(`${theme}: the supply ramp is complete, ordered by lightness and told apart from the HPSA ramp`, () => {
+      const ramp = ([1, 2, 3, 4, 5] as const).map((b) => color(theme, b, 'Supply'))
+      expect(ramp.every((c) => /^#[0-9a-f]{6}$/i.test(c ?? ''))).toBe(true)
+      const steps = ramp.map(lum)
+      expect(steps).toEqual([...steps].sort((a, b) => (theme === 'light' ? b - a : a - b)))
+      for (const b of [2, 3, 4, 5] as const)
+        expect(
+          ratio(color(theme, b, 'Supply'), color(theme, (b - 1) as 1 | 2 | 3 | 4, 'Supply')),
+        ).toBeGreaterThanOrEqual(1.25)
+      expect(ratio(color(theme, 1, 'Supply'), color(theme, 0))).toBeGreaterThanOrEqual(1.1)
+      expect(ratio(color(theme, 5, 'Supply'), themes[theme]['color-bg'])).toBeGreaterThanOrEqual(3)
+      for (const b of [1, 2, 3, 4, 5] as const)
+        expect(color(theme, b, 'Supply')).not.toBe(color(theme, b))
+    })
+
     it(`${theme}: the selected outline contrasts with the page (3:1); the map also draws it with a page-colored halo`, () => {
       expect(
         ratio(themes[theme]['color-shortage-selected'], themes[theme]['color-bg']),
       ).toBeGreaterThanOrEqual(3)
     })
   }
+})
+
+const supply = (countyFips: string, per100k: number | null, providerCount = 1): AreaCountySupply =>
+  ({ countyFips, per100k, providerCount }) as AreaCountySupply
+
+describe('supply layer', () => {
+  it('makes quintiles of the counties that have a rate, the fewest providers in the darkest step', () => {
+    const items = Array.from({ length: 10 }, (_, i) => supply(String(10001 + i), (i + 1) * 10))
+    const { index, cuts } = supplyIndex(items)
+    expect(cuts).toEqual([20, 40, 60, 80])
+    expect(index.get('10001')?.bucket).toBe(5)
+    expect(index.get('10002')?.bucket).toBe(5)
+    expect(index.get('10003')?.bucket).toBe(4)
+    expect(index.get('10004')?.bucket).toBe(4)
+    expect(index.get('10009')?.bucket).toBe(1)
+    expect(index.get('10010')?.bucket).toBe(1)
+    expect(supplyBucket(0, cuts)).toBe(5)
+    expect(supplyBucket(1000, cuts)).toBe(1)
+  })
+
+  it('leaves a county without a rate uncolored and keeps a zero rate in the darkest step', () => {
+    const items = [
+      supply('01001', null, 4),
+      supply('01003', 0, 0),
+      ...[5, 10, 20, 40, 80].map((r, i) => supply(String(2000 + i + 1).padStart(5, '0'), r)),
+    ]
+    const { index } = supplyIndex(items)
+    expect(index.has('01001')).toBe(false)
+    expect(index.get('01003')).toMatchObject({ bucket: 5, count: 0, score: 0 })
+  })
+
+  it('has no cut points with fewer than five rated counties', () => {
+    const { index, cuts } = supplyIndex([supply('01001', 5), supply('01003', 9)])
+    expect(cuts).toEqual([])
+    expect(index.size).toBe(2)
+    expect(bucketLabels('Supply', cuts)).toHaveLength(5)
+  })
+
+  it('states the cut points in the legend labels', () => {
+    const labels = bucketLabels('Supply', [30, 50, 70, 90])
+    expect(labels[0]).toBe('More than 90 per 100,000')
+    expect(labels[2]).toBe('50 to 70')
+    expect(labels[4]).toBe('30 or fewer per 100,000')
+  })
+
+  it('never reads an HRSA summary into the supply layer', () => {
+    expect(countyIndex([summary('13121', 'PrimaryCare', 1, 12)], 'Supply').size).toBe(0)
+  })
+
+  it('keeps the field in the address only for the supply layer and only when it is not the default', () => {
+    const state = parseMapParams(new URLSearchParams('discipline=Supply&supplyGroup=Dentistry'))
+    expect(state.layer).toBe('Supply')
+    expect(state.supplyGroup).toBe('Dentistry')
+    expect(serializeMapParams(state).toString()).toBe('discipline=Supply&supplyGroup=Dentistry')
+    expect(
+      serializeMapParams({ ...state, supplyGroup: 'Primary care' }).toString(),
+    ).toBe('discipline=Supply')
+    expect(serializeMapParams({ ...state, layer: 'Dental' }).toString()).toBe('discipline=Dental')
+    expect(parseMapParams(new URLSearchParams('discipline=Nope')).layer).toBe('PrimaryCare')
+  })
 })

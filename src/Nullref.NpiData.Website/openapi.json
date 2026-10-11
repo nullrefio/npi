@@ -12,6 +12,208 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/api/v1/area/{fips}": {
+      "get": {
+        "tags": [
+          "Area"
+        ],
+        "summary": "Gets one county as a place: population and household figures, metro area, active providers per field per 100,000 residents next to the state, and metro wages",
+        "parameters": [
+          {
+            "name": "fips",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{5}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AreaCountyModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/area/county-supply": {
+      "get": {
+        "tags": [
+          "Area"
+        ],
+        "summary": "Lists every county's active provider count and rate per 100,000 residents in one field, for coloring the shortage map's supply layer",
+        "parameters": [
+          {
+            "name": "taxonomyGroup",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "maxLength": 50,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AreaCountySupplyModelListItemsModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/area/supply-group": {
+      "get": {
+        "tags": [
+          "Area"
+        ],
+        "summary": "Lists the fields the provider supply is counted for",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AreaSupplyGroupModelListItemsModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facility": {
       "get": {
         "tags": [
@@ -37,6 +239,13 @@
               "items": {
                 "$ref": "#/components/schemas/FacilityTypeConstants"
               }
+            }
+          },
+          {
+            "name": "Is340B",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
             }
           },
           {
@@ -214,6 +423,174 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FeatureFlagsModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fee-schedule/{code}": {
+      "get": {
+        "tags": [
+          "FeeSchedule"
+        ],
+        "summary": "Gets what Medicare pays for one code in every payment locality for a year (the newest loaded by default), next to the previous year",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9]{5}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Year",
+            "in": "query",
+            "schema": {
+              "maximum": 2100,
+              "minimum": 1990,
+              "type": "integer",
+              "format": "int32",
+              "displayName": "Year",
+              "description": "",
+              "allowSort": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeScheduleCodeModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fee-schedule/{code}/county-amounts": {
+      "get": {
+        "tags": [
+          "FeeSchedule"
+        ],
+        "summary": "Lists the amount of one code in the locality of every county, for coloring a price map",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9]{5}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Year",
+            "in": "query",
+            "schema": {
+              "maximum": 2100,
+              "minimum": 1990,
+              "type": "integer",
+              "format": "int32",
+              "displayName": "Year",
+              "description": "",
+              "allowSort": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeScheduleCountyAmountModelListItemsModel"
                 }
               }
             }
@@ -684,6 +1061,852 @@
         }
       }
     },
+    "/api/v1/landing/specialty": {
+      "get": {
+        "tags": [
+          "Landing"
+        ],
+        "summary": "Lists every specialty that has providers, with the national count",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandingSpecialtyCountModelListItemsModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/landing/specialty/{slug}": {
+      "get": {
+        "tags": [
+          "Landing"
+        ],
+        "summary": "Gets a specialty nationwide: the count and the states with the most providers",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9-]{1,80}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandingSpecialtyPageModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/landing/specialty/{slug}/{state}": {
+      "get": {
+        "tags": [
+          "Landing"
+        ],
+        "summary": "Gets a specialty in one state: the count, the top cities and the supply rate",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9-]{1,80}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z]{2}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandingSpecialtyStatePageModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/landing/specialty/{slug}/{state}/{city}": {
+      "get": {
+        "tags": [
+          "Landing"
+        ],
+        "summary": "Gets a specialty in one city",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9-]{1,80}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z]{2}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "city",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9-]{1,80}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandingSpecialtyCityPageModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/landing/location": {
+      "get": {
+        "tags": [
+          "Landing"
+        ],
+        "summary": "Lists every state and territory that has providers",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandingStateCountModelListItemsModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/landing/location/{state}": {
+      "get": {
+        "tags": [
+          "Landing"
+        ],
+        "summary": "Gets one state: its count, top cities and top specialties",
+        "parameters": [
+          {
+            "name": "state",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z]{2}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandingLocationStatePageModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/landing/location/{state}/{city}": {
+      "get": {
+        "tags": [
+          "Landing"
+        ],
+        "summary": "Gets one city: every specialty with at least five providers",
+        "parameters": [
+          {
+            "name": "state",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z]{2}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "city",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9-]{1,80}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandingLocationCityPageModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/map-point/{layer}": {
+      "get": {
+        "tags": [
+          "MapPoint"
+        ],
+        "summary": "Lists the markers of one map layer: hrsa340b (entities that currently participate, at the center of their ZIP code) or vafacilities",
+        "parameters": [
+          {
+            "name": "layer",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9]{1,30}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapPointModelListItemsModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/equipment-supplier": {
+      "get": {
+        "tags": [
+          "MedicalEquipmentSupplier"
+        ],
+        "summary": "Searches equipment suppliers by name or city, optionally by state, ZIP code and kinds of equipment",
+        "parameters": [
+          {
+            "name": "StateFilter",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "Zip5Filter",
+            "in": "query",
+            "schema": {
+              "maxLength": 5,
+              "type": "string"
+            }
+          },
+          {
+            "name": "CategoryFilter",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "AcceptsAssignment",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          },
+          {
+            "name": "Order",
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "Search",
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MedicalEquipmentSupplierListModelPaginatedResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/equipment-supplier/category": {
+      "get": {
+        "tags": [
+          "MedicalEquipmentSupplier"
+        ],
+        "summary": "Lists the kinds of equipment and supplies in the directory with the number of locations that carry each",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MedicalEquipmentSupplierCategoryCountModelListItemsModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/equipment-supplier/{id}": {
+      "get": {
+        "tags": [
+          "MedicalEquipmentSupplier"
+        ],
+        "summary": "Gets one equipment supplier location by its CMS id, with every kind of equipment it lists",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9]{1,12}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MedicalEquipmentSupplierModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/provider": {
       "get": {
         "tags": [
@@ -907,6 +2130,13 @@
           },
           {
             "name": "MedicareOptedOut",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "MedicareEnrollmentPending",
             "in": "query",
             "schema": {
               "type": "boolean"
@@ -1767,6 +2997,13 @@
             }
           },
           {
+            "name": "MedicareEnrollmentPending",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "CanOrderAndRefer",
             "in": "query",
             "schema": {
@@ -2560,10 +3797,647 @@
           }
         }
       }
+    },
+    "/api/v1/va-facility": {
+      "get": {
+        "tags": [
+          "VaFacility"
+        ],
+        "summary": "Searches VA health facilities by name, city or id, optionally by state",
+        "parameters": [
+          {
+            "name": "StateFilter",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          },
+          {
+            "name": "Order",
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "Search",
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VaFacilityModelPaginatedResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/va-facility/{id}": {
+      "get": {
+        "tags": [
+          "VaFacility"
+        ],
+        "summary": "Gets one VA health facility by its id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9_]{1,20}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VaFacilityModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AreaCbsaModel": {
+        "required": [
+          "cbsaCode",
+          "cbsaTitle",
+          "metroType"
+        ],
+        "type": "object",
+        "properties": {
+          "cbsaCode": {
+            "maxLength": 5,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Cbsa Code",
+            "description": "",
+            "allowSort": false
+          },
+          "cbsaTitle": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Cbsa Title",
+            "description": "",
+            "allowSort": false
+          },
+          "metroType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CbsaMetroTypeConstants"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "Metro Type",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "AreaCountyModel": {
+        "required": [
+          "countyFips",
+          "supply",
+          "wages"
+        ],
+        "type": "object",
+        "properties": {
+          "countyFips": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "County Fips",
+            "description": "",
+            "allowSort": false
+          },
+          "countyName": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "County Name",
+            "description": "",
+            "allowSort": false
+          },
+          "demographics": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AreaDemographicsModel"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Demographics",
+            "description": "",
+            "allowSort": false
+          },
+          "cbsa": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AreaCbsaModel"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Cbsa",
+            "description": "",
+            "allowSort": false
+          },
+          "supply": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AreaSupplyLineModel"
+            },
+            "readOnly": true,
+            "displayName": "Supply",
+            "description": "",
+            "allowSort": false
+          },
+          "wages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AreaWageModel"
+            },
+            "readOnly": true,
+            "displayName": "Wages",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "AreaCountySupplyModel": {
+        "required": [
+          "countyFips",
+          "providerCount"
+        ],
+        "type": "object",
+        "properties": {
+          "countyFips": {
+            "maxLength": 5,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "County Fips",
+            "description": "",
+            "allowSort": false
+          },
+          "providerCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Provider Count",
+            "description": "",
+            "allowSort": false
+          },
+          "per100k": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Per100k",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "AreaCountySupplyModelListItemsModel": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AreaCountySupplyModel"
+            }
+          },
+          "search": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "order": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "AreaDemographicsModel": {
+        "required": [
+          "surveyYear"
+        ],
+        "type": "object",
+        "properties": {
+          "surveyYear": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Survey Year",
+            "description": "",
+            "allowSort": false
+          },
+          "population": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Population",
+            "description": "",
+            "allowSort": false
+          },
+          "medianAge": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Median Age",
+            "description": "",
+            "allowSort": false
+          },
+          "percent65Plus": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Percent65Plus",
+            "description": "",
+            "allowSort": false
+          },
+          "medianHouseholdIncome": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Median Household Income",
+            "description": "",
+            "allowSort": false
+          },
+          "percentUninsured": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Percent Uninsured",
+            "description": "",
+            "allowSort": false
+          },
+          "percentWithDisability": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Percent With Disability",
+            "description": "",
+            "allowSort": false
+          },
+          "percentNonEnglishAtHome": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Percent Non English At Home",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "AreaSupplyGroupModel": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 50,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Name",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "AreaSupplyGroupModelListItemsModel": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AreaSupplyGroupModel"
+            }
+          },
+          "search": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "order": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "AreaSupplyLineModel": {
+        "required": [
+          "providerCount",
+          "taxonomyGroup"
+        ],
+        "type": "object",
+        "properties": {
+          "taxonomyGroup": {
+            "maxLength": 50,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Taxonomy Group",
+            "description": "",
+            "allowSort": false
+          },
+          "providerCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Provider Count",
+            "description": "",
+            "allowSort": false
+          },
+          "per100k": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Per100k",
+            "description": "",
+            "allowSort": false
+          },
+          "statePer100k": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "State Per100k",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "AreaWageModel": {
+        "required": [
+          "occupationTitle",
+          "socCode",
+          "year"
+        ],
+        "type": "object",
+        "properties": {
+          "socCode": {
+            "maxLength": 7,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Soc Code",
+            "description": "",
+            "allowSort": false
+          },
+          "occupationTitle": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Occupation Title",
+            "description": "",
+            "allowSort": false
+          },
+          "areaName": {
+            "maxLength": 200,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Area Name",
+            "description": "",
+            "allowSort": false
+          },
+          "year": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Year",
+            "description": "",
+            "allowSort": false
+          },
+          "employment": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Employment",
+            "description": "",
+            "allowSort": false
+          },
+          "hourlyMedian": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Hourly Median",
+            "description": "",
+            "allowSort": false
+          },
+          "annualP10": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Annual P10",
+            "description": "",
+            "allowSort": false
+          },
+          "annualP25": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Annual P25",
+            "description": "",
+            "allowSort": false
+          },
+          "annualMedian": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Annual Median",
+            "description": "",
+            "allowSort": false
+          },
+          "annualP75": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Annual P75",
+            "description": "",
+            "allowSort": false
+          },
+          "annualP90": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Annual P90",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "CbsaMetroTypeConstants": {
+        "enum": [
+          "Metro",
+          "Micro"
+        ],
+        "type": "string"
+      },
       "ErrorMessageResponseModel": {
         "required": [
           "errorMessage",
@@ -2620,6 +4494,73 @@
           "NotExcluded"
         ],
         "type": "string"
+      },
+      "Facility340BModel": {
+        "required": [
+          "entity340BId",
+          "entityType",
+          "isActive"
+        ],
+        "type": "object",
+        "properties": {
+          "entity340BId": {
+            "maxLength": 20,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Entity340B Id",
+            "description": "",
+            "allowSort": false
+          },
+          "entityType": {
+            "maxLength": 50,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Entity Type",
+            "description": "",
+            "allowSort": false
+          },
+          "participatingSince": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Participating Since",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "terminatedDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Terminated Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "isActive": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Is Active",
+            "description": "",
+            "allowSort": false
+          },
+          "contractPharmacyCount": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Contract Pharmacy Count",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
       },
       "FacilityListModel": {
         "required": [
@@ -2916,6 +4857,18 @@
             "displayName": "Affiliated Provider Count",
             "description": "",
             "allowSort": false
+          },
+          "program340B": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Facility340BModel"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Program340B",
+            "description": "",
+            "allowSort": false
           }
         },
         "additionalProperties": false
@@ -2952,6 +4905,292 @@
             "type": "boolean",
             "readOnly": true,
             "displayName": "Exclusion Banner",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "FeeScheduleCodeModel": {
+        "required": [
+          "hcpcsCode",
+          "localities",
+          "year",
+          "years"
+        ],
+        "type": "object",
+        "properties": {
+          "hcpcsCode": {
+            "maxLength": 5,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Hcpcs Code",
+            "description": "",
+            "allowSort": false
+          },
+          "year": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Year",
+            "description": "",
+            "allowSort": false
+          },
+          "previousYear": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Previous Year",
+            "description": "",
+            "allowSort": false
+          },
+          "description": {
+            "maxLength": 300,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Description",
+            "description": "",
+            "allowSort": false
+          },
+          "years": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "readOnly": true,
+            "displayName": "Years",
+            "description": "",
+            "allowSort": false
+          },
+          "localities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeeScheduleLocalityRateModel"
+            },
+            "readOnly": true,
+            "displayName": "Localities",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "FeeScheduleCountyAmountModel": {
+        "required": [
+          "carrierNumber",
+          "countyFips",
+          "localityCode"
+        ],
+        "type": "object",
+        "properties": {
+          "countyFips": {
+            "maxLength": 5,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "County Fips",
+            "description": "",
+            "allowSort": false
+          },
+          "carrierNumber": {
+            "maxLength": 5,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Carrier Number",
+            "description": "",
+            "allowSort": false
+          },
+          "localityCode": {
+            "maxLength": 2,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Locality Code",
+            "description": "",
+            "allowSort": false
+          },
+          "nonFacilityAmount": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Non Facility Amount",
+            "description": "",
+            "allowSort": false
+          },
+          "facilityAmount": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Facility Amount",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "FeeScheduleCountyAmountModelListItemsModel": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeeScheduleCountyAmountModel"
+            }
+          },
+          "search": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "order": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "FeeScheduleLocalityRateModel": {
+        "required": [
+          "carrierNumber",
+          "countyCount",
+          "localityCode",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "carrierNumber": {
+            "maxLength": 5,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Carrier Number",
+            "description": "",
+            "allowSort": false
+          },
+          "localityCode": {
+            "maxLength": 2,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Locality Code",
+            "description": "",
+            "allowSort": false
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Name",
+            "description": "",
+            "allowSort": false
+          },
+          "state": {
+            "maxLength": 2,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "State",
+            "description": "",
+            "allowSort": false
+          },
+          "countyCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "County Count",
+            "description": "",
+            "allowSort": false
+          },
+          "nonFacilityAmount": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Non Facility Amount",
+            "description": "",
+            "allowSort": false
+          },
+          "facilityAmount": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Facility Amount",
+            "description": "",
+            "allowSort": false
+          },
+          "previousNonFacilityAmount": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Previous Non Facility Amount",
+            "description": "",
+            "allowSort": false
+          },
+          "previousFacilityAmount": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Previous Facility Amount",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "FeeScheduleProviderRateModel": {
+        "required": [
+          "localityName",
+          "year"
+        ],
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Year",
+            "description": "",
+            "allowSort": false
+          },
+          "localityName": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Locality Name",
+            "description": "",
+            "allowSort": false
+          },
+          "nonFacilityAmount": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Non Facility Amount",
+            "description": "",
+            "allowSort": false
+          },
+          "facilityAmount": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Facility Amount",
             "description": "",
             "allowSort": false
           }
@@ -3164,7 +5403,17 @@
           "StateBoardCa",
           "CensusZctaCounty",
           "HrsaMuaP",
-          "HrsaHealthCenterSites"
+          "HrsaHealthCenterSites",
+          "CmsDmeSuppliers",
+          "CmsPendingPhysician",
+          "CmsRevalidationDue",
+          "CmsPendingNonPhysician",
+          "CensusAcs",
+          "CensusCbsaDelineation",
+          "BlsOews",
+          "Hrsa340B",
+          "VaFacilities",
+          "CmsPhysicianFeeSchedule"
         ],
         "type": "string"
       },
@@ -3777,6 +6026,1118 @@
         },
         "additionalProperties": false
       },
+      "LandingCityCountModel": {
+        "required": [
+          "cityName",
+          "citySlug",
+          "providerCount"
+        ],
+        "type": "object",
+        "properties": {
+          "citySlug": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "City Slug",
+            "description": "",
+            "allowSort": false
+          },
+          "cityName": {
+            "maxLength": 40,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "City Name",
+            "description": "",
+            "allowSort": false
+          },
+          "providerCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Provider Count",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "LandingCityModel": {
+        "required": [
+          "cityName",
+          "citySlug",
+          "providerCount",
+          "splitByCounty",
+          "state",
+          "stateName"
+        ],
+        "type": "object",
+        "properties": {
+          "state": {
+            "maxLength": 2,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "State",
+            "description": "",
+            "allowSort": false
+          },
+          "stateName": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "State Name",
+            "description": "",
+            "allowSort": false
+          },
+          "citySlug": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "City Slug",
+            "description": "",
+            "allowSort": false
+          },
+          "cityName": {
+            "maxLength": 40,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "City Name",
+            "description": "",
+            "allowSort": false
+          },
+          "countyFips": {
+            "maxLength": 5,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "County Fips",
+            "description": "",
+            "allowSort": false
+          },
+          "countyName": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "County Name",
+            "description": "",
+            "allowSort": false
+          },
+          "splitByCounty": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Split By County",
+            "description": "",
+            "allowSort": false
+          },
+          "providerCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Provider Count",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "LandingLocationCityPageModel": {
+        "required": [
+          "city",
+          "isIndexable",
+          "specialties"
+        ],
+        "type": "object",
+        "properties": {
+          "city": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LandingCityModel"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "City",
+            "description": "",
+            "allowSort": false
+          },
+          "specialties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LandingSpecialtyCountModel"
+            },
+            "readOnly": true,
+            "displayName": "Specialties",
+            "description": "",
+            "allowSort": false
+          },
+          "isIndexable": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Is Indexable",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "LandingLocationStatePageModel": {
+        "required": [
+          "isIndexable",
+          "providerCount",
+          "state",
+          "stateName",
+          "topCities",
+          "topSpecialties"
+        ],
+        "type": "object",
+        "properties": {
+          "state": {
+            "maxLength": 2,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "State",
+            "description": "",
+            "allowSort": false
+          },
+          "stateName": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "State Name",
+            "description": "",
+            "allowSort": false
+          },
+          "providerCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Provider Count",
+            "description": "",
+            "allowSort": false
+          },
+          "topCities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LandingCityCountModel"
+            },
+            "readOnly": true,
+            "displayName": "Top Cities",
+            "description": "",
+            "allowSort": false
+          },
+          "topSpecialties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LandingSpecialtyCountModel"
+            },
+            "readOnly": true,
+            "displayName": "Top Specialties",
+            "description": "",
+            "allowSort": false
+          },
+          "isIndexable": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Is Indexable",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "LandingSpecialtyCityPageModel": {
+        "required": [
+          "city",
+          "isIndexable",
+          "specialty"
+        ],
+        "type": "object",
+        "properties": {
+          "specialty": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LandingSpecialtyModel"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "Specialty",
+            "description": "",
+            "allowSort": false
+          },
+          "city": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LandingCityModel"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "City",
+            "description": "",
+            "allowSort": false
+          },
+          "providerCount": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Provider Count",
+            "description": "",
+            "allowSort": false
+          },
+          "isIndexable": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Is Indexable",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "LandingSpecialtyCountModel": {
+        "required": [
+          "name",
+          "providerCount",
+          "slug"
+        ],
+        "type": "object",
+        "properties": {
+          "slug": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Slug",
+            "description": "",
+            "allowSort": false
+          },
+          "name": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Name",
+            "description": "",
+            "allowSort": false
+          },
+          "providerCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Provider Count",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "LandingSpecialtyCountModelListItemsModel": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LandingSpecialtyCountModel"
+            }
+          },
+          "search": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "order": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LandingSpecialtyModel": {
+        "required": [
+          "classification",
+          "name",
+          "slug",
+          "taxonomyCode"
+        ],
+        "type": "object",
+        "properties": {
+          "slug": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Slug",
+            "description": "",
+            "allowSort": false
+          },
+          "name": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Name",
+            "description": "",
+            "allowSort": false
+          },
+          "taxonomyCode": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Taxonomy Code",
+            "description": "",
+            "allowSort": false
+          },
+          "classification": {
+            "maxLength": 150,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Classification",
+            "description": "",
+            "allowSort": false
+          },
+          "specialization": {
+            "maxLength": 150,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Specialization",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "LandingSpecialtyPageModel": {
+        "required": [
+          "isIndexable",
+          "providerCount",
+          "specialty",
+          "topStates"
+        ],
+        "type": "object",
+        "properties": {
+          "specialty": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LandingSpecialtyModel"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "Specialty",
+            "description": "",
+            "allowSort": false
+          },
+          "providerCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Provider Count",
+            "description": "",
+            "allowSort": false
+          },
+          "topStates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LandingStateCountModel"
+            },
+            "readOnly": true,
+            "displayName": "Top States",
+            "description": "",
+            "allowSort": false
+          },
+          "isIndexable": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Is Indexable",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "LandingSpecialtyStatePageModel": {
+        "required": [
+          "isIndexable",
+          "providerCount",
+          "specialty",
+          "state",
+          "stateName",
+          "topCities"
+        ],
+        "type": "object",
+        "properties": {
+          "specialty": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LandingSpecialtyModel"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "Specialty",
+            "description": "",
+            "allowSort": false
+          },
+          "state": {
+            "maxLength": 2,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "State",
+            "description": "",
+            "allowSort": false
+          },
+          "stateName": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "State Name",
+            "description": "",
+            "allowSort": false
+          },
+          "providerCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Provider Count",
+            "description": "",
+            "allowSort": false
+          },
+          "topCities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LandingCityCountModel"
+            },
+            "readOnly": true,
+            "displayName": "Top Cities",
+            "description": "",
+            "allowSort": false
+          },
+          "supply": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LandingSupplyModel"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Supply",
+            "description": "",
+            "allowSort": false
+          },
+          "isIndexable": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Is Indexable",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "LandingStateCountModel": {
+        "required": [
+          "providerCount",
+          "state",
+          "stateName"
+        ],
+        "type": "object",
+        "properties": {
+          "state": {
+            "maxLength": 2,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "State",
+            "description": "",
+            "allowSort": false
+          },
+          "stateName": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "State Name",
+            "description": "",
+            "allowSort": false
+          },
+          "providerCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Provider Count",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "LandingStateCountModelListItemsModel": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LandingStateCountModel"
+            }
+          },
+          "search": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "order": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LandingSupplyModel": {
+        "required": [
+          "taxonomyGroup"
+        ],
+        "type": "object",
+        "properties": {
+          "taxonomyGroup": {
+            "maxLength": 50,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Taxonomy Group",
+            "description": "",
+            "allowSort": false
+          },
+          "statePer100k": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "State Per100k",
+            "description": "",
+            "allowSort": false
+          },
+          "nationalPer100k": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "National Per100k",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "MapPointModel": {
+        "required": [
+          "id",
+          "latitude",
+          "longitude",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "maxLength": 20,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Id",
+            "description": "",
+            "allowSort": false
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Name",
+            "description": "",
+            "allowSort": false
+          },
+          "detail": {
+            "maxLength": 50,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Detail",
+            "description": "",
+            "allowSort": false
+          },
+          "city": {
+            "maxLength": 40,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "City",
+            "description": "",
+            "allowSort": false
+          },
+          "state": {
+            "maxLength": 2,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "State",
+            "description": "",
+            "allowSort": false
+          },
+          "latitude": {
+            "type": "number",
+            "format": "double",
+            "readOnly": true,
+            "displayName": "Latitude",
+            "description": "",
+            "allowSort": false
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double",
+            "readOnly": true,
+            "displayName": "Longitude",
+            "description": "",
+            "allowSort": false
+          },
+          "ccn": {
+            "maxLength": 6,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Ccn",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "MapPointModelListItemsModel": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MapPointModel"
+            }
+          },
+          "search": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "order": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "MedicalEquipmentSupplierCategoryCountModel": {
+        "required": [
+          "category",
+          "supplierCount"
+        ],
+        "type": "object",
+        "properties": {
+          "category": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Category",
+            "description": "",
+            "allowSort": false
+          },
+          "supplierCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Supplier Count",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "MedicalEquipmentSupplierCategoryCountModelListItemsModel": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MedicalEquipmentSupplierCategoryCountModel"
+            }
+          },
+          "search": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "order": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "MedicalEquipmentSupplierListModel": {
+        "required": [
+          "businessName",
+          "supplierId"
+        ],
+        "type": "object",
+        "properties": {
+          "supplierId": {
+            "maxLength": 12,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Supplier Id",
+            "description": "",
+            "allowSort": true
+          },
+          "businessName": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Business Name",
+            "description": "",
+            "allowSort": true
+          },
+          "practiceName": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Practice Name",
+            "description": "",
+            "allowSort": false
+          },
+          "addressLine1": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Address Line1",
+            "description": "",
+            "allowSort": false
+          },
+          "city": {
+            "maxLength": 40,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "City",
+            "description": "",
+            "allowSort": true
+          },
+          "state": {
+            "maxLength": 2,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "State",
+            "description": "",
+            "allowSort": true
+          },
+          "zip5": {
+            "maxLength": 5,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Zip5",
+            "description": "",
+            "allowSort": false
+          },
+          "phone": {
+            "maxLength": 20,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Phone",
+            "description": "",
+            "allowSort": false
+          },
+          "acceptsAssignment": {
+            "type": "boolean",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Accepts Assignment",
+            "description": "",
+            "allowSort": false
+          },
+          "participationBeginDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Participation Begin Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "specialties": {
+            "maxLength": 250,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Specialties",
+            "description": "",
+            "allowSort": false
+          },
+          "latitude": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Latitude",
+            "description": "",
+            "allowSort": false
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Longitude",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "MedicalEquipmentSupplierListModelPaginatedResponseModel": {
+        "required": [
+          "isLastPage",
+          "items",
+          "noCount",
+          "noCountLookAhead",
+          "pageNumber",
+          "pageSize",
+          "sortableFields",
+          "totalItems",
+          "totalPages"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MedicalEquipmentSupplierListModel"
+            }
+          },
+          "search": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "order": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          },
+          "sortableFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "noCount": {
+            "type": "boolean"
+          },
+          "noCountLookAhead": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isLastPage": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "MedicalEquipmentSupplierModel": {
+        "required": [
+          "businessName",
+          "categories",
+          "supplierId"
+        ],
+        "type": "object",
+        "properties": {
+          "supplierId": {
+            "maxLength": 12,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Supplier Id",
+            "description": "",
+            "allowSort": true
+          },
+          "businessName": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Business Name",
+            "description": "",
+            "allowSort": true
+          },
+          "practiceName": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Practice Name",
+            "description": "",
+            "allowSort": false
+          },
+          "addressLine1": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Address Line1",
+            "description": "",
+            "allowSort": false
+          },
+          "city": {
+            "maxLength": 40,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "City",
+            "description": "",
+            "allowSort": true
+          },
+          "state": {
+            "maxLength": 2,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "State",
+            "description": "",
+            "allowSort": true
+          },
+          "zip5": {
+            "maxLength": 5,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Zip5",
+            "description": "",
+            "allowSort": false
+          },
+          "phone": {
+            "maxLength": 20,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Phone",
+            "description": "",
+            "allowSort": false
+          },
+          "acceptsAssignment": {
+            "type": "boolean",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Accepts Assignment",
+            "description": "",
+            "allowSort": false
+          },
+          "participationBeginDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Participation Begin Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "specialties": {
+            "maxLength": 250,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Specialties",
+            "description": "",
+            "allowSort": false
+          },
+          "latitude": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Latitude",
+            "description": "",
+            "allowSort": false
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Longitude",
+            "description": "",
+            "allowSort": false
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "readOnly": true,
+            "displayName": "Categories",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
       "MedicareAssignmentConstants": {
         "enum": [
           "Unknown",
@@ -3929,6 +7290,8 @@
       "MedicareStatusModel": {
         "required": [
           "enrolled",
+          "enrollmentPending",
+          "enrollmentPendingCategories",
           "enrollmentStates",
           "enrollmentTypes",
           "optedOut",
@@ -4029,6 +7392,34 @@
             "displayName": "Revocations",
             "description": "",
             "allowSort": false
+          },
+          "enrollmentPending": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Enrollment Pending",
+            "description": "",
+            "allowSort": false
+          },
+          "enrollmentPendingCategories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PendingEnrollmentCategoryConstants"
+            },
+            "readOnly": true,
+            "displayName": "Enrollment Pending Categories",
+            "description": "",
+            "allowSort": false
+          },
+          "revalidationDueDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Revalidation Due Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
           }
         },
         "additionalProperties": false
@@ -4038,6 +7429,13 @@
           "Unknown",
           "Individual",
           "Organization"
+        ],
+        "type": "string"
+      },
+      "PendingEnrollmentCategoryConstants": {
+        "enum": [
+          "Physician",
+          "NonPhysician"
         ],
         "type": "string"
       },
@@ -4221,6 +7619,120 @@
             "nullable": true,
             "readOnly": true,
             "displayName": "Beneficiaries",
+            "description": "",
+            "allowSort": false
+          },
+          "medicareRate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeeScheduleProviderRateModel"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Medicare Rate",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProviderAreaContextModel": {
+        "required": [
+          "countyFips"
+        ],
+        "type": "object",
+        "properties": {
+          "countyFips": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "County Fips",
+            "description": "",
+            "allowSort": false
+          },
+          "countyName": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "County Name",
+            "description": "",
+            "allowSort": false
+          },
+          "population": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Population",
+            "description": "",
+            "allowSort": false
+          },
+          "populationYear": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Population Year",
+            "description": "",
+            "allowSort": false
+          },
+          "supplyGroup": {
+            "maxLength": 50,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Supply Group",
+            "description": "",
+            "allowSort": false
+          },
+          "supplyCount": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Supply Count",
+            "description": "",
+            "allowSort": false
+          },
+          "supplyPer100k": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Supply Per100k",
+            "description": "",
+            "allowSort": false
+          },
+          "stateSupplyPer100k": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "State Supply Per100k",
+            "description": "",
+            "allowSort": false
+          },
+          "wage": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AreaWageModel"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Wage",
+            "description": "",
+            "allowSort": false
+          },
+          "vaFacilitiesWithin25Miles": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Va Facilities Within25Miles",
             "description": "",
             "allowSort": false
           }
@@ -5442,6 +8954,18 @@
             "description": "",
             "allowSort": false
           },
+          "areaContext": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProviderAreaContextModel"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Area Context",
+            "description": "",
+            "allowSort": false
+          },
           "medicare": {
             "allOf": [
               {
@@ -6494,6 +10018,181 @@
         },
         "additionalProperties": false
       },
+      "VaFacilityModel": {
+        "required": [
+          "name",
+          "vaFacilityId"
+        ],
+        "type": "object",
+        "properties": {
+          "vaFacilityId": {
+            "maxLength": 20,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Va Facility Id",
+            "description": "",
+            "allowSort": true
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Name",
+            "description": "",
+            "allowSort": true
+          },
+          "classification": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Classification",
+            "description": "",
+            "allowSort": false
+          },
+          "addressLine1": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Address Line1",
+            "description": "",
+            "allowSort": false
+          },
+          "city": {
+            "maxLength": 40,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "City",
+            "description": "",
+            "allowSort": true
+          },
+          "state": {
+            "maxLength": 2,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "State",
+            "description": "",
+            "allowSort": true
+          },
+          "zip5": {
+            "maxLength": 5,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Zip5",
+            "description": "",
+            "allowSort": false
+          },
+          "phone": {
+            "maxLength": 20,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Phone",
+            "description": "",
+            "allowSort": false
+          },
+          "latitude": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Latitude",
+            "description": "",
+            "allowSort": false
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Longitude",
+            "description": "",
+            "allowSort": false
+          },
+          "services": {
+            "maxLength": 1000,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Services",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "VaFacilityModelPaginatedResponseModel": {
+        "required": [
+          "isLastPage",
+          "items",
+          "noCount",
+          "noCountLookAhead",
+          "pageNumber",
+          "pageSize",
+          "sortableFields",
+          "totalItems",
+          "totalPages"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VaFacilityModel"
+            }
+          },
+          "search": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "order": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          },
+          "sortableFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "noCount": {
+            "type": "boolean"
+          },
+          "noCountLookAhead": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isLastPage": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "ValidationResponseModel": {
         "required": [
           "status",
@@ -6536,4 +10235,4 @@
       }
     }
   }
-}
+}

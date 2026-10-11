@@ -33,6 +33,13 @@ public class FacilityService : ServiceBase, IFacilityService
             .WhereAnyMatch(query.FacilityTypeFilter, x => x.FacilityType)
             .WhereAnyEqualCi(_context.Database, states, x => x.State);
 
+        if (query.Is340B is { } only)
+        {
+            var now = _dateService.CurrentDate;
+            var active = _context.Facility340BEntity.AsNoTracking().Where(e => e.Ccn != null && (e.TerminatedDate == null || e.TerminatedDate > now)).Select(e => e.Ccn!);
+            lambda = only ? lambda.Where(x => active.Contains(x.Ccn)) : lambda.Where(x => !active.Contains(x.Ccn));
+        }
+
         foreach (var token in Tokens(query.Search))
         {
             lambda = lambda.WhereContainsCi(_context.Database, token, x => x.Name, x => x.City, x => x.Ccn);
@@ -56,7 +63,15 @@ public class FacilityService : ServiceBase, IFacilityService
             .FirstOrDefaultAsync(x => x.Ccn == ccn)
             .ThrowIfNotFoundAsync(nameof(_context.Facility));
         var count = await _context.ProviderFacilityAffiliation.AsNoTracking().Where(x => x.FacilityCcn == ccn).Select(x => x.ProviderId).Distinct().CountAsync();
-        return facility.ToModel(count);
+        var model = facility.ToModel(count);
+        var today = _dateService.CurrentDate;
+        var entity = (await _context.Facility340BEntity.AsNoTracking().Where(x => x.Ccn == ccn).ToListAsync())
+            .OrderByDescending(x => x.TerminatedDate == null || x.TerminatedDate > today)
+            .ThenByDescending(x => x.ParticipatingSince)
+            .ThenBy(x => x.Entity340BId, StringComparer.Ordinal)
+            .FirstOrDefault();
+        model.Program340B = entity?.ToModel(today);
+        return model;
     }
 
     private static IEnumerable<string> Tokens(string? text)

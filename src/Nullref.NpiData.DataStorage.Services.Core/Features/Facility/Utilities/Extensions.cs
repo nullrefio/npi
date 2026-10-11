@@ -18,6 +18,17 @@ public static class Extensions
         return model;
     }
 
+    public static Facility340BModel ToModel(this DbEntity.Facility340BEntity item, DateTime today) =>
+        new()
+        {
+            Entity340BId = item.Entity340BId,
+            EntityType = item.EntityType,
+            ParticipatingSince = item.ParticipatingSince?.ToLocalDate(),
+            TerminatedDate = item.TerminatedDate?.ToLocalDate(),
+            IsActive = item.TerminatedDate is null || item.TerminatedDate > today,
+            ContractPharmacyCount = item.ContractPharmacyCount,
+        };
+
     private static void CopyTo(this DbEntity.Facility item, FacilityListModel model)
     {
         model.Ccn = item.Ccn;

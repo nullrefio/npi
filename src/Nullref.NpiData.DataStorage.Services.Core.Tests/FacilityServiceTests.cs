@@ -119,4 +119,33 @@ public class FacilityServiceTests(ITestOutputHelper outputHelper) : TestBase(out
             Assert.Equal(1, (await Service().Get(new FacilityListQueryModel { PageNumber = page, PageSize = size })).PageNumber);
         }
     }
+
+    [Fact]
+    public async Task Get_Is340B_KeepsOnlyFacilitiesWithAnActiveEntity()
+    {
+        // Houston Rehab's entity ended in 2022, so only Peachtree General remains
+        var page = await Service().Get(new FacilityListQueryModel { Is340B = true });
+        Assert.Equal(MockEnrichment.PeachtreeGeneralCcn, Assert.Single(page.Items).Ccn);
+
+        // false lists the others; not set lists all
+        Assert.Equal(2, (await Service().Get(new FacilityListQueryModel { Is340B = false })).TotalItems);
+        Assert.Equal(3, (await Service().Get(new FacilityListQueryModel())).TotalItems);
+    }
+
+    [Fact]
+    public async Task Find_Shows340BParticipation_ActiveAndEnded()
+    {
+        var peachtree = await Service().Get(MockEnrichment.PeachtreeGeneralCcn);
+        Assert.Equal("DSH110001", peachtree.Program340B!.Entity340BId);
+        Assert.True(peachtree.Program340B.IsActive);
+        Assert.Null(peachtree.Program340B.TerminatedDate);
+        Assert.Equal(new LocalDate(2003, 7, 1), peachtree.Program340B.ParticipatingSince);
+
+        var houston = await Service().Get(MockEnrichment.HoustonRehabCcn);
+        Assert.False(houston.Program340B!.IsActive);
+        Assert.Equal(new LocalDate(2022, 6, 30), houston.Program340B.TerminatedDate);
+
+        // no entity lists the CCN: null, which is not a statement that the facility is outside the program
+        Assert.Null((await Service().Get(MockEnrichment.DecaturLtacCcn)).Program340B);
+    }
 }

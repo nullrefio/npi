@@ -191,6 +191,18 @@ public sealed class SnapshotImporter(string connectionString, ILoggerFactory log
                 var writeChanges = options.Limit is null && await ChangeBaseline.HasPreviousLoad(connection, source.Kind, run.Id, cancellationToken);
                 (inserted, unmatched) = await Merge(connection, source, run.Id, writeChanges, options, cancellationToken);
 
+                // The county of a ZIP and a county's population change the supply per county, so a full load of either refreshes it.
+                if (options.Limit is null && source.Kind is ImportFileKindConstants.CensusAcs or ImportFileKindConstants.CensusZctaCounty)
+                {
+                    var supplyRows = await AreaSupply.Recompute(connection, run.Id, timeProvider.GetUtcNow().UtcDateTime, cancellationToken);
+                    _logger.LogInformation("Recomputed the provider supply per county: {Rows:N0} row(s)", supplyRows);
+                    if (source.Kind is ImportFileKindConstants.CensusZctaCounty)
+                    {
+                        var (cities, areaRows) = await LandingPlaces.Recompute(connection, run.Id, timeProvider.GetUtcNow().UtcDateTime, cancellationToken);
+                        _logger.LogInformation("Recomputed the landing pages: {Cities:N0} city page(s), {Rows:N0} specialty row(s)", cities, areaRows);
+                    }
+                }
+
                 run.Status = ImportRunStatusConstants.Succeeded;
                 run.FinishedTimestamp = timeProvider.GetUtcNow().UtcDateTime;
                 run.RowsRead = (int)Math.Min(rowsRead, int.MaxValue);

@@ -1,3 +1,5 @@
+using Nullref.NpiData.DataStorage.Services.Core.Features.Area.Services;
+using Nullref.NpiData.DataStorage.Services.Core.Features.FeeSchedule.Services;
 using Nullref.NpiData.DataStorage;
 using Nullref.NpiData.MockData;
 
@@ -16,7 +18,7 @@ public class PostgresSuppressionTests
         var builder = new DbContextOptionsBuilder<DataContext>();
         builder.UseNpiDataNpgsql(PostgresFactAttribute.ConnectionString!, NullLoggerFactory.Instance);
         await using var context = new DataContext(new ContextStartup("test-user"), builder.Options);
-        await context.Database.ExecuteSqlRawAsync("TRUNCATE public.provider, public.import_run, public.taxonomy, public.facility, public.zip_geo, public.zip_county CASCADE");
+        await context.Database.ExecuteSqlRawAsync("TRUNCATE public.provider, public.import_run, public.taxonomy, public.facility, public.medical_equipment_supplier, public.zip_geo, public.zip_county, public.county_cbsa, public.area_demographics, public.occupation_wage, public.area_provider_supply, public.facility340b_entity, public.va_facility CASCADE");
         MockDataSeeder.Seed(context);
         context.ChangeTracker.Clear();
 
@@ -37,7 +39,7 @@ public class PostgresSuppressionTests
         context.ChangeTracker.Clear();
 
         var configuration = new ServiceConfiguration(context, NullLoggerFactory.Instance, new UserContextModel(), new NoCacheProvider(), new DateService());
-        var service = new ProviderService(configuration, new TaxonomyService(configuration), new FakeZipGeolocation());
+        var service = new ProviderService(configuration, new TaxonomyService(configuration), new FakeZipGeolocation(), new AreaService(configuration));
 
         var one = await service.Get(MockNpis.SmithJane);
         var many = await service.Get(new ProviderBatchQueryModel { NpiFilter = [MockNpis.SmithJane, MockNpis.SmithJohn] });
@@ -51,6 +53,6 @@ public class PostgresSuppressionTests
         Assert.NotNull(many.Items.Single(x => x.Npi == MockNpis.SmithJohn).PracticeAddressLine1);
         Assert.True(list.Items.Single(x => x.Npi == MockNpis.SmithJane).AddressSuppressed);
 
-        await context.Database.ExecuteSqlRawAsync("TRUNCATE public.provider, public.import_run, public.taxonomy, public.facility, public.zip_geo, public.zip_county CASCADE");
+        await context.Database.ExecuteSqlRawAsync("TRUNCATE public.provider, public.import_run, public.taxonomy, public.facility, public.medical_equipment_supplier, public.zip_geo, public.zip_county, public.county_cbsa, public.area_demographics, public.occupation_wage, public.area_provider_supply, public.facility340b_entity, public.va_facility CASCADE");
     }
 }

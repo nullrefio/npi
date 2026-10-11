@@ -63,6 +63,8 @@ services:
       # reachable over the docker networks below.
       ForwardedHeaders__Enabled: "true"
       RateLimiting__PermitPerMinute: "120"
+      # The host the sitemap's absolute URLs use (plan W9.2).
+      Site__BaseUrl: ${SITE_BASE_URL:-https://npidata.cc}
       Ops__WebhookUrl: ${OPS_WEBHOOK_URL:-}
       # Unreleased features (plan W-D8). Off until the legal review outcome is recorded in src/AGENTS.md.
       Features__BulkVerify: ${FEATURE_BULK_VERIFY:-false}

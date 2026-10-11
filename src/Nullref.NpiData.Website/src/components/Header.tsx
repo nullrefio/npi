@@ -77,6 +77,7 @@ export function Header() {
         <nav aria-label="Main" className="nav" id="main-nav">
           <NavLink to="/search">Provider search</NavLink>
           <NavLink to="/shortage-areas">Shortage map</NavLink>
+          <NavLink to="/price">Medicare prices</NavLink>
           <NavLink to="/documentation">API docs</NavLink>
           <NavLink to="/about">About the data</NavLink>
         </nav>

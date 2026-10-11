@@ -14,6 +14,12 @@ import FacilityPage from '../src/pages/FacilityPage'
 import AboutPage from '../src/pages/AboutPage'
 import ChangesPage from '../src/pages/ChangesPage'
 import VerifyPage from '../src/pages/VerifyPage'
+import EquipmentSuppliersPage from '../src/pages/EquipmentSuppliersPage'
+import EquipmentSupplierPage from '../src/pages/EquipmentSupplierPage'
+import PricePage from '../src/pages/PricePage'
+import VaFacilityPage from '../src/pages/VaFacilityPage'
+import SpecialtyLandingPage from '../src/pages/SpecialtyLandingPage'
+import LocationLandingPage from '../src/pages/LocationLandingPage'
 import ShortageMapPage from '../src/pages/ShortageMapPage'
 import NotFoundPage from '../src/pages/NotFoundPage'
 import TermsPage from '../src/pages/TermsPage'
@@ -71,6 +77,19 @@ const countyDetail = {
   designations: [{ layer: 'PrimaryCare', designationId: '1139999991', name: 'Fulton County', designationType: 'Geographic', status: 'Designated', score: 17, isRural: false }],
   topSpecialties: [{ taxonomyCode: '207Q00000X', displayName: 'Family Medicine', providerCount: 99 }],
 }
+const supplyGroups = { items: [{ name: 'Primary care' }, { name: 'Dentistry' }] }
+const countySupply = { items: [
+  { countyFips: '13121', providerCount: 640, per100k: 60.0 },
+  { countyFips: '48201', providerCount: 0, per100k: 0 },
+  { countyFips: '01001', providerCount: 3, per100k: null },
+] }
+const areaCounty = {
+  countyFips: '13121', countyName: 'Fulton County',
+  demographics: { surveyYear: 2023, population: 1066710, medianHouseholdIncome: 87000, percentUninsured: 11.2, percent65Plus: 12.4 },
+  cbsa: { cbsaCode: '12060', cbsaTitle: 'Atlanta-Sandy Springs-Roswell, GA', metroType: 'Metro' },
+  supply: [{ taxonomyGroup: 'Primary care', providerCount: 640, per100k: 60.0, statePer100k: 70.5 }],
+  wages: [{ socCode: '29-1171', occupationTitle: 'Nurse Practitioners', areaName: 'Atlanta-Sandy Springs-Roswell, GA', year: 2024, annualMedian: 122180 }],
+}
 const seedShortage = (c: QueryClient) => {
   c.setQueryData(queryKeys.countySummary(), countySummary)
   c.setQueryData(['geo', 'counties'], countyGeo)
@@ -98,7 +117,13 @@ function render(url: string, seed?: (c: QueryClient) => void): string {
           <Route path="/provider/:npi" element={<ProviderPage />} />
           <Route path="/facility/:ccn" element={<FacilityPage />} />
           <Route path="/shortage-areas/:fips?" element={<ShortageMapPage />} />
+          <Route path="/price/:hcpcsCode?" element={<PricePage />} />
+          <Route path="/va-facility/:id?" element={<VaFacilityPage />} />
+          <Route path="/specialty/:slug?/:state?/:city?" element={<SpecialtyLandingPage />} />
+          <Route path="/location/:state?/:city?" element={<LocationLandingPage />} />
           <Route path="/changes" element={<ChangesPage />} />
+          <Route path="/equipment-suppliers" element={<EquipmentSuppliersPage />} />
+          <Route path="/equipment-suppliers/:id" element={<EquipmentSupplierPage />} />
           <Route path="/verify" element={<VerifyPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/terms" element={<TermsPage />} />
@@ -139,7 +164,54 @@ check('/shortage-areas/13121 (no designation)', render('/shortage-areas/13121', 
   seedShortage(c)
   c.setQueryData(queryKeys.countyDetail('13121'), { ...countyDetail, designations: [], topSpecialties: [], activeProviderCount: 0 })
 }), 800)
+check('/shortage-areas (supply layer)', render('/shortage-areas?discipline=Supply&supplyGroup=Dentistry', (c) => {
+  seedShortage(c)
+  c.setQueryData(['area', 'supply-group'], supplyGroups)
+  c.setQueryData(queryKeys.countySupply('Dentistry'), countySupply)
+}), 800)
+check('/shortage-areas (supply layer, unknown field)', render('/shortage-areas?discipline=Supply&supplyGroup=Nope', (c) => {
+  seedShortage(c)
+  c.setQueryData(['area', 'supply-group'], supplyGroups)
+  c.setQueryData(queryKeys.countySupply('Primary care'), countySupply)
+}), 800)
+{
+  const html = render('/shortage-areas/13121', (c) => {
+    seedShortage(c)
+    c.setQueryData(queryKeys.countyDetail('13121'), countyDetail)
+    c.setQueryData(queryKeys.areaCounty('13121'), areaCounty)
+  })
+  check('/shortage-areas/13121 (area data)', html, 800)
+  for (const text of ['1,066,710', 'Atlanta-Sandy Springs-Roswell, GA', '60 per 100,000 people (the state: 71)', 'This is not any provider’s pay'])
+    if (!html.includes(text)) failures.push(`/shortage-areas/13121 (area data): missing "${text}"`)
+}
 check('/shortage-areas/bad', render('/shortage-areas/bad', seedShortage), 600)
+check('/equipment-suppliers (loading)', render('/equipment-suppliers?state=GA&category=Canes'), 200)
+check('/equipment-suppliers/34300001 (loading)', render('/equipment-suppliers/34300001'), 20)
+check('/equipment-suppliers/bad', render('/equipment-suppliers/bad'), 100)
+const feeSchedule = {
+  hcpcsCode: '99213', year: 2026, previousYear: 2025, years: [2026, 2025], description: 'Established patient office or other outpatient visit',
+  localities: [
+    { carrierNumber: '10212', localityCode: '01', name: 'ATLANTA', state: 'GA', countyCount: 5, nonFacilityAmount: 90, facilityAmount: 55, previousNonFacilityAmount: 88, previousFacilityAmount: 54 },
+    { carrierNumber: '04412', localityCode: '99', name: 'REST OF TEXAS', state: 'TX', countyCount: 200, nonFacilityAmount: 85, facilityAmount: null, previousNonFacilityAmount: null, previousFacilityAmount: null },
+  ],
+}
+check('/va-facility (search)', render('/va-facility'), 300)
+check('/va-facility/vha_508 (loading)', render('/va-facility/vha_508'), 150)
+check('/va-facility/bad id', render('/va-facility/bad-id'), 150)
+check('/specialty (hub, loading)', render('/specialty'), 150)
+check('/specialty/family-medicine/ga/atlanta (loading)', render('/specialty/family-medicine/ga/atlanta'), 100)
+check('/location (hub, loading)', render('/location'), 150)
+check('/location/ga (loading)', render('/location/ga'), 100)
+check('/shortage-areas?points=hrsa340b,vafacilities', render('/shortage-areas?points=hrsa340b,vafacilities'), 300)
+check('/price (no code)', render('/price'), 300)
+check('/price/99213 (loading)', render('/price/99213'), 300)
+check('/price/bad', render('/price/bad'), 300)
+for (const url of ['/price/99213', '/price/99213?setting=Facility', '/price/99213?setting=Nope&year=abc']) {
+  const html = render(url, (c) => c.setQueryData(queryKeys.feeSchedule('99213', url.includes('year=abc') ? null : null), feeSchedule))
+  check(url, html, 1200)
+  for (const text of ['ATLANTA', 'REST OF TEXAS', '$90.00', 'Not paid', 'belong to the American Medical Association'])
+    if (!html.includes(text) && !(text === '$90.00' && url.includes('Facility'))) failures.push(`${url}: missing "${text}"`)
+}
 check('/nope', render('/nope'), 40)
 check('/verify (features loading)', render('/verify'), 20)
 const verifyOff = render('/verify', (c) => c.setQueryData(queryKeys.features(), { bulkVerify: false, exclusionBanner: false }))
@@ -167,6 +239,20 @@ check('/provider/person (history)', withHistory, 600)
 check('/provider/bad', render('/provider/bad'))
 check('/provider/unknown (loading)', render('/provider/1234567890'))
 check('/provider/person', render('/provider/1508836339', (c) => c.setQueryData(queryKeys.provider('1508836339'), detail)))
+{
+  const html = render('/provider/1508836339', (c) =>
+    c.setQueryData(queryKeys.provider('1508836339'), {
+      ...detail,
+      areaContext: {
+        countyFips: '13121', countyName: 'Fulton County', population: 1066710, populationYear: 2023,
+        supplyGroup: 'Primary care', supplyCount: 640, supplyPer100k: 60.0, stateSupplyPer100k: 70.5,
+        wage: { socCode: '29-1171', occupationTitle: 'Nurse Practitioners', areaName: 'Atlanta, GA', year: 2024, annualMedian: 122180 },
+      },
+    }))
+  check('/provider/person (area context)', html, 600)
+  for (const text of ['Area context', '1,066,710 people, 2023 estimate', 'Primary care providers: 60 per 100,000 people (the state: 71)', '$122,180 a year', '/shortage-areas/13121'])
+    if (!html.includes(text)) failures.push(`/provider/person (area context): missing "${text}"`)
+}
 check('/provider/person (CMS data)', render('/provider/1508836339', (c) => {
   c.setQueryData(queryKeys.provider('1508836339'), enriched)
   c.setQueryData(queryKeys.sourceRun('CmsClinicians'), cmsRun)

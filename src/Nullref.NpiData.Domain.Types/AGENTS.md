@@ -20,6 +20,10 @@ One file per type at the project root, namespace `Nullref.NpiData.Domain.Types`.
 
 No project of its own. The API convention tests scan this assembly for unique enum names.
 
+## Places and slugs (plan W9)
+
+`UsStates.All` (56 entries: the states, DC and the territories, each with its FIPS code; `Find(code)` ignores case) and `Slugs` (`Make`, `ForTaxonomy`, `MaxLength` 80, and `LandingRules`: the indexing threshold of 5 and the county split limits). The slug is a pure function of the words, so a URL does not change between loads.
+
 ## Known gaps / verification status
 
 - Not compiled against a database. Nothing enforces the `[Display]`/`[Description]` attributes automatically; they are held by review.

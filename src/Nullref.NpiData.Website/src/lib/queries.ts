@@ -1,10 +1,25 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import {
   fetchChangeFeed,
+  fetchAreaCounty,
+  fetchFeeSchedule,
+  fetchFeeScheduleCounties,
   fetchCountyDetail,
+  fetchCountySupply,
+  fetchSupplyGroups,
   fetchCountyGeo,
   fetchCountySummary,
   fetchFacility,
+  fetchMapPoints,
+  fetchVaFacility,
+  fetchLandingSpecialties,
+  fetchLandingStates,
+  fetchLandingSpecialty,
+  fetchLandingSpecialtyState,
+  fetchLandingSpecialtyCity,
+  fetchLandingLocationState,
+  fetchLandingLocationCity,
+  searchVaFacilities,
   fetchFeatures,
   fetchHealth,
   fetchImportSources,
@@ -13,11 +28,14 @@ import {
   fetchProviderHistory,
   fetchSourceRun,
   fetchStateOutlines,
+  fetchSupplier,
+  fetchSupplierCategories,
   searchFacilities,
+  searchSuppliers,
   searchProviders,
   searchTaxonomies,
 } from './api'
-import type { ChangeFeedRequest } from './api'
+import type { ChangeFeedRequest, SupplierSearch } from './api'
 import type { SearchState } from './searchParams'
 
 export const queryKeys = {
@@ -30,9 +48,18 @@ export const queryKeys = {
   features: () => ['feature'] as const,
   sourceRun: (kind: string) => ['import-run', 'source', kind] as const,
   facility: (ccn: string) => ['facility', ccn] as const,
-  facilities: (search: string) => ['facility', 'search', search] as const,
+  facilities: (search: string, only340B = false) => ['facility', 'search', search, only340B] as const,
+  mapPoints: (layer: string) => ['map-point', layer] as const,
+  landing: (...parts: string[]) => ['landing', ...parts] as const,
+  vaFacility: (id: string) => ['va-facility', id] as const,
+  vaFacilities: (search: string) => ['va-facility', 'search', search] as const,
   countySummary: () => ['shortage-area', 'county-summary'] as const,
   countyDetail: (fips: string) => ['shortage-area', 'county', fips] as const,
+  feeSchedule: (code: string, year: number | null) => ['fee-schedule', code, year] as const,
+  feeScheduleCounties: (code: string, year: number | null) =>
+    ['fee-schedule', code, 'counties', year] as const,
+  areaCounty: (fips: string) => ['area', 'county', fips] as const,
+  countySupply: (group: string) => ['area', 'county-supply', group] as const,
   history: (npi: string) => ['provider', npi, 'history'] as const,
   changeFeed: (r: ChangeFeedRequest) => ['provider', 'changes', r] as const,
 }
@@ -94,12 +121,45 @@ export const useFacility = (ccn: string) =>
     enabled: ccn !== '',
   })
 
-export const useFacilitySearch = (search: string) =>
+export const useFacilitySearch = (search: string, only340B = false) =>
   useQuery({
-    queryKey: queryKeys.facilities(search),
-    queryFn: () => searchFacilities(search),
+    queryKey: queryKeys.facilities(search, only340B),
+    queryFn: () => searchFacilities(search, only340B),
     enabled: search.trim().length >= 2,
   })
+
+/** Marker layers are fetched only once a visitor switches them on. */
+export const useMapPoints = (layer: string, enabled: boolean) =>
+  useQuery({
+    queryKey: queryKeys.mapPoints(layer),
+    queryFn: () => fetchMapPoints(layer),
+    enabled,
+    staleTime: 60 * 60 * 1000,
+  })
+
+export const useVaFacility = (id: string) =>
+  useQuery({ queryKey: queryKeys.vaFacility(id), queryFn: () => fetchVaFacility(id), enabled: id !== '' })
+
+export const useVaFacilitySearch = (search: string) =>
+  useQuery({
+    queryKey: queryKeys.vaFacilities(search),
+    queryFn: () => searchVaFacilities(search),
+    enabled: search.trim().length >= 2,
+  })
+
+export const useSupplierSearch = (s: SupplierSearch) =>
+  useQuery({
+    queryKey: ['equipment-supplier', 'search', s] as const,
+    queryFn: () => searchSuppliers(s),
+    placeholderData: keepPreviousData,
+  })
+
+export const useSupplier = (id: string) =>
+  useQuery({ queryKey: ['equipment-supplier', id] as const, queryFn: () => fetchSupplier(id), enabled: id !== '' })
+
+/** The kinds of equipment change only when CMS republishes the directory, so they are kept for the whole visit. */
+export const useSupplierCategories = () =>
+  useQuery({ queryKey: ['equipment-supplier', 'category'] as const, queryFn: fetchSupplierCategories, staleTime: 60 * 60 * 1000 })
 
 /** The county summary changes only when HRSA data is reloaded, so it is kept for the whole visit. */
 export const useCountySummary = () =>
@@ -114,6 +174,49 @@ export const useCountyDetail = (fips: string | null) =>
     queryKey: queryKeys.countyDetail(fips ?? ''),
     queryFn: () => fetchCountyDetail(fips ?? ''),
     enabled: fips !== null,
+  })
+
+/** A code's amounts across localities. A 404 means the schedule does not price the code, which the page says in words, so it is not retried. */
+export const useFeeSchedule = (code: string, year: number | null) =>
+  useQuery({
+    queryKey: queryKeys.feeSchedule(code, year),
+    queryFn: () => fetchFeeSchedule(code, year ?? undefined),
+    enabled: code.length === 5,
+    staleTime: 60 * 60 * 1000,
+    retry: false,
+  })
+
+export const useFeeScheduleCounties = (code: string, year: number | null, enabled: boolean) =>
+  useQuery({
+    queryKey: queryKeys.feeScheduleCounties(code, year),
+    queryFn: () => fetchFeeScheduleCounties(code, year ?? undefined),
+    enabled,
+    staleTime: 60 * 60 * 1000,
+  })
+
+/** The county as a place. Missing area data is not an error for the panel, which keeps showing the designations. */
+export const useAreaCounty = (fips: string | null) =>
+  useQuery({
+    queryKey: queryKeys.areaCounty(fips ?? ''),
+    queryFn: () => fetchAreaCounty(fips ?? ''),
+    enabled: fips !== null,
+    staleTime: 60 * 60 * 1000,
+  })
+
+/** One field's supply for every county; changes only when the registry or the Census data is reloaded. */
+export const useCountySupply = (group: string, enabled: boolean) =>
+  useQuery({
+    queryKey: queryKeys.countySupply(group),
+    queryFn: () => fetchCountySupply(group),
+    enabled,
+    staleTime: 60 * 60 * 1000,
+  })
+
+export const useSupplyGroups = () =>
+  useQuery({
+    queryKey: ['area', 'supply-group'] as const,
+    queryFn: fetchSupplyGroups,
+    staleTime: 60 * 60 * 1000,
   })
 
 /** The boundary files never change within a deployment, so they are fetched once per visit. */
@@ -143,4 +246,36 @@ export const useChangeFeed = (request: ChangeFeedRequest) =>
     queryKey: queryKeys.changeFeed(request),
     queryFn: () => fetchChangeFeed(request),
     placeholderData: keepPreviousData,
+  })
+
+const HOUR = 60 * 60 * 1000
+export const useLandingSpecialties = () =>
+  useQuery({ queryKey: queryKeys.landing('specialty'), queryFn: fetchLandingSpecialties, staleTime: HOUR })
+export const useLandingStates = () =>
+  useQuery({ queryKey: queryKeys.landing('location'), queryFn: fetchLandingStates, staleTime: HOUR })
+export const useLandingSpecialty = (slug: string) =>
+  useQuery({ queryKey: queryKeys.landing('specialty', slug), queryFn: () => fetchLandingSpecialty(slug), staleTime: HOUR })
+export const useLandingSpecialtyState = (slug: string, state: string) =>
+  useQuery({
+    queryKey: queryKeys.landing('specialty', slug, state),
+    queryFn: () => fetchLandingSpecialtyState(slug, state),
+    staleTime: HOUR,
+  })
+export const useLandingSpecialtyCity = (slug: string, state: string, city: string) =>
+  useQuery({
+    queryKey: queryKeys.landing('specialty', slug, state, city),
+    queryFn: () => fetchLandingSpecialtyCity(slug, state, city),
+    staleTime: HOUR,
+  })
+export const useLandingLocationState = (state: string) =>
+  useQuery({
+    queryKey: queryKeys.landing('location', state),
+    queryFn: () => fetchLandingLocationState(state),
+    staleTime: HOUR,
+  })
+export const useLandingLocationCity = (state: string, city: string) =>
+  useQuery({
+    queryKey: queryKeys.landing('location', state, city),
+    queryFn: () => fetchLandingLocationCity(state, city),
+    staleTime: HOUR,
   })

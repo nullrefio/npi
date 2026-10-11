@@ -252,7 +252,8 @@ public static class Extensions
     /// <summary>The Medicare section, or null when none of the four CMS files has the provider (no data is not "not enrolled").</summary>
     public static MedicareStatusModel? ToMedicareModel(this DbEntity.Provider item, LocalDate? today)
     {
-        if (item.MedicareEnrollmentList.Count == 0 && item.OrderReferring is null && item.OptOutList.Count == 0 && item.RevocationList.Count == 0)
+        if (item.MedicareEnrollmentList.Count == 0 && item.OrderReferring is null && item.OptOutList.Count == 0 && item.RevocationList.Count == 0
+            && item.PendingList.Count == 0 && item.RevalidationDueList.Count == 0)
         {
             return null;
         }
@@ -289,6 +290,11 @@ public static class Extensions
             OptedOut = optOuts.Any(x => x.IsCurrent),
             OptOutUntil = optOuts.FirstOrDefault(x => x.IsCurrent)?.EndDate,
             OptOuts = optOuts,
+            EnrollmentPending = item.PendingList.Count > 0,
+            EnrollmentPendingCategories = item.PendingList.Select(x => x.Category).Distinct().Order().ToList(),
+            RevalidationDueDate = today is { } now
+                ? item.RevalidationDueList.Select(x => x.DueDate.ToLocalDate()).Where(x => x >= now).OrderBy(x => x).Select(x => (LocalDate?)x).FirstOrDefault()
+                : null,
             Revoked = item.RevocationList.Count > 0,
             Revocations = item.RevocationList
                 .OrderByDescending(x => x.RevocationDate)
@@ -412,6 +418,8 @@ public static class Extensions
             .Include(x => x.OrderReferring)
             .Include(x => x.OptOutList)
             .Include(x => x.RevocationList)
+            .Include(x => x.PendingList)
+            .Include(x => x.RevalidationDueList)
             .Include(x => x.PracticeSummary)
             .Include(x => x.PartDSummary)
             .Include(x => x.TopServiceList)

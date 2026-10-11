@@ -500,6 +500,7 @@ function Detail({ p }: { p: Provider }) {
                           <th scope="col">Service</th>
                           <th scope="col">Services</th>
                           <th scope="col">Patients</th>
+                          <th scope="col">Medicare allows</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -514,6 +515,20 @@ function Detail({ p }: { p: Provider }) {
                             <td>{s.description}</td>
                             <td>{s.services}</td>
                             <td>{s.patients}</td>
+                            <td>
+                              {s.rate ? (
+                                <Link
+                                  to={s.priceTo}
+                                  title={`${s.rate.locality} locality, ${s.rate.year}: office ${s.rate.office}, facility ${s.rate.facility}`}
+                                >
+                                  {s.rate.office} office
+                                  <br />
+                                  {s.rate.facility} facility
+                                </Link>
+                              ) : (
+                                <span className="muted">Not priced</span>
+                              )}
+                            </td>
                           </tr>
                         ))}
                       </tbody>
@@ -523,6 +538,9 @@ function Detail({ p }: { p: Provider }) {
                 <p className="muted fine">
                   Medicare fee-for-service only. CMS hides counts under 11. This is not a measure of
                   quality.
+                  {view.activity.topServices.some((s) => s.rate)
+                    ? ' “Medicare allows” is the fee schedule amount in the Medicare locality of the practice ZIP code, for an office or a facility; it is not what this provider charges or is paid.'
+                    : ''}
                 </p>
                 {view.activity.sources.map((kind) => (
                   <SourceNote key={kind} kind={kind} label={PRACTICE_SOURCE_LABELS[kind] ?? kind} />
@@ -557,6 +575,37 @@ function Detail({ p }: { p: Provider }) {
                 county, so this does not say the practice is inside a shortage area.
               </p>
               <SourceNote kind="HrsaHpsa" label="HRSA Health Professional Shortage Areas" />
+            </Panel>
+          ) : null}
+
+          {view.area.found ? (
+            <Panel title="Area context" color="var(--color-sky)" className="span-2">
+              <p>
+                The county around this practice: <strong>{view.area.countyName}</strong>.
+              </p>
+              <ul className="plain-list">
+                {view.area.population ? <li>Population: {view.area.population}</li> : null}
+                {view.area.supply ? <li>{view.area.supply}</li> : null}
+                {view.area.wage ? <li>{view.area.wage}</li> : null}
+                {view.area.va ? (
+                  <li>
+                    {view.area.va} (<Link to="/va-facility">VA facility lookup</Link>)
+                  </li>
+                ) : null}
+              </ul>
+              <p className="muted fine">
+                This describes the place, not the provider. The county comes from the practice ZIP
+                code, and the provider count is registry entries by practice address, not working
+                clinicians.
+              </p>
+              <p>
+                <Link to={view.area.mapPath}>See on the shortage map</Link>
+              </p>
+              <SourceNote kind="CensusAcs" label="Census Bureau American Community Survey" />
+              {view.area.wage ? (
+                <SourceNote kind="BlsOews" label="BLS Occupational Employment and Wage Statistics" />
+              ) : null}
+              {view.area.va ? <SourceNote kind="VaFacilities" label="VA Lighthouse Facilities API" /> : null}
             </Panel>
           ) : null}
 
@@ -627,6 +676,11 @@ function pageSources(view: ProviderView): { kind: string; label: string }[] {
   if (view.currentExclusions.length > 0)
     add('OigLeie', 'HHS-OIG List of Excluded Individuals/Entities')
   if (view.shortage.found) add('HrsaHpsa', 'HRSA Health Professional Shortage Areas')
+  if (view.area.found) {
+    add('CensusAcs', 'Census Bureau American Community Survey')
+    if (view.area.wage) add('BlsOews', 'BLS Occupational Employment and Wage Statistics')
+    if (view.area.va) add('VaFacilities', 'VA Lighthouse Facilities API')
+  }
   if (view.payments.found) add('CmsOpenPayments', 'CMS Open Payments')
   return out
 }
@@ -635,6 +689,7 @@ const PRACTICE_SOURCE_LABELS: Record<string, string> = {
   CmsUtilizationByProvider: 'CMS Medicare Physician & Other Practitioners: by Provider',
   CmsUtilizationByService: 'CMS Medicare Physician & Other Practitioners: by Provider and Service',
   CmsPartDByProvider: 'CMS Medicare Part D Prescribers: by Provider',
+  CmsPhysicianFeeSchedule: 'CMS Medicare Physician Fee Schedule',
 }
 
 const MEDICARE_SOURCE_LABELS: Record<string, string> = {
@@ -642,6 +697,9 @@ const MEDICARE_SOURCE_LABELS: Record<string, string> = {
   CmsOrderReferring: 'CMS Order and Referring',
   CmsOptOut: 'CMS Opt-Out Affidavits',
   CmsRevoked: 'CMS revoked Medicare providers',
+  CmsPendingPhysician: 'CMS Pending Initial Logging and Tracking: Physicians',
+  CmsPendingNonPhysician: 'CMS Pending Initial Logging and Tracking: Non-Physicians',
+  CmsRevalidationDue: 'CMS Revalidation Due Date List',
 }
 
 export default function ProviderPage() {

@@ -70,4 +70,19 @@ public class FacilityControllerIT(CustomWebApplicationFactory factory, ITestOutp
     {
         Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.GetAsync($"{DomainPath}?pageSize=101")).StatusCode);
     }
+
+    private record Program340BDto(string Entity340BId, bool IsActive);
+
+    private record Facility340BDto(string Ccn, Program340BDto? Program340B);
+
+    [Fact]
+    public async Task Get_Is340B_FiltersAndTheFacilityShowsItsProgram()
+    {
+        var page = await ReadOk<PagedResponse<FacilityDto>>(await _client.GetAsync($"{DomainPath}?is340B=true"));
+        Assert.Equal(MockEnrichment.PeachtreeGeneralCcn, Assert.Single(page.Items).Ccn);
+
+        var facility = await ReadOk<Facility340BDto>(await _client.GetAsync($"{DomainPath}/{MockEnrichment.PeachtreeGeneralCcn}"));
+        Assert.True(facility.Program340B!.IsActive);
+        Assert.Null((await ReadOk<Facility340BDto>(await _client.GetAsync($"{DomainPath}/{MockEnrichment.DecaturLtacCcn}"))).Program340B);
+    }
 }

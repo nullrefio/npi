@@ -297,9 +297,110 @@ public static class MockDataSeeder
     }
 
     /// <summary>
+    /// Fixture area data (plan W7): ACS figures for four counties (invented round numbers close to the real ones), Atlanta and Austin metro areas, BLS wages for
+    /// Atlanta, and the supply per county computed from the fixture providers the same way the importer does (active individuals, primary taxonomy, county of
+    /// the practice ZIP). Harris County has providers but no population; Cook County has a population but no provider in the fixture fields.
+    /// </summary>
+    private static void SeedAreaData(DataContext context)
+    {
+        void Demographics(string fips, string name, int population, decimal age, decimal over65, int income, decimal uninsured, decimal disability, decimal language) =>
+            context.AreaDemographics.Add(new DbEntity.AreaDemographics
+            {
+                GeographyType = AreaGeographyConstants.County, GeographyCode = fips, SurveyYear = 2023, AreaName = name, Population = population, MedianAge = age,
+                Percent65Plus = over65, MedianHouseholdIncome = income, PercentUninsured = uninsured, PercentWithDisability = disability, PercentNonEnglishAtHome = language,
+            });
+
+        Demographics("13121", "Fulton County, Georgia", 1_066_710, 35.9m, 12.4m, 87_000, 10.3m, 9.4m, 17.1m);
+        Demographics("48453", "Travis County, Texas", 1_290_188, 34.8m, 10.9m, 92_700, 11.9m, 7.6m, 31.8m);
+        Demographics("17031", "Cook County, Illinois", 5_275_541, 37.4m, 14.1m, 78_300, 7.2m, 9.9m, 33.5m);
+
+        context.CountyCbsa.Add(new DbEntity.CountyCbsa { CountyFips = "13121", CbsaCode = "12060", CbsaTitle = "Atlanta-Sandy Springs-Roswell, GA", MetroType = CbsaMetroTypeConstants.Metro });
+        context.CountyCbsa.Add(new DbEntity.CountyCbsa { CountyFips = "48453", CbsaCode = "12420", CbsaTitle = "Austin-Round Rock-Georgetown, TX", MetroType = CbsaMetroTypeConstants.Metro });
+
+        void Wage(string soc, string title, int? employment, decimal? hourly, decimal? p10, decimal? median, decimal? p90) =>
+            context.OccupationWage.Add(new DbEntity.OccupationWage
+            {
+                Year = 2024, AreaCode = "12060", AreaName = "Atlanta-Sandy Springs-Roswell, GA", SocCode = soc, OccupationTitle = title, Employment = employment,
+                HourlyMedian = hourly, AnnualP10 = p10, AnnualMedian = median, AnnualP90 = p90,
+            });
+
+        Wage("29-1171", "Nurse Practitioners", 9_120, 58.74m, 98_200, 122_180, 163_400);
+        Wage("29-1123", "Physical Therapists", 4_410, 44.20m, 68_800, 91_950, 121_900);
+        Wage("29-1215", "Family Medicine Physicians", 1_850, null, null, null, null);
+
+        context.SaveChanges();
+
+        var now = DateTime.UtcNow;
+        var group = context.Taxonomy.AsEnumerable().ToDictionary(x => x.Code, x => TaxonomyGroups.Find(x.Classification, x.Specialization), StringComparer.OrdinalIgnoreCase);
+        var county = context.ZipCounty.ToDictionary(x => x.Zip5, x => x.CountyFips, StringComparer.OrdinalIgnoreCase);
+        var population = context.AreaDemographics.ToDictionary(x => x.GeographyCode, x => x.Population, StringComparer.Ordinal);
+        var counts = context.Provider
+            .Where(x => x.EntityType == NpiEntityTypeConstants.Individual && (x.DeactivationDate == null || x.ReactivationDate > x.DeactivationDate))
+            .Select(x => new { x.PracticePostalCode5, Code = x.ProviderTaxonomyList.Where(t => t.IsPrimary).Select(t => t.TaxonomyCode).FirstOrDefault() })
+            .AsEnumerable()
+            .Where(x => x.PracticePostalCode5 != null && x.Code != null && county.ContainsKey(x.PracticePostalCode5) && group.GetValueOrDefault(x.Code) != null)
+            .GroupBy(x => (Fips: county[x.PracticePostalCode5!], Group: group[x.Code!]!))
+            .ToList();
+        foreach (var g in counts)
+        {
+            var people = population.GetValueOrDefault(g.Key.Fips);
+            context.AreaProviderSupply.Add(new DbEntity.AreaProviderSupply
+            {
+                CountyFips = g.Key.Fips, TaxonomyGroup = g.Key.Group, ProviderCount = g.Count(),
+                Per100k = people > 0 ? Math.Round(g.Count() * 100_000m / people.Value, 2) : null, ComputedTimestamp = now,
+            });
+        }
+
+        context.SaveChanges();
+    }
+
+    /// <summary>
     /// Texas and California board rows (fixture data). Texas has the licenses of three fixture providers, one stored with a leading zero; the others
     /// listed in Texas by NPPES are not in the board data on purpose ("not found"). California has one row nobody lists. No other state has board data.
     /// </summary>
+    /// <summary>
+    /// Fixture Medicare fee schedule (plan W6), years 2025 and 2026: three localities (Atlanta holds Fulton, Rest of Texas holds Travis, Chicago holds Cook),
+    /// 99213 in all three, 99214 in the first two (2025 values differ), 27447 with a facility amount only, and 71046 with the global row and the two
+    /// component rows. G0439 has no rate, as a code the fee schedule does not price would not.
+    /// </summary>
+    private static void SeedFeeSchedule(DataContext context)
+    {
+        void Locality(int year, string carrier, string code, string name, string state, string fips)
+        {
+            context.FeeScheduleLocality.Add(new DbEntity.FeeScheduleLocality { Year = year, CarrierNumber = carrier, LocalityCode = code, Name = name, State = state });
+            context.FeeScheduleLocalityCounty.Add(new DbEntity.FeeScheduleLocalityCounty { Year = year, CarrierNumber = carrier, LocalityCode = code, CountyFips = fips });
+        }
+
+        void Rate(int year, string hcpcs, string carrier, string code, decimal? nonFacility, decimal? facility, string? modifier = null) =>
+            context.FeeScheduleRate.Add(new DbEntity.FeeScheduleRate
+            {
+                Year = year, HcpcsCode = hcpcs, Modifier = modifier, CarrierNumber = carrier, LocalityCode = code, NonFacilityAmount = nonFacility, FacilityAmount = facility, GlobalDays = "XXX",
+            });
+
+        foreach (var year in new[] { 2025, 2026 })
+        {
+            Locality(year, "10212", "01", "ATLANTA", "GA", "13121");
+            Locality(year, "04412", "99", "REST OF TEXAS", "TX", "48453");
+            Locality(year, "06102", "16", "CHICAGO", "IL", "17031");
+        }
+
+        Rate(2026, "99213", "10212", "01", 90.00m, 55.00m);
+        Rate(2026, "99213", "04412", "99", 85.00m, 52.00m);
+        Rate(2026, "99213", "06102", "16", 95.00m, 58.00m);
+        Rate(2025, "99213", "10212", "01", 88.00m, 54.00m);
+        Rate(2025, "99213", "04412", "99", 84.00m, 51.50m);
+        Rate(2025, "99213", "06102", "16", 94.00m, 57.00m);
+        Rate(2026, "99214", "10212", "01", 130.00m, 90.00m);
+        Rate(2026, "99214", "04412", "99", 124.00m, 86.00m);
+        Rate(2025, "99214", "10212", "01", 128.00m, 88.00m);
+        Rate(2025, "99214", "04412", "99", 123.00m, 85.00m);
+        Rate(2026, "27447", "10212", "01", null, 1100.00m);
+        Rate(2026, "27447", "04412", "99", null, 1050.00m);
+        Rate(2026, "71046", "10212", "01", 40.00m, null);
+        Rate(2026, "71046", "10212", "01", 10.00m, 10.00m, "26");
+        Rate(2026, "71046", "10212", "01", 30.00m, null, "TC");
+    }
+
     private static void SeedStateLicenses(DataContext context)
     {
         void License(string state, string number, string board, string type, string status, DateTime? issued, DateTime? expires, bool? discipline, string? summary) =>
@@ -317,11 +418,88 @@ public static class MockDataSeeder
         context.SaveChanges();
     }
 
+    /// <summary>
+    /// 340B covered entities and VA facilities (plan W8). Peachtree General is an active participant (CCN link), Houston Rehab's entry ended, one clinic has no CCN.
+    /// The Atlanta VA center is within 25 miles of ZIP 30342 and 30303, Dallas is far from both, and one VA facility has no coordinates.
+    /// </summary>
+    private static void Seed340BAndVa(DataContext context)
+    {
+        DateTime D(int y, int m, int d) => new(y, m, d, 0, 0, 0, DateTimeKind.Utc);
+        void Entity(string id, string type, string name, string city, string state, string zip, string? ccn, DateTime since, DateTime? ended, int? pharmacies) =>
+            context.Facility340BEntity.Add(new DbEntity.Facility340BEntity
+            {
+                Entity340BId = id, EntityType = type, Name = name, AddressLine1 = "1 Main St", City = city, State = state, Zip5 = zip, Ccn = ccn,
+                ParticipatingSince = since, TerminatedDate = ended, ContractPharmacyCount = pharmacies,
+            });
+        Entity("DSH110001", "DSH", "PEACHTREE GENERAL HOSPITAL", "ATLANTA", "GA", "30342", MockEnrichment.PeachtreeGeneralCcn, D(2003, 7, 1), null, 12);
+        Entity("DSH113004", "CAH", "HOUSTON REHAB HOSPITAL", "HOUSTON", "TX", "77030", MockEnrichment.HoustonRehabCcn, D(2010, 1, 1), D(2022, 6, 30), 0);
+        Entity("FQHC30001", "CH", "AUSTIN COMMUNITY HEALTH CENTER", "AUSTIN", "TX", "78701", null, D(2015, 4, 1), null, 3);
+
+        void Va(string id, string name, string classification, string city, string state, string zip, double? lat, double? lng) =>
+            context.VaFacility.Add(new DbEntity.VaFacility
+            {
+                VaFacilityId = id, Name = name, Classification = classification, AddressLine1 = "1 Veterans Way", City = city, State = state, Zip5 = zip,
+                Phone = "404-555-0100", Latitude = lat, Longitude = lng, Services = "Primary care; Mental health",
+            });
+        Va("vha_508", "Atlanta VA Medical Center", "VA Medical Center (VAMC)", "Decatur", "GA", "30033", 33.7945, -84.3169);
+        Va("vha_549", "Dallas VA Medical Center", "VA Medical Center (VAMC)", "Dallas", "TX", "75216", 32.7390, -96.7740);
+        Va("vha_508GA", "Atlanta VA Clinic (no location)", "Primary Care CBOC", "Atlanta", "GA", "30303", null, null);
+        context.SaveChanges();
+    }
+
+    /// <summary>
+    /// The landing page tables (plan W9) are computed from the whole registry by the importer, so the fixture holds fixed numbers, not counts of the 15 fixture providers.
+    /// Georgia and Texas have indexable pages, Illinois is below the threshold, and Missouri has a city name split by county.
+    /// </summary>
+    private static void SeedLanding(DataContext context)
+    {
+        var now = new DateTime(2026, 9, 1, 0, 0, 0, DateTimeKind.Utc);
+        void City(string state, string slug, string name, string fips, string county, bool split, int count) =>
+            context.LandingCity.Add(new DbEntity.LandingCity
+            {
+                State = state, CitySlug = slug, CityName = name, CountyFips = fips, CountyName = county, SplitByCounty = split, ProviderCount = count, ComputedTimestamp = now,
+            });
+        void Area(string code, string state, string citySlug, int count) =>
+            context.LandingSpecialtyArea.Add(new DbEntity.LandingSpecialtyArea { TaxonomyCode = code, State = state, CitySlug = citySlug, ProviderCount = count, ComputedTimestamp = now });
+
+        City("GA", "atlanta", "ATLANTA", "13121", "Fulton County", false, 1200);
+        City("GA", "decatur", "DECATUR", "13089", "DeKalb County", false, 80);
+        City("TX", "austin", "AUSTIN", "48453", "Travis County", false, 600);
+        City("TX", "houston", "HOUSTON", "48201", "Harris County", false, 900);
+        City("MO", "springfield-greene-county", "SPRINGFIELD", "29077", "Greene County", true, 300);
+        City("MO", "springfield-clay-county", "SPRINGFIELD", "29047", "Clay County", true, 60);
+
+        // state totals (all specialties)
+        Area(string.Empty, "GA", string.Empty, 4000);
+        Area(string.Empty, "TX", string.Empty, 3500);
+        Area(string.Empty, "IL", string.Empty, 3);
+        Area(string.Empty, "MO", string.Empty, 400);
+
+        Area("207Q00000X", "GA", string.Empty, 900);
+        Area("207Q00000X", "GA", "atlanta", 300);
+        Area("207Q00000X", "GA", "decatur", 40);
+        Area("207Q00000X", "TX", string.Empty, 700);
+        Area("207Q00000X", "TX", "austin", 150);
+        Area("207Q00000X", "TX", "houston", 6);
+        Area("207Q00000X", "IL", string.Empty, 3);
+        Area("207Q00000X", "MO", string.Empty, 25);
+        Area("207Q00000X", "MO", "springfield-greene-county", 20);
+        Area("207RC0000X", "GA", string.Empty, 120);
+        Area("207RC0000X", "GA", "atlanta", 60);
+        Area("207RC0000X", "TX", string.Empty, 80);
+        Area("363LF0000X", "TX", string.Empty, 4);
+        context.SaveChanges();
+    }
+
     private static void SeedEnrichment(DataContext context)
     {
         SeedZipGeo(context);
         SeedStateLicenses(context);
         SeedShortageAreas(context);
+        SeedAreaData(context);
+        SeedFeeSchedule(context);
+        Seed340BAndVa(context);
+        SeedLanding(context);
 
         void Facility(string ccn, string name, FacilityTypeConstants type, string? hospitalType, string city, string state, int? stars) =>
             context.Facility.Add(new DbEntity.Facility
@@ -392,6 +570,32 @@ public static class MockDataSeeder
         context.ProviderOptOut.Add(new DbEntity.ProviderOptOut { ProviderId = ids[MockNpis.SmithJohn], OptOutEffectiveDate = Utc(2020, 1, 1), OptOutEndDate = Utc(2099, 12, 31), Specialty = "Psychiatry" });
         context.ProviderOptOut.Add(new DbEntity.ProviderOptOut { ProviderId = ids[MockNpis.JonesMaria], OptOutEffectiveDate = Utc(2015, 1, 1), OptOutEndDate = Utc(2017, 1, 1), Specialty = "Nurse Practitioner" });
         context.ProviderRevocation.Add(new DbEntity.ProviderRevocation { ProviderId = ids[MockNpis.PatelAnilMd], RevocationDate = Utc(2023, 3, 15), ReasonCode = "A", ReasonDescription = "Felony conviction", ReenrollmentBarEndDate = Utc(2026, 3, 15) });
+        // Pending initial enrollment: TAYLOR Alex (physician file) and nobody else. Revalidation: SMITH Jane has one past and one far future date, SMITH John only a past one.
+        context.ProviderMedicarePending.Add(new DbEntity.ProviderMedicarePending { ProviderId = ids[MockNpis.TaylorAlex], Category = PendingEnrollmentCategoryConstants.Physician });
+        context.ProviderRevalidationDue.Add(new DbEntity.ProviderRevalidationDue { ProviderId = ids[MockNpis.SmithJane], EnrollmentId = "I20000000000001", DueDate = Utc(2099, 6, 30) });
+        context.ProviderRevalidationDue.Add(new DbEntity.ProviderRevalidationDue { ProviderId = ids[MockNpis.SmithJane], EnrollmentId = "I20000000000002", DueDate = Utc(2020, 5, 31) });
+        context.ProviderRevalidationDue.Add(new DbEntity.ProviderRevalidationDue { ProviderId = ids[MockNpis.SmithJohn], EnrollmentId = "I20000000000009", DueDate = Utc(2021, 1, 31) });
+
+        // CMS Medical Equipment Suppliers (no NPI): three locations. GA and TX, one without coordinates and assignment unknown.
+        DbEntity.MedicalEquipmentSupplier Supplier(string id, string name, string city, string state, string zip, bool? assignment, double? lat, double? lng, params string[] categories)
+        {
+            var supplier = new DbEntity.MedicalEquipmentSupplier
+            {
+                SupplierId = id, BusinessName = name, City = city, State = state, Zip5 = zip, AddressLine1 = "1 TEST ST", Phone = "4045550100", AcceptsAssignment = assignment,
+                ParticipationBeginDate = Utc(2024, 1, 15), Specialties = "Pharmacy", Latitude = lat, Longitude = lng,
+            };
+            context.MedicalEquipmentSupplier.Add(supplier);
+            foreach (var category in categories)
+            {
+                context.MedicalEquipmentSupplierCategory.Add(new DbEntity.MedicalEquipmentSupplierCategory { SupplierId = supplier.Id, Category = category });
+            }
+
+            return supplier;
+        }
+
+        Supplier("34300001", "PEACHTREE MEDICAL SUPPLY", "ATLANTA", "GA", "30303", true, 33.749, -84.388, "Canes and/or Crutches", "Oxygen Equipment and/or Supplies");
+        Supplier("34300002", "DECATUR ORTHOTICS", "DECATUR", "GA", "30030", false, null, null, "Orthoses: Custom Fabricated", "Canes and/or Crutches");
+        Supplier("34300003", "HOUSTON HOME OXYGEN", "HOUSTON", "TX", "77002", null, 29.76, -95.37, "Oxygen Equipment and/or Supplies");
 
         // CMS practice activity (data year 2023). SMITH Jane: totals, three top services (99213 and 99214 among them) and Part D. SMITH John: Part D only,
         // the beneficiary count suppressed. PATEL Anil: totals with a suppressed beneficiary count and a top service of 27447. Others: none.

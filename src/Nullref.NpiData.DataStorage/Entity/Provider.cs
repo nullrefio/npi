@@ -237,6 +237,12 @@ public class Provider : AuditableEntityBase
     public virtual List<ProviderOptOut> OptOutList { get; set; } = [];
     public virtual List<ProviderRevocation> RevocationList { get; set; } = [];
 
+    /// <summary>Pending initial Medicare enrollment (CMS pending files), at most one row per category. Empty means not listed, which is not "enrolled".</summary>
+    public virtual List<ProviderMedicarePending> PendingList { get; set; } = [];
+
+    /// <summary>Revalidation due dates from the CMS Revalidation Due Date List (only enrollments that have a date).</summary>
+    public virtual List<ProviderRevalidationDue> RevalidationDueList { get; set; } = [];
+
     /// <summary>Medicare activity of the latest data year. Null when the NPI is not in the CMS utilization file.</summary>
     public virtual ProviderPracticeSummary? PracticeSummary { get; set; }
 

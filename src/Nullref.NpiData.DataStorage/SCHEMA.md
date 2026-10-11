@@ -32,6 +32,10 @@ rates and maximum lengths from a scan of all 9,551,447 rows, is in `docs/npi-pro
 | `ProviderOrderReferring` | `Entity/ProviderOrderReferring.cs` | about 2 M | What a provider may order or refer for Medicare patients, 1:1 (E4) |
 | `ProviderOptOut` | `Entity/ProviderOptOut.cs` | under 100 k | Medicare opt-out affidavits: dates and specialty only (E4) |
 | `ProviderRevocation` | `Entity/ProviderRevocation.cs` | under 20 k | Medicare revocations as the file states them (E4) |
+| `ProviderMedicarePending` | `Entity/ProviderMedicarePending.cs` | about 12 k | Providers listed in a CMS pending initial enrollment file, one row per file (W5) |
+| `ProviderRevalidationDue` | `Entity/ProviderRevalidationDue.cs` | about 280 k | Revalidation due dates, only enrollments that have one (W5) |
+| `MedicalEquipmentSupplier` | `Entity/MedicalEquipmentSupplier.cs` | about 57 k | CMS Medical Equipment Suppliers by location, no NPI (W5) |
+| `MedicalEquipmentSupplierCategory` | `Entity/MedicalEquipmentSupplierCategory.cs` | about 705 k | The kinds of equipment each supplier location carries (W5) |
 | `ProviderPracticeSummary` | `Entity/ProviderPracticeSummary.cs` | about 1.3 M | Medicare fee-for-service totals, latest data year, 1:1 (E5) |
 | `ProviderDisplaySuppression` | `Entity/ProviderDisplaySuppression.cs` | a handful | Operator-entered request to hide a provider's street address from display, 1:1, never touched by a source import (W2) |
 | `ProviderChange` | `Entity/ProviderChange.cs` | hundreds of thousands (24 months, pruned) | Append-only change history behind the change feed: one row per detected change to a provider's public record, written only by the importers (W3) |
@@ -43,6 +47,10 @@ rates and maximum lengths from a scan of all 9,551,447 rows, is in `docs/npi-pro
 | `StateLicense` | `Entity/StateLicense.cs` | up to 1 M | State board licenses, keyed by state and license number, TX and CA (E8) |
 | `ShortageArea` | `Entity/ShortageArea.cs` | about 70 k | HRSA shortage designations, one row per HPSA and county (E6.3) |
 | `UnderservedArea` | `Entity/UnderservedArea.cs` | tens of thousands | HRSA Medically Underserved Areas and Populations, one row per MUA/P and county (X7.1) |
+| `AreaDemographics` | `Entity/AreaDemographics.cs` | about 3.2 k counties (ZCTAs too when loaded) | Census ACS 5-year data profile per county or ZCTA (W7.1) |
+| `CountyCbsa` | `Entity/CountyCbsa.cs` | about 1.9 k | County to metropolitan or micropolitan area, Census / OMB delineation (W7.1) |
+| `AreaProviderSupply` | `Entity/AreaProviderSupply.cs` | up to about 40 k | Computed: active providers per county and taxonomy group, and per 100,000 people (W7.2) |
+| `OccupationWage` | `Entity/OccupationWage.cs` | up to about 150 k | BLS OEWS wages per metro or nonmetro area and SOC occupation (W7.3) |
 | `HealthCenterSite` | `Entity/HealthCenterSite.cs` | about 15 k | HRSA health center service delivery and look-alike sites, a lookup never linked to a person (X7.1) |
 
 Nine tables so far (the first five are the NPPES spine); the enrichment tables are listed in **Enrichment tables** below. There is no user or API-client table: the API is open.
@@ -61,10 +69,11 @@ Five of the nine tables, five of the entities, three configurations are the orig
 | `ProviderGroupAffiliation.ProviderId` | `Provider` | Cascade | Restrict | Owned child, same reason |
 | `ProviderFacilityAffiliation.ProviderId` | `Provider` | Cascade | Restrict | Owned child, same reason |
 | `ProviderExclusion.ProviderId` | `Provider` | Cascade | Restrict | Owned child, same reason |
-| `ProviderMedicareEnrollment.ProviderId`, `ProviderOptOut.ProviderId`, `ProviderRevocation.ProviderId` | `Provider` | Cascade | Restrict | Owned children, same reason |
+| `ProviderMedicareEnrollment.ProviderId`, `ProviderOptOut.ProviderId`, `ProviderRevocation.ProviderId`, `ProviderMedicarePending.ProviderId`, `ProviderRevalidationDue.ProviderId` | `Provider` | Cascade | Restrict | Owned children, same reason |
 | `ProviderOrderReferring.ProviderId` | `Provider` | Cascade | Restrict | 1:1 owned child (unique index), same reason |
 | `ProviderPracticeSummary.ProviderId`, `ProviderPartDSummary.ProviderId` | `Provider` | Cascade | Restrict | 1:1 owned children (unique index), same reason |
 | `ProviderChange.ProviderId` | `Provider` | Cascade | Restrict | Owned child, same reason. `ProviderChange.ImportRunId` is a Restrict FK to `ImportRun` (an event keeps the run that found it) |
+| `MedicalEquipmentSupplierCategory.SupplierId` | `MedicalEquipmentSupplier` | Cascade | Restrict | Owned child, same reason: the importer deletes the categories first |
 | `ProviderDisplaySuppression.ProviderId` | `Provider` | Cascade | Restrict | 1:1 (unique index). No import deletes it; the NPPES merge updates providers in place, so the `provider.id` it points at is stable |
 | `ProviderTopService.ProviderId` | `Provider` | Cascade | Restrict | Owned child, same reason |
 
@@ -201,6 +210,18 @@ Linked by **exact NPI only**. Never imported: names, UPIN, date of birth, addres
 
 `ProviderId` FK (indexed), `RevocationDate` timestamptz?, `ReasonCode` varchar(20)?, `ReasonDescription` varchar(200)?, `ReenrollmentBarEndDate` timestamptz?. Every field but the provider is nullable: the file layout is unconfirmed (plan E4.0), so nothing is invented.
 
+### `ProviderMedicarePending` (sources `CmsPendingPhysician`, `CmsPendingNonPhysician`)
+
+`ProviderId` FK, `Category` enum (Physician 1, NonPhysician 2); composite index `(ProviderId, Category)`. One row per provider and file. The files carry no date or status. Each importer replaces the rows of its own category.
+
+### `ProviderRevalidationDue` (source `CmsRevalidationDue`)
+
+`ProviderId` FK, `EnrollmentId` varchar(20), `DueDate` timestamptz (indexed); composite index `(ProviderId, EnrollmentId)`. Only enrollments the file gives a due date. Dates in the past are kept as published; the API shows only a date on or after today.
+
+### `MedicalEquipmentSupplier` and `MedicalEquipmentSupplierCategory` (source `CmsDmeSuppliers`)
+
+`SupplierId` varchar(12) unique (CMS `provider_id`), `BusinessName` varchar(100), `PracticeName` varchar(100)?, `AddressLine1` varchar(100)?, `City` varchar(40)?, `State` varchar(2)? (indexed), `Zip5` varchar(5)? (indexed), `Phone` varchar(20)?, `AcceptsAssignment` bool? (null = not stated), `ParticipationBeginDate` timestamptz?, `Specialties` varchar(250)?, `Latitude` / `Longitude` double? from the file. Child: `SupplierId` FK, `Category` varchar(100); index `(SupplierId, Category)`. **No NPI: never linked to a provider.** The importer deletes the categories before the suppliers (Restrict foreign key).
+
 ### `ProviderPracticeSummary` (source `CmsUtilizationByProvider`)
 
 `ProviderId` FK (unique), `DataYear` int (the run's `--DataYear`), `MedicareBeneficiaries` int?, `MedicareServices` bigint?, `MedicarePaymentDollars` bigint? (whole dollars, plan E-D8). Latest year only (plan E-D4). A null count inside an existing row is a count CMS suppressed (fewer than 11).
@@ -249,6 +270,46 @@ Detection: NPPES compares the stored row with the staged row per field group for
 
 `CountyFips` varchar(5) and `MuaId` varchar(20) (one composite **non-unique** index `ix_underserved_area_county_fips_mua_id`, county first, same reason as `ShortageArea`), `DesignationType` enum (`MuaDesignationConstants`), `Status` varchar(30) (as HRSA words it), `Score` numeric? (IMU), `IsRural` bool?, `GeographyLevel` varchar(30) (county, census tract, minor civil division), `Name` varchar(200). **Deviation from the plan, on purpose:** one row per MUA/P *and county* (a multi-county designation has several), so `MuaId` alone is not unique and the plan's unique `MuaId` index is not created; the importer deduplicates. Withdrawn designations are not stored. No foreign key: providers would reach it through `ZipCounty`, which is approximate.
 
+### `AreaDemographics` (source `CensusAcs`)
+
+`GeographyType` (`AreaGeographyConstants`: County 1, Zcta 2) and `GeographyCode` varchar(10) (one composite **non-unique** index `ix_area_demographics_geography_code`; the framework does not honor a composite `isUnique`, so the importer dedupes), `SurveyYear` (the last year of the 5-year period, from `--DataYear`), `AreaName`, `Population`, `MedianAge`, `Percent65Plus`, `MedianHouseholdIncome`, `PercentUninsured`, `PercentWithDisability`, `PercentNonEnglishAtHome`. Every figure is nullable: a negative Census code ("cannot be estimated") is stored as null. The margins of error are not kept (deviation from the plan: `MarginsJson` skipped). Replaced as one snapshot.
+
+### `CountyCbsa` (source `CensusCbsaDelineation`)
+
+`CountyFips` varchar(5) unique, `CbsaCode` varchar(5) (indexed), `CbsaTitle`, `MetroType` (`CbsaMetroTypeConstants`: Metro 1, Micro 2). A county in no area has no row (a rural county may belong to none). Replaced as one snapshot.
+
+### `AreaProviderSupply` (computed, no source file)
+
+`CountyFips` + `TaxonomyGroup` (composite **non-unique** index `ix_area_provider_supply_county_group`), `ProviderCount` (active individual providers whose **primary** taxonomy is in the group, county of the practice ZIP via `zip_county`), `Per100k` (null when the county has no ACS population), `ComputedFromRunId`, `ComputedTimestamp`. Groups are `Domain.Types/TaxonomyGroups.cs`, checked in, not a table. The whole table is replaced in one transaction after every finished NPPES import, after a Census ACS or ZIP-to-county load, and by `recompute-supply`. A county with people and no providers has no row; the API reports it as 0.
+
+### `FeeScheduleLocality`, `FeeScheduleLocalityCounty`, `FeeScheduleRate` (source `CmsPhysicianFeeSchedule`, kind 53, loaded by `import-fee-schedule`)
+
+Three tables, replaced one **year** at a time in one transaction (the newest two years are kept). Not keyed by NPI.
+
+- `FeeScheduleLocality`: `Year`, `CarrierNumber` varchar(5), `LocalityCode` varchar(2) (composite **non-unique** index `ix_fee_schedule_locality_year_carrier_number_locality_code`), `Name` varchar(200), `State` varchar(2)? (`HI` for the Hawaii / Guam locality). A locality is the pair carrier + code.
+- `FeeScheduleLocalityCounty`: `Year`, `CarrierNumber`, `LocalityCode`, `CountyFips` varchar(5) (composite index on `Year`, `CountyFips`). Resolved from the CMS "counties included in localities" text against the Census county list (`Import/Data/us-counties.csv`); a name that does not resolve is counted and listed on the run, never guessed; a county two localities claim keeps the explicit one.
+- `FeeScheduleRate`: `Year`, `HcpcsCode` varchar(5) (composite index on `Year`, `HcpcsCode`), `Modifier` varchar(2)? (`26`, `TC` or null for the global row), `CarrierNumber`, `LocalityCode`, `NonFacilityAmount` / `FacilityAmount` numeric(18,4)? (null where CMS marks the amount not applicable; stored to the cent), `GlobalDays` varchar(3)?. Computed by the importer as `[(work RVU x work GPCI, floored) + (PE RVU x PE GPCI) + (MP RVU x MP GPCI)] x conversion factor`; only payable status codes A, R and T are kept. **No code description is stored** (CPT text belongs to the AMA).
+
+### `Facility340BEntity` (source `Hrsa340B`, kind 48, table `facility340b_entity`)
+
+`Entity340BId` varchar(20) unique (HRSA's 340B ID), `EntityType` varchar(50), `Name` varchar(200), `AddressLine1`, `City`, `State`, `Zip5`, `Ccn` varchar(6)? (**indexed**; the only link to `Facility`, exact match, never by name), `ParticipatingSince` / `TerminatedDate` date?, `ContractPharmacyCount` int? (read leniently: an unreadable count is null and counted as `pharmacy_count_unreadable`). Not keyed by NPI. The export has no coordinates, so the map places an entity at its ZIP code centre (`zip_geo`). An entity is active while `TerminatedDate` is null or in the future. **The header is an assumed layout, never checked against a real file** (the OPAIS export is only reachable through an interactive page): run `profile --Source=Hrsa340B` first.
+
+### `VaFacility` (source `VaFacilities`, kind 49, table `va_facility`)
+
+`VaFacilityId` varchar(20) unique (Lighthouse id, for example `vha_508`), `Name`, `Classification` varchar(100)?, `AddressLine1`, `City`, `State`, `Zip5` (indexed), `Phone`, `Latitude` / `Longitude` double?, `Services` varchar(1000)? (names joined with `; `). Name has a trigram index (`ix_va_facility_name_trgm`). Never linked to a provider. Loaded from the CSV that `fetch-va` writes from the VA Lighthouse Facilities API (key in `Va__ApiKey`).
+
+### `LandingCity` (computed by `recompute-landing`, plan W9)
+
+`State` char(2), `CitySlug` varchar(80) (composite non-unique index `ix_landing_city_state_slug`), `CityName` varchar(40) as the registry publishes it, `CountyFips` char(5)? and `CountyName`? (the dominant county), `SplitByCounty` (the city name is shared by two or more pages of the same state, one per county), `ProviderCount`, `ComputedFromRunId`, `ComputedTimestamp`. Not linked to a provider and not an import source.
+
+### `LandingSpecialtyArea` (computed by `recompute-landing`, plan W9)
+
+`TaxonomyCode` varchar(10) and `CitySlug` varchar(80), both **empty-string-allowed** (`[Required(AllowEmptyStrings = true)]`), `State` char(2), `ProviderCount`. Empty `CitySlug` is a state row; empty `TaxonomyCode` with empty `CitySlug` is the state total; city rows exist only from five providers. Indexes `(taxonomy_code, state)` and `(state, city_slug)`. Counts are active individual providers by **primary** taxonomy.
+
+### `OccupationWage` (source `BlsOews`)
+
+`Year` (`--DataYear`), `AreaCode` + `SocCode` (composite **non-unique** index `ix_occupation_wage_area_soc`), `AreaName`, `OccupationTitle`, `Employment`, `HourlyMedian`, `AnnualP10`, `AnnualP25`, `AnnualMedian`, `AnnualP75`, `AnnualP90`. A figure BLS suppresses or caps is null. Only SOC major groups 29 and 31, metro and nonmetro areas, cross-industry rows. A market wage for an occupation in a place: never shown as a provider's pay. The classification to SOC map is `Domain.Types/TaxonomyOccupations.cs`.
+
 ### `HealthCenterSite` (source `HrsaHealthCenterSites`)
 
 `SiteId` varchar(30) unique, `Name` varchar(200), `GranteeName` varchar(200)?, `SiteType` varchar(100)?, `AddressLine1` varchar(100)?, `City` varchar(40)?, `State` varchar(2)? (indexed), `Zip5` varchar(5)? (indexed), `Phone` varchar(20)?, `Latitude` / `Longitude` double? from the file only (a site without coordinates has none; nothing geocodes it). A site whose address HRSA suppresses keeps city and state. Never linked to a provider.
@@ -273,11 +334,12 @@ Stored as `integer`, defined in `Nullref.NpiData.Domain.Types`. Each carries `[E
 | `HpsaDisciplineConstants` | `shortage_area.discipline`, search filter `InShortageCountyFilter` | PrimaryCare 1, MentalHealth 2, Dental 3 |
 | `HpsaDesignationTypeConstants` | `shortage_area.designation_type` | Geographic 1, Population 2, Facility 3 |
 | `HpsaStatusConstants` | `shortage_area.status` | Designated 1, ProposedForWithdrawal 2 |
+| `PendingEnrollmentCategoryConstants` | `provider_medicare_pending.category` | Physician 1, NonPhysician 2 |
 | `IndustryPaymentCategoryConstants` | `provider_industry_payment.category` | General 1, Research 2, Ownership 3 |
 | `ExclusionFilterConstants` | search filter only, never stored | Unknown 0, Any 1, ExcludedOnly 2, NotExcluded 3 |
 | `ImportRunStatusConstants` | `import_run.status` | Unknown 0, Running 1, Succeeded 2, Failed 3 |
 | `MuaDesignationConstants` | `underserved_area.designation_type` | Unknown 0, Mua 1, Mup 2, ExceptionalMup 3, GovernorsMup 4, GovernorsMua 5 |
-| `ImportFileKindConstants` | `import_run.file_kind` | Unknown 0, NppesFull 1, NppesWeekly 2, NuccTaxonomy 3, then the enrichment sources of PLAN-provider-enrichment.md: CmsClinicians 4, CmsFacilityAffiliation 5, CmsFacility 6, OigLeie 7, CmsPublicEnrollment 8, CmsOrderReferring 9, CmsOptOut 10, CmsRevoked 11, CmsUtilizationByProvider 12, CmsUtilizationByService 13, CmsPartDByProvider 14, NullrefGeolocation 15, HrsaHpsa 16, CmsOpenPayments 17, StateBoardTx 18, StateBoardCa 19, CensusZctaCounty 20, then (PLAN-provider-enrichment-2.md) HrsaMuaP 32, HrsaHealthCenterSites 33 (21 to 31 are reserved by that plan and not yet used; append-only; no database check constraint, so a new value needs no migration) |
+| `ImportFileKindConstants` | `import_run.file_kind` | Unknown 0, NppesFull 1, NppesWeekly 2, NuccTaxonomy 3, then the enrichment sources of PLAN-provider-enrichment.md: CmsClinicians 4, CmsFacilityAffiliation 5, CmsFacility 6, OigLeie 7, CmsPublicEnrollment 8, CmsOrderReferring 9, CmsOptOut 10, CmsRevoked 11, CmsUtilizationByProvider 12, CmsUtilizationByService 13, CmsPartDByProvider 14, NullrefGeolocation 15, HrsaHpsa 16, CmsOpenPayments 17, StateBoardTx 18, StateBoardCa 19, CensusZctaCounty 20, then (PLAN-provider-enrichment-2.md) HrsaMuaP 32, HrsaHealthCenterSites 33, then (PLAN-easy-wins.md W5) CmsDmeSuppliers 41, CmsPendingPhysician 42, CmsRevalidationDue 43, CmsPendingNonPhysician 44 CensusAcs 45, CensusCbsaDelineation 46, BlsOews 47 (plan W7, the numbers the plan lists; the plan's W6 number 44 was taken by W5, so W6 will use 53, after W13's 52; 21 to 31 stay reserved and unused; append-only; no database check constraint, so a new value needs no migration) |
 
 `ProviderSearchAddressConstants` and `ProviderStatusFilterConstants` are search filters only and are not stored.
 

@@ -20,11 +20,37 @@ export type ProviderTraining = Schemas['ProviderTrainingModel']
 export type ProviderGroup = Schemas['ProviderGroupModel']
 export type ProviderFacility = Schemas['ProviderFacilityModel']
 export type Facility = Schemas['FacilityModel']
+export type Facility340B = Schemas['Facility340BModel']
+export type VaFacility = Schemas['VaFacilityModel']
+export type VaFacilityPage = Schemas['VaFacilityModelPaginatedResponseModel']
+export type MapPoint = Schemas['MapPointModel']
+export type LandingSpecialtyList = Schemas['LandingSpecialtyCountModelListItemsModel']
+export type LandingStateList = Schemas['LandingStateCountModelListItemsModel']
+export type LandingSpecialtyPage = Schemas['LandingSpecialtyPageModel']
+export type LandingSpecialtyStatePage = Schemas['LandingSpecialtyStatePageModel']
+export type LandingSpecialtyCityPage = Schemas['LandingSpecialtyCityPageModel']
+export type LandingLocationStatePage = Schemas['LandingLocationStatePageModel']
+export type LandingLocationCityPage = Schemas['LandingLocationCityPageModel']
 export type FacilityList = Schemas['FacilityListModel']
 export type FacilityPage = Schemas['FacilityListModelPaginatedResponseModel']
+export type Supplier = Schemas['MedicalEquipmentSupplierModel']
+export type SupplierList = Schemas['MedicalEquipmentSupplierListModel']
+export type SupplierPage = Schemas['MedicalEquipmentSupplierListModelPaginatedResponseModel']
+export type SupplierCategory = Schemas['MedicalEquipmentSupplierCategoryCountModel']
+export type SupplierCategoryList = Schemas['MedicalEquipmentSupplierCategoryCountModelListItemsModel']
 export type CountySummary = Schemas['ShortageCountySummaryModel']
 export type CountyDetail = Schemas['ShortageCountyDetailModel']
 export type CountyDesignation = Schemas['ShortageCountyDesignationModel']
+export type FeeScheduleCode = Schemas['FeeScheduleCodeModel']
+export type FeeScheduleLocalityRate = Schemas['FeeScheduleLocalityRateModel']
+export type FeeScheduleCountyAmount = Schemas['FeeScheduleCountyAmountModel']
+export type FeeScheduleProviderRate = Schemas['FeeScheduleProviderRateModel']
+export type AreaCounty = Schemas['AreaCountyModel']
+export type AreaCountySupply = Schemas['AreaCountySupplyModel']
+export type AreaSupplyGroup = Schemas['AreaSupplyGroupModel']
+export type AreaSupplyLine = Schemas['AreaSupplyLineModel']
+export type AreaWage = Schemas['AreaWageModel']
+export type ProviderAreaContext = Schemas['ProviderAreaContextModel']
 export type ProviderChange = Schemas['ProviderChangeModel']
 export type ProviderChangeType = Schemas['ProviderChangeTypeConstants']
 export type ChangeFeed = Schemas['ProviderChangeFeedModel']
@@ -156,10 +182,48 @@ export const fetchFeatures = () => request<Features>('/feature')
 export const fetchFacility = (ccn: string) =>
   request<Facility>(`/facility/${encodeURIComponent(ccn)}`)
 
-export const searchFacilities = (search: string) => {
+export const searchFacilities = (search: string, only340B = false) => {
   const q = new URLSearchParams({ search, pageNumber: '1', pageSize: '10' })
+  if (only340B) q.set('is340B', 'true')
   return request<FacilityPage>(`/facility?${q.toString()}`)
 }
+
+/** VA health facilities by name, city or id (plan W8.2). */
+export const searchVaFacilities = (search: string) => {
+  const q = new URLSearchParams({ search, pageNumber: '1', pageSize: '25' })
+  return request<VaFacilityPage>(`/va-facility?${q.toString()}`)
+}
+
+export const fetchVaFacility = (id: string) =>
+  request<VaFacility>(`/va-facility/${encodeURIComponent(id.toLowerCase())}`)
+
+/** The markers of one optional map layer; `hrsa340b` or `vafacilities`. */
+export const fetchMapPoints = (layer: string) =>
+  request<{ items: MapPoint[] }>(`/map-point/${encodeURIComponent(layer)}`)
+
+/** What the equipment supplier page filters on; empty fields are left out of the request. */
+export interface SupplierSearch {
+  search: string
+  state: string
+  categories: string[]
+  acceptsAssignment: boolean
+  pageNumber: number
+  pageSize: number
+}
+
+export const searchSuppliers = (s: SupplierSearch) => {
+  const q = new URLSearchParams({ pageNumber: String(s.pageNumber), pageSize: String(s.pageSize) })
+  if (s.search.trim()) q.set('search', s.search.trim())
+  if (s.state) q.append('stateFilter', s.state)
+  for (const c of s.categories) q.append('categoryFilter', c)
+  if (s.acceptsAssignment) q.set('acceptsAssignment', 'true')
+  return request<SupplierPage>(`/equipment-supplier?${q.toString()}`)
+}
+
+export const fetchSupplier = (id: string) =>
+  request<Supplier>(`/equipment-supplier/${encodeURIComponent(id)}`)
+
+export const fetchSupplierCategories = () => request<SupplierCategoryList>('/equipment-supplier/category')
 
 /** Every county with a HRSA designation, one row per county and layer: what the shortage map colors by. */
 export const fetchCountySummary = () =>
@@ -167,6 +231,30 @@ export const fetchCountySummary = () =>
 
 export const fetchCountyDetail = (fips: string) =>
   request<CountyDetail>(`/shortage-area/county/${encodeURIComponent(fips)}`)
+
+/** A county as a place (plan W7): Census figures, metro area, provider supply and metro wages. */
+export const fetchAreaCounty = (fips: string) =>
+  request<AreaCounty>(`/area/${encodeURIComponent(fips)}`)
+
+/** Providers per 100,000 people in every county for one field: what the supply layer colors by. */
+export const fetchCountySupply = (taxonomyGroup: string) =>
+  request<{ items: AreaCountySupply[] }>(
+    `/area/county-supply?taxonomyGroup=${encodeURIComponent(taxonomyGroup)}`,
+  )
+
+/** What Medicare pays for one code in every payment locality (plan W6); a code it does not price is a 404. */
+export const fetchFeeSchedule = (code: string, year?: number) =>
+  request<FeeScheduleCode>(
+    `/fee-schedule/${encodeURIComponent(code)}${year ? `?year=${year}` : ''}`,
+  )
+
+/** The same amount in the locality of every county: what the price map colors by. */
+export const fetchFeeScheduleCounties = (code: string, year?: number) =>
+  request<{ items: FeeScheduleCountyAmount[] }>(
+    `/fee-schedule/${encodeURIComponent(code)}/county-amounts${year ? `?year=${year}` : ''}`,
+  )
+
+export const fetchSupplyGroups = () => request<{ items: AreaSupplyGroup[] }>('/area/supply-group')
 
 /** The county polygons and state outlines are static files (built by tools/build-county-geojson), not API calls. */
 export const fetchCountyGeo = () => requestUrl<CountyGeo>('/geo/us-counties.geojson')
@@ -206,3 +294,18 @@ export const verifyBatch = (list: Blob) => {
 /** The first 10,000 rows of a search as CSV: the same query as the search page, the same order. */
 export const exportProviders = (state: SearchState) =>
   requestCsv(`${BASE}/provider/export?${toApiQuery(state).toString()}`, undefined, 'npi-search.csv')
+
+/** Landing pages (plan W9). Slugs, states and cities are lowercase in the path; the API matches them without case. */
+const seg = (v: string) => encodeURIComponent(v.toLowerCase())
+export const fetchLandingSpecialties = () => request<LandingSpecialtyList>('/landing/specialty')
+export const fetchLandingStates = () => request<LandingStateList>('/landing/location')
+export const fetchLandingSpecialty = (slug: string) =>
+  request<LandingSpecialtyPage>(`/landing/specialty/${seg(slug)}`)
+export const fetchLandingSpecialtyState = (slug: string, state: string) =>
+  request<LandingSpecialtyStatePage>(`/landing/specialty/${seg(slug)}/${seg(state)}`)
+export const fetchLandingSpecialtyCity = (slug: string, state: string, city: string) =>
+  request<LandingSpecialtyCityPage>(`/landing/specialty/${seg(slug)}/${seg(state)}/${seg(city)}`)
+export const fetchLandingLocationState = (state: string) =>
+  request<LandingLocationStatePage>(`/landing/location/${seg(state)}`)
+export const fetchLandingLocationCity = (state: string, city: string) =>
+  request<LandingLocationCityPage>(`/landing/location/${seg(state)}/${seg(city)}`)

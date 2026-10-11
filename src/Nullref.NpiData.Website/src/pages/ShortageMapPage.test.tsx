@@ -81,6 +81,26 @@ const detail = {
   ],
 }
 
+const primarySupply = {
+  items: [
+    { countyFips: '13121', providerCount: 600, per100k: 56.2 },
+    { countyFips: '48201', providerCount: 900, per100k: 19.1 },
+    { countyFips: '48453', providerCount: 0, per100k: 0 },
+    { countyFips: '17031', providerCount: 5, per100k: null },
+  ],
+}
+const dentalSupply = { items: [{ countyFips: '13121', providerCount: 300, per100k: 28.1 }] }
+const area = {
+  countyFips: '13121',
+  countyName: 'Fulton County',
+  demographics: { surveyYear: 2023, population: 1066710, medianHouseholdIncome: 87000, percentUninsured: 11.2 },
+  cbsa: { cbsaCode: '12060', cbsaTitle: 'Atlanta-Sandy Springs-Roswell, GA', metroType: 'Metro' },
+  supply: [{ taxonomyGroup: 'Primary care', providerCount: 600, per100k: 56.2, statePer100k: 61.8 }],
+  wages: [
+    { socCode: '29-1171', occupationTitle: 'Nurse Practitioners', areaName: 'Atlanta, GA', year: 2024, annualMedian: 122180 },
+  ],
+}
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 
@@ -91,7 +111,15 @@ function stubApi(overrides: Partial<Record<string, () => Response>> = {}) {
       const key = Object.keys(overrides).find((k) => url.includes(k))
       if (key) return overrides[key]!()
       if (url.includes('county-summary')) return json(summary)
+      if (url.includes('/area/supply-group')) return json({ items: [{ name: 'Primary care' }, { name: 'Dentistry' }] })
+      if (url.includes('/area/county-supply'))
+        return json(url.includes('Dentistry') ? dentalSupply : primarySupply)
+      if (url.includes('/area/13121')) return json(area)
       if (url.includes('/shortage-area/county/13121')) return json(detail)
+      if (url.includes('/map-point/hrsa340b'))
+        return json({ items: [{ id: 'DSH110001', name: 'Peachtree General', detail: 'DSH', city: 'Atlanta', state: 'GA', ccn: '110001', latitude: 33.88, longitude: -84.377 }, { id: 'FQHC30001', name: 'Austin Community Health Center', detail: 'CH', city: 'Austin', state: 'TX', latitude: 30.27, longitude: -97.742 }] })
+      if (url.includes('/map-point/vafacilities'))
+        return json({ items: [{ id: 'vha_508', name: 'Atlanta VA Medical Center', detail: 'VAMC', city: 'Decatur', state: 'GA', latitude: 33.79, longitude: -84.31 }] })
       if (url.includes('us-counties')) return json(geo)
       if (url.includes('us-states')) return json({ type: 'FeatureCollection', features: [] })
       return json({ title: 'Not found' }, 404)
@@ -155,6 +183,61 @@ describe('ShortageMapPage', () => {
       .slice(1)
     expect(rows).toHaveLength(1)
     expect(within(rows[0]).getByRole('button', { name: 'Harris' })).toBeInTheDocument()
+  })
+
+  it('shows providers per 100,000 people in its own layer, fewest first, and leaves a county without a rate out', async () => {
+    stubApi()
+    setup('/shortage-areas?discipline=Supply')
+    const table = await screen.findByRole('table')
+    const rows = within(table).getAllByRole('row').slice(1)
+    expect(rows.map((r) => within(r).getAllByRole('rowheader')[0].textContent)).toEqual([
+      'Travis',
+      'Harris',
+      'Fulton',
+    ])
+    expect(within(rows[0]).getByText('0.0')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '3 counties have a primary care provider rate.',
+    )
+    expect(screen.getByText(/not combined with the HRSA scores/)).toBeInTheDocument()
+    expect(screen.getByRole('list', { name: /Map legend: Primary care per 100,000/ })).toBeInTheDocument()
+  })
+
+  it('changes the field of the supply layer through the URL', async () => {
+    stubApi()
+    setup('/shortage-areas?discipline=Supply')
+    await screen.findByRole('table')
+    await userEvent.selectOptions(await screen.findByLabelText('Field'), 'Dentistry')
+    await waitFor(() =>
+      expect(screen.getByTestId('where')).toHaveTextContent('discipline=Supply&supplyGroup=Dentistry'),
+    )
+    await waitFor(() => expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(2))
+  })
+
+  it('falls back to the default field when the address names one that does not exist', async () => {
+    stubApi()
+    setup('/shortage-areas?discipline=Supply&supplyGroup=Nope')
+    await screen.findByRole('table')
+    expect(await screen.findByLabelText('Field')).toHaveValue('Primary care')
+  })
+
+  it('shows the county as a place in the panel: population, metro area, rate against the state, and a wage that is not a provider’s pay', async () => {
+    stubApi()
+    setup('/shortage-areas/13121')
+    const panel = await screen.findByRole('complementary')
+    expect(await within(panel).findByText(/Population: 1,066,710/)).toBeInTheDocument()
+    expect(within(panel).getByText(/Median household income: \$87,000/)).toBeInTheDocument()
+    expect(within(panel).getByText(/Atlanta-Sandy Springs-Roswell, GA/)).toBeInTheDocument()
+    expect(within(panel).getByText(/56 per 100,000 people \(the state: 62\)/)).toBeInTheDocument()
+    expect(within(panel).getByText(/not any provider’s pay/)).toBeInTheDocument()
+  })
+
+  it('still shows the designations when the area data cannot be loaded', async () => {
+    stubApi({ '/area/13121': () => json({ title: 'down' }, 500) })
+    setup('/shortage-areas/13121')
+    const panel = await screen.findByRole('complementary')
+    expect(await within(panel).findByText(/1,234 active providers/)).toBeInTheDocument()
+    expect(within(panel).queryByText(/Population:/)).not.toBeInTheDocument()
   })
 
   it('filters the table to a state', async () => {
@@ -242,5 +325,50 @@ describe('ShortageMapPage', () => {
     )
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  })
+
+  describe('marker layers', () => {
+    const markerCalls = () =>
+      (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.filter(([u]) => String(u).includes('/map-point/'))
+
+    it('loads nothing until a layer is switched on, then lists its markers with links', async () => {
+      stubApi()
+      setup()
+      await screen.findByRole('table')
+      expect(markerCalls()).toHaveLength(0)
+      expect(screen.queryByRole('region', { name: 'Markers' })).toBeNull()
+
+      await userEvent.click(screen.getByRole('checkbox', { name: '340B covered entities' }))
+      const panel = await screen.findByRole('region', { name: 'Markers' })
+      await within(panel).findByText(/2 shown/)
+      expect(markerCalls()).toHaveLength(1)
+      expect(screen.getByTestId('where')).toHaveTextContent('points=hrsa340b')
+
+      // the list is the non-map route to every marker; a 340B entity with a CCN links to its hospital, one without does not
+      await userEvent.click(within(panel).getByText(/340B covered entities as a list/))
+      expect(within(panel).getByRole('link', { name: 'Peachtree General' })).toHaveAttribute('href', '/facility/110001')
+      expect(within(panel).queryByRole('link', { name: 'Austin Community Health Center' })).toBeNull()
+      expect(within(panel).getByText('Austin Community Health Center')).toBeInTheDocument()
+    })
+
+    it('opens with the layers a link asks for, and switching one off drops it from the address', async () => {
+      stubApi()
+      setup('/shortage-areas?points=vafacilities')
+      const panel = await screen.findByRole('region', { name: 'Markers' })
+      await within(panel).findByText(/1 shown/)
+      expect(screen.getByRole('checkbox', { name: 'VA facilities' })).toBeChecked()
+
+      await userEvent.click(screen.getByRole('checkbox', { name: 'VA facilities' }))
+      await waitFor(() => expect(screen.queryByRole('region', { name: 'Markers' })).toBeNull())
+      expect(screen.getByTestId('where')).not.toHaveTextContent('points=')
+    })
+
+    it('says so when a layer cannot be loaded, without breaking the map', async () => {
+      stubApi({ '/map-point/vafacilities': () => json({ title: 'Server error' }, 500) })
+      setup('/shortage-areas?points=vafacilities')
+      const panel = await screen.findByRole('region', { name: 'Markers' })
+      await within(panel).findByText(/could not load/)
+      expect(screen.getByRole('table')).toBeInTheDocument()
+    })
   })
 })

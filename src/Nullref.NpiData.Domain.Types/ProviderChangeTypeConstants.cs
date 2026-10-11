@@ -80,13 +80,13 @@ public enum ProviderChangeTypeConstants
     [Description("A state license status changed. Reserved: not detected yet.")]
     LicenseStatusChanged = 14,
 
-    /// <summary>A pending Medicare enrollment appeared. Reserved: no source loaded yet.</summary>
+    /// <summary>A pending Medicare enrollment appeared. Written by the pending enrollment importers.</summary>
     [Display(Name = "PendingEnrollmentAdded")]
-    [Description("A pending Medicare enrollment appeared. Reserved: no source loaded yet.")]
+    [Description("A pending Medicare enrollment appeared. Written by the pending enrollment importers.")]
     PendingEnrollmentAdded = 15,
 
-    /// <summary>A pending Medicare enrollment cleared. Reserved: no source loaded yet.</summary>
+    /// <summary>A pending Medicare enrollment cleared. Written by the pending enrollment importers.</summary>
     [Display(Name = "PendingEnrollmentCleared")]
-    [Description("A pending Medicare enrollment cleared. Reserved: no source loaded yet.")]
+    [Description("A pending Medicare enrollment cleared. Written by the pending enrollment importers.")]
     PendingEnrollmentCleared = 16,
 }

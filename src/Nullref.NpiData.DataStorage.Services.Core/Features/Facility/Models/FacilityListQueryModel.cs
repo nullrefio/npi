@@ -22,6 +22,9 @@ public class FacilityListQueryModel : PagingCriteriaModel, IValidatableObject, I
 
     public List<FacilityTypeConstants>? FacilityTypeFilter { get; set; }
 
+    /// <summary>True lists only facilities whose CCN a 340B covered entity currently lists; false only those none does (plan W8.1). Absent means both.</summary>
+    public bool? Is340B { get; set; }
+
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
         if (PageNumber < 1)

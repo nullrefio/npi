@@ -2,6 +2,8 @@ using System.Linq.Expressions;
 using NodaTime;
 using Nullref.Analyzers.CommandQueryGenerator;
 using Nullref.Common.ModelBases.Exceptions;
+using Nullref.NpiData.DataStorage.Services.Core.Features.Area.Models;
+using Nullref.NpiData.DataStorage.Services.Core.Features.Area.Services;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Provider.Models;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Provider.Utilities;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Taxonomy.Services;
@@ -59,12 +61,14 @@ public class ProviderService : ServiceBase, IProviderService
 {
     private readonly ITaxonomyService _taxonomyService;
     private readonly IZipGeolocationService _geolocation;
+    private readonly IAreaService _areaService;
 
-    public ProviderService(IServiceConfiguration serviceConfiguration, ITaxonomyService taxonomyService, IZipGeolocationService geolocation)
+    public ProviderService(IServiceConfiguration serviceConfiguration, ITaxonomyService taxonomyService, IZipGeolocationService geolocation, IAreaService areaService)
         : base(serviceConfiguration)
     {
         _taxonomyService = taxonomyService;
         _geolocation = geolocation;
+        _areaService = areaService;
     }
 
     public async Task<PaginatedResponseModel<ProviderListModel>> Get(ProviderListQueryModel query)
@@ -317,6 +321,7 @@ public class ProviderService : ServiceBase, IProviderService
         var facilities = await FacilityLookup([provider]);
         var model = provider.ToModel(names, facilities, Today());
         await AttachShortageAreas([provider], [model]);
+        await AttachAreaContext([provider], [model]);
         await AttachStateLicenses([provider], [model]);
         await ApplySuppressions([model], x => x.Npi, (x, flags) => x.ApplySuppression(flags));
         return model;
@@ -338,6 +343,7 @@ public class ProviderService : ServiceBase, IProviderService
 
         var items = providers.Select(x => x.ToModel(names, facilities, today)).ToList();
         await AttachShortageAreas(providers, items);
+        await AttachAreaContext(providers, items);
         await AttachStateLicenses(providers, items);
         await ApplySuppressions(items, x => x.Npi, (x, flags) => x.ApplySuppression(flags));
         return new ListItemsModel<ProviderModel> { Items = items };
@@ -440,6 +446,22 @@ public class ProviderService : ServiceBase, IProviderService
             {
                 models[i].ShortageAreas = list;
             }
+        }
+    }
+
+    /// <summary>
+    /// Sets <see cref="ProviderModel.AreaContext"/> from the county of each practice ZIP code: one batch of queries for all the providers. Describes the
+    /// place only; the provider's primary taxonomy picks the field and the occupation.
+    /// </summary>
+    private async Task AttachAreaContext(IReadOnlyList<DbEntity.Provider> providers, IReadOnlyList<ProviderModel> models)
+    {
+        var inputs = providers
+            .Select(x => new ProviderAreaInput(x.PracticePostalCode5, x.ProviderTaxonomyList.Where(t => t.IsPrimary).Select(t => t.TaxonomyCode).FirstOrDefault()))
+            .ToList();
+        var contexts = await _areaService.GetProviderContexts(inputs);
+        for (var i = 0; i < models.Count; i++)
+        {
+            models[i].AreaContext = contexts[i];
         }
     }
 
@@ -621,6 +643,11 @@ public class ProviderService : ServiceBase, IProviderService
         {
             source = source.Where(x => x.OrderReferring != null
                 && (x.OrderReferring.CanOrderPartB || x.OrderReferring.CanOrderDme || x.OrderReferring.CanOrderHomeHealth || x.OrderReferring.CanOrderPowerMobility || x.OrderReferring.CanOrderHospice));
+        }
+
+        if (query.MedicareEnrollmentPending == true)
+        {
+            source = source.Where(x => x.PendingList.Any());
         }
 
         if (query.MedicareOptedOut == true)

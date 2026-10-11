@@ -16,6 +16,7 @@ public sealed record StageField(string Name, NpgsqlDbType Type, int? Length = nu
         NpgsqlDbType.Bigint => "bigint",
         NpgsqlDbType.Smallint => "smallint",
         NpgsqlDbType.Double => "double precision",
+        NpgsqlDbType.Numeric => "numeric",
         NpgsqlDbType.Boolean => "boolean",
         NpgsqlDbType.TimestampTz => "timestamptz",
         NpgsqlDbType.Date => "date",

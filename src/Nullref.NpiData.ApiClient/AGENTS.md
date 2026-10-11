@@ -19,3 +19,4 @@ Master rules: [`../AGENTS.md`](../AGENTS.md).
 - `Directory.Build.targets` (copy to the feed, copied from HireHub's ApiClient) relies on `LocalFeedFolder`, which `Directory.Build.props` defaults to the pack folder.
 - A scratch console app installing the package from the feed was not run.
 - The `C:\code\nullref-nuget` folder inside this project directory is a stray from an earlier Linux pack; it is safe to delete.
+- Every client whose responses carry a `LocalDate` needs a `partial class XClient` in `ClientBase.cs` that calls `ConfigureForNodaTime` (W8 added `FacilityClient` and `MedicalEquipmentSupplierClient`, which had none: a date in the JSON failed to deserialize). Add one when a new model with a date appears on another client.

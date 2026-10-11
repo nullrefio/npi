@@ -4,7 +4,7 @@ import { ResultsList } from '../components/ResultsList'
 import { SkeletonRows } from '../components/Skeleton'
 import { SourceNote } from '../components/SourceNote'
 import { ApiError } from '../lib/api'
-import { formatName, formatPhone, formatPostalCode } from '../lib/format'
+import { formatDate, formatName, formatPhone, formatPostalCode } from '../lib/format'
 import { searchLink } from '../lib/home'
 import { useFacility, useProviderSearch } from '../lib/queries'
 import {
@@ -184,6 +184,19 @@ export default function FacilityPage() {
               </dd>
             </div>
           ) : null}
+          {f.program340B ? (
+            <div className="kv">
+              <dt>340B Drug Pricing Program</dt>
+              <dd>
+                {f.program340B.isActive
+                  ? f.program340B.participatingSince
+                    ? `Listed as a covered entity since ${formatDate(f.program340B.participatingSince)}`
+                    : 'Listed as a covered entity'
+                  : `Was listed as a covered entity${f.program340B.terminatedDate ? ` until ${formatDate(f.program340B.terminatedDate)}` : ''}`}{' '}
+                <span className="muted">({f.program340B.entityType}, {f.program340B.entity340BId})</span>
+              </dd>
+            </div>
+          ) : null}
           {lines.length > 0 ? (
             <div className="kv">
               <dt>Address</dt>
@@ -204,6 +217,16 @@ export default function FacilityPage() {
           ) : null}
         </dl>
         <SourceNote kind="CmsFacility" label="CMS Hospital General Information" />
+        {f.program340B ? (
+          <>
+            <p className="muted fine">
+              The 340B line is a match on the CCN HRSA lists for the entity. A facility with no
+              line may still take part under another entity listing. Taking part says nothing about
+              the quality of care.
+            </p>
+            <SourceNote kind="Hrsa340B" label="HRSA 340B OPAIS covered entities" />
+          </>
+        ) : null}
       </header>
 
       <section className="panel" style={{ marginTop: '1.25rem' }} aria-label="Affiliated providers">

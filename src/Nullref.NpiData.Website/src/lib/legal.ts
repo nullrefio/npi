@@ -64,6 +64,26 @@ export const SOURCE_LEGAL_NOTES: Record<string, SourceLegalNote> = {
     match: NPI,
     correct: 'With CMS or the provider’s Medicare Administrative Contractor, which issue revocations.',
   },
+  CmsPendingPhysician: {
+    match: NPI,
+    correct: 'Through the provider’s Medicare enrollment record (PECOS), which CMS publishes this file from.',
+    correctUrl: 'https://pecos.cms.hhs.gov/',
+  },
+  CmsPendingNonPhysician: {
+    match: NPI,
+    correct: 'Through the provider’s Medicare enrollment record (PECOS), which CMS publishes this file from.',
+    correctUrl: 'https://pecos.cms.hhs.gov/',
+  },
+  CmsRevalidationDue: {
+    match: NPI,
+    correct: 'Through the provider’s Medicare enrollment record (PECOS), or with the provider’s Medicare Administrative Contractor.',
+    correctUrl: 'https://pecos.cms.hhs.gov/',
+  },
+  CmsDmeSuppliers: {
+    match: 'Not tied to a person or an NPI. A supplier location is a lookup of its own.',
+    correct: 'With CMS, through the Provider Data Catalog.',
+    correctUrl: 'https://data.cms.gov/provider-data/',
+  },
   CmsUtilizationByProvider: {
     match: NPI,
     correct: 'CMS publishes these totals from Medicare claims. Questions go to CMS.',
@@ -73,6 +93,11 @@ export const SOURCE_LEGAL_NOTES: Record<string, SourceLegalNote> = {
     match: NPI,
     correct: 'CMS publishes these totals from Medicare claims. Questions go to CMS.',
     correctUrl: 'https://data.cms.gov/',
+  },
+  CmsPhysicianFeeSchedule: {
+    match: 'Not tied to a person. A rate is for a code in a payment locality; a provider\u2019s practice ZIP code is linked to a county, and the county to its locality. It is Medicare\u2019s allowed amount, not the provider\u2019s charge.',
+    correct: 'With CMS, which publishes the fee schedule.',
+    correctUrl: 'https://www.cms.gov/medicare/payment/fee-schedules/physician',
   },
   CmsPartDByProvider: {
     match: NPI,
@@ -102,6 +127,31 @@ export const SOURCE_LEGAL_NOTES: Record<string, SourceLegalNote> = {
     match: 'County-level area link, as for shortage areas. A designation can cover one population group or part of a county.',
     correct: 'With HRSA or the state Primary Care Office, which maintain designations.',
     correctUrl: 'https://data.hrsa.gov/',
+  },
+  Hrsa340B: {
+    match: 'Exact CMS Certification Number only: a hospital page shows a 340B entity that lists the same CCN. Never matched by name, and never tied to a provider.',
+    correct: 'With HRSA, through the 340B OPAIS registration of the entity.',
+    correctUrl: 'https://340bopais.hrsa.gov/',
+  },
+  VaFacilities: {
+    match: 'Not tied to a person. A practice ZIP code is compared with the VA facility coordinates to count facilities within 25 miles.',
+    correct: 'With the Department of Veterans Affairs.',
+    correctUrl: 'https://www.va.gov/find-locations/',
+  },
+  CensusAcs: {
+    match: 'Not tied to a person. A practice ZIP code is linked to a county, and the county to its Census figures.',
+    correct: 'With the US Census Bureau.',
+    correctUrl: 'https://www.census.gov/programs-surveys/acs',
+  },
+  CensusCbsaDelineation: {
+    match: 'Not tied to a person. A county is linked to the metro area it belongs to.',
+    correct: 'With the US Census Bureau and the Office of Management and Budget.',
+    correctUrl: 'https://www.census.gov/programs-surveys/metro-micro.html',
+  },
+  BlsOews: {
+    match: 'Not tied to a person. A wage is for an occupation in a metro area, matched from a provider’s specialty. It is not that provider’s pay.',
+    correct: 'With the US Bureau of Labor Statistics.',
+    correctUrl: 'https://www.bls.gov/oes/',
   },
   StateBoardTx: {
     match: 'Exact license number and state: the license a provider lists in NPPES is looked up in the board’s file. Never by name.',

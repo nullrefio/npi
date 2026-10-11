@@ -123,6 +123,16 @@ public class Program
                 return await CheckHealth(configuration);
             case "suppress":
                 return await Suppress(configuration);
+            case "recompute-supply":
+                return await RecomputeSupply(configuration);
+            case "recompute-landing":
+                return await RecomputeLanding(configuration);
+            case "fetch-acs":
+                return await FetchAcs(configuration);
+            case "fetch-va":
+                return await FetchVa(configuration);
+            case "import-fee-schedule":
+                return await ImportFeeSchedule(configuration);
             case "sources":
                 foreach (var known in SourceRegistry.All)
                 {
@@ -153,6 +163,15 @@ public class Program
                       suppress         hide a provider's street address from display for a documented safety reason (plan W-D9); operator only
                                        --Npi=<npi> --Practice=true --Mailing=true --Reason="<why, kept internally>" --ReviewedBy="<who approved>"
                                        --Remove=true deletes the suppression. The provider stays findable; name, licenses and exclusions stay shown
+                      import-fee-schedule  load one year of the CMS Medicare Physician Fee Schedule (plan W6) from the rvuNNx.zip download or the folder it was
+                                       unpacked to: --File=<zip or folder> --DataYear=yyyy [--DryRun=true]. Replaces that year; the previous year is kept
+                      recompute-supply recompute the active providers per county and field (area_provider_supply) from the data already loaded;
+                      recompute-landing recompute the landing page tables (landing_city, landing_specialty_area) from the data already loaded;
+                                       it also runs after every NPPES import and after a Census ACS or ZIP-to-county load
+                      fetch-acs        download the ACS 5-year data profile for every county and ZCTA from the Census API into acs_<year>.csv
+                                       --DataYear=yyyy --Directory=<folder> (needs Census:ApiKey / Census__ApiKey); then `import --Source=CensusAcs --DataYear=yyyy`
+                      fetch-va         download the VA health facilities from the VA Lighthouse Facilities API into VaFacilities.csv
+                                       --Directory=<folder> (needs Va:ApiKey / Va__ApiKey); then `import --Source=VaFacilities --File=VaFacilities.csv`
                       import-taxonomy  load the NUCC taxonomy CSV (--TaxonomyFile=<path>)
                       update           download the weekly incremental files and the monthly deactivation report from the
                                        CMS page and apply what is new (run it every week; nothing new means nothing happens)
@@ -364,6 +383,107 @@ public class Program
         var contextOptions = new DbContextOptionsBuilder<DataContext>().UseNpiDataNpgsql(connectionString, loggerFactory).Options;
         await using var context = new DataContext(new ContextStartup(NppesImporter.AuditUser), contextOptions);
         return await SuppressCommand.Run(context, options, DateTime.UtcNow, Console.Out, Console.Error);
+    }
+
+    /// <summary><c>recompute-supply</c>: rebuilds <c>area_provider_supply</c> from the loaded NPPES, ZIP-to-county and ACS data.</summary>
+    private static async Task<int> RecomputeSupply(IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("Default");
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            Log.Fatal("ConnectionStrings:Default is not configured. Set ConnectionStrings__Default.");
+            return 2;
+        }
+
+        await using var connection = new Npgsql.NpgsqlConnection(connectionString);
+        await connection.OpenAsync();
+        var rows = await AreaSupply.Recompute(connection, null, DateTime.UtcNow, CancellationToken.None);
+        Console.WriteLine($"SUPPLY_ROWS={rows}");
+        return 0;
+    }
+
+    /// <summary><c>recompute-landing</c>: rebuilds <c>landing_city</c> and <c>landing_specialty_area</c> (plan W9) from the loaded NPPES and ZIP-to-county data.</summary>
+    private static async Task<int> RecomputeLanding(IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("Default");
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            Log.Fatal("ConnectionStrings:Default is not configured. Set ConnectionStrings__Default.");
+            return 2;
+        }
+
+        await using var connection = new Npgsql.NpgsqlConnection(connectionString);
+        await connection.OpenAsync();
+        var (cities, rows) = await LandingPlaces.Recompute(connection, null, DateTime.UtcNow, CancellationToken.None);
+        Console.WriteLine($"LANDING_CITIES={cities} LANDING_ROWS={rows}");
+        return 0;
+    }
+
+    /// <summary><c>import-fee-schedule</c>: loads one year of the CMS Physician Fee Schedule (see <see cref="FeeSchedule.FeeScheduleImporter"/>).</summary>
+    private static async Task<int> ImportFeeSchedule(IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("Default");
+        var path = configuration["File"]; // not "Path": that would read the PATH environment variable
+        var year = configuration.GetValue<int?>("DataYear");
+        var dryRun = configuration.GetValue<bool>("DryRun");
+        if (string.IsNullOrWhiteSpace(path) || year is null || (!dryRun && string.IsNullOrWhiteSpace(connectionString)))
+        {
+            Console.Error.WriteLine("import-fee-schedule needs --File=<folder or rvuNNx.zip> --DataYear=yyyy (and ConnectionStrings__Default unless --DryRun=true).");
+            return 2;
+        }
+
+        using var loggerFactory = new SerilogLoggerFactory(Log.Logger);
+        var importer = new FeeSchedule.FeeScheduleImporter(connectionString ?? string.Empty, loggerFactory, TimeProvider.System);
+        try
+        {
+            var result = await importer.Run(new FeeSchedule.FeeScheduleOptions { Path = path, Year = year.Value, DryRun = dryRun, SourceUrl = configuration["SourceUrl"] }, CancellationToken.None);
+            Console.WriteLine($"LOCALITIES={result.Localities} COUNTIES={result.Counties} RATES={result.Rates} UNRESOLVED={result.UnresolvedCounties} CONFLICTS={result.CountyConflicts} SKIPPED={result.SkippedRows} WRITTEN={result.Written}");
+            return 0;
+        }
+        catch (FeeSchedule.FeeScheduleFormatException ex)
+        {
+            Console.Error.WriteLine(ex.Message);
+            return 3;
+        }
+    }
+
+    /// <summary><c>fetch-va</c>: writes <c>VaFacilities.csv</c> from the VA Lighthouse Facilities API (see <see cref="VaFetcher"/>).</summary>
+    private static async Task<int> FetchVa(IConfiguration configuration)
+    {
+        var apiKey = configuration["Va:ApiKey"];
+        if (string.IsNullOrWhiteSpace(apiKey))
+        {
+            Console.Error.WriteLine("fetch-va needs a VA Lighthouse API key (Va__ApiKey; a free key from developer.va.gov).");
+            return 2;
+        }
+
+        var directory = configuration["Directory"] ?? ".";
+        Directory.CreateDirectory(directory);
+        var file = Path.Combine(directory, "VaFacilities.csv");
+        using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
+        var rows = await VaFetcher.Run(http, apiKey, file, Console.Out, CancellationToken.None);
+        Console.WriteLine($"FILE={file} ROWS={rows}");
+        return 0;
+    }
+
+    /// <summary><c>fetch-acs</c>: writes <c>acs_&lt;year&gt;.csv</c> from the Census API (see <see cref="AcsFetcher"/>).</summary>
+    private static async Task<int> FetchAcs(IConfiguration configuration)
+    {
+        var year = configuration.GetValue<int?>("DataYear");
+        var apiKey = configuration["Census:ApiKey"];
+        if (year is null || string.IsNullOrWhiteSpace(apiKey))
+        {
+            Console.Error.WriteLine("fetch-acs needs --DataYear=yyyy and a Census API key (Census__ApiKey; a free key from api.census.gov/data/key_signup.html).");
+            return 2;
+        }
+
+        var directory = configuration["Directory"] ?? ".";
+        Directory.CreateDirectory(directory);
+        var file = Path.Combine(directory, $"acs_{year}.csv");
+        using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
+        var rows = await AcsFetcher.Run(http, year.Value, apiKey, file, Console.Out, CancellationToken.None);
+        Console.WriteLine($"FILE={file} ROWS={rows}");
+        return 0;
     }
 
     /// <summary><c>check-health</c>: source freshness and disk space, with alerts (see <see cref="OpsChecks"/>).</summary>

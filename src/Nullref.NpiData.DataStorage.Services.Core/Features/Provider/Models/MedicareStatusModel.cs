@@ -48,4 +48,22 @@ public class MedicareStatusModel : AbstractValidatableModel, IModel
 
     [Required]
     public List<MedicareRevocationModel> Revocations { get; internal set; } = [];
+
+    /// <summary>
+    /// True when a CMS "Pending Initial Logging and Tracking" file lists the provider: an initial enrollment application has been received and is not yet finished.
+    /// The files give no date or status. False only means not listed in the files loaded, never "not pending".
+    /// </summary>
+    [Required]
+    public bool EnrollmentPending { get; internal set; }
+
+    /// <summary>Which pending file or files list the provider (physician, non-physician), sorted. Empty when <see cref="EnrollmentPending"/> is false.</summary>
+    [Required]
+    public List<PendingEnrollmentCategoryConstants> EnrollmentPendingCategories { get; internal set; } = [];
+
+    /// <summary>
+    /// The earliest revalidation due date on or after today in the CMS Revalidation Due Date List, when the provider has one. CMS publishes a date for
+    /// only about one enrollment in ten, so null says nothing. Dates already past are not shown (the file does not say whether the enrollment was revalidated since).
+    /// </summary>
+    [LocalDateRange]
+    public LocalDate? RevalidationDueDate { get; internal set; }
 }

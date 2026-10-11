@@ -4,7 +4,8 @@ import { ExternalLink } from './ExternalLink'
 import { SkeletonRows } from './Skeleton'
 import { SourceNote } from './SourceNote'
 import { searchLink } from '../lib/home'
-import { useCountyDetail } from '../lib/queries'
+import { formatMoney, formatPercent, supplyText, wageText } from '../lib/area'
+import { useAreaCounty, useCountyDetail } from '../lib/queries'
 import { LAYERS } from '../lib/shortageMap'
 import type { CountyDesignation } from '../lib/api'
 
@@ -31,6 +32,8 @@ function designationLine(d: CountyDesignation): string {
 /** One county: its designations, how many providers the registry has there and a link into the provider search. */
 export function CountyPanel({ fips, fallbackLabel, onClose, focusOnOpen }: Props) {
   const detail = useCountyDetail(fips)
+  // The place data is an extra: when it is missing the designations and providers still show.
+  const area = useAreaCounty(fips).data
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     if (focusOnOpen) heading.current?.focus()
@@ -99,6 +102,67 @@ export function CountyPanel({ fips, fallbackLabel, onClose, focusOnOpen }: Props
                 </section>
               )
             })
+          )}
+
+          {area && (area.demographics || area.supply.length > 0 || area.wages.length > 0) && (
+            <section aria-label="About the county">
+              <h3>The county</h3>
+              <ul className="plain-list">
+                {area.demographics?.population != null && (
+                  <li>
+                    Population: {area.demographics.population.toLocaleString('en-US')}{' '}
+                    <span className="muted">({area.demographics.surveyYear} estimate)</span>
+                  </li>
+                )}
+                {area.demographics?.medianHouseholdIncome != null && (
+                  <li>
+                    Median household income: {formatMoney(area.demographics.medianHouseholdIncome)}
+                  </li>
+                )}
+                {area.demographics?.percentUninsured != null && (
+                  <li>Without health insurance: {formatPercent(area.demographics.percentUninsured)}</li>
+                )}
+                {area.demographics?.percent65Plus != null && (
+                  <li>Aged 65 or older: {formatPercent(area.demographics.percent65Plus)}</li>
+                )}
+                {area.cbsa && (
+                  <li>
+                    {area.cbsa.metroType === 'Metro' ? 'Metro' : 'Micro'} area: {area.cbsa.cbsaTitle}
+                  </li>
+                )}
+              </ul>
+              {area.supply.some((s) => s.per100k != null) && (
+                <>
+                  <p className="muted">Providers per 100,000 people, by field</p>
+                  <ul className="plain-list">
+                    {area.supply.map((s) => {
+                      const text = supplyText(s.per100k, s.statePer100k)
+                      return text ? (
+                        <li key={s.taxonomyGroup}>
+                          {s.taxonomyGroup}: {text}{' '}
+                          <span className="muted">({s.providerCount.toLocaleString('en-US')})</span>
+                        </li>
+                      ) : null
+                    })}
+                  </ul>
+                  <p className="muted fine">
+                    Counted from practice addresses in the NPI registry; not a shortage designation.
+                  </p>
+                </>
+              )}
+              {area.wages.some((w) => w.annualMedian != null) && (
+                <ul className="plain-list">
+                  {area.wages.map((w) => {
+                    const text = wageText(w, 'any provider')
+                    return text ? <li key={w.socCode}>{text}</li> : null
+                  })}
+                </ul>
+              )}
+              <SourceNote kind="CensusAcs" label="Census Bureau American Community Survey" />
+              {area.wages.length > 0 && (
+                <SourceNote kind="BlsOews" label="BLS Occupational Employment and Wage Statistics" />
+              )}
+            </section>
           )}
 
           <h3>Providers here</h3>

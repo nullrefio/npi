@@ -1,0 +1,19 @@
+CBSA Code,Metropolitan Division Code,CSA Code,CBSA Title,Metropolitan/Micropolitan Statistical Area,Metropolitan Division Title,CSA Title,County/County Equivalent,State Name,FIPS State Code,FIPS County Code,Central/Outlying County
+10100,,,"Aberdeen, SD",Micropolitan Statistical Area,,,Brown County,South Dakota,46,013,Central
+10100,,,"Aberdeen, SD",Micropolitan Statistical Area,,,Edmunds County,South Dakota,46,045,Outlying
+10140,,,"Aberdeen, WA",Micropolitan Statistical Area,,,Grays Harbor County,Washington,53,027,Central
+12060,12054,122,"Atlanta-Sandy Springs-Roswell, GA",Metropolitan Statistical Area,"Atlanta-Sandy Springs-Roswell, GA","Atlanta--Athens-Clarke County--Sandy Springs, GA-AL",Barrow County,Georgia,13,013,Outlying
+12060,12054,122,"Atlanta-Sandy Springs-Roswell, GA",Metropolitan Statistical Area,"Atlanta-Sandy Springs-Roswell, GA","Atlanta--Athens-Clarke County--Sandy Springs, GA-AL",Butts County,Georgia,13,035,Outlying
+12060,12054,122,"Atlanta-Sandy Springs-Roswell, GA",Metropolitan Statistical Area,"Atlanta-Sandy Springs-Roswell, GA","Atlanta--Athens-Clarke County--Sandy Springs, GA-AL",Carroll County,Georgia,13,045,Outlying
+12060,12054,122,"Atlanta-Sandy Springs-Roswell, GA",Metropolitan Statistical Area,"Atlanta-Sandy Springs-Roswell, GA","Atlanta--Athens-Clarke County--Sandy Springs, GA-AL",Clayton County,Georgia,13,063,Central
+16980,16984,176,"Chicago-Naperville-Elgin, IL-IN",Metropolitan Statistical Area,"Chicago-Naperville-Schaumburg, IL","Chicago-Naperville, IL-IN-WI",Cook County,Illinois,17,031,Central
+16980,16984,176,"Chicago-Naperville-Elgin, IL-IN",Metropolitan Statistical Area,"Chicago-Naperville-Schaumburg, IL","Chicago-Naperville, IL-IN-WI",DuPage County,Illinois,17,043,Central
+16980,16984,176,"Chicago-Naperville-Elgin, IL-IN",Metropolitan Statistical Area,"Chicago-Naperville-Schaumburg, IL","Chicago-Naperville, IL-IN-WI",Grundy County,Illinois,17,063,Outlying
+16980,16984,176,"Chicago-Naperville-Elgin, IL-IN",Metropolitan Statistical Area,"Chicago-Naperville-Schaumburg, IL","Chicago-Naperville, IL-IN-WI",McHenry County,Illinois,17,111,Central
+35620,29484,408,"New York-Newark-Jersey City, NY-NJ",Metropolitan Statistical Area,"Lakewood-New Brunswick, NJ","New York-Newark, NY-NJ-CT-PA",Middlesex County,New Jersey,34,023,Central
+35620,29484,408,"New York-Newark-Jersey City, NY-NJ",Metropolitan Statistical Area,"Lakewood-New Brunswick, NJ","New York-Newark, NY-NJ-CT-PA",Monmouth County,New Jersey,34,025,Central
+35620,29484,408,"New York-Newark-Jersey City, NY-NJ",Metropolitan Statistical Area,"Lakewood-New Brunswick, NJ","New York-Newark, NY-NJ-CT-PA",Ocean County,New Jersey,34,029,Central
+35620,29484,408,"New York-Newark-Jersey City, NY-NJ",Metropolitan Statistical Area,"Lakewood-New Brunswick, NJ","New York-Newark, NY-NJ-CT-PA",Somerset County,New Jersey,34,035,Central
+99999,,,"Broken, ZZ",Metropolitan Statistical Area,,,Nowhere County,Zzz,,,Central
+10100,,,"Aberdeen, SD",Unknown Area,,,Brown County,South Dakota,46,013,Central
+10140,,,"Aberdeen, WA",Micropolitan Statistical Area,,,Brown County,South Dakota,46,013,Outlying

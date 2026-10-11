@@ -62,12 +62,29 @@ internal static class SnapshotChangeDetection
             "x.end_date IS NOT NULL AND EXISTS (SELECT 1 FROM " + OptOutOld + " o WHERE o.provider_id = x.provider_id AND o.effective_date IS NOT DISTINCT FROM x.effective_date AND o.end_date IS DISTINCT FROM x.end_date)"),
     ];
 
+    // Pending enrollment: each file is one category, so the diff only looks at the categories in the staged file (the other file's rows stay out of it).
+    private const string PendingNew = "(SELECT DISTINCT m.provider_id, m.npi, s.category FROM stage.pending_row s JOIN npi_map m ON m.npi = s.npi)";
+    private const string PendingOld = "(SELECT p.provider_id, v.npi, p.category FROM public.provider_medicare_pending p JOIN public.provider v ON v.id = p.provider_id WHERE p.category IN (SELECT DISTINCT category FROM stage.pending_row))";
+
+    private static readonly IReadOnlyList<string> Pending =
+    [
+        Insert(ProviderChangeTypeConstants.PendingEnrollmentAdded,
+            "'Medicare enrollment pending (' || CASE x.category WHEN 1 THEN 'physician' ELSE 'non-physician' END || ' file)'",
+            PendingNew,
+            "NOT EXISTS (SELECT 1 FROM " + PendingOld + " o WHERE o.provider_id = x.provider_id AND o.category = x.category)"),
+        Insert(ProviderChangeTypeConstants.PendingEnrollmentCleared,
+            "'Medicare enrollment no longer pending (' || CASE x.category WHEN 1 THEN 'physician' ELSE 'non-physician' END || ' file)'",
+            PendingOld,
+            "NOT EXISTS (SELECT 1 FROM " + PendingNew + " o WHERE o.provider_id = x.provider_id AND o.category = x.category)"),
+    ];
+
     /// <summary>The event statements for a source, or none when the source writes no events.</summary>
     internal static IReadOnlyList<string> For(ImportFileKindConstants kind) => kind switch
     {
         ImportFileKindConstants.OigLeie => Leie,
         ImportFileKindConstants.CmsRevoked => Revoked,
         ImportFileKindConstants.CmsOptOut => OptOut,
+        ImportFileKindConstants.CmsPendingPhysician or ImportFileKindConstants.CmsPendingNonPhysician => Pending,
         _ => [],
     };
 }

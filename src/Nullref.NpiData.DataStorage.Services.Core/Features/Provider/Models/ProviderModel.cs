@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using NodaTime;
 using Nullref.Common.ModelBases.Attributes;
+using Nullref.NpiData.DataStorage.Services.Core.Features.Area.Models;
 
 namespace Nullref.NpiData.DataStorage.Services.Core.Features.Provider.Models;
 
@@ -158,6 +159,10 @@ public class ProviderModel : AbstractValidatableModel, IModel
     // enrichment: HRSA shortage designations
     /// <summary>HRSA shortage designations (geographic and population) in the county of the practice ZIP code, each approximate (see <see cref="ShortageAreaModel"/>). <c>null</c> when the county is unknown or the data lists none: absence is never a statement about the area.</summary>
     public List<ShortageAreaModel>? ShortageAreas { get; internal set; }
+
+    // enrichment: Census, supply and BLS wages
+    /// <summary>The county of the practice ZIP code as a place: population, providers in the provider's field per 100,000 residents next to the state, and the metro wage of the occupation (see <see cref="ProviderAreaContextModel"/>). <c>null</c> when the ZIP maps to no county. It describes the area, never the provider.</summary>
+    public ProviderAreaContextModel? AreaContext { get; internal set; }
 
     // enrichment: CMS Medicare enrollment
     /// <summary>Medicare enrollment, order and refer, opt-out and revocation. <c>null</c> when none of the four CMS files has the NPI: no data, never "not enrolled".</summary>

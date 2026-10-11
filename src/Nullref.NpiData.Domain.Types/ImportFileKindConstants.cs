@@ -119,4 +119,54 @@ public enum ImportFileKindConstants
     [Display(Name = "HRSA health center sites")]
     [Description("HRSA health center service delivery and look-alike sites.")]
     HrsaHealthCenterSites = 33,
+
+    /// <summary>CMS Medical Equipment Suppliers directory (DMEPOS suppliers accepting Medicare).</summary>
+    [Display(Name = "Medicare equipment suppliers")]
+    [Description("CMS Medical Equipment Suppliers directory.")]
+    CmsDmeSuppliers = 41,
+
+    /// <summary>CMS pending initial logging and tracking file for physicians and other practitioners.</summary>
+    [Display(Name = "Pending Medicare enrollment (physicians)")]
+    [Description("CMS pending initial logging and tracking file for physicians.")]
+    CmsPendingPhysician = 42,
+
+    /// <summary>CMS Revalidation Due Date List.</summary>
+    [Display(Name = "Medicare revalidation due dates")]
+    [Description("CMS Revalidation Due Date List.")]
+    CmsRevalidationDue = 43,
+
+    /// <summary>CMS pending initial logging and tracking file for non-physicians.</summary>
+    [Display(Name = "Pending Medicare enrollment (non-physicians)")]
+    [Description("CMS pending initial logging and tracking file for non-physicians.")]
+    CmsPendingNonPhysician = 44,
+
+    /// <summary>US Census American Community Survey 5-year data profile, by county and ZCTA.</summary>
+    [Display(Name = "Census ACS")]
+    [Description("US Census American Community Survey 5-year data profile, by county and ZCTA.")]
+    CensusAcs = 45,
+
+    /// <summary>The Census / OMB core based statistical area delineation (county to metro area).</summary>
+    [Display(Name = "Census CBSA delineation")]
+    [Description("The Census / OMB core based statistical area delineation.")]
+    CensusCbsaDelineation = 46,
+
+    /// <summary>BLS Occupational Employment and Wage Statistics (May estimates by metropolitan and nonmetropolitan area).</summary>
+    [Display(Name = "BLS wages")]
+    [Description("BLS Occupational Employment and Wage Statistics by area.")]
+    BlsOews = 47,
+
+    /// <summary>The CMS Medicare Physician Fee Schedule relative value files (RVUs, GPCIs and the locality to county crosswalk). The plan numbers this 44, which W5 had already taken.</summary>
+    [Display(Name = "Medicare Physician Fee Schedule")]
+    [Description("The CMS Medicare Physician Fee Schedule: relative value units, geographic practice cost indices and the locality to county crosswalk.")]
+    CmsPhysicianFeeSchedule = 53,
+
+    /// <summary>HRSA OPAIS 340B covered entities (plan W8.1).</summary>
+    [Display(Name = "340B covered entities")]
+    [Description("HRSA 340B Office of Pharmacy Affairs Information System covered entity export.")]
+    Hrsa340B = 48,
+
+    /// <summary>Department of Veterans Affairs health facilities from the VA Lighthouse Facilities API (plan W8.2).</summary>
+    [Display(Name = "VA facilities")]
+    [Description("Department of Veterans Affairs health facilities from the VA Lighthouse Facilities API.")]
+    VaFacilities = 49,
 }

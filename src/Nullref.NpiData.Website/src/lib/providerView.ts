@@ -1,4 +1,6 @@
+import { formatDollars, pricePath } from './priceMap'
 import type { Provider } from './api'
+import { supplyText, wageText } from './area'
 import { initials, joinParts, yearsSince } from './display'
 import { formatAddress, formatDate, formatName, formatPhone } from './format'
 import { searchLink } from './home'
@@ -130,8 +132,25 @@ export interface ProviderView {
   activity: ActivityView
   /** HRSA shortage designations in the practice ZIP's county. `found` false shows nothing at all: no data, and no designation, say nothing about the area. */
   shortage: ShortageView
+  /** The county around the practice: population, supply in the provider's field and the metro wage. Describes the place; `found` false shows nothing. */
+  area: AreaView
   /** CMS Open Payments totals, shown collapsed at the bottom. `found` false shows no section: not being in the files says nothing about payments. */
   payments: PaymentsView
+}
+
+export interface AreaView {
+  found: boolean
+  countyFips: string
+  countyName: string
+  population: string
+  /** "Primary care providers: 77 per 100,000 people (the state: 80)", or empty when the provider's field is in no supply group. */
+  supply: string
+  /** "BLS median wage for ...: not this provider's pay", or empty. */
+  wage: string
+  /** "VA medical facilities within 25 miles: 2", or empty when VA data is not loaded or the ZIP has no location. */
+  va: string
+  /** The shortage map, opened on this county. */
+  mapPath: string
 }
 
 export interface PaymentsView {
@@ -164,6 +183,10 @@ export interface TopServiceView {
   patients: string
   /** Search for others with this code among their top services. */
   to: string
+  /** The Medicare price page of the code. */
+  priceTo: string
+  /** What Medicare allows for it where the provider practices (plan W6), or null when the schedule has no rate there. */
+  rate: { office: string; facility: string; locality: string; year: string } | null
 }
 
 /**
@@ -467,6 +490,7 @@ export function providerView(p: Provider, now: Date = new Date()): ProviderView 
     medicare,
     activity,
     shortage,
+    area: areaView(p),
     payments,
   }
 }
@@ -517,6 +541,16 @@ function medicareView(p: Provider): MedicareView {
         lines.push(`A Medicare opt-out period ended ${formatDate(o.endDate)}`)
       }
     }
+  }
+  if (m.enrollmentPending) {
+    for (const c of m.enrollmentPendingCategories) {
+      sources.push(c === 'NonPhysician' ? 'CmsPendingNonPhysician' : 'CmsPendingPhysician')
+    }
+    lines.push('Listed by CMS as having an initial Medicare enrollment application pending')
+  }
+  if (m.revalidationDueDate) {
+    sources.push('CmsRevalidationDue')
+    lines.push(`Medicare revalidation due ${formatDate(m.revalidationDueDate)}`)
   }
   const revocations = m.revocations.map((r) => {
     const parts = [
@@ -607,6 +641,29 @@ function paymentsView(p: Provider): PaymentsView {
   return { found: true, year: single ? String(items[0].programYear) : '', rows }
 }
 
+function areaView(p: Provider): AreaView {
+  const a = p.areaContext
+  if (!a) return { found: false, countyFips: '', countyName: '', population: '', supply: '', wage: '', va: '', mapPath: '' }
+  const rate = supplyText(a.supplyPer100k, a.stateSupplyPer100k)
+  const year = a.populationYear ? `, ${a.populationYear} estimate` : ''
+  return {
+    found: true,
+    countyFips: a.countyFips,
+    countyName: a.countyName ?? `County ${a.countyFips}`,
+    population:
+      a.population === null || a.population === undefined
+        ? ''
+        : `${a.population.toLocaleString('en-US')} people${year}`,
+    supply: rate && a.supplyGroup ? `${a.supplyGroup} providers: ${rate}` : '',
+    wage: wageText(a.wage) ?? '',
+    va:
+      a.vaFacilitiesWithin25Miles === null || a.vaFacilitiesWithin25Miles === undefined
+        ? ''
+        : `VA medical facilities within 25 miles: ${a.vaFacilitiesWithin25Miles.toLocaleString('en-US')}`,
+    mapPath: `/shortage-areas/${a.countyFips}`,
+  }
+}
+
 function shortageView(p: Provider): ShortageView {
   const areas = p.shortageAreas ?? []
   if (areas.length === 0) return { found: false, items: [] }
@@ -668,8 +725,18 @@ function activityView(p: Provider): ActivityView {
     // Not additive across places of service: absent here means "not shown", not "suppressed" - but CMS suppression looks the same, so say neither.
     patients: s.beneficiaries === null || s.beneficiaries === undefined ? '' : count(s.beneficiaries),
     to: `/search?performsHcpcsFilter=${encodeURIComponent(s.hcpcsCode)}`,
+    priceTo: pricePath(s.hcpcsCode),
+    rate: s.medicareRate
+      ? {
+          office: formatDollars(s.medicareRate.nonFacilityAmount),
+          facility: formatDollars(s.medicareRate.facilityAmount),
+          locality: s.medicareRate.localityName ?? '',
+          year: String(s.medicareRate.year ?? ''),
+        }
+      : null,
   }))
   if (topServices.length > 0) sources.push('CmsUtilizationByService')
+  if (topServices.some((s) => s.rate)) sources.push('CmsPhysicianFeeSchedule')
   return {
     found: true,
     year: single ? String(years[0]) : '',

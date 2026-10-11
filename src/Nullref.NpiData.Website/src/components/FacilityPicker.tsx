@@ -10,7 +10,8 @@ interface Props {
 /** Type-ahead over GET facility; selected CCNs are shown as removable chips. */
 export function FacilityPicker({ selected, onChange }: Props) {
   const [text, setText] = useState('')
-  const query = useFacilitySearch(text.trim())
+  const [only340B, setOnly340B] = useState(false)
+  const query = useFacilitySearch(text.trim(), only340B)
   const items = query.data?.items ?? []
   return (
     <div className="field">
@@ -23,6 +24,10 @@ export function FacilityPicker({ selected, onChange }: Props) {
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
+      <label className="check">
+        <input type="checkbox" checked={only340B} onChange={(e) => setOnly340B(e.target.checked)} />
+        340B covered entities only
+      </label>
       {text.trim().length >= 2 && items.length > 0 ? (
         <ul className="suggestions" aria-label="Facility suggestions">
           {items.map((f) => (

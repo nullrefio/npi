@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using Nullref.Common.ModelBases.Attributes;
+using Nullref.NpiData.DataStorage.Services.Core.Features.FeeSchedule.Models;
 
 namespace Nullref.NpiData.DataStorage.Services.Core.Features.Provider.Models;
 
@@ -23,4 +24,7 @@ public class PracticeTopServiceModel : AbstractValidatableModel, IModel
 
     /// <summary>Null when the code is billed at more than one place of service (the counts cannot be added) or CMS suppressed it.</summary>
     public int? Beneficiaries { get; internal set; }
+
+    /// <summary>What Medicare's fee schedule pays for the code in the locality of this provider's practice ZIP code (plan W6); null when the code is not priced there or the ZIP code maps to no locality. An allowed amount, not what the provider charges.</summary>
+    public FeeScheduleProviderRateModel? MedicareRate { get; internal set; }
 }

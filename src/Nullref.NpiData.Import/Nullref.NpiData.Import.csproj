@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Sources\Sql\*.sql" />
+    <EmbeddedResource Include="Data\us-counties.csv" />
   </ItemGroup>
 
   <ItemGroup>

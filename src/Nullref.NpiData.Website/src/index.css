@@ -60,6 +60,24 @@
   --color-shortage-5: #0b2f5e;
   --color-shortage-selected: #0e1b2c;
 
+  /* Map markers (optional layers): 340B entities and VA facilities. Told apart by size and outline as well as hue. */
+  --color-point-340b: #b45309;
+  --color-point-va: #be123c;
+
+  /* Provider supply ramp (pale to deep purple, dark = fewest providers per 100,000 people). A separate hue so it is never read as an HPSA score. */
+  --color-supply-1: #e6dcf4;
+  --color-supply-2: #c4aee6;
+  --color-supply-3: #9b78cf;
+  --color-supply-4: #6c42a8;
+  --color-supply-5: #3b1a70;
+
+  /* Medicare price ramp (pale to deep green, dark = highest allowed amount). A third hue, so a price is never read as a shortage or a supply. */
+  --color-price-1: #c8e6d0;
+  --color-price-2: #92c9a3;
+  --color-price-3: #5aa574;
+  --color-price-4: #2a7a49;
+  --color-price-5: #0f4a2a;
+
   --radius: 16px;
   --radius-small: 10px;
   --radius-pill: 999px;
@@ -120,6 +138,20 @@
   --color-shortage-4: #a5d5e8;
   --color-shortage-5: #eaf6fb;
   --color-shortage-selected: #ffffff;
+  --color-point-340b: #fbbf24;
+  --color-point-va: #fb7185;
+
+  --color-supply-1: #3a2a5c;
+  --color-supply-2: #5a3f94;
+  --color-supply-3: #8a68c4;
+  --color-supply-4: #c2a8ea;
+  --color-supply-5: #f0e8fc;
+
+  --color-price-1: #1f3d29;
+  --color-price-2: #2f6a44;
+  --color-price-3: #4f9c69;
+  --color-price-4: #96d1ab;
+  --color-price-5: #e3f6e9;
 }
 * {
   box-sizing: border-box;
@@ -2071,6 +2103,28 @@ article.prose {
   overflow: hidden;
   background: var(--color-bg);
 }
+.point-panel {
+  margin-top: 1rem;
+}
+.shortage-legend-points {
+  list-style: none;
+  margin: 0 0 0.75rem;
+  padding: 0;
+}
+.point-swatch {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.5rem;
+  border: 2px solid;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+.point-swatch.hollow {
+  width: 1rem;
+  height: 1rem;
+  border-width: 3px;
+}
 .shortage-hover {
   min-height: 1.4em;
   margin: 0.4rem 0 0;
@@ -2313,4 +2367,27 @@ article.prose {
 
 .verify-summary {
   padding-left: 1.2rem;
+}
+
+.supplier-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.supplier-list h2 {
+  font-size: 1.05rem;
+  margin: 0 0 0.3rem;
+}
+.supplier-list p {
+  margin: 0.15rem 0;
+}
+.supplier-categories {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.15rem 1rem;
 }

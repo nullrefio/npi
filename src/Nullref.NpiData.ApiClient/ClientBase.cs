@@ -58,4 +58,18 @@ namespace Nullref.NpiData.ApiClient
 
         partial void PrepareRequest(HttpClient client, HttpRequestMessage request, string url) => Prepare(client, request, TemplateRequestHeaders);
     }
+
+    public partial class FacilityClient
+    {
+        static partial void UpdateJsonSerializerSettings(System.Text.Json.JsonSerializerOptions settings) => settings.ConfigureForNodaTime(NodaTime.DateTimeZoneProviders.Tzdb);
+
+        partial void PrepareRequest(HttpClient client, HttpRequestMessage request, string url) => Prepare(client, request, TemplateRequestHeaders);
+    }
+
+    public partial class MedicalEquipmentSupplierClient
+    {
+        static partial void UpdateJsonSerializerSettings(System.Text.Json.JsonSerializerOptions settings) => settings.ConfigureForNodaTime(NodaTime.DateTimeZoneProviders.Tzdb);
+
+        partial void PrepareRequest(HttpClient client, HttpRequestMessage request, string url) => Prepare(client, request, TemplateRequestHeaders);
+    }
 }

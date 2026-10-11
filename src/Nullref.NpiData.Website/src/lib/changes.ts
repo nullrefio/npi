@@ -40,6 +40,8 @@ export const FEED_TYPES: readonly ProviderChangeType[] = [
   'MedicareRevoked',
   'MedicareOptOutStarted',
   'MedicareOptOutEnded',
+  'PendingEnrollmentAdded',
+  'PendingEnrollmentCleared',
 ]
 
 export const typeLabel = (type: string): string =>
@@ -56,6 +58,9 @@ export function changeSource(change: Pick<ProviderChange, 'changeType' | 'npi'>)
     case 'MedicareOptOutStarted':
     case 'MedicareOptOutEnded':
       return { label: 'CMS opt-out affidavits', url: 'https://data.cms.gov/' }
+    case 'PendingEnrollmentAdded':
+    case 'PendingEnrollmentCleared':
+      return { label: 'CMS pending enrollment files', url: 'https://data.cms.gov/' }
     default:
       return { label: 'NPPES registry', url: nppesUrl(change.npi) }
   }

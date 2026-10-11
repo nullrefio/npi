@@ -158,6 +158,14 @@ public sealed class NppesImporter(string connectionString, ILoggerFactory logger
                 {
                     _logger.LogInformation("Pruned {Pruned:N0} change event(s) older than {Months} months", pruned, ChangePruning.RetentionMonths);
                 }
+
+                if (!options.DryRun)
+                {
+                    var supplyRows = await AreaSupply.Recompute(connection, run?.Id, timeProvider.GetUtcNow().UtcDateTime, cancellationToken);
+                    _logger.LogInformation("Recomputed the provider supply per county: {Rows:N0} row(s)", supplyRows);
+                    var (cities, areaRows) = await LandingPlaces.Recompute(connection, run?.Id, timeProvider.GetUtcNow().UtcDateTime, cancellationToken);
+                    _logger.LogInformation("Recomputed the landing pages: {Cities:N0} city page(s), {Rows:N0} specialty row(s)", cities, areaRows);
+                }
             }
 
             if (run is not null && context is not null && connection is not null)

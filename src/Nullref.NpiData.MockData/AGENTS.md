@@ -18,6 +18,14 @@ Idempotent by natural key (taxonomy code, NPI, import file name). Dates are fixe
 
 Used by the service and API tests (`TestBase` seeds a fresh in-memory database per test). Tests refer to a provider only through `MockNpis`, never a literal NPI. The data is invented; none of it is real NPPES data. The real data is for the importer and the live API, the fixtures are for repeatable assertions.
 
+## 340B and VA (plan W8)
+
+`Seed340BAndVa`: three 340B entities (Peachtree General active with its CCN, Houston Rehab ended 2022, an Austin clinic with no CCN) and three VA facilities (Atlanta VAMC within 25 miles of ZIPs 30342 and 30303, Dallas far away, one clinic with no coordinates).
+
+## Landing pages (plan W9)
+
+`SeedLanding`: fixed rows, no recompute. Cities GA atlanta (1200) and decatur (80), TX austin (600) and houston (900), MO springfield-greene-county (300) and springfield-clay-county (60), both split by county. Specialty rows for `207Q00000X` (family medicine), `207RC0000X` (cardiology) and `363LF0000X` (family nurse practitioner, 4 providers, below the threshold), and state totals GA 4000, TX 3500, IL 3, MO 400. The tests count on these numbers.
+
 ## Known gaps / verification status
 
 - Not a sample of real shapes at scale: 25 rows cannot show index or trigram behavior (step 11 does that on PostgreSQL).

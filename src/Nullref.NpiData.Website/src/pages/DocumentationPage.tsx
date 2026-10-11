@@ -107,8 +107,8 @@ const QUESTIONS = [
   ],
   [
     'Can they bill Medicare?',
-    'Enrollment by state, ordering and referring eligibility, opt-out periods and revocations.',
-    'CMS enrollment, order and referring, opt-out and revoked files',
+    'Enrollment by state, pending applications, ordering and referring eligibility, opt-out periods, revocations and revalidation due dates.',
+    'CMS enrollment, pending, order and referring, opt-out, revoked and revalidation files',
   ],
   [
     'Where did they train, and where do they practice?',
@@ -158,8 +158,12 @@ const CAPABILITIES = [
     'Each hospital lists the clinicians affiliated with it: a ready sourcing list for a client facility.',
   ],
   [
+    'Equipment suppliers',
+    'Search Medicare equipment suppliers by name, state and the kinds of equipment they carry (a separate lookup: the CMS file has no NPI).',
+  ],
+  [
     'Shortage map',
-    'HRSA shortage and underserved designations by county, linked to the providers who practice there.',
+    'HRSA shortage and underserved designations by county, plus providers per 100,000 people by field, linked to the providers who practice there.',
   ],
   [
     'Open REST API',

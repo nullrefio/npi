@@ -2,6 +2,8 @@ using System.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Nullref.NpiData.DataStorage;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Provider.Services;
+using Nullref.NpiData.DataStorage.Services.Core.Features.Area.Services;
+using Nullref.NpiData.DataStorage.Services.Core.Features.FeeSchedule.Services;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Taxonomy.Services;
 using Nullref.NpiData.MockData;
 
@@ -21,7 +23,7 @@ public class PostgresBulkTests(ITestOutputHelper output)
         var builder = new DbContextOptionsBuilder<DataContext>();
         builder.UseNpiDataNpgsql(PostgresFactAttribute.ConnectionString!, NullLoggerFactory.Instance);
         await using var context = new DataContext(new ContextStartup("test-user"), builder.Options);
-        await context.Database.ExecuteSqlRawAsync("TRUNCATE public.provider, public.import_run, public.taxonomy, public.facility, public.zip_geo, public.zip_county CASCADE");
+        await context.Database.ExecuteSqlRawAsync("TRUNCATE public.provider, public.import_run, public.taxonomy, public.facility, public.medical_equipment_supplier, public.zip_geo, public.zip_county, public.county_cbsa, public.area_demographics, public.occupation_wage, public.area_provider_supply, public.facility340b_entity, public.va_facility CASCADE");
         MockDataSeeder.Seed(context);
         context.ChangeTracker.Clear();
 
@@ -58,7 +60,7 @@ public class PostgresBulkTests(ITestOutputHelper output)
         context.Database.SetCommandTimeout(TimeSpan.FromSeconds(60));
         context.ChangeTracker.Clear();
         var configuration = new ServiceConfiguration(context, NullLoggerFactory.Instance, new UserContextModel(), new NoCacheProvider(), new DateService());
-        var providers = new ProviderService(configuration, new TaxonomyService(configuration), new FakeZipGeolocation());
+        var providers = new ProviderService(configuration, new TaxonomyService(configuration), new FakeZipGeolocation(), new AreaService(configuration));
         var features = FeatureSettings.From(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Features:BulkVerify"] = "true" }).Build());
         var service = new ProviderBulkService(configuration, providers, features);
 
@@ -91,7 +93,7 @@ public class PostgresBulkTests(ITestOutputHelper output)
 
         if (Environment.GetEnvironmentVariable("NPI_BULK_KEEP") != "1")
         {
-            await context.Database.ExecuteSqlRawAsync("TRUNCATE public.provider, public.import_run, public.taxonomy, public.facility, public.zip_geo, public.zip_county CASCADE");
+            await context.Database.ExecuteSqlRawAsync("TRUNCATE public.provider, public.import_run, public.taxonomy, public.facility, public.medical_equipment_supplier, public.zip_geo, public.zip_county, public.county_cbsa, public.area_demographics, public.occupation_wage, public.area_provider_supply, public.facility340b_entity, public.va_facility CASCADE");
         }
     }
 }

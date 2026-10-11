@@ -5,9 +5,15 @@ import { Footer } from './components/Footer'
 
 const HomePage = lazy(() => import('./pages/HomePage'))
 const SearchPage = lazy(() => import('./pages/SearchPage'))
+const SpecialtyLandingPage = lazy(() => import('./pages/SpecialtyLandingPage'))
+const LocationLandingPage = lazy(() => import('./pages/LocationLandingPage'))
 const ProviderPage = lazy(() => import('./pages/ProviderPage'))
 const FacilityPage = lazy(() => import('./pages/FacilityPage'))
+const EquipmentSuppliersPage = lazy(() => import('./pages/EquipmentSuppliersPage'))
+const EquipmentSupplierPage = lazy(() => import('./pages/EquipmentSupplierPage'))
 const ShortageMapPage = lazy(() => import('./pages/ShortageMapPage'))
+const PricePage = lazy(() => import('./pages/PricePage'))
+const VaFacilityPage = lazy(() => import('./pages/VaFacilityPage'))
 const ChangesPage = lazy(() => import('./pages/ChangesPage'))
 const VerifyPage = lazy(() => import('./pages/VerifyPage'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
@@ -38,9 +44,15 @@ export function App() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/search" element={<SearchPage />} />
+            <Route path="/specialty/:slug?/:state?/:city?" element={<SpecialtyLandingPage />} />
+            <Route path="/location/:state?/:city?" element={<LocationLandingPage />} />
             <Route path="/provider/:npi" element={<ProviderPage />} />
             <Route path="/facility/:ccn" element={<FacilityPage />} />
+            <Route path="/equipment-suppliers" element={<EquipmentSuppliersPage />} />
+            <Route path="/equipment-suppliers/:id" element={<EquipmentSupplierPage />} />
             <Route path="/shortage-areas/:fips?" element={<ShortageMapPage />} />
+            <Route path="/price/:hcpcsCode?" element={<PricePage />} />
+            <Route path="/va-facility/:id?" element={<VaFacilityPage />} />
             <Route path="/changes" element={<ChangesPage />} />
             <Route path="/verify" element={<VerifyPage />} />
             <Route path="/about" element={<AboutPage />} />

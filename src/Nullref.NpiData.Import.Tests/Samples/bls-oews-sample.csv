@@ -1,0 +1,12 @@
+AREA,AREA_TITLE,AREA_TYPE,PRIM_STATE,NAICS,NAICS_TITLE,I_GROUP,OWN_CODE,OCC_CODE,OCC_TITLE,O_GROUP,TOT_EMP,EMP_PRSE,JOBS_1000,LOC_QUOTIENT,PCT_TOTAL,PCT_RPT,H_MEAN,A_MEAN,MEAN_PRSE,H_PCT10,H_PCT25,H_MEDIAN,H_PCT75,H_PCT90,A_PCT10,A_PCT25,A_MEDIAN,A_PCT75,A_PCT90,ANNUAL,HOURLY
+12060,"Atlanta-Sandy Springs-Roswell, GA",4,GA,000000,Cross-industry,cross-industry,1235,29-1171,Nurse Practitioners,detailed,9120,,,,,,,,,,,58.74,,,98200,114000,122180,137500,163400,,
+12060,"Atlanta-Sandy Springs-Roswell, GA",4,GA,000000,Cross-industry,cross-industry,1235,29-1123,Physical Therapists,detailed,4410,,,,,,,,,,,44.2,,,68800,79900,91950,106700,121900,,
+12060,"Atlanta-Sandy Springs-Roswell, GA",4,GA,000000,Cross-industry,cross-industry,1235,29-1216,General Internal Medicine Physicians,detailed,1850,,,,,,,,,,,#,,,*,*,#,#,#,,
+12060,"Atlanta-Sandy Springs-Roswell, GA",4,GA,000000,Cross-industry,cross-industry,1235,29-0000,Healthcare Practitioners and Technical Occupations,major,300000,,,,,,,,,,,35.6,,,,,74000,,,,
+12060,"Atlanta-Sandy Springs-Roswell, GA",4,GA,000000,Cross-industry,cross-industry,1235,43-6013,Medical Secretaries,detailed,15000,,,,,,,,,,,19,,,,,39500,,,,
+12060,"Atlanta-Sandy Springs-Roswell, GA",4,GA,3,Manufacturing,3-digit,5,29-1171,Nurse Practitioners,detailed,100,,,,,,,,,,,55,,,,,114000,,,,
+12060,"Atlanta-Sandy Springs-Roswell, GA",4,GA,000000,Cross-industry,cross-industry,1235,31-2021,Physical Therapist Assistants,detailed,1900,,,,,,,,,,,29.5,,,,,61400,,,,
+0100001,Alabama nonmetropolitan area,6,AL,000000,Cross-industry,cross-industry,1235,29-1141,Registered Nurses,detailed,12300,,,,,,,,,,,31.5,,,52000,58200,65500,73800,85300,,
+0100001,Alabama nonmetropolitan area,6,AL,000000,Cross-industry,cross-industry,1235,29-1171,Nurse Practitioners,detailed,**,,,,,,,,,,,**,,,**,**,**,**,**,,
+13820,"Birmingham, AL",4,AL,000000,Cross-industry,cross-industry,1235,29-1171,Nurse Practitioners,detailed,x,,,,,,,,,,,54.5,,,,,113300,,,,
+99,Alabama,2,AL,000000,Cross-industry,cross-industry,1235,29-1171,Nurse Practitioners,detailed,3000,,,,,,,,,,,54.5,,,,,113300,,,,

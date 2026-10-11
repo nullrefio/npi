@@ -296,8 +296,8 @@ public class ProviderBulkService : ServiceBase, IProviderBulkService
     }
 
     /// <summary>
-    /// One word for the CMS lists. Revoked wins over OptedOut wins over Enrolled; <c>OrderReferringOnly</c> when the provider is only on the order-and-referring list;
-    /// <c>NoData</c> when no CMS file has the NPI (which says nothing about whether the provider is enrolled). Pending enrollment is not a source yet.
+    /// One word for the CMS lists. Revoked wins over OptedOut wins over Enrolled wins over Pending (listed in a pending enrollment file and nothing else); <c>OrderReferringOnly</c> when the provider is only on the order-and-referring list;
+    /// <c>NoData</c> when no CMS file has the NPI (which says nothing about whether the provider is enrolled).
     /// </summary>
     internal static string MedicareStatus(MedicareStatusModel? medicare)
     {
@@ -305,6 +305,7 @@ public class ProviderBulkService : ServiceBase, IProviderBulkService
         if (medicare.Revoked) return "Revoked";
         if (medicare.OptedOut) return "OptedOut";
         if (medicare.Enrolled) return "Enrolled";
+        if (medicare.EnrollmentPending) return "Pending";
         return medicare.CanOrderAndRefer == true ? "OrderReferringOnly" : "NoData";
     }
 

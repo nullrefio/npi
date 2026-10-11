@@ -33,7 +33,7 @@ public class ApiClientTests : IClassFixture<CustomWebApplicationFactory>
             credentialFilter: null, sexFilter: null, stateFilter: null, city: null, postalCode: null, nearPostalCode: null, radiusMiles: null,
             addressType: Client.ProviderSearchAddressConstants.PracticeLocation, phone: null, taxonomyFilter: null,
             primaryTaxonomyOnly: false, specialty: null, licenseStateCode: null, licenseNumber: null,
-            status: Client.ProviderStatusFilterConstants.Active, performsHcpcsFilter: null, prescribesInPartD: null, inShortageCountyFilter: null, medicareEnrolled: null, medicareOptedOut: null, canOrderAndRefer: null, exclusionStatus: Client.ExclusionFilterConstants.Any, enumerationDateFrom: null, enumerationDateTo: null,
+            status: Client.ProviderStatusFilterConstants.Active, performsHcpcsFilter: null, prescribesInPartD: null, inShortageCountyFilter: null, medicareEnrolled: null, medicareOptedOut: null, medicareEnrollmentPending: null, canOrderAndRefer: null, exclusionStatus: Client.ExclusionFilterConstants.Any, enumerationDateFrom: null, enumerationDateTo: null,
             lastUpdateDateFrom: null, lastUpdateDateTo: null, includeOtherNames: false, authorizedOfficialLastName: null,
             graduationYearFrom: null, graduationYearTo: null, medicalSchool: null, facilityCcnFilter: null, countyFipsFilter: null, groupPacId: null, offersTelehealth: null, acceptsMedicareAssignment: null,
             pageNumber: 1, pageSize: 25, order: null, search: null);
@@ -49,7 +49,7 @@ public class ApiClientTests : IClassFixture<CustomWebApplicationFactory>
         var page = await _npi.Provider.ProviderGetAsync(
             null, "Smith", null, null, null, null, null, null, null, null, null, null,
             Client.ProviderSearchAddressConstants.PracticeLocation, null, null, false, null, null, null,
-            Client.ProviderStatusFilterConstants.All, null, null, null, null, null, null, Client.ExclusionFilterConstants.Any, new NodaTime.LocalDate(2001, 1, 1), new NodaTime.LocalDate(2026, 1, 1),
+            Client.ProviderStatusFilterConstants.All, null, null, null, null, null, null, null, Client.ExclusionFilterConstants.Any, new NodaTime.LocalDate(2001, 1, 1), new NodaTime.LocalDate(2026, 1, 1),
             null, null, false, null, null, null, null, null, null, null, null, null, 1, 25, null, null);
 
         Assert.NotEmpty(page.Items);
@@ -61,7 +61,7 @@ public class ApiClientTests : IClassFixture<CustomWebApplicationFactory>
         var ex = await Assert.ThrowsAsync<Client.ApiException<Client.UnprocessableEntityResponseModel>>(() => _npi.Provider.ProviderGetAsync(
             null, "Smith", null, null, null, null, null, null, null, null, null, null,
             Client.ProviderSearchAddressConstants.PracticeLocation, null, null, false, null, null, null,
-            Client.ProviderStatusFilterConstants.All, null, null, null, null, null, null, Client.ExclusionFilterConstants.Any, new NodaTime.LocalDate(1990, 1, 1), null,
+            Client.ProviderStatusFilterConstants.All, null, null, null, null, null, null, null, Client.ExclusionFilterConstants.Any, new NodaTime.LocalDate(1990, 1, 1), null,
             null, null, false, null, null, null, null, null, null, null, null, null, 1, 25, null, null));
 
         Assert.Equal(422, ex.StatusCode);
@@ -116,7 +116,7 @@ public class ApiClientTests : IClassFixture<CustomWebApplicationFactory>
         var page = await _npi.Provider.ProviderGetAsync(
             null, null, null, null, null, null, null, null, null, null, null, null,
             Client.ProviderSearchAddressConstants.PracticeLocation, null, null, false, null, null, null,
-            Client.ProviderStatusFilterConstants.Active, null, null, null, null, null, null, Client.ExclusionFilterConstants.Any, null, null, null, null, false, null, null, null, null, null, null, null, null, null, 1, 25, null, null);
+            Client.ProviderStatusFilterConstants.Active, null, null, null, null, null, null, null, Client.ExclusionFilterConstants.Any, null, null, null, null, false, null, null, null, null, null, null, null, null, null, 1, 25, null, null);
 
         Assert.NotEmpty(page.Items);
         Assert.All(page.Items, x => Assert.True(x.IsActive));
@@ -126,7 +126,7 @@ public class ApiClientTests : IClassFixture<CustomWebApplicationFactory>
     public async Task Facility_FindAndSearch_RoundTrip()
     {
         var facility = await _npi.Facility.FacilityGetAsync(MockEnrichment.PeachtreeGeneralCcn);
-        var page = await _npi.Facility.FacilityGetAsync(null, null, 1, 10, null, "peachtree");
+        var page = await _npi.Facility.FacilityGetAsync(null, null, null, 1, 10, null, "peachtree");
 
         Assert.Equal(3, facility.AffiliatedProviderCount);
         Assert.Equal(Client.FacilityTypeConstants.Hospital, facility.FacilityType);

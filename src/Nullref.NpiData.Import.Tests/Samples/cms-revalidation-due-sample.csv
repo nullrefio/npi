@@ -1,0 +1,11 @@
+"Enrollment ID","National Provider Identifier","First Name","Last Name","Organization Name","Enrollment State Code","Enrollment Type","Provider Type Text","Enrollment Specialty","Revalidation Due Date","Adjusted Due Date","Individual Total Reassign To","Receiving Benefits Reassignment"
+I20000000000001,1000000001,Example,One,,GA,3,Non-DME Part B,Psychiatry,07/31/2027,,,1
+I20000000000002,1000000001,Example,One,,GA,3,Non-DME Part B,Psychiatry,,,,1
+I20000000000003,1000000005,Example,Two,,GA,3,Non-DME Part B,Chiropractic,11/30/2023,,,
+I20000000000001,1000000005,Example,Two,,GA,3,Non-DME Part B,Chiropractic,03/31/2028,,,
+I20000000000004,1000000001,Example,One,,GA,3,Non-DME Part B,Psychiatry,01/31/2027,,,
+I20000000000004,1000000001,Example,One,,GA,3,Non-DME Part B,Psychiatry,06/30/2026,,,
+I20000000000005,1999999999,Example,Three,,GA,3,Non-DME Part B,Psychiatry,05/31/2027,,,
+I20000000000006,1000000006,Example,Six,,GA,3,Non-DME Part B,Psychiatry,13/45/2027,,,
+,1000000007,Example,Seven,,GA,3,Non-DME Part B,Psychiatry,05/31/2027,,,
+I20000000000008,,,,Example Group,GA,3,Non-DME Part B,Group,05/31/2027,,,

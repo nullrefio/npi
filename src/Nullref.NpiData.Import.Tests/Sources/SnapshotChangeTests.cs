@@ -20,7 +20,7 @@ public class SnapshotChangeTests
 
     private static async Task Arrange()
     {
-        await Scalar("WITH apc AS (DELETE FROM public.provider_change RETURNING 1), a3 AS (DELETE FROM public.provider_exclusion RETURNING 1), a6 AS (DELETE FROM public.provider_opt_out RETURNING 1), a7 AS (DELETE FROM public.provider_revocation RETURNING 1), a AS (DELETE FROM public.provider_taxonomy RETURNING 1), b AS (DELETE FROM public.provider RETURNING 1), c AS (DELETE FROM public.import_run_error RETURNING 1), d AS (DELETE FROM public.import_run RETURNING 1) SELECT 0");
+        await Scalar("WITH apc AS (DELETE FROM public.provider_change RETURNING 1), a3 AS (DELETE FROM public.provider_exclusion RETURNING 1), a6 AS (DELETE FROM public.provider_opt_out RETURNING 1), a7 AS (DELETE FROM public.provider_revocation RETURNING 1), a AS (DELETE FROM public.provider_taxonomy RETURNING 1), bpn AS (DELETE FROM public.provider_medicare_pending RETURNING 1), brv AS (DELETE FROM public.provider_revalidation_due RETURNING 1), b AS (DELETE FROM public.provider RETURNING 1), c AS (DELETE FROM public.import_run_error RETURNING 1), d AS (DELETE FROM public.import_run RETURNING 1) SELECT 0");
         await new NppesImporter(PostgresFactAttribute.ConnectionString!, NullLoggerFactory.Instance, TimeProvider.System).Run(new ImportOptions { File = Nullref.NpiData.Import.Tests.Sample.Path });
     }
 
@@ -170,6 +170,40 @@ public class SnapshotChangeTests
         finally
         {
             File.Delete(emptied);
+        }
+    }
+
+    [PostgresFact]
+    public async Task PendingEnrollment_FirstLoadWritesNone_ThenAddedAndClearedForItsOwnFileOnly()
+    {
+        await Arrange();
+        await Import(CmsPendingPhysicianSource.Instance, Sample("cms-pending-physician-sample.csv"));
+        await Import(CmsPendingNonPhysicianSource.Instance, Sample("cms-pending-non-physician-sample.csv"));
+        Assert.Equal(0, await Scalar("SELECT count(*) FROM public.provider_change"));
+
+        // Physician file: 1000000001 stays, 1000000005 is gone, 1000000004 is new. The non-physician rows of 1000000001 and 1000000006 are not touched.
+        var changed = Variant("cms-pending-physician-sample.csv", lines =>
+        {
+            var kept = lines.Where(x => !x.StartsWith("1000000005", StringComparison.Ordinal) && !x.StartsWith("1999999999", StringComparison.Ordinal)).ToList();
+            kept.Add("1000000004,EXAMPLE,FIVE");
+            return kept;
+        });
+        try
+        {
+            await Import(CmsPendingPhysicianSource.Instance, changed);
+
+            Assert.Equal(2, await Scalar("SELECT count(*) FROM public.provider_change"));
+            Assert.Equal(1, await Scalar("SELECT count(*) FROM public.provider_change WHERE change_type = 15 AND npi = '1000000004' AND summary COLLATE \"C\" LIKE '%physician file%'"));
+            Assert.Equal(1, await Scalar("SELECT count(*) FROM public.provider_change WHERE change_type = 16 AND npi = '1000000005'"));
+            Assert.Equal(2, await Scalar("SELECT count(*) FROM public.provider_medicare_pending WHERE category = 1"));
+            Assert.Equal(2, await Scalar("SELECT count(*) FROM public.provider_medicare_pending WHERE category = 2"));
+
+            await Import(CmsPendingPhysicianSource.Instance, changed);
+            Assert.Equal(2, await Scalar("SELECT count(*) FROM public.provider_change"));
+        }
+        finally
+        {
+            File.Delete(changed);
         }
     }
 }

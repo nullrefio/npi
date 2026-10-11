@@ -3,7 +3,9 @@ import type { ExpressionSpecification, Map as MapLibreMap, StyleSpecification } 
 import { CONUS_BOUNDS } from '../lib/countyGeo'
 import type { Bounds, CountyGeo, StateOutlines } from '../lib/countyGeo'
 import { BUCKETS, bucketToken, fipsByBucket } from '../lib/shortageMap'
-import type { Bucket, CountyEntry } from '../lib/shortageMap'
+import type { Bucket, CountyEntry, Layer } from '../lib/shortageMap'
+import { pointFeatures } from '../lib/mapPoints'
+import type { PointSet, SelectedPoint } from '../lib/mapPoints'
 
 export interface MapView {
   lng: number
@@ -22,11 +24,20 @@ interface Props {
   states: StateOutlines | null
   /** The colored counties of the current layer, keyed by FIPS. */
   index: ReadonlyMap<string, CountyEntry>
+  /** Decides which color ramp the steps are read from. */
+  layer?: Layer
+  /** Names the color token of a step; set by maps whose ramp is not an HRSA or supply layer (the price map). Overrides `layer`. */
+  tokenFor?: (bucket: Bucket | 0) => string
   selected: string | null
   /** The view from the URL, if it has one; otherwise the lower 48 are fitted. */
   initialView: MapView | null
   request: ViewRequest | null
   onSelect: (fips: string | null) => void
+  /** Optional marker layers drawn over the counties; a layer appears only when its set is passed. */
+  points?: readonly PointSet[]
+  selectedPoint?: SelectedPoint | null
+  /** A click on a marker; a click on a county still goes to `onSelect`. */
+  onPointSelect?: (point: SelectedPoint) => void
   onHover: (fips: string | null) => void
   onViewChange: (view: MapView) => void
   /** WebGL or the map library is not available: the page falls back to the table. */
@@ -44,19 +55,26 @@ function token(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#888888'
 }
 
-function fillExpression(index: ReadonlyMap<string, CountyEntry>): ExpressionSpecification {
+function fillExpression(
+  index: ReadonlyMap<string, CountyEntry>,
+  tokenFor: (bucket: Bucket | 0) => string,
+): ExpressionSpecification {
   const groups = fipsByBucket(index)
   const expression: unknown[] = ['match', ['get', 'GEOID']]
   for (const bucket of BUCKETS) {
     if (groups[bucket as Bucket].length > 0)
-      expression.push(groups[bucket as Bucket], token(bucketToken(bucket)))
+      expression.push(groups[bucket as Bucket], token(tokenFor(bucket)))
   }
-  expression.push(token(bucketToken(0)))
+  expression.push(token(tokenFor(0)))
   // A match with no labels is invalid; with nothing colored the whole map is the no-designation color.
-  return (expression.length === 3 ? token(bucketToken(0)) : expression) as ExpressionSpecification
+  return (expression.length === 3 ? token(tokenFor(0)) : expression) as ExpressionSpecification
 }
 
-function buildStyle(counties: CountyGeo, states: StateOutlines | null): StyleSpecification {
+function buildStyle(
+  counties: CountyGeo,
+  states: StateOutlines | null,
+  noData: string,
+): StyleSpecification {
   const sources: StyleSpecification['sources'] = {
     counties: { type: 'geojson', data: counties as never, promoteId: 'GEOID' },
   }
@@ -67,7 +85,7 @@ function buildStyle(counties: CountyGeo, states: StateOutlines | null): StyleSpe
       id: 'county-fill',
       type: 'fill',
       source: 'counties',
-      paint: { 'fill-color': token(bucketToken(0)), 'fill-antialias': false },
+      paint: { 'fill-color': token(noData), 'fill-antialias': false },
     },
     {
       id: 'county-line',
@@ -111,7 +129,7 @@ function buildStyle(counties: CountyGeo, states: StateOutlines | null): StyleSpe
  * visual aid: everything it shows is also in the table view, which is the keyboard and screen reader route to a county.
  */
 export function ShortageMap(props: Props) {
-  const { counties, states, index, selected, request, label, describedBy } = props
+  const { counties, states, index, layer, tokenFor, selected, request, label, describedBy } = props
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MapLibreMap | null>(null)
   const latest = useRef(props)
@@ -136,7 +154,7 @@ export function ShortageMap(props: Props) {
         const first = latest.current.initialView
         map = new maplibre.Map({
           container: container.current,
-          style: buildStyle(counties, states),
+          style: buildStyle(counties, states, latest.current.tokenFor?.(0) ?? bucketToken(0)),
           center: first
             ? ([first.lng, first.lat] as [number, number])
             : ([-96, 38] as [number, number]),
@@ -154,10 +172,26 @@ export function ShortageMap(props: Props) {
         const countyAt = (point: { x: number; y: number }) =>
           (map?.queryRenderedFeatures([point.x, point.y], { layers: ['county-fill'] })[0]
             ?.properties?.GEOID as string | undefined) ?? null
-        map.on('click', (e) => latest.current.onSelect(countyAt(e.point)))
+        const pointAt = (point: { x: number; y: number }): SelectedPoint | null => {
+          const layers = (map?.getStyle().layers ?? [])
+            .map((l) => l.id)
+            .filter((id) => id.startsWith('points-'))
+          if (layers.length === 0) return null
+          const hit = map?.queryRenderedFeatures([point.x, point.y], { layers })[0]
+          if (!hit) return null
+          const key = hit.layer.id.slice('points-'.length)
+          const set = latest.current.points?.find((x) => x.layer.key === key)
+          const found = set?.points.find((p) => p.id === hit.properties?.id)
+          return set && found ? { layerKey: set.layer.key, point: found } : null
+        }
+        map.on('click', (e) => {
+          const marker = pointAt(e.point)
+          if (marker) latest.current.onPointSelect?.(marker)
+          else latest.current.onSelect(countyAt(e.point))
+        })
         map.on('mousemove', (e) => {
           const fips = countyAt(e.point)
-          if (map) map.getCanvas().style.cursor = fips ? 'pointer' : ''
+          if (map) map.getCanvas().style.cursor = fips || pointAt(e.point) ? 'pointer' : ''
           latest.current.onHover(fips)
         })
         map.on('mouseout', () => latest.current.onHover(null))
@@ -208,14 +242,50 @@ export function ShortageMap(props: Props) {
   useEffect(() => {
     const map = mapRef.current
     if (!map || !ready) return
-    map.setPaintProperty('county-fill', 'fill-color', fillExpression(index))
+    const stepToken = tokenFor ?? ((b: Bucket | 0) => bucketToken(b, layer))
+    map.setPaintProperty('county-fill', 'fill-color', fillExpression(index, stepToken))
     map.setPaintProperty('background', 'background-color', token('--color-bg'))
     map.setPaintProperty('county-line', 'line-color', token('--color-bg'))
     map.setPaintProperty('county-selected-halo', 'line-color', token('--color-bg'))
     map.setPaintProperty('county-selected', 'line-color', token('--color-shortage-selected'))
     if (map.getLayer('state-line'))
       map.setPaintProperty('state-line', 'line-color', token('--color-border-strong'))
-  }, [index, ready, themeTick])
+  }, [index, layer, tokenFor, ready, themeTick])
+
+  // Marker layers: added when switched on, updated when their points change, removed when switched off.
+  const { points, selectedPoint } = props
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !ready) return
+    const wanted = new Set((points ?? []).map((x) => `points-${x.layer.key}`))
+    for (const l of map.getStyle().layers) {
+      if (l.id.startsWith('points-') && !wanted.has(l.id)) {
+        map.removeLayer(l.id)
+        if (map.getSource(l.id)) map.removeSource(l.id)
+      }
+    }
+    for (const set of points ?? []) {
+      const id = `points-${set.layer.key}`
+      const color = token(set.layer.token)
+      const selected = selectedPoint?.layerKey === set.layer.key ? selectedPoint.point.id : ''
+      const data = pointFeatures(set.points) as never
+      const source = map.getSource(id)
+      if (source && 'setData' in source) (source as { setData: (d: never) => void }).setData(data)
+      else map.addSource(id, { type: 'geojson', data })
+      const paint = {
+        'circle-radius': ['case', ['==', ['get', 'id'], selected], set.layer.radius + 3, set.layer.radius],
+        'circle-color': set.layer.hollow ? token('--color-bg') : color,
+        'circle-stroke-color': color,
+        'circle-stroke-width': set.layer.hollow ? 3 : 1.5,
+      } as never
+      if (map.getLayer(id)) {
+        for (const [k, v] of Object.entries(paint as Record<string, unknown>))
+          map.setPaintProperty(id, k, v)
+      } else {
+        map.addLayer({ id, type: 'circle', source: id, paint })
+      }
+    }
+  }, [points, selectedPoint, ready, themeTick])
 
   useEffect(() => {
     const map = mapRef.current

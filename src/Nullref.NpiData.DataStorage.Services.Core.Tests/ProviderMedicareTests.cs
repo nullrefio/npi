@@ -101,4 +101,36 @@ public class ProviderMedicareTests(ITestOutputHelper outputHelper) : TestBase(ou
         Assert.NotNull(result.Items.Single(x => x.Npi == MockNpis.SmithJane).Medicare);
         Assert.Null(result.Items.Single(x => x.Npi == MockNpis.LeeSam).Medicare);
     }
+
+    [Fact]
+    public async Task Find_Pending_IsPendingAndNothingElse()
+    {
+        var medicare = (await ProviderService().Get(MockNpis.TaylorAlex)).Medicare!;
+
+        Assert.True(medicare.EnrollmentPending);
+        Assert.Equal([PendingEnrollmentCategoryConstants.Physician], medicare.EnrollmentPendingCategories);
+        Assert.False(medicare.Enrolled);
+        Assert.False(medicare.Revoked);
+        Assert.Null(medicare.RevalidationDueDate);
+    }
+
+    [Fact]
+    public async Task Find_RevalidationDue_ShowsTheNextDateAndNeverAPastOne()
+    {
+        var jane = (await ProviderService().Get(MockNpis.SmithJane)).Medicare!;
+        Assert.Equal(new NodaTime.LocalDate(2099, 6, 30), jane.RevalidationDueDate);
+        Assert.False(jane.EnrollmentPending);
+
+        // SMITH John has only a date in the past: the section exists (the file lists him) but no due date is shown
+        var john = (await ProviderService().Get(MockNpis.SmithJohn)).Medicare!;
+        Assert.Null(john.RevalidationDueDate);
+    }
+
+    [Fact]
+    public async Task Search_MedicareEnrollmentPending_ReturnsOnlyListedProviders()
+        => Assert.Equal(Npis(MockNpis.TaylorAlex), await Search(new ProviderListQueryModel { MedicareEnrollmentPending = true }));
+
+    [Fact]
+    public async Task Search_MedicareEnrollmentPendingFalse_AppliesNoFilter()
+        => Assert.Equal(await Search(new ProviderListQueryModel()), await Search(new ProviderListQueryModel { MedicareEnrollmentPending = false }));
 }

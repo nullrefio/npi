@@ -26,7 +26,19 @@ export function Footer() {
                 <Link to="/search">Browse all providers</Link>
               </li>
               <li>
+                <Link to="/specialty">Providers by specialty</Link>
+              </li>
+              <li>
+                <Link to="/location">Providers by state</Link>
+              </li>
+              <li>
                 <Link to="/shortage-areas">Shortage areas map</Link>
+              </li>
+              <li>
+                <Link to="/price">Medicare prices by area</Link>
+              </li>
+              <li>
+                <Link to="/equipment-suppliers">Medicare equipment suppliers</Link>
               </li>
               <li>
                 <Link to="/changes">Recent changes</Link>

@@ -28,7 +28,7 @@ export default function SearchPage() {
   const state = parseSearchParams(params)
   const [filtersOpen, setFiltersOpen] = useState(false)
   const query = useProviderSearch(state)
-  useDocumentMeta('Search providers | NPI Data')
+  useDocumentMeta('Search providers | NPI Data', undefined, { noindex: true })
 
   const go = (next: SearchState) => setParams(serializeSearchParams(next))
   const href = (next: SearchState) => `/search?${serializeSearchParams(next).toString()}`

@@ -213,6 +213,29 @@ describe('providerView', () => {
       ])
       expect(v.sources).toEqual(['CmsPublicEnrollment', 'CmsOrderReferring', 'CmsOptOut', 'CmsRevoked'])
     })
+    it('says a pending application is pending, names the file it came from, and shows only an upcoming revalidation date', () => {
+      const medicare = {
+        enrolled: false,
+        enrollmentStates: [],
+        enrollmentTypes: [],
+        optedOut: false,
+        optOuts: [],
+        revoked: false,
+        revocations: [],
+        enrollmentPending: true,
+        enrollmentPendingCategories: ['NonPhysician'],
+        revalidationDueDate: '2099-06-30',
+      }
+      const v = providerView({ ...enriched, medicare } as unknown as Provider, now).medicare
+      expect(v.lines).toEqual([
+        'Listed by CMS as having an initial Medicare enrollment application pending',
+        'Medicare revalidation due Jun 30, 2099',
+      ])
+      expect(v.sources).toEqual(['CmsPendingNonPhysician', 'CmsRevalidationDue'])
+      const none = providerView({ ...enriched, medicare: { ...medicare, enrollmentPending: false, enrollmentPendingCategories: [], revalidationDueDate: null } } as unknown as Provider, now).medicare
+      expect(none.found).toBe(true)
+      expect(none.lines).toEqual([])
+    })
     it('shows no activity section when none of the three files has the NPI', () => {
       expect(providerView({ ...enriched, practiceActivity: null } as unknown as Provider, now).activity.found).toBe(false)
     })
@@ -238,6 +261,24 @@ describe('providerView', () => {
       expect(a.topServices[0]).toMatchObject({ code: '99213', services: '1,200', patients: '350', to: '/search?performsHcpcsFilter=99213' })
       expect(a.topServices[1].patients).toBe('')
       expect(a.sources).toEqual(['CmsUtilizationByProvider', 'CmsPartDByProvider', 'CmsUtilizationByService'])
+    })
+    it('carries the Medicare rate of the practice locality on a top service, and "not priced" when there is none', () => {
+      const practiceActivity = {
+        medicare: null,
+        topServicesDataYear: 2023,
+        topServices: [
+          { rank: 1, hcpcsCode: '99213', description: 'Office visit', services: 1200, beneficiaries: 350, medicareRate: { year: 2026, localityName: 'ATLANTA', nonFacilityAmount: 90, facilityAmount: 55 } },
+          { rank: 2, hcpcsCode: 'G0439', description: 'Annual wellness visit', services: 180, beneficiaries: 170 },
+          { rank: 3, hcpcsCode: '27447', description: 'Knee replacement', services: 5, beneficiaries: null, medicareRate: { year: 2026, localityName: 'ATLANTA', nonFacilityAmount: null, facilityAmount: 1100 } },
+        ],
+        partD: null,
+      }
+      const a = providerView({ ...enriched, practiceActivity } as unknown as Provider, now).activity
+      expect(a.topServices[0].rate).toEqual({ office: '$90.00', facility: '$55.00', locality: 'ATLANTA', year: '2026' })
+      expect(a.topServices[0].priceTo).toBe('/price/99213')
+      expect(a.topServices[1].rate).toBeNull()
+      expect(a.topServices[2].rate).toMatchObject({ office: 'Not paid', facility: '$1,100.00' })
+      expect(a.sources).toContain('CmsPhysicianFeeSchedule')
     })
     it('puts the year on each row when the files are from different years', () => {
       const practiceActivity = {
@@ -278,6 +319,18 @@ describe('providerView', () => {
     })
     it('a record without the new fields at all (an older API) still builds', () => {
       expect(providerView(person, now).trainingFound).toBe(false)
+    })
+  })
+
+  describe('VA facilities nearby', () => {
+    const ctx = { countyFips: '13121', countyName: 'Fulton County', vaFacilitiesWithin25Miles: 2 }
+    it('states the count, and a known zero is shown as zero', () => {
+      expect(providerView({ ...person, areaContext: ctx } as unknown as Provider, now).area.va).toBe('VA medical facilities within 25 miles: 2')
+      expect(providerView({ ...person, areaContext: { ...ctx, vaFacilitiesWithin25Miles: 0 } } as unknown as Provider, now).area.va).toBe('VA medical facilities within 25 miles: 0')
+    })
+    it('says nothing when the count is unknown: no VA data or no ZIP location is not zero', () => {
+      expect(providerView({ ...person, areaContext: { ...ctx, vaFacilitiesWithin25Miles: null } } as unknown as Provider, now).area.va).toBe('')
+      expect(providerView({ ...person, areaContext: { countyFips: '13121' } } as unknown as Provider, now).area.va).toBe('')
     })
   })
 

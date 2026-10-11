@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { bucketLabels, bucketToken, isHpsa } from '../lib/shortageMap'
+import { bucketLabels, bucketToken } from '../lib/shortageMap'
 import type { Layer, TableRow } from '../lib/shortageMap'
 
 const PAGE = 100
@@ -7,12 +7,14 @@ const PAGE = 100
 interface Props {
   rows: readonly TableRow[]
   layer: Layer
+  cuts?: readonly number[]
   selected: string | null
   onSelect: (fips: string) => void
 }
 
 /** The table view: the same counties the map colors, worst first. The keyboard and screen reader route to a county. */
-export function ShortageTable({ rows, layer, selected, onSelect }: Props) {
+export function ShortageTable({ rows, layer, cuts = [], selected, onSelect }: Props) {
+  const supply = layer === 'Supply'
   const [shown, setShown] = useState(PAGE)
   const [lastRows, setLastRows] = useState(rows)
   // A different list (another layer or state) starts again from the top.
@@ -21,24 +23,36 @@ export function ShortageTable({ rows, layer, selected, onSelect }: Props) {
     setShown(PAGE)
   }
   if (rows.length === 0)
-    return <p className="muted">No counties have a designation in this layer here.</p>
-  const labels = bucketLabels(layer)
+    return (
+      <p className="muted">
+        {supply
+          ? 'No county has a provider rate here: the supply or the Census population is not loaded.'
+          : 'No counties have a designation in this layer here.'}
+      </p>
+    )
+  const labels = bucketLabels(layer, cuts)
   const visible = rows.slice(0, shown)
   return (
     <div className="shortage-table">
       <div className="table-scroll">
         <table>
           <caption className="sr-only">
-            Counties with a{' '}
-            {layer === 'MedicallyUnderserved' ? 'medically underserved' : 'shortage'} designation,
-            most severe first
+            {supply
+              ? 'Counties by providers per 100,000 people, fewest first'
+              : `Counties with a ${layer === 'MedicallyUnderserved' ? 'medically underserved' : 'shortage'} designation, most severe first`}
           </caption>
           <thead>
             <tr>
               <th scope="col">County</th>
               <th scope="col">State</th>
-              <th scope="col">Designations</th>
-              <th scope="col">{isHpsa(layer) ? 'Highest HPSA score' : 'Lowest index'}</th>
+              <th scope="col">{supply ? 'Providers' : 'Designations'}</th>
+              <th scope="col">
+                {supply
+                  ? 'Per 100,000 people'
+                  : layer === 'MedicallyUnderserved'
+                    ? 'Lowest index'
+                    : 'Highest HPSA score'}
+              </th>
               <th scope="col">Step</th>
             </tr>
           </thead>
@@ -52,11 +66,11 @@ export function ShortageTable({ rows, layer, selected, onSelect }: Props) {
                 </th>
                 <td>{r.state || '—'}</td>
                 <td>{r.count}</td>
-                <td>{r.score === null ? 'Not stated' : r.score}</td>
+                <td>{r.score === null ? 'Not stated' : supply ? r.score.toFixed(1) : r.score}</td>
                 <td>
                   <span
                     className="shortage-swatch"
-                    style={{ background: `var(${bucketToken(r.bucket)})` }}
+                    style={{ background: `var(${bucketToken(r.bucket, layer)})` }}
                     aria-hidden="true"
                   />{' '}
                   {labels[r.bucket - 1]}

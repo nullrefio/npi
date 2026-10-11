@@ -158,6 +158,20 @@ public sealed class SourceRow
             : throw new RowRejectedException($"Column '{column}': '{Short(cleaned)}' is not a count.", NpiOrNull());
     }
 
+    /// <summary>A decimal number such as <c>12.5</c> or <c>1,234.5</c>; empty is null, malformed rejects the row.</summary>
+    public decimal? Decimal(string column)
+    {
+        var cleaned = Normalizer.Clean(Raw(column));
+        if (cleaned is null)
+        {
+            return null;
+        }
+
+        return decimal.TryParse(cleaned, NumberStyles.Number, CultureInfo.InvariantCulture, out var value)
+            ? value
+            : throw new RowRejectedException($"Column '{column}': '{Short(cleaned)}' is not a number.", NpiOrNull());
+    }
+
     /// <summary>A whole number of dollars from <c>1234</c>, <c>1,234.56</c> or <c>$1,234.56</c> (rounded to the nearest dollar).</summary>
     public long? Dollars(string column)
     {

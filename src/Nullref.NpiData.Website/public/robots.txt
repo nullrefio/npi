@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+# /search is marked noindex in the page itself; it is not blocked here so a crawler can read that tag.
+# /api/ is not blocked either: the pages are rendered from it.
+Sitemap: https://npidata.cc/sitemap.xml
