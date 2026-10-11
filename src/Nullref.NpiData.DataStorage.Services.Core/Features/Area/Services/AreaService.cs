@@ -3,6 +3,7 @@ using Nullref.Common.ModelBases.Exceptions;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Area.Models;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Area.Utilities;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Provider.Services;
+using Nullref.NpiData.DataStorage.Services.Core.Features.ShortageArea.Utilities;
 
 namespace Nullref.NpiData.DataStorage.Services.Core.Features.Area.Services;
 
@@ -188,8 +189,16 @@ public class AreaService : ServiceBase, IAreaService
             : (await _context.OccupationWage.AsNoTracking().Where(x => areaCodes.Contains(x.AreaCode) && socCodes.Contains(x.SocCode)).ToListAsync())
                 .ToDictionary(x => (x.AreaCode, x.SocCode), StringComparer.Ordinal.ToTupleComparer());
 
+        var muaByCounty = (await _context.UnderservedArea.AsNoTracking().Where(x => fips.Contains(x.CountyFips)).ToListAsync())
+            .GroupBy(x => x.CountyFips, StringComparer.Ordinal)
+            .ToDictionary(
+                g => g.Key,
+                g => g.OrderBy(x => x.DesignationType).ThenBy(x => x.Score ?? decimal.MaxValue).ThenBy(x => x.MuaId, StringComparer.Ordinal).Select(x => x.ToDesignation()).ToList(),
+                StringComparer.Ordinal);
+
         var vaPoints = await VaPoints();
-        var centroids = vaPoints.Count == 0
+        var sitePoints = await HealthCenterPoints();
+        var centroids = vaPoints.Count == 0 && sitePoints.Count == 0
             ? []
             : (await _context.ZipGeo.AsNoTracking()
                 .Where(x => zips.Contains(x.Zip5) && x.Latitude != null && x.Longitude != null)
@@ -239,10 +248,59 @@ public class AreaService : ServiceBase, IAreaService
                 context.VaFacilitiesWithin25Miles = vaPoints.Count(v => ProviderService.HaversineMiles(here.Latitude, here.Longitude, v.Latitude, v.Longitude) <= VaRadiusMiles);
             }
 
+            if (muaByCounty.TryGetValue(county.CountyFips, out var mua))
+            {
+                context.UnderservedAreas = mua;
+            }
+
+            if (sitePoints.Count > 0 && centroids.TryGetValue(zip, out var siteHere))
+            {
+                context.HealthCenterSitesWithin10Miles = sitePoints.Count(v => ProviderService.HaversineMiles(siteHere.Latitude, siteHere.Longitude, v.Latitude, v.Longitude) <= HealthCenterRadiusMiles);
+            }
+
             result[i] = context;
         }
 
         return result;
+    }
+
+    private const double HealthCenterRadiusMiles = 10;
+    private const string HealthCenterPointsCacheKey = "area-health-center-points";
+
+    /// <summary>
+    /// The coordinates of every health center site, cached an hour (about 17,000 rows): the file's own coordinates, else the centre of the site's ZIP code.
+    /// Sites with neither are left out.
+    /// </summary>
+    private async Task<List<(double Latitude, double Longitude)>> HealthCenterPoints()
+    {
+        if (_localCache.TryGet(HealthCenterPointsCacheKey, out List<(double Latitude, double Longitude)>? cached) && cached is not null)
+        {
+            return cached;
+        }
+
+        var sites = await _context.HealthCenterSite.AsNoTracking().Select(x => new { x.Zip5, x.Latitude, x.Longitude }).ToListAsync();
+        var missing = sites.Where(x => x.Latitude == null || x.Longitude == null).Select(x => x.Zip5).Where(x => x != null).Distinct().Cast<string>().ToList();
+        var byZip = missing.Count == 0
+            ? new Dictionary<string, (double Latitude, double Longitude)>(StringComparer.OrdinalIgnoreCase)
+            : (await _context.ZipGeo.AsNoTracking().Where(x => missing.Contains(x.Zip5) && x.Latitude != null && x.Longitude != null)
+                .Select(x => new { x.Zip5, Latitude = x.Latitude!.Value, Longitude = x.Longitude!.Value }).ToListAsync())
+                .GroupBy(x => x.Zip5, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => (g.First().Latitude, g.First().Longitude), StringComparer.OrdinalIgnoreCase);
+
+        var points = new List<(double Latitude, double Longitude)>();
+        foreach (var site in sites)
+        {
+            if (site.Latitude is { } lat && site.Longitude is { } lng)
+            {
+                points.Add((lat, lng));
+            }
+            else if (site.Zip5 is { } zip && byZip.TryGetValue(zip, out var c))
+            {
+                points.Add(c);
+            }
+        }
+
+        _localCache.GetOrAdd(HealthCenterPointsCacheKey, points, CacheTime);
+        return points;
     }
 
     private const double VaRadiusMiles = 25;

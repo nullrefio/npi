@@ -128,6 +128,11 @@ export const SOURCE_LEGAL_NOTES: Record<string, SourceLegalNote> = {
     correct: 'With HRSA or the state Primary Care Office, which maintain designations.',
     correctUrl: 'https://data.hrsa.gov/',
   },
+  HrsaHealthCenterSites: {
+    match: 'A count of sites within 10 miles of the center of the practice ZIP code, in a straight line. No provider is linked to any site.',
+    correct: 'With HRSA, through the health center or the state Primary Care Office.',
+    correctUrl: 'https://data.hrsa.gov/',
+  },
   Hrsa340B: {
     match: 'Exact CMS Certification Number only: a hospital page shows a 340B entity that lists the same CCN. Never matched by name, and never tied to a provider.',
     correct: 'With HRSA, through the 340B OPAIS registration of the entity.',

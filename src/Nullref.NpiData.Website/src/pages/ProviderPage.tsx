@@ -592,6 +592,17 @@ function Detail({ p }: { p: Provider }) {
                     {view.area.va} (<Link to="/va-facility">VA facility lookup</Link>)
                   </li>
                 ) : null}
+                {view.area.healthCenters ? <li>{view.area.healthCenters}</li> : null}
+                {view.area.underservedHeadline ? (
+                  <li>
+                    {view.area.underservedHeadline}
+                    <ul className="plain-list muted fine">
+                      {view.area.underserved.map((d) => (
+                        <li key={d}>{d}</li>
+                      ))}
+                    </ul>
+                  </li>
+                ) : null}
               </ul>
               <p className="muted fine">
                 This describes the place, not the provider. The county comes from the practice ZIP
@@ -606,6 +617,12 @@ function Detail({ p }: { p: Provider }) {
                 <SourceNote kind="BlsOews" label="BLS Occupational Employment and Wage Statistics" />
               ) : null}
               {view.area.va ? <SourceNote kind="VaFacilities" label="VA Lighthouse Facilities API" /> : null}
+              {view.area.underservedHeadline ? (
+                <SourceNote kind="HrsaMuaP" label="HRSA Medically Underserved Areas and Populations" />
+              ) : null}
+              {view.area.healthCenters ? (
+                <SourceNote kind="HrsaHealthCenterSites" label="HRSA Health Center Service Delivery and Look-Alike Sites" />
+              ) : null}
             </Panel>
           ) : null}
 
@@ -680,6 +697,9 @@ function pageSources(view: ProviderView): { kind: string; label: string }[] {
     add('CensusAcs', 'Census Bureau American Community Survey')
     if (view.area.wage) add('BlsOews', 'BLS Occupational Employment and Wage Statistics')
     if (view.area.va) add('VaFacilities', 'VA Lighthouse Facilities API')
+    if (view.area.underservedHeadline) add('HrsaMuaP', 'HRSA Medically Underserved Areas and Populations')
+    if (view.area.healthCenters)
+      add('HrsaHealthCenterSites', 'HRSA Health Center Service Delivery and Look-Alike Sites')
   }
   if (view.payments.found) add('CmsOpenPayments', 'CMS Open Payments')
   return out

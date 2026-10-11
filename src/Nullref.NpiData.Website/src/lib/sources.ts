@@ -133,6 +133,13 @@ export const SOURCES: SourceInfo[] = [
     coverage: 'County level and approximate: many designations cover only part of a county or one population group.',
   },
   {
+    kind: 'HrsaHealthCenterSites',
+    name: 'Health Center Service Delivery and Look-Alike Sites',
+    publisher: 'HRSA',
+    cadence: 'Weekly',
+    coverage: 'Where the sites are, not who works at them. Counted within 10 miles of the center of a practice ZIP code.',
+  },
+  {
     kind: 'Hrsa340B',
     name: '340B Drug Pricing Program covered entities',
     publisher: 'HRSA Office of Pharmacy Affairs',
@@ -264,7 +271,7 @@ export const DATA_GROUPS: DataGroup[] = [
     value: 'Find providers within a radius of any ZIP code, and see whether a practice is in a county with a primary care, mental health or dental shortage designation. The shortage map adds medically underserved areas, county by county.',
     from: 'Nullref Geolocation, US Census Bureau, HRSA',
     updated: 'New ZIP codes after each registry load, shortage and underserved areas weekly',
-    kinds: ['NullrefGeolocation', 'CensusZctaCounty', 'HrsaHpsa', 'HrsaMuaP'],
+    kinds: ['NullrefGeolocation', 'CensusZctaCounty', 'HrsaHpsa', 'HrsaMuaP', 'HrsaHealthCenterSites'],
   },
   {
     title: 'Medicare prices',

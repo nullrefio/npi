@@ -4,6 +4,7 @@ using Nullref.Analyzers.CommandQueryGenerator;
 using Nullref.Common.ModelBases.Exceptions;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Area.Models;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Area.Services;
+using Nullref.NpiData.DataStorage.Services.Core.Features.FeeSchedule.Services;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Provider.Models;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Provider.Utilities;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Taxonomy.Services;
@@ -62,13 +63,15 @@ public class ProviderService : ServiceBase, IProviderService
     private readonly ITaxonomyService _taxonomyService;
     private readonly IZipGeolocationService _geolocation;
     private readonly IAreaService _areaService;
+    private readonly IFeeScheduleService _feeScheduleService;
 
-    public ProviderService(IServiceConfiguration serviceConfiguration, ITaxonomyService taxonomyService, IZipGeolocationService geolocation, IAreaService areaService)
+    public ProviderService(IServiceConfiguration serviceConfiguration, ITaxonomyService taxonomyService, IZipGeolocationService geolocation, IAreaService areaService, IFeeScheduleService feeScheduleService)
         : base(serviceConfiguration)
     {
         _taxonomyService = taxonomyService;
         _geolocation = geolocation;
         _areaService = areaService;
+        _feeScheduleService = feeScheduleService;
     }
 
     public async Task<PaginatedResponseModel<ProviderListModel>> Get(ProviderListQueryModel query)
@@ -322,6 +325,7 @@ public class ProviderService : ServiceBase, IProviderService
         var model = provider.ToModel(names, facilities, Today());
         await AttachShortageAreas([provider], [model]);
         await AttachAreaContext([provider], [model]);
+        await AttachMedicareRates([provider], [model]);
         await AttachStateLicenses([provider], [model]);
         await ApplySuppressions([model], x => x.Npi, (x, flags) => x.ApplySuppression(flags));
         return model;
@@ -344,6 +348,7 @@ public class ProviderService : ServiceBase, IProviderService
         var items = providers.Select(x => x.ToModel(names, facilities, today)).ToList();
         await AttachShortageAreas(providers, items);
         await AttachAreaContext(providers, items);
+        await AttachMedicareRates(providers, items);
         await AttachStateLicenses(providers, items);
         await ApplySuppressions(items, x => x.Npi, (x, flags) => x.ApplySuppression(flags));
         return new ListItemsModel<ProviderModel> { Items = items };
@@ -462,6 +467,25 @@ public class ProviderService : ServiceBase, IProviderService
         for (var i = 0; i < models.Count; i++)
         {
             models[i].AreaContext = contexts[i];
+        }
+    }
+
+    /// <summary>
+    /// Sets <see cref="PracticeTopServiceModel.MedicareRate"/> on each top service from the locality of the practice ZIP code: one batch of queries for all
+    /// the providers.
+    /// </summary>
+    private async Task AttachMedicareRates(IReadOnlyList<DbEntity.Provider> providers, IReadOnlyList<ProviderModel> models)
+    {
+        var inputs = providers
+            .Select((x, i) => new ProviderRateInput(x.PracticePostalCode5, models[i].PracticeActivity?.TopServices.Select(t => t.HcpcsCode).ToList() ?? []))
+            .ToList();
+        var rates = await _feeScheduleService.GetProviderRates(inputs);
+        for (var i = 0; i < models.Count; i++)
+        {
+            foreach (var service in models[i].PracticeActivity?.TopServices ?? [])
+            {
+                service.MedicareRate = rates[i].GetValueOrDefault(service.HcpcsCode);
+            }
         }
     }
 
@@ -620,6 +644,12 @@ public class ProviderService : ServiceBase, IProviderService
             source = source.Where(x => x.PracticePostalCode5 != null
                 && _context.ZipCounty.Any(z => z.Zip5 == x.PracticePostalCode5
                     && _context.ShortageArea.Any(s => s.CountyFips == z.CountyFips && wanted.Contains(s.Discipline) && s.DesignationType != HpsaDesignationTypeConstants.Facility)));
+        }
+
+        if (query.InUnderservedCounty == true)
+        {
+            source = source.Where(x => x.PracticePostalCode5 != null
+                && _context.ZipCounty.Any(z => z.Zip5 == x.PracticePostalCode5 && _context.UnderservedArea.Any(u => u.CountyFips == z.CountyFips)));
         }
 
         if (query.CountyFipsFilter is { Count: > 0 } counties)

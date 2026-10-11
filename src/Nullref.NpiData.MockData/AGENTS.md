@@ -29,3 +29,5 @@ Used by the service and API tests (`TestBase` seeds a fresh in-memory database p
 ## Known gaps / verification status
 
 - Not a sample of real shapes at scale: 25 rows cannot show index or trigram behavior (step 11 does that on PostgreSQL).
+
+Fixture health center sites (X7.2): `BPS-FIXTURE-1` (Atlanta 30303, own coordinates), `-2` (Atlanta 30303, no coordinates, so the ZIP centre is used), `-3` (Austin). Fulton County has MUA/P rows `00871`/`00872`, Travis `07401`; Dallas and Harris have none.

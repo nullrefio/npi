@@ -143,6 +143,9 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
     /// <summary>Disciplines (at most three, no repeats). A provider matches when the county of their practice ZIP code has a HRSA geographic or population shortage designation in any of them. Approximate: many designations cover only part of a county, and facility designations are not linked.</summary>
     public List<HpsaDisciplineConstants>? InShortageCountyFilter { get; set; }
 
+    /// <summary><c>true</c> keeps providers whose practice ZIP code is in a county with a HRSA medically underserved area or population (MUA/P) designation. <c>false</c> or unset applies no filter. Approximate: many designations cover only part of a county.</summary>
+    public bool? InUnderservedCounty { get; set; }
+
     /// <summary><c>true</c> keeps providers with a Medicare enrollment in the CMS Public Provider Enrollment file. <c>false</c> or unset applies no filter: not being in the file is not a "no".</summary>
     public bool? MedicareEnrolled { get; set; }
 

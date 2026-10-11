@@ -334,6 +334,36 @@ describe('providerView', () => {
     })
   })
 
+  describe('HRSA MUA/P and health centers (X7.2)', () => {
+    const ctx = {
+      countyFips: '13121',
+      countyName: 'Fulton County',
+      underservedAreas: [
+        { designationId: '00871', name: 'Fulton County MUA', designationType: 'Mua', status: 'Designated', score: 55.2, isRural: false },
+        { designationId: '00872', name: 'Low Income - Fulton', designationType: 'Mup', status: 'Designated', score: null, isRural: true },
+      ],
+      healthCenterSitesWithin10Miles: 2,
+    }
+    it('says "practices in a county with", never "in an underserved area"', () => {
+      const a = providerView({ ...person, areaContext: ctx } as unknown as Provider, now).area
+      expect(a.underservedHeadline).toBe('Practices in a county with a medically underserved area designation')
+      expect(a.underserved).toEqual([
+        'Fulton County MUA (medically underserved area, index of medical underservice 55.2)',
+        'Low Income - Fulton (medically underserved population, rural)',
+      ])
+    })
+    it('counts health center sites, and a known zero is shown as zero', () => {
+      expect(providerView({ ...person, areaContext: ctx } as unknown as Provider, now).area.healthCenters).toBe('Health center sites within 10 miles: 2')
+      expect(providerView({ ...person, areaContext: { ...ctx, healthCenterSitesWithin10Miles: 0 } } as unknown as Provider, now).area.healthCenters).toBe('Health center sites within 10 miles: 0')
+    })
+    it('says nothing when there is no designation or the count is unknown', () => {
+      const a = providerView({ ...person, areaContext: { countyFips: '13121' } } as unknown as Provider, now).area
+      expect(a.underservedHeadline).toBe('')
+      expect(a.underserved).toEqual([])
+      expect(a.healthCenters).toBe('')
+    })
+  })
+
   describe('HRSA shortage designations', () => {
     const areas = [
       { hpsaId: '1', discipline: 'PrimaryCare', designationType: 'Geographic', status: 'Designated', score: 17, name: 'Fulton County' },

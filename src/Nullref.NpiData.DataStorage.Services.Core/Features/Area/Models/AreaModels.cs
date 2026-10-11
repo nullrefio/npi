@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using Nullref.Common.ModelBases.Attributes;
+using Nullref.NpiData.DataStorage.Services.Core.Features.ShortageArea.Models;
 
 namespace Nullref.NpiData.DataStorage.Services.Core.Features.Area.Models;
 
@@ -201,4 +202,17 @@ public class ProviderAreaContextModel : AbstractValidatableModel, IModel
     /// are not loaded or the ZIP code has no known centre. Describes the place, never the provider.
     /// </summary>
     public int? VaFacilitiesWithin25Miles { get; internal set; }
+
+    /// <summary>
+    /// The medically underserved area and population designations (MUA/P) HRSA lists for the county of the practice ZIP code (plan X7.2). Many cover only part
+    /// of a county, so read it as "practices in a county with a medically underserved area designation", never "in an underserved area". <c>null</c> when
+    /// the county has none; an empty list is never returned. The HPSA lines stay on <c>ProviderModel.ShortageAreas</c>.
+    /// </summary>
+    public List<ShortageCountyDesignationModel>? UnderservedAreas { get; internal set; }
+
+    /// <summary>
+    /// HRSA health center service delivery and look-alike sites within 10 miles of the centre of the practice ZIP code (plan X7.2), a straight-line distance;
+    /// <c>null</c> when the sites are not loaded or the ZIP code has no known centre. Counts places, never links the provider to a site.
+    /// </summary>
+    public int? HealthCenterSitesWithin10Miles { get; internal set; }
 }

@@ -293,6 +293,14 @@ public static class MockDataSeeder
         Mua("00871", "13121", MuaDesignationConstants.Mua, 55.2m, "Fulton County MUA");
         Mua("00872", "13121", MuaDesignationConstants.Mup, 48.1m, "Low Income - Fulton");
         Mua("07401", "48453", MuaDesignationConstants.Mup, null, "Travis Population");
+
+        // Fixture health center sites (invented ids): one with its own coordinates, one without (its ZIP centre is used), one in Austin far from Atlanta.
+        void Site(string id, string name, string city, string state, string zip, double? lat, double? lng) =>
+            context.HealthCenterSite.Add(new DbEntity.HealthCenterSite { SiteId = id, Name = name, City = city, State = state, Zip5 = zip, Latitude = lat, Longitude = lng });
+
+        Site("BPS-FIXTURE-1", "Fixture Community Health Center", "Atlanta", "GA", "30303", 33.7490, -84.3880);
+        Site("BPS-FIXTURE-2", "Fixture Health Center South", "Atlanta", "GA", "30303", null, null);
+        Site("BPS-FIXTURE-3", "Fixture Austin Clinic", "Austin", "TX", "78701", 30.2672, -97.7431);
         context.SaveChanges();
     }
 

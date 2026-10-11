@@ -125,7 +125,7 @@ Each is recorded here with a "do not fix this back" note once the code exists.
 | Phase | State |
 |---|---|
 | X7.1 | done: `UnderservedArea` and `HealthCenterSite` tables, `MuaDesignationConstants`, kinds `HrsaMuaP` 32 and `HrsaHealthCenterSites` 33 (one row per MUA/P and county: deviation) |
-| X7.2 | importers done, run on the real HRSA files; **the provider-facing part of X7.2 (`AreaContext`, `InUnderservedCounty`, "health center sites within 10 miles") is not built**: the shortage map (PLAN-shortage-map.md) needs only the tables and importers. X1 to X6 and X8 are not started |
+| X7.2 | importers done, run on the real HRSA files; provider-facing part built in code on fixtures: `AreaContext.UnderservedAreas` (MUA/P lines, county level), `AreaContext.HealthCenterSitesWithin10Miles`, filter `InUnderservedCounty`, website lines; **not checked against HRSA's own lookup for sampled counties (the plan's done-when) or at real scale**. X1 to X6 and X8 are not started |
 
 ## Shortage map (PLAN-shortage-map.md)
 

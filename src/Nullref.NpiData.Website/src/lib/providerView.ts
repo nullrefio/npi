@@ -149,6 +149,12 @@ export interface AreaView {
   wage: string
   /** "VA medical facilities within 25 miles: 2", or empty when VA data is not loaded or the ZIP has no location. */
   va: string
+  /** "Practices in a county with a medically underserved area designation", or empty when the county has none. */
+  underservedHeadline: string
+  /** One line per MUA/P designation: name and type, score, rural. */
+  underserved: string[]
+  /** "Health center sites within 10 miles: 2", or empty when sites are not loaded or the ZIP has no location. */
+  healthCenters: string
   /** The shortage map, opened on this county. */
   mapPath: string
 }
@@ -643,7 +649,7 @@ function paymentsView(p: Provider): PaymentsView {
 
 function areaView(p: Provider): AreaView {
   const a = p.areaContext
-  if (!a) return { found: false, countyFips: '', countyName: '', population: '', supply: '', wage: '', va: '', mapPath: '' }
+  if (!a) return { found: false, countyFips: '', countyName: '', population: '', supply: '', wage: '', va: '', underservedHeadline: '', underserved: [], healthCenters: '', mapPath: '' }
   const rate = supplyText(a.supplyPer100k, a.stateSupplyPer100k)
   const year = a.populationYear ? `, ${a.populationYear} estimate` : ''
   return {
@@ -660,8 +666,28 @@ function areaView(p: Provider): AreaView {
       a.vaFacilitiesWithin25Miles === null || a.vaFacilitiesWithin25Miles === undefined
         ? ''
         : `VA medical facilities within 25 miles: ${a.vaFacilitiesWithin25Miles.toLocaleString('en-US')}`,
+    underservedHeadline: a.underservedAreas?.length
+      ? 'Practices in a county with a medically underserved area designation'
+      : '',
+    underserved: (a.underservedAreas ?? []).map((u) => {
+      const parts = [MUA_TYPE_LABELS[u.designationType] ?? u.designationType]
+      if (u.score != null) parts.push(`index of medical underservice ${u.score}`)
+      if (u.isRural) parts.push('rural')
+      return `${u.name} (${parts.join(', ')})`
+    }),
+    healthCenters:
+      a.healthCenterSitesWithin10Miles === null || a.healthCenterSitesWithin10Miles === undefined
+        ? ''
+        : `Health center sites within 10 miles: ${a.healthCenterSitesWithin10Miles.toLocaleString('en-US')}`,
     mapPath: `/shortage-areas/${a.countyFips}`,
   }
+}
+
+const MUA_TYPE_LABELS: Record<string, string> = {
+  Mua: 'medically underserved area',
+  Mup: 'medically underserved population',
+  ExceptionalMup: 'exceptional medically underserved population',
+  GovernorsMup: 'governor’s designated population',
 }
 
 function shortageView(p: Provider): ShortageView {

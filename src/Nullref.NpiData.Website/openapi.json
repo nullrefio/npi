@@ -2122,6 +2122,13 @@
             }
           },
           {
+            "name": "InUnderservedCounty",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "MedicareEnrolled",
             "in": "query",
             "schema": {
@@ -2980,6 +2987,13 @@
               "items": {
                 "$ref": "#/components/schemas/HpsaDisciplineConstants"
               }
+            }
+          },
+          {
+            "name": "InUnderservedCounty",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
             }
           },
           {
@@ -7733,6 +7747,26 @@
             "nullable": true,
             "readOnly": true,
             "displayName": "Va Facilities Within25Miles",
+            "description": "",
+            "allowSort": false
+          },
+          "underservedAreas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShortageCountyDesignationModel"
+            },
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Underserved Areas",
+            "description": "",
+            "allowSort": false
+          },
+          "healthCenterSitesWithin10Miles": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Health Center Sites Within10Miles",
             "description": "",
             "allowSort": false
           }

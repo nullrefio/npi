@@ -1880,6 +1880,7 @@ export interface paths {
                     PerformsHcpcsFilter?: string[];
                     PrescribesInPartD?: boolean;
                     InShortageCountyFilter?: components["schemas"]["HpsaDisciplineConstants"][];
+                    InUnderservedCounty?: boolean;
                     MedicareEnrolled?: boolean;
                     MedicareOptedOut?: boolean;
                     MedicareEnrollmentPending?: boolean;
@@ -2314,6 +2315,7 @@ export interface paths {
                     PerformsHcpcsFilter?: string[];
                     PrescribesInPartD?: boolean;
                     InShortageCountyFilter?: components["schemas"]["HpsaDisciplineConstants"][];
+                    InUnderservedCounty?: boolean;
                     MedicareEnrolled?: boolean;
                     MedicareOptedOut?: boolean;
                     MedicareEnrollmentPending?: boolean;
@@ -3759,6 +3761,9 @@ export interface components {
             readonly wage?: components["schemas"]["AreaWageModel"] | null;
             /** Format: int32 */
             readonly vaFacilitiesWithin25Miles?: number | null;
+            readonly underservedAreas?: components["schemas"]["ShortageCountyDesignationModel"][] | null;
+            /** Format: int32 */
+            readonly healthCenterSitesWithin10Miles?: number | null;
         };
         ProviderChangeFeedModel: {
             readonly items: components["schemas"]["ProviderChangeModel"][];
