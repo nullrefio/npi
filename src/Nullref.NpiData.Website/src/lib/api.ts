@@ -12,6 +12,9 @@ export type ProviderTaxonomy = Schemas['ProviderTaxonomyModel']
 export type TaxonomyItem = Schemas['TaxonomyListModel']
 export type TaxonomyPage = Schemas['TaxonomyListModelPaginatedResponseModel']
 export type ImportRun = Schemas['ImportRunListModel']
+export type Health = Schemas['HealthModel']
+export type HealthSource = Schemas['HealthSourceModel']
+export type Features = Schemas['FeatureFlagsModel']
 export type SourceRun = Schemas['ImportRunModel']
 export type ProviderTraining = Schemas['ProviderTrainingModel']
 export type ProviderGroup = Schemas['ProviderGroupModel']
@@ -22,6 +25,10 @@ export type FacilityPage = Schemas['FacilityListModelPaginatedResponseModel']
 export type CountySummary = Schemas['ShortageCountySummaryModel']
 export type CountyDetail = Schemas['ShortageCountyDetailModel']
 export type CountyDesignation = Schemas['ShortageCountyDesignationModel']
+export type ProviderChange = Schemas['ProviderChangeModel']
+export type ProviderChangeType = Schemas['ProviderChangeTypeConstants']
+export type ChangeFeed = Schemas['ProviderChangeFeedModel']
+export type ChangeHistoryPage = Schemas['ProviderChangeModelPaginatedResponseModel']
 
 const BASE = (import.meta.env?.VITE_API_URL as string | undefined) ?? '/api/v1'
 
@@ -58,6 +65,12 @@ function messageFor(status: number, fallback: string): string {
 const request = <T>(path: string, init?: RequestInit): Promise<T> => requestUrl<T>(`${BASE}${path}`, init)
 
 async function requestUrl<T>(url: string, init?: RequestInit): Promise<T> {
+  const res = await send(url, init)
+  return (await res.json()) as T
+}
+
+/** Sends the request and turns a transport failure or a non-2xx answer into an `ApiError`. */
+async function send(url: string, init?: RequestInit): Promise<Response> {
   let res: Response
   try {
     res = await fetch(url, init)
@@ -87,7 +100,27 @@ async function requestUrl<T>(url: string, init?: RequestInit): Promise<T> {
     }
     throw new ApiError(res.status, messageFor(res.status, message), fieldErrors)
   }
-  return (await res.json()) as T
+  return res
+}
+
+/** A CSV the API built: its text, the file name it suggests, and (for an export) how many providers the search matched. */
+export interface CsvFile {
+  csv: string
+  filename: string
+  total: number | null
+  truncated: boolean
+}
+
+async function requestCsv(url: string, init: RequestInit | undefined, fallbackName: string): Promise<CsvFile> {
+  const res = await send(url, init)
+  const disposition = res.headers.get('Content-Disposition') ?? ''
+  const total = Number(res.headers.get('X-Export-Total'))
+  return {
+    csv: await res.text(),
+    filename: /filename="?([^";]+)"?/i.exec(disposition)?.[1] ?? fallbackName,
+    total: res.headers.get('X-Export-Total') !== null && Number.isFinite(total) ? total : null,
+    truncated: res.headers.get('X-Export-Truncated') === 'true',
+  }
 }
 
 export const searchProviders = (state: SearchState) =>
@@ -111,6 +144,15 @@ export const fetchSourceRun = (kind: string) =>
 export const fetchImportSources = () =>
   request<{ items: ImportRun[] }>('/import-run/sources')
 
+/**
+ * The platform's health, with each monitored source's freshness. Not versioned (`/api/health`), so it is built from the base
+ * address without its `/v1`. A 503 (database down) is an error here: callers show no stale marker then.
+ */
+export const fetchHealth = () => requestUrl<Health>(`${BASE.replace(/\/v\d+\/?$/, '')}/health`)
+
+/** Which built-but-unreleased features the operator has switched on (plan W-D8). */
+export const fetchFeatures = () => request<Features>('/feature')
+
 export const fetchFacility = (ccn: string) =>
   request<Facility>(`/facility/${encodeURIComponent(ccn)}`)
 
@@ -130,3 +172,37 @@ export const fetchCountyDetail = (fips: string) =>
 export const fetchCountyGeo = () => requestUrl<CountyGeo>('/geo/us-counties.geojson')
 
 export const fetchStateOutlines = () => requestUrl<StateOutlines>('/geo/us-states.geojson')
+
+/** What `/changes` asks the feed for: newest first, narrowed by type and practice state, paged backwards with `beforeSequence`. */
+export interface ChangeFeedRequest {
+  changeTypes: ProviderChangeType[]
+  states: string[]
+  before: number | null
+  limit: number
+}
+
+export const fetchChangeFeed = (r: ChangeFeedRequest) => {
+  const q = new URLSearchParams({ newestFirst: 'true', limit: String(r.limit) })
+  if (r.before !== null) q.set('beforeSequence', String(r.before))
+  r.changeTypes.forEach((t) => q.append('changeTypeFilter', t))
+  r.states.forEach((s) => q.append('stateFilter', s))
+  return request<ChangeFeed>(`/provider/changes?${q.toString()}`)
+}
+
+/** One provider's recorded changes, newest first. The API keeps 24 months; one page of 100 covers it for any real record. */
+export const fetchProviderHistory = (npi: string) =>
+  request<ChangeHistoryPage>(`/provider/${encodeURIComponent(npi)}/history?pageNumber=1&pageSize=100`)
+
+/**
+ * Bulk verify: one CSV file (or pasted text) in, one CSV out with a row per input row. The list is sent once, never kept by the server, and
+ * never held here beyond the call. 404 means the operator has not released the feature.
+ */
+export const verifyBatch = (list: Blob) => {
+  const form = new FormData()
+  form.append('file', list, 'list.csv')
+  return requestCsv(`${BASE}/provider/verify-batch/upload`, { method: 'POST', body: form }, 'npi-verify.csv')
+}
+
+/** The first 10,000 rows of a search as CSV: the same query as the search page, the same order. */
+export const exportProviders = (state: SearchState) =>
+  requestCsv(`${BASE}/provider/export?${toApiQuery(state).toString()}`, undefined, 'npi-search.csv')

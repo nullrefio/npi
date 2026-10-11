@@ -107,7 +107,7 @@ const QUESTIONS = [
   ],
   [
     'Can they bill Medicare?',
-    'Enrolment by state, ordering and referring eligibility, opt-out periods and revocations.',
+    'Enrollment by state, ordering and referring eligibility, opt-out periods and revocations.',
     'CMS enrollment, order and referring, opt-out and revoked files',
   ],
   [
@@ -143,7 +143,7 @@ const CAPABILITIES = [
   ],
   [
     'One page per provider',
-    'Every source on one profile, each section labelled with its publisher and as-of date.',
+    'Every source on one profile, each section labeled with its publisher and as-of date.',
   ],
   [
     'Downloadable PDF',
@@ -163,7 +163,7 @@ const CAPABILITIES = [
   ],
   [
     'Open REST API',
-    'Search, single and batch lookup (100 NPIs per call), NPI and name verification, facilities and data freshness.',
+    'Search, single and batch lookup (100 NPIs per call), NPI and name verification, facilities, shortage areas by county and data freshness.',
   ],
 ] as const
 
@@ -232,7 +232,7 @@ function ImpactCalculator() {
     ['Placements per year', placements, setPlacements, '100'],
     ['Candidates screened per placement', ratio, setRatio, '0.5'],
     ['Minutes of manual lookups per candidate today', before, setBefore, '1'],
-    ['Minutes with NPI Registry Lookup', after, setAfter, '1'],
+    ['Minutes with NPI Data', after, setAfter, '1'],
     ['Loaded hourly cost of a coordinator (USD)', rate, setRate, '1'],
   ]
   return (
@@ -281,8 +281,8 @@ export default function DocumentationPage() {
   const rows = sourceRows(sources.data?.items)
   const total = latest.data?.totalProviders ?? 0
   useDocumentMeta(
-    'Documentation: NPI data for recruiting and credentialing | NPI Registry Lookup',
-    'How a recruiting firm with its own credentialing department uses NPI Registry Lookup to source, pre-screen, prepare files and monitor clinicians, and what the data can and cannot tell you.',
+    'Documentation: NPI data for recruiting and credentialing | NPI Data',
+    'How a recruiting firm with its own credentialing department uses NPI Data to source, pre-screen, prepare files and monitor clinicians, and what the data can and cannot tell you.',
   )
   return (
     <div className="home documentation">
@@ -316,7 +316,9 @@ export default function DocumentationPage() {
           </div>
           <div className="stat">
             <span className="stat-value">{SOURCES.length}</span>
-            <span className="stat-label">public sources joined to each profile</span>
+            <span className="stat-label">
+              public sources behind the profiles and the shortage map
+            </span>
           </div>
           <div className="stat">
             <span className="stat-value">Weekly</span>
@@ -423,7 +425,7 @@ export default function DocumentationPage() {
         <div>
           <h2 id="doc-not">This is not primary source verification</h2>
           <p>
-            NPI Registry Lookup is not a credentials verification organization. Accreditation
+            NPI Data is not a credentials verification organization. Accreditation
             standards such as NCQA and The Joint Commission require verification at the primary
             source. The site helps a credentialing team decide where to spend that effort and
             pre-fills the file; the board, school and other primary sources remain the authority.
@@ -520,8 +522,9 @@ export default function DocumentationPage() {
             <span className="badge badge-amber">Ongoing</span>
             <h3>Roster monitoring</h3>
             <p>
-              A scheduled job sends the active roster through the batch endpoint, 100 NPIs per call,
-              after each monthly refresh, and reports what changed.
+              A scheduled job sends the roster to the change feed (up to 5,000 NPIs per call) and
+              acts on what changed since its last cursor: deactivations, exclusions, revocations,
+              name and address changes. The batch endpoint, 100 NPIs per call, re-reads full records.
             </p>
           </li>
         </ul>
@@ -574,7 +577,7 @@ export default function DocumentationPage() {
           </ExternalLink>
         </div>
         <pre className="code" aria-label="Example requests">
-          <code>{`GET  /api/v1/provider/{npi}\nGET  /api/v1/provider/batch?npiFilter=...&npiFilter=...\nPOST /api/v1/provider/verify\nGET  /api/v1/provider?licenseStateCode=TX&taxonomyFilter=...`}</code>
+          <code>{`GET  /api/v1/provider/{npi}\nGET  /api/v1/provider/batch?npiFilter=...&npiFilter=...\nPOST /api/v1/provider/verify\nPOST /api/v1/provider/changes/query\nGET  /api/v1/provider/changes?afterSequence=...\nGET  /api/v1/provider/{npi}/history\nGET  /api/v1/provider/export?lastName=...   (CSV, first 10,000 rows)\nGET  /api/v1/provider?licenseStateCode=TX&taxonomyFilter=...`}</code>
         </pre>
       </section>
     </div>

@@ -1,4 +1,4 @@
-import type { ImportRun } from './api'
+import type { HealthSource, ImportRun } from './api'
 
 /** What the About page's sources table says about one data source. Cadence is how often the publisher refreshes it, and how often we plan to load it. */
 export interface SourceInfo {
@@ -119,6 +119,13 @@ export const SOURCES: SourceInfo[] = [
     coverage: 'County level and approximate: many designations cover only part of a county.',
   },
   {
+    kind: 'HrsaMuaP',
+    name: 'Medically Underserved Areas and Populations',
+    publisher: 'HRSA',
+    cadence: 'Weekly',
+    coverage: 'County level and approximate: many designations cover only part of a county or one population group.',
+  },
+  {
     kind: 'StateBoardTx',
     name: 'Texas Medical Board license data',
     publisher: 'Texas Medical Board',
@@ -184,10 +191,10 @@ export const DATA_GROUPS: DataGroup[] = [
   },
   {
     title: 'Distance and shortage areas',
-    value: 'Find providers within a radius of any ZIP code, and see whether a practice is in a county with a primary care, mental health or dental shortage designation.',
+    value: 'Find providers within a radius of any ZIP code, and see whether a practice is in a county with a primary care, mental health or dental shortage designation. The shortage map adds medically underserved areas, county by county.',
     from: 'Nullref Geolocation, US Census Bureau, HRSA',
-    updated: 'New ZIP codes after each registry load, shortage areas weekly',
-    kinds: ['NullrefGeolocation', 'CensusZctaCounty', 'HrsaHpsa'],
+    updated: 'New ZIP codes after each registry load, shortage and underserved areas weekly',
+    kinds: ['NullrefGeolocation', 'CensusZctaCounty', 'HrsaHpsa', 'HrsaMuaP'],
   },
   {
     title: 'Industry payments',
@@ -202,13 +209,20 @@ export interface SourceRow extends SourceInfo {
   /** The date the publisher states, else the day we loaded it; empty when never loaded. */
   asOf: string
   loaded: boolean
+  /** True only when the health check monitors this source and says it is older than its refresh cadence. Never true for an unmonitored source. */
+  stale: boolean
 }
 
-/** Joins the static descriptions with the last successful load of each source (`GET import-run/sources`). A source that never loaded has no date, never a guess. */
-export function sourceRows(runs: readonly ImportRun[] | undefined): SourceRow[] {
+/**
+ * Joins the static descriptions with the last successful load of each source (`GET import-run/sources`) and the health check's
+ * stale flag (`GET health`). A source that never loaded has no date, never a guess; one the health check does not monitor is
+ * never marked stale.
+ */
+export function sourceRows(runs: readonly ImportRun[] | undefined, health?: readonly HealthSource[]): SourceRow[] {
   return SOURCES.map((info) => {
     const run = runs?.find((r) => r.fileKind === info.kind)
     const asOf = run?.sourceAsOfDate ?? run?.finishedTimestamp ?? run?.startedTimestamp ?? ''
-    return { ...info, asOf, loaded: !!run }
+    const stale = health?.some((h) => h.fileKind === info.kind && h.state === 'Stale') ?? false
+    return { ...info, asOf, loaded: !!run, stale }
   })
 }

@@ -37,7 +37,7 @@ export function applyTheme(theme: Theme): void {
   document.documentElement.setAttribute('data-theme', theme)
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', theme === 'dark' ? '#0a0a11' : '#f6f6fc')
+    ?.setAttribute('content', theme === 'dark' ? '#0b1220' : '#0b2545')
 }
 
 export function useTheme(): { theme: Theme; toggle: () => void } {

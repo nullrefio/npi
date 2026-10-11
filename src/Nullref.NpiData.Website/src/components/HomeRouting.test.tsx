@@ -36,4 +36,18 @@ describe('home NPI box', () => {
     await userEvent.type(screen.getByPlaceholderText('NPI number or name'), 'jane smith{enter}')
     expect(screen.getByTestId('where')).toHaveTextContent('/search?search=jane%20smith')
   })
+  it('routes specialty and ZIP into a search, and still sends a ten digit NPI to its page', async () => {
+    setup()
+    await userEvent.type(screen.getByLabelText('Near ZIP code'), '30303')
+    await userEvent.type(screen.getByPlaceholderText('NPI number or name'), 'smith{enter}')
+    expect(screen.getByTestId('where')).toHaveTextContent('/search?')
+    expect(screen.getByTestId('where')).toHaveTextContent('search=smith')
+    expect(screen.getByTestId('where')).toHaveTextContent('nearPostalCode=30303')
+  })
+  it('a ten digit NPI wins over the other fields', async () => {
+    setup()
+    await userEvent.type(screen.getByLabelText('Near ZIP code'), '30303')
+    await userEvent.type(screen.getByPlaceholderText('NPI number or name'), '1508836339{enter}')
+    expect(screen.getByTestId('where')).toHaveTextContent('/provider/1508836339')
+  })
 })

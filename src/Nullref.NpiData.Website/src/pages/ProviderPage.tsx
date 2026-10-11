@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ExclusionBanner } from '../components/ExclusionBanner'
+import { RecordHistory } from '../components/RecordHistory'
 import { SourceNote } from '../components/SourceNote'
 import { StatusBadge } from '../components/StatusBadge'
 import { SkeletonRows } from '../components/Skeleton'
@@ -9,7 +10,7 @@ import { ApiError } from '../lib/api'
 import type { Provider } from '../lib/api'
 import { toneStyle } from '../lib/display'
 import { formatName, mapLink, nppesUrl } from '../lib/format'
-import { useLatestImport, useProvider } from '../lib/queries'
+import { useFeatures, useLatestImport, useProvider, useProviderHistory } from '../lib/queries'
 import { searchLink } from '../lib/home'
 import { structuredDataScript } from '../lib/structuredData'
 import { providerView } from '../lib/providerView'
@@ -54,8 +55,11 @@ function Rows({ rows }: { rows: Row[] }) {
   )
 }
 
+/** Shown where a street address is withheld at the provider's request (plan W-D9). */
+export const WITHHELD_NOTE = 'Street address withheld at the provider’s request.'
+
 function Location({ view, empty }: { view: AddressView; empty: string }) {
-  if (view.lines.length === 0 && !view.phone) return <p className="muted">{empty}</p>
+  if (view.lines.length === 0 && !view.phone && !view.withheld) return <p className="muted">{empty}</p>
   return (
     <>
       {view.lines.length > 0 ? (
@@ -75,7 +79,12 @@ function Location({ view, empty }: { view: AddressView; empty: string }) {
           </div>
         </dl>
       ) : null}
-      {view.lines.length > 0 ? (
+      {view.withheld ? (
+        <p className="muted" style={{ margin: '0.6rem 0 0' }}>
+          {WITHHELD_NOTE} <Link to="/removal">Why?</Link>
+        </p>
+      ) : null}
+      {view.lines.length > 0 && !view.withheld ? (
         <p style={{ margin: '0.7rem 0 0' }}>
           <a href={mapLink(view.lines)} target="_blank" rel="noreferrer">
             View on map
@@ -111,11 +120,13 @@ function Group({ g }: { g: GroupView }) {
 function Detail({ p }: { p: Provider }) {
   const view = providerView(p)
   const latest = useLatestImport()
+  const features = useFeatures()
+  const history = useProviderHistory(p.npi)
   const [busy, setBusy] = useState(false)
   const [pdfError, setPdfError] = useState('')
   const dataAsOf = latest.data?.finishedTimestamp ?? latest.data?.startedTimestamp ?? ''
   const description = `${view.name}${view.specialty ? `, ${view.specialty}` : ''}. NPI ${p.npi}.`
-  useDocumentMeta(`${view.name || p.npi} (NPI ${p.npi}) | NPI Registry Lookup`, description)
+  useDocumentMeta(`${view.name || p.npi} (NPI ${p.npi}) | NPI Data`, description)
 
   const downloadPdf = async () => {
     setBusy(true)
@@ -166,7 +177,7 @@ function Detail({ p }: { p: Provider }) {
         <Link to="/search">← Back to search</Link>
       </p>
 
-      <ExclusionBanner exclusions={view.currentExclusions} />
+      {features.data?.exclusionBanner ? <ExclusionBanner exclusions={view.currentExclusions} /> : null}
 
       <header className="profile-hero" style={toneStyle(p.npi)}>
         <div className="profile-head">
@@ -549,6 +560,8 @@ function Detail({ p }: { p: Provider }) {
             </Panel>
           ) : null}
 
+          <RecordHistory items={history.data?.items ?? []} />
+
           {related.length > 0 ? (
             <Panel title="Explore related" color="var(--color-amber)" className="span-2">
               <div className="related">
@@ -635,7 +648,7 @@ export default function ProviderPage() {
   const { npi = '' } = useParams()
   const valid = /^\d{10}$/.test(npi)
   const query = useProvider(valid ? npi : '')
-  useDocumentMeta(valid ? `NPI ${npi} | NPI Registry Lookup` : 'Invalid NPI | NPI Registry Lookup')
+  useDocumentMeta(valid ? `NPI ${npi} | NPI Data` : 'Invalid NPI | NPI Data')
 
   if (!valid) {
     return (

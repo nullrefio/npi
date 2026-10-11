@@ -2,13 +2,14 @@ import { Link } from 'react-router-dom'
 import { useDocumentMeta } from '../lib/useDocumentMeta'
 
 export default function NotFoundPage() {
-  useDocumentMeta('Page not found | NPI Registry Lookup')
+  useDocumentMeta('Page not found | NPI Data')
   return (
-    <section>
+    <section className="card not-found">
       <h1>Page not found</h1>
-      <p>
-        <Link to="/">Back to search</Link>
-      </p>
+      <p className="muted">That address does not match a page on this site.</p>
+      <Link className="btn" to="/search">
+        Search providers
+      </Link>
     </section>
   )
 }

@@ -376,3 +376,31 @@ describe('providerView', () => {
     })
   })
 })
+
+describe('providerView address suppression (W-D9)', () => {
+  const now = new Date(2026, 9, 3)
+  const suppressed = (over: Record<string, unknown>) => ({ ...person, ...over }) as unknown as Provider
+
+  it('does not mark a normal provider as withheld', () => {
+    const v = providerView(person, now)
+    expect(v.practice.withheld).toBe(false)
+    expect(v.mailing.withheld).toBe(false)
+  })
+  it('marks a withheld practice street, keeps city, state and ZIP, and leaves the mailing address alone', () => {
+    const v = providerView(
+      suppressed({ addressSuppressed: true, practiceAddressLine1: null, practicePostalCode: '30342' }),
+      now,
+    )
+    expect(v.practice.withheld).toBe(true)
+    expect(v.practice.lines.join(' ')).toContain('30342')
+    expect(v.practice.lines.join(' ')).not.toContain('3034212')
+    expect(v.practice.lines.join(' ')).not.toContain('MAIN')
+    expect(v.mailing.withheld).toBe(false)
+    expect(v.mailing.lines.join(' ')).toMatch(/po box/i)
+  })
+  it('marks a withheld mailing street only', () => {
+    const v = providerView(suppressed({ addressSuppressed: true, mailingAddressLine1: null }), now)
+    expect(v.mailing.withheld).toBe(true)
+    expect(v.practice.withheld).toBe(false)
+  })
+})

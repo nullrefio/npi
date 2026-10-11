@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ApiError } from '../lib/api'
+import { ExportButton } from '../components/ExportButton'
 import { FilterPanel } from '../components/FilterPanel'
 import { Pager } from '../components/Pager'
 import { ResultsList } from '../components/ResultsList'
@@ -27,7 +28,7 @@ export default function SearchPage() {
   const state = parseSearchParams(params)
   const [filtersOpen, setFiltersOpen] = useState(false)
   const query = useProviderSearch(state)
-  useDocumentMeta('Search providers | NPI Registry Lookup')
+  useDocumentMeta('Search providers | NPI Data')
 
   const go = (next: SearchState) => setParams(serializeSearchParams(next))
   const href = (next: SearchState) => `/search?${serializeSearchParams(next).toString()}`
@@ -136,6 +137,7 @@ export default function SearchPage() {
                 </>
               ) : null}
             </p>
+            <ExportButton state={state} total={data.totalItems ?? data.items.length} />
             <ResultsList
               items={data.items}
               state={state}
