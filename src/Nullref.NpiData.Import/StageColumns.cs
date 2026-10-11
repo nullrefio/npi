@@ -3,7 +3,7 @@ using NpgsqlTypes;
 namespace Nullref.NpiData.Import;
 
 /// <summary>Values shared by every row of one merge batch.</summary>
-internal sealed record BatchContext(Guid RunId, DateTime Now, string User);
+internal sealed record BatchContext(Guid RunId, DateTime Now, string User, bool WriteChanges = false);
 
 /// <summary>One column of <c>stage.provider</c>: its name, its Npgsql type and how to read it from a row.</summary>
 internal sealed record StageColumn(string Name, NpgsqlDbType Type, Func<NppesProvider, BatchContext, object?> Get);

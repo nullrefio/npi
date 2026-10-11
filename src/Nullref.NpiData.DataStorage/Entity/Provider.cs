@@ -240,6 +240,9 @@ public class Provider : AuditableEntityBase
     /// <summary>Medicare activity of the latest data year. Null when the NPI is not in the CMS utilization file.</summary>
     public virtual ProviderPracticeSummary? PracticeSummary { get; set; }
 
+    /// <summary>Operator-entered request to hide the practice and/or mailing address from display (W-D9). Null for nearly every provider.</summary>
+    public virtual ProviderDisplaySuppression? DisplaySuppression { get; set; }
+
     /// <summary>Part D prescribing of the latest data year. Null when the NPI is not in the CMS Part D file.</summary>
     public virtual ProviderPartDSummary? PartDSummary { get; set; }
     public virtual List<ProviderTopService> TopServiceList { get; set; } = [];

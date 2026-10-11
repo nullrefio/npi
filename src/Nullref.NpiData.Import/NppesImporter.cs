@@ -50,6 +50,9 @@ public sealed class NppesImporter(string connectionString, ILoggerFactory logger
             _logger.LogInformation("Import run {RunId} started for {File} from offset {Offset}", run.Id, run.FileName, options.StartOffset);
         }
 
+        // The first full load is the baseline and writes no change events (plan W3.1).
+        var writeChanges = connection is not null && run is not null && await ChangeBaseline.HasFinishedFullLoad(connection, run.Id, cancellationToken);
+
         long rowsRead = 0;
         int inserted = 0, updated = 0, unchanged = 0, rejected = 0, errorsKept = 0;
         var errors = new List<ImportRunError>();
@@ -75,7 +78,7 @@ public sealed class NppesImporter(string connectionString, ILoggerFactory logger
                 var result = await BatchMerger.Merge(
                     connection,
                     batch.Values.Select(x => x.Provider).ToList(),
-                    new BatchContext(run.Id, timeProvider.GetUtcNow().UtcDateTime, AuditUser),
+                    new BatchContext(run.Id, timeProvider.GetUtcNow().UtcDateTime, AuditUser, writeChanges),
                     cancellationToken);
                 inserted += result.Inserted;
                 updated += result.Updated;
@@ -150,6 +153,11 @@ public sealed class NppesImporter(string connectionString, ILoggerFactory logger
             if (finished && connection is not null)
             {
                 await BatchMerger.AnalyzeTables(connection, cancellationToken);
+                var pruned = await ChangePruning.Prune(connection, timeProvider.GetUtcNow().UtcDateTime, cancellationToken);
+                if (pruned > 0)
+                {
+                    _logger.LogInformation("Pruned {Pruned:N0} change event(s) older than {Months} months", pruned, ChangePruning.RetentionMonths);
+                }
             }
 
             if (run is not null && context is not null && connection is not null)

@@ -12,6 +12,7 @@ sections 3 to 5.
 ```
 Entity/          Provider, ProviderTaxonomy, Taxonomy, ImportRun, ImportRunError (one per file), and the enrichment tables ProviderClinicianProfile, ProviderGroupAffiliation, ProviderFacilityAffiliation, Facility (E2), ProviderExclusion (E3), ProviderMedicareEnrollment, ProviderOrderReferring, ProviderOptOut, ProviderRevocation (E4), ProviderPracticeSummary, ProviderPartDSummary, ProviderTopService (E5), ZipGeo, ZipCounty (E6)
 Configuration/   ProviderConfiguration, ProviderTaxonomyConfiguration, ImportRunErrorConfiguration (relationships only)
+Ops/             SourceCadence.cs: SourceCadenceSettings (the SourceCadence setting), SourceFreshnessEvaluator (fresh / stale / missing, the NPPES rule, the alert-once rule); read by the health endpoint, the API's stale-source alert and the importer's check-health
 DataContext.cs   ContextBase subclass, snake-case, ci_collation, Debug-only Guid/date validation
 DataContextOptionsExtensions.cs   UseNpiDataNpgsql + SlowQueryInterceptor (logs commands over 1 s)
 SCHEMA.md        every table, column, index and delete behavior
@@ -39,3 +40,11 @@ None yet; the service layer owns behavior.
 - The schema was generated and applied to an empty **PostgreSQL 16.15** database (step 4); the model differ reports no pending changes. Index usage under load (`EXPLAIN (ANALYZE)` on the trigram and composite indexes) is recorded here once the data is loaded (step 11).
 - **`[EnumConstraint]` emits no check constraint** in `Nullref.EFCore.Extensions` 2026.922.700, so the database does not reject an out-of-range enum value. Same finding as jacksontherapy.
 - **`[PrimaryKeyExtended]` adds a redundant `IX_*_Id` index** per table (see `SCHEMA.md`). Same as jacksontherapy.
+
+## Display suppression (plan W2)
+
+`ProviderDisplaySuppression` (1:1 with `Provider`, unique `ProviderId`) holds operator-entered requests to hide a street address. No importer reads or writes it except the `suppress` command, so it survives re-imports; keep it that way (never add it to a snapshot source's delete list). The rule that search still matches the hidden address is recorded in `SCHEMA.md`.
+
+## Change history (plan W3)
+
+`ProviderChange` is append-only and written only by SQL in the importers. `ProviderChangeConfiguration` makes `Sequence` an identity ALWAYS column, and `DataContext.OnModelCreating` sets `ValueGeneratedOnAdd` on it **again after `base.OnModelCreating`**: `ContextBase` resets value generation on columns it does not know, and without the second call EF inserts 0 and PostgreSQL refuses (found by `PostgresChangeFeedTests`). The in-memory provider does not generate the column either, so in-memory tests that need a sequence set it by hand. Never add `ProviderChange` to a snapshot source's delete list; pruning is `ChangePruning` in the importer.

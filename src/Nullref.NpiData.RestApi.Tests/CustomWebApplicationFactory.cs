@@ -27,6 +27,12 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
     /// <summary>Very high by default (every TestServer request shares one remote IP); the rate-limit test lowers it.</summary>
     protected virtual int PermitPerMinute => 100_000;
 
+    /// <summary>Very high by default; the bulk-bucket test lowers it.</summary>
+    protected virtual int BulkPermitPerHour => 100_000;
+
+    /// <summary>Off by default, as in production; the bulk verify tests turn it on.</summary>
+    protected virtual bool BulkVerifyEnabled => false;
+
     protected override IHost CreateHost(IHostBuilder builder)
     {
         var host = base.CreateHost(builder);
@@ -47,6 +53,9 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
         // Startup requires a connection string; the services below replace the Npgsql registration with in-memory.
         builder.UseSetting("ConnectionStrings:Default", "Host=unused;Database=unused");
         builder.UseSetting("RateLimiting:PermitPerMinute", PermitPerMinute.ToString());
+        builder.UseSetting("RateLimiting:BulkPermitPerHour", BulkPermitPerHour.ToString());
+        builder.UseSetting("Features:BulkVerify", BulkVerifyEnabled ? "true" : "false");
+        builder.UseSetting("Ops:StaleCheckMinutes", "0");
 
         builder.ConfigureTestServices(services =>
         {
@@ -57,6 +66,22 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
             services.AddSingleton<IZipGeolocationService>(Geolocation);
         });
     }
+}
+
+/// <summary>A host with a tiny <c>bulk</c> bucket and a normal browsing limit, to prove the two are limited apart.</summary>
+public class BulkLimitedWebApplicationFactory : CustomWebApplicationFactory
+{
+    public const int BulkPermits = 2;
+
+    protected override int BulkPermitPerHour => BulkPermits;
+
+    protected override bool BulkVerifyEnabled => true;
+}
+
+/// <summary>A host with the bulk verify release switch on.</summary>
+public class BulkVerifyWebApplicationFactory : CustomWebApplicationFactory
+{
+    protected override bool BulkVerifyEnabled => true;
 }
 
 /// <summary>A host that allows only a few requests a minute, to prove the limiter answers 429.</summary>

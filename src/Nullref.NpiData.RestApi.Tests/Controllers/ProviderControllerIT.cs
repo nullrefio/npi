@@ -399,4 +399,58 @@ public class ProviderControllerIT(CustomWebApplicationFactory factory, ITestOutp
 
         Assert.True(response.StatusCode is HttpStatusCode.MethodNotAllowed or HttpStatusCode.NotFound);
     }
+
+    private record ChangeFeedDto(List<ChangeDto> Items, long NextAfterSequence, bool HasMore);
+    private record ChangeDto(long Sequence, string Npi, string ChangeType, string Summary);
+
+    [Fact]
+    public async Task GetChanges_NoChangesYet_IsAnEmptyFeedThatKeepsTheCursor()
+    {
+        var feed = await ReadOk<ChangeFeedDto>(await _client.GetAsync($"{DomainPath}/{ProviderController.ChangesPath}?afterSequence=7&limit=10&changeTypeFilter=Deactivated&stateFilter=GA"));
+
+        Assert.Empty(feed.Items);
+        Assert.Equal(7, feed.NextAfterSequence);
+        Assert.False(feed.HasMore);
+    }
+
+    [Theory]
+    [InlineData("limit=0")]
+    [InlineData("limit=1001")]
+    [InlineData("afterSequence=-1")]
+    [InlineData("stateFilter=Georgia")]
+    [InlineData("changeTypeFilter=Unknown")]
+    public async Task GetChanges_BadInput_Returns422(string query)
+        => Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.GetAsync($"{DomainPath}/{ProviderController.ChangesPath}?{query}")).StatusCode);
+
+    [Fact]
+    public async Task ExecuteChangesQuery_WithoutCredentials_ReturnsAFeed()
+    {
+        var response = await _client.PostAsJsonAsync($"{DomainPath}/{ProviderController.ChangesQueryPath}", new { npis = new[] { MockNpis.SmithJane }, afterSequence = 0, limit = 50 });
+
+        var feed = await ReadOk<ChangeFeedDto>(response);
+        Assert.Empty(feed.Items);
+    }
+
+    [Fact]
+    public async Task ExecuteChangesQuery_BadBody_Returns422()
+    {
+        var empty = await _client.PostAsJsonAsync($"{DomainPath}/{ProviderController.ChangesQueryPath}", new { npis = Array.Empty<string>() });
+        var badNpi = await _client.PostAsJsonAsync($"{DomainPath}/{ProviderController.ChangesQueryPath}", new { npis = new[] { "1234567890" } });
+        var tooMany = await _client.PostAsJsonAsync($"{DomainPath}/{ProviderController.ChangesQueryPath}", new { npis = Enumerable.Repeat(MockNpis.SmithJane, 5001).ToArray() });
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, empty.StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, badNpi.StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, tooMany.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetHistory_ReturnsAPageAndRejectsABadNpi()
+    {
+        var page = await ReadOk<PagedResponse<ChangeDto>>(await _client.GetAsync($"{DomainPath}/{MockNpis.SmithJane}/history"));
+        Assert.Empty(page.Items);
+        Assert.Equal(25, page.PageSize);
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.GetAsync($"{DomainPath}/1234567890/history")).StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.GetAsync($"{DomainPath}/{MockNpis.SmithJane}/history?pageSize=101")).StatusCode);
+    }
 }

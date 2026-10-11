@@ -33,6 +33,47 @@ public static class Extensions
         return name.Length > ModelMaxLengthValues.DisplayName ? name[..ModelMaxLengthValues.DisplayName] : name;
     }
 
+    /// <summary>Which addresses an operator-entered suppression hides (see <see cref="DbEntity.ProviderDisplaySuppression"/>).</summary>
+    public readonly record struct AddressSuppression(bool Practice, bool Mailing);
+
+    /// <summary>Cuts a ZIP+4 (<c>12345-6789</c> or <c>123456789</c>) to its five digits; anything shorter is returned as is.</summary>
+    public static string? ZipFive(string? postalCode)
+        => postalCode is { Length: > 5 } ? postalCode[..5] : postalCode;
+
+    /// <summary>
+    /// Withholds the street lines (and the ZIP+4) the suppression names. Search is untouched: this runs on the mapped model, after the query.
+    /// Idempotent. A suppression that hides nothing leaves the model as it was.
+    /// </summary>
+    public static void ApplySuppression(this ProviderModel model, AddressSuppression suppression)
+    {
+        if (suppression.Practice)
+        {
+            model.PracticeAddressLine1 = null;
+            model.PracticeAddressLine2 = null;
+            model.PracticePostalCode = ZipFive(model.PracticePostalCode);
+        }
+
+        if (suppression.Mailing)
+        {
+            model.MailingAddressLine1 = null;
+            model.MailingAddressLine2 = null;
+            model.MailingPostalCode = ZipFive(model.MailingPostalCode);
+        }
+
+        model.AddressSuppressed = suppression.Practice || suppression.Mailing;
+    }
+
+    /// <summary>The list shape carries no street lines, so only the ZIP+4 is cut, and only for a practice suppression.</summary>
+    public static void ApplySuppression(this ProviderListModel model, AddressSuppression suppression)
+    {
+        if (suppression.Practice)
+        {
+            model.PracticePostalCode = ZipFive(model.PracticePostalCode);
+        }
+
+        model.AddressSuppressed = suppression.Practice || suppression.Mailing;
+    }
+
     /// <summary>The list shape. <paramref name="taxonomyNames"/> names the primary taxonomy code (a miss leaves the name null).</summary>
     public static ProviderListModel ToListModel(this DbEntity.Provider item, IReadOnlyDictionary<string, string> taxonomyNames)
     {

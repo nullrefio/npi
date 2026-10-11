@@ -77,6 +77,10 @@ public class ProviderListModel : AbstractValidatableModel, IModel
     [Required]
     public bool IsExcluded { get; internal set; }
 
+    /// <summary>True when the street address is withheld at the provider's documented request (plan W-D9). The provider is still found by ZIP and distance search.</summary>
+    [Required]
+    public bool AddressSuppressed { get; internal set; }
+
     [Sortable]
     [LocalDateRange]
     public LocalDate? EnumerationDate { get; internal set; }

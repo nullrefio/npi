@@ -119,7 +119,10 @@ public sealed class Startup
         if (Configuration.GetValue<bool>("ForwardedHeaders:Enabled"))
             app.UseForwardedHeaders();
 
-        app.UseSerilogRequestLogging();
+        // The request log carries the client IP (abuse handling, 30-day retention); the query string is never logged, so a
+        // pasted list of NPIs cannot reach a log through the URL.
+        app.UseSerilogRequestLogging(options => options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
+            diagnosticContext.Set("ClientIp", httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown"));
 
         // Registered before ConfigureExceptionHandler: the developer exception page must not swallow the
         // exceptions the handler maps to 404/422.

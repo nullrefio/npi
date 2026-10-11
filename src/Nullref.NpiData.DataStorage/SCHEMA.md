@@ -33,6 +33,8 @@ rates and maximum lengths from a scan of all 9,551,447 rows, is in `docs/npi-pro
 | `ProviderOptOut` | `Entity/ProviderOptOut.cs` | under 100 k | Medicare opt-out affidavits: dates and specialty only (E4) |
 | `ProviderRevocation` | `Entity/ProviderRevocation.cs` | under 20 k | Medicare revocations as the file states them (E4) |
 | `ProviderPracticeSummary` | `Entity/ProviderPracticeSummary.cs` | about 1.3 M | Medicare fee-for-service totals, latest data year, 1:1 (E5) |
+| `ProviderDisplaySuppression` | `Entity/ProviderDisplaySuppression.cs` | a handful | Operator-entered request to hide a provider's street address from display, 1:1, never touched by a source import (W2) |
+| `ProviderChange` | `Entity/ProviderChange.cs` | hundreds of thousands (24 months, pruned) | Append-only change history behind the change feed: one row per detected change to a provider's public record, written only by the importers (W3) |
 | `ProviderPartDSummary` | `Entity/ProviderPartDSummary.cs` | about 1.1 M | Medicare Part D prescribing totals, latest data year, 1:1 (E5) |
 | `ProviderTopService` | `Entity/ProviderTopService.cs` | up to 13 M | A provider's ten most frequent Medicare services (E5) |
 | `ZipGeo` | `Entity/ZipGeo.cs` | about 40 k | ZIP5 to latitude/longitude, a cache filled from the Nullref Geolocation gateway (E6.1) |
@@ -62,6 +64,8 @@ Five of the nine tables, five of the entities, three configurations are the orig
 | `ProviderMedicareEnrollment.ProviderId`, `ProviderOptOut.ProviderId`, `ProviderRevocation.ProviderId` | `Provider` | Cascade | Restrict | Owned children, same reason |
 | `ProviderOrderReferring.ProviderId` | `Provider` | Cascade | Restrict | 1:1 owned child (unique index), same reason |
 | `ProviderPracticeSummary.ProviderId`, `ProviderPartDSummary.ProviderId` | `Provider` | Cascade | Restrict | 1:1 owned children (unique index), same reason |
+| `ProviderChange.ProviderId` | `Provider` | Cascade | Restrict | Owned child, same reason. `ProviderChange.ImportRunId` is a Restrict FK to `ImportRun` (an event keeps the run that found it) |
+| `ProviderDisplaySuppression.ProviderId` | `Provider` | Cascade | Restrict | 1:1 (unique index). No import deletes it; the NPPES merge updates providers in place, so the `provider.id` it points at is stable |
 | `ProviderTopService.ProviderId` | `Provider` | Cascade | Restrict | Owned child, same reason |
 
 `ProviderFacilityAffiliation.FacilityCcn` has **no** foreign key to `Facility` on purpose (a CCN can be missing from a given lookup version), the same way `ProviderTaxonomy.TaxonomyCode` has none to `Taxonomy`.
@@ -201,6 +205,18 @@ Linked by **exact NPI only**. Never imported: names, UPIN, date of birth, addres
 
 `ProviderId` FK (unique), `DataYear` int (the run's `--DataYear`), `MedicareBeneficiaries` int?, `MedicareServices` bigint?, `MedicarePaymentDollars` bigint? (whole dollars, plan E-D8). Latest year only (plan E-D4). A null count inside an existing row is a count CMS suppressed (fewer than 11).
 
+### `ProviderDisplaySuppression` (written only by the importer's `suppress` command, plan W-D9)
+
+`ProviderId` FK (unique), `SuppressPracticeAddress` bool, `SuppressMailingAddress` bool, `Reason` varchar(500) (internal, never returned by the API), `RequestedDate` timestamptz, `ReviewedBy` varchar(100). No source import reads or writes it, so a suppression survives every re-import. **Display only, applied by `ProviderService` after the query:** the street lines of the named address are returned as `null`, the ZIP+4 is cut to five digits, and the model carries `AddressSuppressed: true` (one flag for both addresses, as in the plan). City, state, phone, name, licenses and exclusions are unchanged. **Search still matches the hidden location on purpose** (ZIP, city, state and distance work on the stored address): the provider stays findable, the street is not shown. The list shape has no street lines, so only its ZIP+4 is cut. Mailing-address search (`AddressType=Mailing`) also still matches. The data is unchanged in the database and at the API's `ProviderBatch`/`Find` paths alike: every path that returns a provider calls the same post-step.
+
+### `ProviderChange` (written only by the importers, plan W3)
+
+`Sequence` bigint (unique index, **identity ALWAYS**: the feed cursor, assigned by the database; the importers' SQL leaves it out and a hand-written value is rejected), `ProviderId` FK (indexed), `Npi` varchar(10) (indexed, copied so the feed needs no join), `ChangeType` (indexed, `ProviderChangeTypeConstants`), `ImportRunId` FK, `DetectedTimestamp` timestamptz (indexed; when the importer saw the change, not when the source says it happened), `Summary` varchar(300), `OldValue` / `NewValue` varchar(500)? (compact JSON of only the changed fields). **Append-only: never updated.** Rows are written **inside the transaction that applies the change**, so a rolled back import leaves none. Rows older than 24 months are deleted after each finished NPPES import (plan W-D3). The first finished full NPPES load writes none, and neither does the first load of each source (a `--Limit` slice and a run that `Stopped early` never count as a baseline).
+
+**No street addresses.** An address change event carries city, state and five digit ZIP only (summary, old and new value), so a street hidden by `ProviderDisplaySuppression` cannot leak through the feed; the suppression keeps city, state and ZIP5 visible anyway.
+
+Detection: NPPES compares the stored row with the staged row per field group for providers whose `source_hash` changed (`Import/ChangeDetection.cs`); a group is name, practice address, mailing address, taxonomy listing (slots, codes, licenses) and credential, plus deactivated / reactivated from the dates. Snapshot sources diff the staged set against the table about to be replaced (`Import/SnapshotChangeDetection.cs`): OIG exclusions (added, removed or reinstated), Medicare revocations (new), Medicare opt-outs (new, end date set). License status, pending enrollment and the other sources the plan lists arrive with their phases.
+
 ### `ProviderPartDSummary` (source `CmsPartDByProvider`)
 
 `ProviderId` FK (unique), `DataYear` int, `Claims` int?, `Beneficiaries` int?. **Deviation from the plan, on purpose:** the plan put the Part D columns in `ProviderPracticeSummary`, but two files cannot own one table as snapshots (plan principle 2) and may state different years, so Part D has its own table. The API still presents both under `PracticeActivity`. The plan's optional `PartDBrandSharePercent` is not stored (unverified, and easy to misread on a person's page).
@@ -249,6 +265,7 @@ Stored as `integer`, defined in `Nullref.NpiData.Domain.Types`. Each carries `[E
 | Enum | Column | Values |
 |---|---|---|
 | `NpiEntityTypeConstants` | `provider.entity_type` | Unknown 0, Individual 1, Organization 2 |
+| `ProviderChangeTypeConstants` | `provider_change.change_type` | Unknown 0, NewProvider 1, Deactivated 2, Reactivated 3, NameChanged 4, PracticeAddressChanged 5, MailingAddressChanged 6, TaxonomyChanged 7, CredentialChanged 8, ExclusionAdded 9, ExclusionRemoved 10, MedicareRevoked 11, MedicareOptOutStarted 12, MedicareOptOutEnded 13, LicenseStatusChanged 14, PendingEnrollmentAdded 15, PendingEnrollmentCleared 16. Append-only: never renumber |
 | `ProviderSexConstants` | `provider.sex` | Unknown 0, Male 1, Female 2, NotSpecified 3 |
 | `ProviderOtherNameTypeConstants` | `provider.other_name_type` | Unknown 0, FormerName 1, ProfessionalName 2, DoingBusinessAs 3, FormerLegalBusinessName 4, Other 5 |
 | `MedicareAssignmentConstants` | `provider_clinician_profile.accepts_medicare_assignment`, `provider_group_affiliation.accepts_medicare_assignment` | Unknown 0, Yes 1, Maybe 2 |

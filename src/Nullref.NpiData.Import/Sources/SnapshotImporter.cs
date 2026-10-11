@@ -29,6 +29,15 @@ public sealed record SnapshotImportOptions
 
     /// <summary>Overrides the source's default URL (<c>--SourceUrl=...</c>).</summary>
     public string? SourceUrl { get; init; }
+
+    /// <summary>
+    /// Let a run through that writes change events for more than 5% of its matched providers (<c>--AcceptMassChange=true</c>). Without it
+    /// such a run fails before commit and the snapshot is left as it was: that many changes at once usually means a broken file, not a busy week.
+    /// </summary>
+    public bool AcceptMassChange { get; init; }
+
+    /// <summary>A run writing fewer events than this is never held back by the guard, so a tiny source is not refused over one change.</summary>
+    public int MassChangeFloor { get; init; } = SnapshotImporter.DefaultMassChangeFloor;
 }
 
 /// <summary>The outcome of an enrichment import.</summary>
@@ -54,6 +63,8 @@ public sealed class SnapshotImporter(string connectionString, ILoggerFactory log
 {
     public const string AuditUser = "import";
     public const int MaxErrorsPerRun = 1000;
+
+    public const int DefaultMassChangeFloor = 100;
 
     private readonly ILogger _logger = loggerFactory.CreateLogger<SnapshotImporter>();
 
@@ -176,7 +187,9 @@ public sealed class SnapshotImporter(string connectionString, ILoggerFactory log
                     stats.Count(name, Convert.ToInt64(await counter.ExecuteScalarAsync(cancellationToken)));
                 }
 
-                (inserted, unmatched) = await Merge(connection, source, run.Id, cancellationToken);
+                // The first finished load of a source is its baseline and writes no events; neither does a --Limit slice, which holds only part of the file.
+                var writeChanges = options.Limit is null && await ChangeBaseline.HasPreviousLoad(connection, source.Kind, run.Id, cancellationToken);
+                (inserted, unmatched) = await Merge(connection, source, run.Id, writeChanges, options, cancellationToken);
 
                 run.Status = ImportRunStatusConstants.Succeeded;
                 run.FinishedTimestamp = timeProvider.GetUtcNow().UtcDateTime;
@@ -231,7 +244,7 @@ public sealed class SnapshotImporter(string connectionString, ILoggerFactory log
     }
 
     /// <summary>The one transaction: npi_map, unmatched count, then the source's statements. Returns inserted and unmatched.</summary>
-    private async Task<(int Inserted, int Unmatched)> Merge(NpgsqlConnection connection, ISnapshotImportSource source, Guid runId, CancellationToken cancellationToken)
+    private async Task<(int Inserted, int Unmatched)> Merge(NpgsqlConnection connection, ISnapshotImportSource source, Guid runId, bool writeChanges, SnapshotImportOptions options, CancellationToken cancellationToken)
     {
         // Fresh statistics on the stage tables keep the planner on index nested loops into the 9.5M row provider table.
         foreach (var table in source.StageTables)
@@ -263,6 +276,30 @@ public sealed class SnapshotImporter(string connectionString, ILoggerFactory log
             await Execute(connection, "ANALYZE npi_map", null, cancellationToken);
             await using var count = new NpgsqlCommand($"SELECT count(*) FROM stage.{matchTable} s WHERE NOT EXISTS (SELECT 1 FROM npi_map m WHERE m.npi = s.npi)", connection, transaction) { CommandTimeout = 0 };
             unmatched = (int)Math.Min(Convert.ToInt64(await count.ExecuteScalarAsync(cancellationToken)), int.MaxValue);
+        }
+
+        if (writeChanges && SnapshotChangeDetection.For(source.Kind) is { Count: > 0 } eventStatements)
+        {
+            var events = 0;
+            foreach (var statement in eventStatements)
+            {
+                await using var command = new NpgsqlCommand(statement, connection, transaction) { CommandTimeout = 0 };
+                Parameters(command);
+                events += await command.ExecuteNonQueryAsync(cancellationToken);
+            }
+
+            if (!options.AcceptMassChange && events > options.MassChangeFloor)
+            {
+                await using var matched = new NpgsqlCommand("SELECT count(*) FROM npi_map", connection, transaction);
+                var providers = Convert.ToInt64(await matched.ExecuteScalarAsync(cancellationToken));
+                if (events * 20 > providers)
+                {
+                    // Throwing disposes the transaction unfinished: the events and the snapshot both roll back.
+                    throw new InvalidOperationException($"{source.Name}: this file would write {events:N0} change events for {providers:N0} matched providers, which looks like a broken file. Nothing was changed. If the change is real, run again with --AcceptMassChange=true.");
+                }
+            }
+
+            _logger.LogInformation("{Events:N0} change event(s) written", events);
         }
 
         var inserted = 0;
