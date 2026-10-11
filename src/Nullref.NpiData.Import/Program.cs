@@ -1,8 +1,12 @@
 using System.Globalization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Nullref.EFCore.Extensions;
+using Nullref.NpiData.DataStorage;
 using Nullref.NpiData.Infrastructure.Geolocation;
+using Nullref.NpiData.Infrastructure.Ops;
 using Serilog;
 using Serilog.Extensions.Logging;
 using Nullref.NpiData.Import.Sources;
@@ -21,9 +25,11 @@ public class Program
         CultureInfo.DefaultThreadCurrentCulture = new CultureInfo("en-US");
         Log.Logger = new LoggerConfiguration().WriteTo.Console().CreateLogger();
 
+        IConfiguration? configuration = null;
+        string? command = null;
         try
         {
-            var configuration = new ConfigurationBuilder().StandardConfig(args).Build();
+            configuration = new ConfigurationBuilder().StandardConfig(args).Build();
             Log.Logger = new LoggerConfiguration()
                 .ReadFrom.Configuration(configuration)
                 .Enrich.FromLogContext()
@@ -31,88 +37,131 @@ public class Program
 
             // The first argument without a dash is the command (`update`, `import --File=...`) and wins over the "Command"
             // setting, so a "Command" left in appsettings.development.json does not hijack it; --Command=x also works.
-            var command = args.FirstOrDefault(x => !x.StartsWith('-') && !x.StartsWith('/')) ?? configuration["Command"];
-            // appsettings.json / appsettings.development.json supply the defaults; --File=<path> and
-            // --TaxonomyFile=<path> (or File / TaxonomyFile environment variables) override them.
-            var file = configuration["File"];
-            var taxonomyFile = configuration["TaxonomyFile"];
-            switch (command)
+            command = args.FirstOrDefault(x => !x.StartsWith('-') && !x.StartsWith('/')) ?? configuration["Command"];
+            var code = await Dispatch(command, configuration);
+            if (code != 0)
             {
-                case "profile":
-                    return Profile(file, configuration);
-                case "import" when IsGeolocation(configuration):
-                    return await ImportGeolocation(configuration);
-                case "import":
-                    return await Import(file, configuration);
-                case "import-taxonomy":
-                    return await ImportTaxonomy(taxonomyFile, configuration);
-                case "update":
-                    return await Update(configuration);
-                case "refresh-all":
-                    return await RefreshAll(configuration);
-                case "sources":
-                    foreach (var known in SourceRegistry.All)
-                    {
-                        Console.WriteLine($"{known.Name,-26} {(int)known.Kind,3}  {(known is ISnapshotImportSource ? "snapshot replace" : "NPPES merge")}");
-                    }
-
-                    Console.WriteLine($"{nameof(ImportFileKindConstants.NullrefGeolocation),-26} {(int)ImportFileKindConstants.NullrefGeolocation,3}  cache fill (no file; --RefreshAll=true --Limit=N --DryRun=true)");
-                    return 0;
-                default:
-                    Console.Error.WriteLine("""
-                        Usage: Nullref.NpiData.Import <command> [--File=<path>] [options]
-                          profile          read the file and print what an import would do (no database)
-                                           --Source=<name> picks the file format; the default is NppesFull
-                          import           import a file: an NPPES file by default, any other source with --Source=<name>
-                                           --Limit=N --DryRun=true --BatchSize=50000
-                                           --StartOffset=N --StartRow=N --MaxSeconds=N   (NPPES: resume / time-boxed slices)
-                                           --AsOf=yyyy-MM-dd --DataYear=yyyy --SourceUrl=<url>   (other sources: recorded on the run)
-                                           NullrefGeolocation needs no file: it resolves new practice ZIPs (--RefreshAll=true, --Limit=N, --DryRun=true)
-                          refresh-all      import every enrichment file found in a drop folder that was not loaded yet (same kind, name and size
-                                           = loaded), in dependency order, then nothing else: run `update` (NPPES) first, then this
-                                           --Directory=<folder> --DryRun=true (print the plan) --DataYear=yyyy (for yearly files with no _yyyy in the name)
-                                           --SkipGeolocation=true (the ZIP location fill otherwise runs first when Geolocation:BaseUrl is set)
-                                           a file is named after its source: OigLeie.csv, CmsPartDByProvider_2023.csv; exit code 6 when a source failed
-                          sources          list the source names
-                          import-taxonomy  load the NUCC taxonomy CSV (--TaxonomyFile=<path>)
-                          update           download the weekly incremental files and the monthly deactivation report from the
-                                           CMS page and apply what is new (run it every week; nothing new means nothing happens)
-                                           --DryRun=true --AllowFull=true --Since=yyyyMMdd --SkipDeactivation=true
-                                           --ForceDeactivation=true --KeepFiles=true --WorkDirectory=<path> --PageUrl=<url>
-                        File / TaxonomyFile default to the values in appsettings.json / appsettings.development.json.
-                        The connection string is ConnectionStrings__Default.
-                        """);
-                    return 2;
+                await AlertFailure(configuration, command, $"exit code {code}");
             }
+
+            return code;
         }
         catch (NppesFormatException ex)
         {
             Log.Fatal("{Message}", ex.Message);
+            await AlertFailure(configuration, command, ex.Message);
             return 3;
         }
         catch (SourceFormatException ex)
         {
             Log.Fatal("{Message}", ex.Message);
+            await AlertFailure(configuration, command, ex.Message);
             return 3;
         }
         catch (NppesPageException ex)
         {
             Log.Fatal("{Message}", ex.Message);
+            await AlertFailure(configuration, command, ex.Message);
             return 3;
         }
         catch (UpdateGapException ex)
         {
             Log.Fatal("{Message}", ex.Message);
+            await AlertFailure(configuration, command, ex.Message);
             return 4;
         }
         catch (Exception ex)
         {
             Log.Fatal(ex, "Importer terminated unexpectedly");
+            await AlertFailure(configuration, command, $"{ex.GetType().Name} (see the import log)");
             return 1;
         }
         finally
         {
             await Log.CloseAndFlushAsync();
+        }
+    }
+
+    /// <summary>The commands that load data. A failure of one of these raises an alert; a bad command line (exit code 2) or a read-only command does not.</summary>
+    private static readonly string[] AlertingCommands = ["import", "import-taxonomy", "update", "refresh-all"];
+
+    private static async Task AlertFailure(IConfiguration? configuration, string? command, string reason)
+    {
+        if (configuration is null || command is null || !AlertingCommands.Contains(command) || reason == "exit code 2")
+        {
+            return;
+        }
+
+        // The reason never holds provider data: an exit code, a layout message from a header check, or an exception type.
+        await CreateNotifier(configuration).NotifyAsync(new OpsAlert(OpsAlertKind.ImportFailed, $"Importer command '{command}' failed", reason));
+    }
+
+    internal static IOpsNotifier CreateNotifier(IConfiguration configuration) =>
+        OpsNotifier.Create(configuration, new SerilogLoggerFactory(Log.Logger).CreateLogger("Ops"));
+
+    private static async Task<int> Dispatch(string? command, IConfiguration configuration)
+    {
+        // appsettings.json / appsettings.development.json supply the defaults; --File=<path> and
+        // --TaxonomyFile=<path> (or File / TaxonomyFile environment variables) override them.
+        var file = configuration["File"];
+        var taxonomyFile = configuration["TaxonomyFile"];
+        switch (command)
+        {
+            case "profile":
+                return Profile(file, configuration);
+            case "import" when IsGeolocation(configuration):
+                return await ImportGeolocation(configuration);
+            case "import":
+                return await Import(file, configuration);
+            case "import-taxonomy":
+                return await ImportTaxonomy(taxonomyFile, configuration);
+            case "update":
+                return await Update(configuration);
+            case "refresh-all":
+                return await RefreshAll(configuration);
+            case "check-health":
+                return await CheckHealth(configuration);
+            case "suppress":
+                return await Suppress(configuration);
+            case "sources":
+                foreach (var known in SourceRegistry.All)
+                {
+                    Console.WriteLine($"{known.Name,-26} {(int)known.Kind,3}  {(known is ISnapshotImportSource ? "snapshot replace" : "NPPES merge")}");
+                }
+
+                Console.WriteLine($"{nameof(ImportFileKindConstants.NullrefGeolocation),-26} {(int)ImportFileKindConstants.NullrefGeolocation,3}  cache fill (no file; --RefreshAll=true --Limit=N --DryRun=true)");
+                return 0;
+            default:
+                Console.Error.WriteLine("""
+                    Usage: Nullref.NpiData.Import <command> [--File=<path>] [options]
+                      profile          read the file and print what an import would do (no database)
+                                       --Source=<name> picks the file format; the default is NppesFull
+                      import           import a file: an NPPES file by default, any other source with --Source=<name>
+                                       --Limit=N --DryRun=true --BatchSize=50000
+                                       --StartOffset=N --StartRow=N --MaxSeconds=N   (NPPES: resume / time-boxed slices)
+                                       --AsOf=yyyy-MM-dd --DataYear=yyyy --SourceUrl=<url>   (other sources: recorded on the run)
+                                       --AcceptMassChange=true   (let a snapshot that changes very many rows through)
+                                       NullrefGeolocation needs no file: it resolves new practice ZIPs (--RefreshAll=true, --Limit=N, --DryRun=true)
+                      refresh-all      import every enrichment file found in a drop folder that was not loaded yet (same kind, name and size
+                                       = loaded), in dependency order, then nothing else: run `update` (NPPES) first, then this
+                                       --Directory=<folder> --DryRun=true (print the plan) --DataYear=yyyy (for yearly files with no _yyyy in the name)
+                                       --SkipGeolocation=true (the ZIP location fill otherwise runs first when Geolocation:BaseUrl is set)
+                                       a file is named after its source: OigLeie.csv, CmsPartDByProvider_2023.csv; exit code 6 when a source failed
+                      sources          list the source names
+                      check-health     print each source's freshness and each disk's free space; alert when a source just went stale or a disk is low
+                                       (exit code 7 when something needs attention; run it once a day: check-health.bat)
+                      suppress         hide a provider's street address from display for a documented safety reason (plan W-D9); operator only
+                                       --Npi=<npi> --Practice=true --Mailing=true --Reason="<why, kept internally>" --ReviewedBy="<who approved>"
+                                       --Remove=true deletes the suppression. The provider stays findable; name, licenses and exclusions stay shown
+                      import-taxonomy  load the NUCC taxonomy CSV (--TaxonomyFile=<path>)
+                      update           download the weekly incremental files and the monthly deactivation report from the
+                                       CMS page and apply what is new (run it every week; nothing new means nothing happens)
+                                       --DryRun=true --AllowFull=true --Since=yyyyMMdd --SkipDeactivation=true
+                                       --ForceDeactivation=true --KeepFiles=true --WorkDirectory=<path> --PageUrl=<url>
+                    File / TaxonomyFile default to the values in appsettings.json / appsettings.development.json.
+                    The connection string is ConnectionStrings__Default.
+                    """);
+                return 2;
         }
     }
 
@@ -259,6 +308,7 @@ public class Program
             SourceAsOfDate = asOf,
             SourceDataYear = configuration.GetValue<int?>("DataYear"),
             SourceUrl = configuration["SourceUrl"] is { Length: > 0 } url ? url : null,
+            AcceptMassChange = configuration.GetValue<bool>("AcceptMassChange"),
         };
 
         var connectionString = configuration.GetConnectionString("Default");
@@ -283,7 +333,50 @@ public class Program
 
         Console.WriteLine($"SOURCE={source.Name} ROWS={result.RowsRead} INSERTED={result.Inserted} UNMATCHED={result.Unmatched} REJECTED={result.Rejected}");
         Console.WriteLine(result.Finished ? "DONE" : "STOPPED_EARLY");
+        if (result.Finished && !options.DryRun)
+        {
+            await OpsChecks.CheckUnmatchedSpike(connectionString!, source.Kind, CreateNotifier(configuration), loggerFactory.CreateLogger("Ops"));
+        }
+
         return 0;
+    }
+
+    /// <summary><c>suppress</c>: sets or removes a provider's display suppression (see <see cref="SuppressCommand"/>).</summary>
+    private static async Task<int> Suppress(IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("Default");
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            Log.Fatal("ConnectionStrings:Default is not configured. Set ConnectionStrings__Default.");
+            return 2;
+        }
+
+        var options = new SuppressOptions
+        {
+            Npi = configuration["Npi"] ?? string.Empty,
+            Practice = configuration.GetValue<bool>("Practice"),
+            Mailing = configuration.GetValue<bool>("Mailing"),
+            Reason = configuration["Reason"],
+            ReviewedBy = configuration["ReviewedBy"],
+            Remove = configuration.GetValue<bool>("Remove"),
+        };
+        using var loggerFactory = new SerilogLoggerFactory(Log.Logger);
+        var contextOptions = new DbContextOptionsBuilder<DataContext>().UseNpiDataNpgsql(connectionString, loggerFactory).Options;
+        await using var context = new DataContext(new ContextStartup(NppesImporter.AuditUser), contextOptions);
+        return await SuppressCommand.Run(context, options, DateTime.UtcNow, Console.Out, Console.Error);
+    }
+
+    /// <summary><c>check-health</c>: source freshness and disk space, with alerts (see <see cref="OpsChecks"/>).</summary>
+    private static async Task<int> CheckHealth(IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("Default");
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            Log.Fatal("ConnectionStrings:Default is not configured. Set ConnectionStrings__Default.");
+            return 2;
+        }
+
+        return await OpsChecks.CheckHealth(configuration, connectionString, CreateNotifier(configuration), DateTime.UtcNow, Console.Out);
     }
 
     private static async Task<int> Update(IConfiguration configuration)
@@ -351,7 +444,7 @@ public class Program
         }
 
         using var loggerFactory = new SerilogLoggerFactory(Log.Logger);
-        var runner = new RefreshAllRunner(connectionString, loggerFactory);
+        var runner = new RefreshAllRunner(connectionString, loggerFactory, CreateNotifier(configuration));
         var plan = await runner.Plan(directory, configuration.GetValue<int?>("DataYear"));
         foreach (var step in plan)
         {

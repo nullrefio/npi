@@ -724,6 +724,110 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.HasAnnotation("PrimaryKeyClustered", false);
                 });
 
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderChange", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("ChangeType")
+                        .HasColumnType("integer")
+                        .HasColumnName("change_type");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<DateTime>("DetectedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("detected_timestamp");
+
+                    b.Property<Guid>("ImportRunId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("import_run_id");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<string>("NewValue")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("new_value")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("Npi")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("npi")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("OldValue")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("old_value")
+                        .UseCollation("ci_collation");
+
+                    b.Property<Guid>("ProviderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("provider_id");
+
+                    b.Property<long>("Sequence")
+                        .HasColumnType("bigint")
+                        .HasColumnName("sequence");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Sequence"));
+
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("summary")
+                        .UseCollation("ci_collation");
+
+                    b.HasKey("Id")
+                        .HasName("pk_provider_change");
+
+                    b.HasIndex("ChangeType")
+                        .HasDatabaseName("ix_provider_change_change_type");
+
+                    b.HasIndex("DetectedTimestamp")
+                        .HasDatabaseName("ix_provider_change_detected_timestamp");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_ProviderChange_Id");
+
+                    b.HasIndex("ImportRunId")
+                        .HasDatabaseName("ix_provider_change_import_run_id");
+
+                    b.HasIndex("Npi")
+                        .HasDatabaseName("ix_provider_change_npi");
+
+                    b.HasIndex("ProviderId")
+                        .HasDatabaseName("ix_provider_change_provider_id");
+
+                    b.HasIndex("Sequence")
+                        .IsUnique()
+                        .HasDatabaseName("ix_provider_change_sequence");
+
+                    b.ToTable("provider_change", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderClinicianProfile", b =>
                 {
                     b.Property<Guid>("Id")
@@ -805,6 +909,77 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                         .HasDatabaseName("ix_provider_clinician_profile_provider_id");
 
                     b.ToTable("provider_clinician_profile", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderDisplaySuppression", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<Guid>("ProviderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("provider_id");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("reason")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("RequestedDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("requested_date");
+
+                    b.Property<string>("ReviewedBy")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("reviewed_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<bool>("SuppressMailingAddress")
+                        .HasColumnType("boolean")
+                        .HasColumnName("suppress_mailing_address");
+
+                    b.Property<bool>("SuppressPracticeAddress")
+                        .HasColumnType("boolean")
+                        .HasColumnName("suppress_practice_address");
+
+                    b.HasKey("Id")
+                        .HasName("pk_provider_display_suppression");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_ProviderDisplaySuppression_Id");
+
+                    b.HasIndex("ProviderId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_provider_display_suppression_provider_id");
+
+                    b.ToTable("provider_display_suppression", (string)null);
 
                     b.HasAnnotation("PrimaryKeyClustered", false);
                 });
@@ -2172,6 +2347,27 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.Navigation("LastImportRun");
                 });
 
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderChange", b =>
+                {
+                    b.HasOne("Nullref.NpiData.DataStorage.Entity.ImportRun", "ImportRun")
+                        .WithMany()
+                        .HasForeignKey("ImportRunId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_provider_change_import_run_import_run_id");
+
+                    b.HasOne("Nullref.NpiData.DataStorage.Entity.Provider", "Provider")
+                        .WithMany()
+                        .HasForeignKey("ProviderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_provider_change_provider_provider_id");
+
+                    b.Navigation("ImportRun");
+
+                    b.Navigation("Provider");
+                });
+
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderClinicianProfile", b =>
                 {
                     b.HasOne("Nullref.NpiData.DataStorage.Entity.Provider", "Provider")
@@ -2180,6 +2376,18 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_provider_clinician_profile_provider_provider_id");
+
+                    b.Navigation("Provider");
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderDisplaySuppression", b =>
+                {
+                    b.HasOne("Nullref.NpiData.DataStorage.Entity.Provider", "Provider")
+                        .WithOne("DisplaySuppression")
+                        .HasForeignKey("Nullref.NpiData.DataStorage.Entity.ProviderDisplaySuppression", "ProviderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_provider_display_suppression_provider_provider_id");
 
                     b.Navigation("Provider");
                 });
@@ -2338,6 +2546,8 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.Provider", b =>
                 {
                     b.Navigation("ClinicianProfile");
+
+                    b.Navigation("DisplaySuppression");
 
                     b.Navigation("ExclusionList");
 

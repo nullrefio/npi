@@ -84,7 +84,23 @@ internal static class BatchMerger
         await Execute(connection, "ANALYZE stage.provider", cancellationToken);
         await Execute(connection, CreateChangedSql, cancellationToken);
         await Execute(connection, "ANALYZE batch_changed", cancellationToken);
+        if (context.WriteChanges)
+        {
+            // Compare old against staged values before the update overwrites them.
+            await ChangeDetection.Run(connection, transaction, ChangeDetection.NppesDiffSql, context.RunId, context.Now, context.User, cancellationToken);
+            foreach (var sql in ChangeDetection.NppesEventsSql)
+            {
+                await ChangeDetection.Run(connection, transaction, sql, context.RunId, context.Now, context.User, cancellationToken);
+            }
+        }
+
         var inserted = await Execute(connection, InsertSql, cancellationToken);
+        if (context.WriteChanges)
+        {
+            await ChangeDetection.Run(connection, transaction, ChangeDetection.NppesNewProviderSql, context.RunId, context.Now, context.User, cancellationToken);
+        }
+
+
         var updated = await Execute(connection, UpdateSql, cancellationToken);
         await Execute(connection, DeleteTaxonomiesSql, cancellationToken);
 

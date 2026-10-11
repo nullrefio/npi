@@ -26,7 +26,16 @@ public interface IProviderService
     /// <summary>True when the NPI belongs to an active provider with that last name.</summary>
     [QueryMethod("Verify")]
     Task<ProviderVerifyResultModel> Verify(ProviderVerifyModel model);
+
+    /// <summary>
+    /// The first <paramref name="maxRows"/> rows of a search in the search's own order, in one query (the export). Paging in the query is ignored.
+    /// Not a request of its own: <see cref="IProviderBulkService"/> is the one caller.
+    /// </summary>
+    Task<ProviderExportRows> Export(ProviderListQueryModel query, int maxRows);
 }
+
+/// <summary>The rows of an export and how many providers the search matches in all (the row count when it matches no more than the cap).</summary>
+public sealed record ProviderExportRows(IReadOnlyList<ProviderListModel> Items, long TotalMatches);
 
 /// <summary>
 /// Reads the provider registry. Everything is a query: the data only changes through the importer.
@@ -95,7 +104,51 @@ public class ProviderService : ServiceBase, IProviderService
             }
         }
 
-        return await MarkExcluded(page);
+        await MarkExcluded(page.Items);
+        await ApplySuppressions(page.Items, x => x.Npi, (x, flags) => x.ApplySuppression(flags));
+        return page;
+    }
+
+    public async Task<ProviderExportRows> Export(ProviderListQueryModel query, int maxRows)
+    {
+        // Paging belongs to the screen, not to an export: validate the filters as a first page, then take the rows in one ordered query.
+        query.PageNumber = 1;
+        query.PageSize = ProviderListQueryModel.DefaultPageSize;
+        query.Validate();
+        var near = string.IsNullOrWhiteSpace(query.NearPostalCode) ? null : await ResolveNear(query);
+        var lambda = await ProviderBaseQuery(query);
+        if (near is not null)
+        {
+            var zips = near.Zips.Keys.ToList();
+            lambda = lambda.Where(x => x.PracticePostalCode5 != null && zips.Contains(x.PracticePostalCode5));
+        }
+
+        var names = await _taxonomyService.GetDisplayNames();
+        var mapper = lambda.WithProviderListIncludes().Mapper(query, x => x.ToListModel(names));
+        if (near is not null && SortsByDistance(query.Order, out var ascending))
+        {
+            mapper.ApplyQuery(OrderByDistance(mapper.AsQueryable(), near, ascending));
+        }
+        else
+        {
+            mapper.ApplySort();
+        }
+
+        // One more row than the cap says whether the search has more; the count is only paid for when it does.
+        var rows = await mapper.AsQueryable().Take(maxRows + 1).ToListAsync();
+        var hasMore = rows.Count > maxRows;
+        var items = rows.Take(maxRows).Select(x => x.ToListModel(names)).ToList();
+        if (near is not null)
+        {
+            foreach (var item in items)
+            {
+                item.DistanceMiles = item.PracticePostalCode is { Length: >= 5 } zip && near.Zips.TryGetValue(zip[..5], out var miles) ? Math.Round(miles, 1) : null;
+            }
+        }
+
+        await MarkExcluded(items);
+        await ApplySuppressions(items, x => x.Npi, (x, flags) => x.ApplySuppression(flags));
+        return new ProviderExportRows(items, hasMore ? await lambda.LongCountAsync() : items.Count);
     }
 
     // ---- distance search (plan E6.2) ----
@@ -265,6 +318,7 @@ public class ProviderService : ServiceBase, IProviderService
         var model = provider.ToModel(names, facilities, Today());
         await AttachShortageAreas([provider], [model]);
         await AttachStateLicenses([provider], [model]);
+        await ApplySuppressions([model], x => x.Npi, (x, flags) => x.ApplySuppression(flags));
         return model;
     }
 
@@ -285,6 +339,7 @@ public class ProviderService : ServiceBase, IProviderService
         var items = providers.Select(x => x.ToModel(names, facilities, today)).ToList();
         await AttachShortageAreas(providers, items);
         await AttachStateLicenses(providers, items);
+        await ApplySuppressions(items, x => x.Npi, (x, flags) => x.ApplySuppression(flags));
         return new ListItemsModel<ProviderModel> { Items = items };
     }
 
@@ -390,13 +445,44 @@ public class ProviderService : ServiceBase, IProviderService
 
     private LocalDate Today() => LocalDate.FromDateTime(_dateService.CurrentDate);
 
-    /// <summary>Sets <see cref="ProviderListModel.IsExcluded"/> for one page of results: one query on the page's NPIs, never one per row.</summary>
-    private async Task<PaginatedResponseModel<ProviderListModel>> MarkExcluded(PaginatedResponseModel<ProviderListModel> page)
+    /// <summary>
+    /// Applies the operator-entered display suppressions (plan W-D9) to mapped models: one query on their NPIs, never one per row, and none at all
+    /// when the table is empty for them. Every path that returns a provider calls this, so a suppressed street address cannot leak through one shape.
+    /// </summary>
+    private async Task ApplySuppressions<T>(IReadOnlyCollection<T> items, Func<T, string> npiOf, Action<T, Extensions.AddressSuppression> apply)
     {
-        var npis = page.Items.Select(x => x.Npi).ToList();
+        if (items.Count == 0)
+        {
+            return;
+        }
+
+        var npis = items.Select(npiOf).ToList();
+        var rows = await _context.ProviderDisplaySuppression.AsNoTracking()
+            .Where(x => npis.Contains(x.Provider.Npi))
+            .Select(x => new { x.Provider.Npi, x.SuppressPracticeAddress, x.SuppressMailingAddress })
+            .ToListAsync();
+        if (rows.Count == 0)
+        {
+            return;
+        }
+
+        var byNpi = rows.ToDictionary(x => x.Npi, x => new Extensions.AddressSuppression(x.SuppressPracticeAddress, x.SuppressMailingAddress), StringComparer.Ordinal);
+        foreach (var item in items)
+        {
+            if (byNpi.TryGetValue(npiOf(item), out var flags))
+            {
+                apply(item, flags);
+            }
+        }
+    }
+
+    /// <summary>Sets <see cref="ProviderListModel.IsExcluded"/> for a set of results: one query on their NPIs, never one per row.</summary>
+    private async Task MarkExcluded(IReadOnlyCollection<ProviderListModel> items)
+    {
+        var npis = items.Select(x => x.Npi).ToList();
         if (npis.Count == 0)
         {
-            return page;
+            return;
         }
 
         var excluded = (await _context.ProviderExclusion.AsNoTracking()
@@ -404,12 +490,10 @@ public class ProviderService : ServiceBase, IProviderService
             .Select(x => x.Provider.Npi)
             .Distinct()
             .ToListAsync()).ToHashSet(StringComparer.Ordinal);
-        foreach (var item in page.Items)
+        foreach (var item in items)
         {
             item.IsExcluded = excluded.Contains(item.Npi);
         }
-
-        return page;
     }
 
     /// <summary>The facility lookup rows for every CCN the providers are affiliated with (one query). A CCN with no row is simply absent.</summary>

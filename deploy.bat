@@ -97,6 +97,10 @@ echo === [5/5] Staging compose files, uploading to Lightsail, restarting contain
 copy /Y "%ROOT%deploy\docker-compose.yml"     "%OUT%\docker-compose.yml" >nul
 copy /Y "%ROOT%deploy\Dockerfile.api"         "%OUT%\Dockerfile.api" >nul
 copy /Y "%ROOT%deploy\Dockerfile.migrations"  "%OUT%\Dockerfile.migrations" >nul
+REM Ops scripts (cron on the server runs them with bash; see deploy\AGENTS.md "Operations").
+copy /Y "%ROOT%deploy\backup.sh"              "%OUT%\backup.sh" >nul
+copy /Y "%ROOT%deploy\restore-test.sh"        "%OUT%\restore-test.sh" >nul
+copy /Y "%ROOT%deploy\check-disk.sh"          "%OUT%\check-disk.sh" >nul
 if errorlevel 1 goto :error
 
 REM BatchMode (no interactive prompts to hang on), ConnectTimeout (fail fast
@@ -107,7 +111,7 @@ set SSHFLAGS=-i "%SSH_KEY%" -o BatchMode=yes -o ConnectTimeout=20 -o StrictHostK
 echo [5a/5e] mkdir remote dir
 set ATTEMPTS=5
 :retry5a
-ssh %SSHFLAGS% %LIGHTSAIL_HOST% "mkdir -p %REMOTE_DIR%" <nul
+ssh %SSHFLAGS% %LIGHTSAIL_HOST% "mkdir -p %REMOTE_DIR% %REMOTE_DIR%/logs" <nul
 if errorlevel 1 (
   set /a ATTEMPTS-=1
   if !ATTEMPTS! gtr 0 ( echo   connection dropped, retrying... & goto :retry5a )

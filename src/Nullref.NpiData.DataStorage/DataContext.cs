@@ -29,6 +29,8 @@ public class DataContext : Nullref.EFCore.Extensions.ContextBase
     public virtual DbSet<ProviderOptOut> ProviderOptOut { get; protected set; } = null!;
     public virtual DbSet<ProviderRevocation> ProviderRevocation { get; protected set; } = null!;
     public virtual DbSet<ProviderPracticeSummary> ProviderPracticeSummary { get; protected set; } = null!;
+    public virtual DbSet<ProviderDisplaySuppression> ProviderDisplaySuppression { get; protected set; } = null!;
+    public virtual DbSet<ProviderChange> ProviderChange { get; protected set; } = null!;
     public virtual DbSet<ProviderPartDSummary> ProviderPartDSummary { get; protected set; } = null!;
     public virtual DbSet<ZipGeo> ZipGeo { get; protected set; } = null!;
     public virtual DbSet<ZipCounty> ZipCounty { get; protected set; } = null!;
@@ -56,6 +58,10 @@ public class DataContext : Nullref.EFCore.Extensions.ContextBase
         modelBuilder.ApplyConfigurationsFromAssembly(System.Reflection.Assembly.GetExecutingAssembly());
 
         base.OnModelCreating(modelBuilder);
+
+        // ContextBase resets value generation on every column it does not know about, which would make EF insert 0 into the identity
+        // ALWAYS column of provider_change. Set again after it ran so EF leaves the cursor to the database.
+        modelBuilder.Entity<ProviderChange>().Property(x => x.Sequence).ValueGeneratedOnAdd();
     }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)

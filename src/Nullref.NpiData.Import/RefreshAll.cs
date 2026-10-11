@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 using Nullref.NpiData.Import.Sources;
+using Nullref.NpiData.Infrastructure.Ops;
 
 namespace Nullref.NpiData.Import;
 
@@ -98,7 +99,7 @@ public static class RefreshPlanner
 }
 
 /// <summary>Runs <see cref="RefreshPlanner"/>'s plan, one source after another; a failed source is reported and the rest still run.</summary>
-public sealed class RefreshAllRunner(string connectionString, ILoggerFactory loggerFactory)
+public sealed class RefreshAllRunner(string connectionString, ILoggerFactory loggerFactory, IOpsNotifier? notifier = null)
 {
     public async Task<IReadOnlyList<RefreshStep>> Plan(string directory, int? dataYear, CancellationToken cancellationToken = default)
     {
@@ -138,6 +139,10 @@ public sealed class RefreshAllRunner(string connectionString, ILoggerFactory log
                 if (!result.Finished)
                 {
                     failed++;
+                }
+                else if (notifier is not null)
+                {
+                    await OpsChecks.CheckUnmatchedSpike(connectionString, source.Kind, notifier, loggerFactory.CreateLogger("Ops"), cancellationToken);
                 }
             }
             catch (Exception ex) when (ex is SourceFormatException or IOException)

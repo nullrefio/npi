@@ -503,6 +503,616 @@ namespace Nullref.NpiData.ApiClient
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NSwag", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial interface IFeatureClient
+    {
+        /// <summary>
+        /// Reports which unreleased features are switched on: the bulk verify upload and the public exclusion notice. Both are off unless the operator enables them
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<FeatureFlagsModel> FeatureAsync();
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Reports which unreleased features are switched on: the bulk verify upload and the public exclusion notice. Both are off unless the operator enables them
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<FeatureFlagsModel> FeatureAsync(System.Threading.CancellationToken cancellationToken);
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NSwag", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class FeatureClient : Nullref.NpiData.ApiClient.ClientBase, IFeatureClient
+    {
+        #pragma warning disable 8618
+        private string _baseUrl;
+        #pragma warning restore 8618
+
+        private System.Net.Http.HttpClient _httpClient;
+        private static System.Lazy<System.Text.Json.JsonSerializerOptions> _settings = new System.Lazy<System.Text.Json.JsonSerializerOptions>(CreateSerializerSettings, true);
+        private System.Text.Json.JsonSerializerOptions _instanceSettings;
+
+    #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
+        public FeatureClient(string baseUrl, System.Net.Http.HttpClient httpClient)
+    #pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
+        {
+            BaseUrl = baseUrl;
+            _httpClient = httpClient;
+            Initialize();
+        }
+
+        private static System.Text.Json.JsonSerializerOptions CreateSerializerSettings()
+        {
+            var settings = new System.Text.Json.JsonSerializerOptions();
+            UpdateJsonSerializerSettings(settings);
+            return settings;
+        }
+
+        public string BaseUrl
+        {
+            get { return _baseUrl; }
+            set
+            {
+                _baseUrl = value;
+                if (!string.IsNullOrEmpty(_baseUrl) && !_baseUrl.EndsWith("/"))
+                    _baseUrl += '/';
+            }
+        }
+
+        protected System.Text.Json.JsonSerializerOptions JsonSerializerSettings { get { return _instanceSettings ?? _settings.Value; } }
+
+        static partial void UpdateJsonSerializerSettings(System.Text.Json.JsonSerializerOptions settings);
+
+        partial void Initialize();
+
+        partial void PrepareRequest(System.Net.Http.HttpClient client, System.Net.Http.HttpRequestMessage request, string url);
+        partial void PrepareRequest(System.Net.Http.HttpClient client, System.Net.Http.HttpRequestMessage request, System.Text.StringBuilder urlBuilder);
+        partial void ProcessResponse(System.Net.Http.HttpClient client, System.Net.Http.HttpResponseMessage response);
+
+        /// <summary>
+        /// Reports which unreleased features are switched on: the bulk verify upload and the public exclusion notice. Both are off unless the operator enables them
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual System.Threading.Tasks.Task<FeatureFlagsModel> FeatureAsync()
+        {
+            return FeatureAsync(System.Threading.CancellationToken.None);
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Reports which unreleased features are switched on: the bulk verify upload and the public exclusion notice. Both are off unless the operator enables them
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<FeatureFlagsModel> FeatureAsync(System.Threading.CancellationToken cancellationToken)
+        {
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+                    if (!string.IsNullOrEmpty(_baseUrl)) urlBuilder_.Append(_baseUrl);
+                    // Operation Path: "api/v1/feature"
+                    urlBuilder_.Append("api/v1/feature");
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<FeatureFlagsModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 422)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<UnprocessableEntityResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<UnprocessableEntityResponseModel>("Unprocessable Content", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 429)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Too Many Requests", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Error", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        protected struct ObjectResponseResult<T>
+        {
+            public ObjectResponseResult(T responseObject, string responseText)
+            {
+                this.Object = responseObject;
+                this.Text = responseText;
+            }
+
+            public T Object { get; }
+
+            public string Text { get; }
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        private static System.Threading.Tasks.Task<string> ReadAsStringAsync(System.Net.Http.HttpContent content, System.Threading.CancellationToken cancellationToken)
+        {
+    #if NET5_0_OR_GREATER
+            return content.ReadAsStringAsync(cancellationToken);
+    #else
+            return content.ReadAsStringAsync();
+    #endif
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        private static System.Threading.Tasks.Task<System.IO.Stream> ReadAsStreamAsync(System.Net.Http.HttpContent content, System.Threading.CancellationToken cancellationToken)
+        {
+    #if NET5_0_OR_GREATER
+            return content.ReadAsStreamAsync(cancellationToken);
+    #else
+            return content.ReadAsStreamAsync();
+    #endif
+        }
+
+        public bool ReadResponseAsString { get; set; }
+
+        protected virtual async System.Threading.Tasks.Task<ObjectResponseResult<T>> ReadObjectResponseAsync<T>(System.Net.Http.HttpResponseMessage response, System.Collections.Generic.IReadOnlyDictionary<string, System.Collections.Generic.IEnumerable<string>> headers, System.Threading.CancellationToken cancellationToken)
+        {
+            if (response == null || response.Content == null)
+            {
+                return new ObjectResponseResult<T>(default(T), string.Empty);
+            }
+
+            if (ReadResponseAsString)
+            {
+                var responseText = await ReadAsStringAsync(response.Content, cancellationToken).ConfigureAwait(false);
+                try
+                {
+                    var typedBody = System.Text.Json.JsonSerializer.Deserialize<T>(responseText, JsonSerializerSettings);
+                    return new ObjectResponseResult<T>(typedBody, responseText);
+                }
+                catch (System.Text.Json.JsonException exception)
+                {
+                    var message = "Could not deserialize the response body string as " + typeof(T).FullName + ".";
+                    throw new ApiException(message, (int)response.StatusCode, responseText, headers, exception);
+                }
+            }
+            else
+            {
+                try
+                {
+                    using (var responseStream = await ReadAsStreamAsync(response.Content, cancellationToken).ConfigureAwait(false))
+                    {
+                        var typedBody = await System.Text.Json.JsonSerializer.DeserializeAsync<T>(responseStream, JsonSerializerSettings, cancellationToken).ConfigureAwait(false);
+                        return new ObjectResponseResult<T>(typedBody, string.Empty);
+                    }
+                }
+                catch (System.Text.Json.JsonException exception)
+                {
+                    var message = "Could not deserialize the response body stream as " + typeof(T).FullName + ".";
+                    throw new ApiException(message, (int)response.StatusCode, string.Empty, headers, exception);
+                }
+            }
+        }
+
+        private string ConvertToString(object value, System.Globalization.CultureInfo cultureInfo)
+        {
+            if (value == null)
+            {
+                return "";
+            }
+
+            if (value is System.Enum)
+            {
+                var name = System.Enum.GetName(value.GetType(), value);
+                if (name != null)
+                {
+                    var field_ = System.Reflection.IntrospectionExtensions.GetTypeInfo(value.GetType()).GetDeclaredField(name);
+                    if (field_ != null)
+                    {
+                        var attribute = System.Reflection.CustomAttributeExtensions.GetCustomAttribute(field_, typeof(System.Runtime.Serialization.EnumMemberAttribute)) 
+                            as System.Runtime.Serialization.EnumMemberAttribute;
+                        if (attribute != null)
+                        {
+                            return attribute.Value != null ? attribute.Value : name;
+                        }
+                    }
+
+                    var converted = System.Convert.ToString(System.Convert.ChangeType(value, System.Enum.GetUnderlyingType(value.GetType()), cultureInfo));
+                    return converted == null ? string.Empty : converted;
+                }
+            }
+            else if (value is bool) 
+            {
+                return System.Convert.ToString((bool)value, cultureInfo).ToLowerInvariant();
+            }
+            else if (value is byte[])
+            {
+                return System.Convert.ToBase64String((byte[]) value);
+            }
+            else if (value is string[])
+            {
+                return string.Join(",", (string[])value);
+            }
+            else if (value.GetType().IsArray)
+            {
+                var valueArray = (System.Array)value;
+                var valueTextArray = new string[valueArray.Length];
+                for (var i = 0; i < valueArray.Length; i++)
+                {
+                    valueTextArray[i] = ConvertToString(valueArray.GetValue(i), cultureInfo);
+                }
+                return string.Join(",", valueTextArray);
+            }
+
+            var result = System.Convert.ToString(value, cultureInfo);
+            return result == null ? "" : result;
+        }
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NSwag", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial interface IHealthClient
+    {
+        /// <summary>
+        /// Reports whether the database answers and whether every monitored source has loaded within its cadence: Healthy, Degraded (a source is stale or missing) or Unhealthy (database down, answered with 503)
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<HealthModel> HealthAsync();
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Reports whether the database answers and whether every monitored source has loaded within its cadence: Healthy, Degraded (a source is stale or missing) or Unhealthy (database down, answered with 503)
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<HealthModel> HealthAsync(System.Threading.CancellationToken cancellationToken);
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NSwag", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class HealthClient : Nullref.NpiData.ApiClient.ClientBase, IHealthClient
+    {
+        #pragma warning disable 8618
+        private string _baseUrl;
+        #pragma warning restore 8618
+
+        private System.Net.Http.HttpClient _httpClient;
+        private static System.Lazy<System.Text.Json.JsonSerializerOptions> _settings = new System.Lazy<System.Text.Json.JsonSerializerOptions>(CreateSerializerSettings, true);
+        private System.Text.Json.JsonSerializerOptions _instanceSettings;
+
+    #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
+        public HealthClient(string baseUrl, System.Net.Http.HttpClient httpClient)
+    #pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
+        {
+            BaseUrl = baseUrl;
+            _httpClient = httpClient;
+            Initialize();
+        }
+
+        private static System.Text.Json.JsonSerializerOptions CreateSerializerSettings()
+        {
+            var settings = new System.Text.Json.JsonSerializerOptions();
+            UpdateJsonSerializerSettings(settings);
+            return settings;
+        }
+
+        public string BaseUrl
+        {
+            get { return _baseUrl; }
+            set
+            {
+                _baseUrl = value;
+                if (!string.IsNullOrEmpty(_baseUrl) && !_baseUrl.EndsWith("/"))
+                    _baseUrl += '/';
+            }
+        }
+
+        protected System.Text.Json.JsonSerializerOptions JsonSerializerSettings { get { return _instanceSettings ?? _settings.Value; } }
+
+        static partial void UpdateJsonSerializerSettings(System.Text.Json.JsonSerializerOptions settings);
+
+        partial void Initialize();
+
+        partial void PrepareRequest(System.Net.Http.HttpClient client, System.Net.Http.HttpRequestMessage request, string url);
+        partial void PrepareRequest(System.Net.Http.HttpClient client, System.Net.Http.HttpRequestMessage request, System.Text.StringBuilder urlBuilder);
+        partial void ProcessResponse(System.Net.Http.HttpClient client, System.Net.Http.HttpResponseMessage response);
+
+        /// <summary>
+        /// Reports whether the database answers and whether every monitored source has loaded within its cadence: Healthy, Degraded (a source is stale or missing) or Unhealthy (database down, answered with 503)
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual System.Threading.Tasks.Task<HealthModel> HealthAsync()
+        {
+            return HealthAsync(System.Threading.CancellationToken.None);
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Reports whether the database answers and whether every monitored source has loaded within its cadence: Healthy, Degraded (a source is stale or missing) or Unhealthy (database down, answered with 503)
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<HealthModel> HealthAsync(System.Threading.CancellationToken cancellationToken)
+        {
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+                    if (!string.IsNullOrEmpty(_baseUrl)) urlBuilder_.Append(_baseUrl);
+                    // Operation Path: "api/health"
+                    urlBuilder_.Append("api/health");
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<HealthModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 503)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<HealthModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<HealthModel>("Service Unavailable", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Error", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        protected struct ObjectResponseResult<T>
+        {
+            public ObjectResponseResult(T responseObject, string responseText)
+            {
+                this.Object = responseObject;
+                this.Text = responseText;
+            }
+
+            public T Object { get; }
+
+            public string Text { get; }
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        private static System.Threading.Tasks.Task<string> ReadAsStringAsync(System.Net.Http.HttpContent content, System.Threading.CancellationToken cancellationToken)
+        {
+    #if NET5_0_OR_GREATER
+            return content.ReadAsStringAsync(cancellationToken);
+    #else
+            return content.ReadAsStringAsync();
+    #endif
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        private static System.Threading.Tasks.Task<System.IO.Stream> ReadAsStreamAsync(System.Net.Http.HttpContent content, System.Threading.CancellationToken cancellationToken)
+        {
+    #if NET5_0_OR_GREATER
+            return content.ReadAsStreamAsync(cancellationToken);
+    #else
+            return content.ReadAsStreamAsync();
+    #endif
+        }
+
+        public bool ReadResponseAsString { get; set; }
+
+        protected virtual async System.Threading.Tasks.Task<ObjectResponseResult<T>> ReadObjectResponseAsync<T>(System.Net.Http.HttpResponseMessage response, System.Collections.Generic.IReadOnlyDictionary<string, System.Collections.Generic.IEnumerable<string>> headers, System.Threading.CancellationToken cancellationToken)
+        {
+            if (response == null || response.Content == null)
+            {
+                return new ObjectResponseResult<T>(default(T), string.Empty);
+            }
+
+            if (ReadResponseAsString)
+            {
+                var responseText = await ReadAsStringAsync(response.Content, cancellationToken).ConfigureAwait(false);
+                try
+                {
+                    var typedBody = System.Text.Json.JsonSerializer.Deserialize<T>(responseText, JsonSerializerSettings);
+                    return new ObjectResponseResult<T>(typedBody, responseText);
+                }
+                catch (System.Text.Json.JsonException exception)
+                {
+                    var message = "Could not deserialize the response body string as " + typeof(T).FullName + ".";
+                    throw new ApiException(message, (int)response.StatusCode, responseText, headers, exception);
+                }
+            }
+            else
+            {
+                try
+                {
+                    using (var responseStream = await ReadAsStreamAsync(response.Content, cancellationToken).ConfigureAwait(false))
+                    {
+                        var typedBody = await System.Text.Json.JsonSerializer.DeserializeAsync<T>(responseStream, JsonSerializerSettings, cancellationToken).ConfigureAwait(false);
+                        return new ObjectResponseResult<T>(typedBody, string.Empty);
+                    }
+                }
+                catch (System.Text.Json.JsonException exception)
+                {
+                    var message = "Could not deserialize the response body stream as " + typeof(T).FullName + ".";
+                    throw new ApiException(message, (int)response.StatusCode, string.Empty, headers, exception);
+                }
+            }
+        }
+
+        private string ConvertToString(object value, System.Globalization.CultureInfo cultureInfo)
+        {
+            if (value == null)
+            {
+                return "";
+            }
+
+            if (value is System.Enum)
+            {
+                var name = System.Enum.GetName(value.GetType(), value);
+                if (name != null)
+                {
+                    var field_ = System.Reflection.IntrospectionExtensions.GetTypeInfo(value.GetType()).GetDeclaredField(name);
+                    if (field_ != null)
+                    {
+                        var attribute = System.Reflection.CustomAttributeExtensions.GetCustomAttribute(field_, typeof(System.Runtime.Serialization.EnumMemberAttribute)) 
+                            as System.Runtime.Serialization.EnumMemberAttribute;
+                        if (attribute != null)
+                        {
+                            return attribute.Value != null ? attribute.Value : name;
+                        }
+                    }
+
+                    var converted = System.Convert.ToString(System.Convert.ChangeType(value, System.Enum.GetUnderlyingType(value.GetType()), cultureInfo));
+                    return converted == null ? string.Empty : converted;
+                }
+            }
+            else if (value is bool) 
+            {
+                return System.Convert.ToString((bool)value, cultureInfo).ToLowerInvariant();
+            }
+            else if (value is byte[])
+            {
+                return System.Convert.ToBase64String((byte[]) value);
+            }
+            else if (value is string[])
+            {
+                return string.Join(",", (string[])value);
+            }
+            else if (value.GetType().IsArray)
+            {
+                var valueArray = (System.Array)value;
+                var valueTextArray = new string[valueArray.Length];
+                for (var i = 0; i < valueArray.Length; i++)
+                {
+                    valueTextArray[i] = ConvertToString(valueArray.GetValue(i), cultureInfo);
+                }
+                return string.Join(",", valueTextArray);
+            }
+
+            var result = System.Convert.ToString(value, cultureInfo);
+            return result == null ? "" : result;
+        }
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NSwag", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial interface IImportRunClient
     {
         /// <summary>
@@ -1432,6 +2042,51 @@ namespace Nullref.NpiData.ApiClient
         System.Threading.Tasks.Task<ProviderModelListItemsModel> BatchAsync(System.Collections.Generic.IEnumerable<string> npiFilter, System.Threading.CancellationToken cancellationToken);
 
         /// <summary>
+        /// The change feed: every detected change to a provider's public record, oldest first. Page with nextAfterSequence, not with page numbers.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<ProviderChangeFeedModel> ChangesAsync(long afterSequence, bool newestFirst, long? beforeSequence, System.Collections.Generic.IEnumerable<ProviderChangeTypeConstants> changeTypeFilter, System.Collections.Generic.IEnumerable<string> stateFilter, int limit);
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// The change feed: every detected change to a provider's public record, oldest first. Page with nextAfterSequence, not with page numbers.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<ProviderChangeFeedModel> ChangesAsync(long afterSequence, bool newestFirst, long? beforeSequence, System.Collections.Generic.IEnumerable<ProviderChangeTypeConstants> changeTypeFilter, System.Collections.Generic.IEnumerable<string> stateFilter, int limit, System.Threading.CancellationToken cancellationToken);
+
+        /// <summary>
+        /// One provider's change history, newest first
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<ProviderChangeModelPaginatedResponseModel> HistoryAsync(string npi, int pageNumber, int pageSize, string order, string search);
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// One provider's change history, newest first
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<ProviderChangeModelPaginatedResponseModel> HistoryAsync(string npi, int pageNumber, int pageSize, string order, string search, System.Threading.CancellationToken cancellationToken);
+
+        /// <summary>
+        /// Exports the first 10,000 rows of a search (same query as the search) as CSV. The headers X-Export-Total and X-Export-Truncated say how many rows the search matched and whether the file is cut short. Limited separately from normal browsing.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<string> ExportAsync(System.Collections.Generic.IEnumerable<string> npiFilter, string lastName, string firstName, string organizationName, System.Collections.Generic.IEnumerable<NpiEntityTypeConstants> entityTypeFilter, System.Collections.Generic.IEnumerable<string> credentialFilter, System.Collections.Generic.IEnumerable<ProviderSexConstants> sexFilter, System.Collections.Generic.IEnumerable<string> stateFilter, string city, string postalCode, string nearPostalCode, int? radiusMiles, ProviderSearchAddressConstants addressType, string phone, System.Collections.Generic.IEnumerable<string> taxonomyFilter, bool primaryTaxonomyOnly, string specialty, string licenseStateCode, string licenseNumber, ProviderStatusFilterConstants status, System.Collections.Generic.IEnumerable<string> performsHcpcsFilter, bool? prescribesInPartD, System.Collections.Generic.IEnumerable<HpsaDisciplineConstants> inShortageCountyFilter, bool? medicareEnrolled, bool? medicareOptedOut, bool? canOrderAndRefer, ExclusionFilterConstants exclusionStatus, NodaTime.LocalDate? enumerationDateFrom, NodaTime.LocalDate? enumerationDateTo, NodaTime.LocalDate? lastUpdateDateFrom, NodaTime.LocalDate? lastUpdateDateTo, bool includeOtherNames, string authorizedOfficialLastName, int? graduationYearFrom, int? graduationYearTo, string medicalSchool, System.Collections.Generic.IEnumerable<string> facilityCcnFilter, System.Collections.Generic.IEnumerable<string> countyFipsFilter, string groupPacId, bool? offersTelehealth, bool? acceptsMedicareAssignment, int pageNumber, int pageSize, string order, string search);
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Exports the first 10,000 rows of a search (same query as the search) as CSV. The headers X-Export-Total and X-Export-Truncated say how many rows the search matched and whether the file is cut short. Limited separately from normal browsing.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<string> ExportAsync(System.Collections.Generic.IEnumerable<string> npiFilter, string lastName, string firstName, string organizationName, System.Collections.Generic.IEnumerable<NpiEntityTypeConstants> entityTypeFilter, System.Collections.Generic.IEnumerable<string> credentialFilter, System.Collections.Generic.IEnumerable<ProviderSexConstants> sexFilter, System.Collections.Generic.IEnumerable<string> stateFilter, string city, string postalCode, string nearPostalCode, int? radiusMiles, ProviderSearchAddressConstants addressType, string phone, System.Collections.Generic.IEnumerable<string> taxonomyFilter, bool primaryTaxonomyOnly, string specialty, string licenseStateCode, string licenseNumber, ProviderStatusFilterConstants status, System.Collections.Generic.IEnumerable<string> performsHcpcsFilter, bool? prescribesInPartD, System.Collections.Generic.IEnumerable<HpsaDisciplineConstants> inShortageCountyFilter, bool? medicareEnrolled, bool? medicareOptedOut, bool? canOrderAndRefer, ExclusionFilterConstants exclusionStatus, NodaTime.LocalDate? enumerationDateFrom, NodaTime.LocalDate? enumerationDateTo, NodaTime.LocalDate? lastUpdateDateFrom, NodaTime.LocalDate? lastUpdateDateTo, bool includeOtherNames, string authorizedOfficialLastName, int? graduationYearFrom, int? graduationYearTo, string medicalSchool, System.Collections.Generic.IEnumerable<string> facilityCcnFilter, System.Collections.Generic.IEnumerable<string> countyFipsFilter, string groupPacId, bool? offersTelehealth, bool? acceptsMedicareAssignment, int pageNumber, int pageSize, string order, string search, System.Threading.CancellationToken cancellationToken);
+
+        /// <summary>
         /// Checks that an NPI belongs to an active provider with the given last name
         /// </summary>
         /// <returns>OK</returns>
@@ -1445,6 +2100,51 @@ namespace Nullref.NpiData.ApiClient
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
         System.Threading.Tasks.Task<ProviderVerifyResultModel> VerifyAsync(ProviderVerifyModel body, System.Threading.CancellationToken cancellationToken);
+
+        /// <summary>
+        /// The watch list: the changes for up to 5,000 NPIs, with the same cursor as the feed. Limited separately from normal browsing.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<ProviderChangeFeedModel> QueryAsync(ProviderChangeWatchQueryModel body);
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// The watch list: the changes for up to 5,000 NPIs, with the same cursor as the feed. Limited separately from normal browsing.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<ProviderChangeFeedModel> QueryAsync(ProviderChangeWatchQueryModel body, System.Threading.CancellationToken cancellationToken);
+
+        /// <summary>
+        /// Bulk verify: up to 5,000 rows of NPI (with optional last name and license) as JSON, answered with one CSV row each. Off unless the operator has released it (404 until then). Nothing is stored. Limited separately from normal browsing.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<string> VerifyBatchAsync(ProviderVerifyBatchModel body);
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Bulk verify: up to 5,000 rows of NPI (with optional last name and license) as JSON, answered with one CSV row each. Off unless the operator has released it (404 until then). Nothing is stored. Limited separately from normal browsing.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<string> VerifyBatchAsync(ProviderVerifyBatchModel body, System.Threading.CancellationToken cancellationToken);
+
+        /// <summary>
+        /// Bulk verify with an uploaded CSV file (an npi column, optionally last_name, license_state, license_number; or one NPI per line). Same answer and limits as the JSON form (POST verify-batch).
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<string> UploadAsync(Body body, FileParameter file);
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Bulk verify with an uploaded CSV file (an npi column, optionally last_name, license_state, license_number; or one NPI per line). Same answer and limits as the JSON form (POST verify-batch).
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<string> UploadAsync(Body body, FileParameter file, System.Threading.CancellationToken cancellationToken);
 
     }
 
@@ -2053,6 +2753,591 @@ namespace Nullref.NpiData.ApiClient
         }
 
         /// <summary>
+        /// The change feed: every detected change to a provider's public record, oldest first. Page with nextAfterSequence, not with page numbers.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual System.Threading.Tasks.Task<ProviderChangeFeedModel> ChangesAsync(long afterSequence, bool newestFirst, long? beforeSequence, System.Collections.Generic.IEnumerable<ProviderChangeTypeConstants> changeTypeFilter, System.Collections.Generic.IEnumerable<string> stateFilter, int limit)
+        {
+            return ChangesAsync(afterSequence, newestFirst, beforeSequence, changeTypeFilter, stateFilter, limit, System.Threading.CancellationToken.None);
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// The change feed: every detected change to a provider's public record, oldest first. Page with nextAfterSequence, not with page numbers.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<ProviderChangeFeedModel> ChangesAsync(long afterSequence, bool newestFirst, long? beforeSequence, System.Collections.Generic.IEnumerable<ProviderChangeTypeConstants> changeTypeFilter, System.Collections.Generic.IEnumerable<string> stateFilter, int limit, System.Threading.CancellationToken cancellationToken)
+        {
+            if (afterSequence == null)
+                throw new System.ArgumentNullException("afterSequence");
+
+            if (newestFirst == null)
+                throw new System.ArgumentNullException("newestFirst");
+
+            if (limit == null)
+                throw new System.ArgumentNullException("limit");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+                    if (!string.IsNullOrEmpty(_baseUrl)) urlBuilder_.Append(_baseUrl);
+                    // Operation Path: "api/v1/provider/changes"
+                    urlBuilder_.Append("api/v1/provider/changes");
+                    urlBuilder_.Append('?');
+                    urlBuilder_.Append(System.Uri.EscapeDataString("AfterSequence")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(afterSequence, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    urlBuilder_.Append(System.Uri.EscapeDataString("NewestFirst")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(newestFirst, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    if (beforeSequence != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("BeforeSequence")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(beforeSequence, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (changeTypeFilter != null)
+                    {
+                            foreach (var item_ in changeTypeFilter) { urlBuilder_.Append(System.Uri.EscapeDataString("ChangeTypeFilter")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(item_, System.Globalization.CultureInfo.InvariantCulture))).Append('&'); }
+                    }
+                    if (stateFilter != null)
+                    {
+                            foreach (var item_ in stateFilter) { urlBuilder_.Append(System.Uri.EscapeDataString("StateFilter")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(item_, System.Globalization.CultureInfo.InvariantCulture))).Append('&'); }
+                    }
+                    urlBuilder_.Append(System.Uri.EscapeDataString("Limit")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(limit, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    urlBuilder_.Length--;
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProviderChangeFeedModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 422)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<UnprocessableEntityResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<UnprocessableEntityResponseModel>("Unprocessable Content", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 429)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Too Many Requests", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Error", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <summary>
+        /// One provider's change history, newest first
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual System.Threading.Tasks.Task<ProviderChangeModelPaginatedResponseModel> HistoryAsync(string npi, int pageNumber, int pageSize, string order, string search)
+        {
+            return HistoryAsync(npi, pageNumber, pageSize, order, search, System.Threading.CancellationToken.None);
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// One provider's change history, newest first
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<ProviderChangeModelPaginatedResponseModel> HistoryAsync(string npi, int pageNumber, int pageSize, string order, string search, System.Threading.CancellationToken cancellationToken)
+        {
+            if (npi == null)
+                throw new System.ArgumentNullException("npi");
+
+            if (pageNumber == null)
+                throw new System.ArgumentNullException("pageNumber");
+
+            if (pageSize == null)
+                throw new System.ArgumentNullException("pageSize");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+                    if (!string.IsNullOrEmpty(_baseUrl)) urlBuilder_.Append(_baseUrl);
+                    // Operation Path: "api/v1/provider/{npi}/history"
+                    urlBuilder_.Append("api/v1/provider/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(npi, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append("/history");
+                    urlBuilder_.Append('?');
+                    urlBuilder_.Append(System.Uri.EscapeDataString("PageNumber")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(pageNumber, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    urlBuilder_.Append(System.Uri.EscapeDataString("PageSize")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(pageSize, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    if (order != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("Order")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(order, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (search != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("Search")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(search, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Length--;
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProviderChangeModelPaginatedResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 422)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<UnprocessableEntityResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<UnprocessableEntityResponseModel>("Unprocessable Content", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 429)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Too Many Requests", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Error", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <summary>
+        /// Exports the first 10,000 rows of a search (same query as the search) as CSV. The headers X-Export-Total and X-Export-Truncated say how many rows the search matched and whether the file is cut short. Limited separately from normal browsing.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual System.Threading.Tasks.Task<string> ExportAsync(System.Collections.Generic.IEnumerable<string> npiFilter, string lastName, string firstName, string organizationName, System.Collections.Generic.IEnumerable<NpiEntityTypeConstants> entityTypeFilter, System.Collections.Generic.IEnumerable<string> credentialFilter, System.Collections.Generic.IEnumerable<ProviderSexConstants> sexFilter, System.Collections.Generic.IEnumerable<string> stateFilter, string city, string postalCode, string nearPostalCode, int? radiusMiles, ProviderSearchAddressConstants addressType, string phone, System.Collections.Generic.IEnumerable<string> taxonomyFilter, bool primaryTaxonomyOnly, string specialty, string licenseStateCode, string licenseNumber, ProviderStatusFilterConstants status, System.Collections.Generic.IEnumerable<string> performsHcpcsFilter, bool? prescribesInPartD, System.Collections.Generic.IEnumerable<HpsaDisciplineConstants> inShortageCountyFilter, bool? medicareEnrolled, bool? medicareOptedOut, bool? canOrderAndRefer, ExclusionFilterConstants exclusionStatus, NodaTime.LocalDate? enumerationDateFrom, NodaTime.LocalDate? enumerationDateTo, NodaTime.LocalDate? lastUpdateDateFrom, NodaTime.LocalDate? lastUpdateDateTo, bool includeOtherNames, string authorizedOfficialLastName, int? graduationYearFrom, int? graduationYearTo, string medicalSchool, System.Collections.Generic.IEnumerable<string> facilityCcnFilter, System.Collections.Generic.IEnumerable<string> countyFipsFilter, string groupPacId, bool? offersTelehealth, bool? acceptsMedicareAssignment, int pageNumber, int pageSize, string order, string search)
+        {
+            return ExportAsync(npiFilter, lastName, firstName, organizationName, entityTypeFilter, credentialFilter, sexFilter, stateFilter, city, postalCode, nearPostalCode, radiusMiles, addressType, phone, taxonomyFilter, primaryTaxonomyOnly, specialty, licenseStateCode, licenseNumber, status, performsHcpcsFilter, prescribesInPartD, inShortageCountyFilter, medicareEnrolled, medicareOptedOut, canOrderAndRefer, exclusionStatus, enumerationDateFrom, enumerationDateTo, lastUpdateDateFrom, lastUpdateDateTo, includeOtherNames, authorizedOfficialLastName, graduationYearFrom, graduationYearTo, medicalSchool, facilityCcnFilter, countyFipsFilter, groupPacId, offersTelehealth, acceptsMedicareAssignment, pageNumber, pageSize, order, search, System.Threading.CancellationToken.None);
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Exports the first 10,000 rows of a search (same query as the search) as CSV. The headers X-Export-Total and X-Export-Truncated say how many rows the search matched and whether the file is cut short. Limited separately from normal browsing.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<string> ExportAsync(System.Collections.Generic.IEnumerable<string> npiFilter, string lastName, string firstName, string organizationName, System.Collections.Generic.IEnumerable<NpiEntityTypeConstants> entityTypeFilter, System.Collections.Generic.IEnumerable<string> credentialFilter, System.Collections.Generic.IEnumerable<ProviderSexConstants> sexFilter, System.Collections.Generic.IEnumerable<string> stateFilter, string city, string postalCode, string nearPostalCode, int? radiusMiles, ProviderSearchAddressConstants addressType, string phone, System.Collections.Generic.IEnumerable<string> taxonomyFilter, bool primaryTaxonomyOnly, string specialty, string licenseStateCode, string licenseNumber, ProviderStatusFilterConstants status, System.Collections.Generic.IEnumerable<string> performsHcpcsFilter, bool? prescribesInPartD, System.Collections.Generic.IEnumerable<HpsaDisciplineConstants> inShortageCountyFilter, bool? medicareEnrolled, bool? medicareOptedOut, bool? canOrderAndRefer, ExclusionFilterConstants exclusionStatus, NodaTime.LocalDate? enumerationDateFrom, NodaTime.LocalDate? enumerationDateTo, NodaTime.LocalDate? lastUpdateDateFrom, NodaTime.LocalDate? lastUpdateDateTo, bool includeOtherNames, string authorizedOfficialLastName, int? graduationYearFrom, int? graduationYearTo, string medicalSchool, System.Collections.Generic.IEnumerable<string> facilityCcnFilter, System.Collections.Generic.IEnumerable<string> countyFipsFilter, string groupPacId, bool? offersTelehealth, bool? acceptsMedicareAssignment, int pageNumber, int pageSize, string order, string search, System.Threading.CancellationToken cancellationToken)
+        {
+            if (addressType == null)
+                throw new System.ArgumentNullException("addressType");
+
+            if (primaryTaxonomyOnly == null)
+                throw new System.ArgumentNullException("primaryTaxonomyOnly");
+
+            if (status == null)
+                throw new System.ArgumentNullException("status");
+
+            if (exclusionStatus == null)
+                throw new System.ArgumentNullException("exclusionStatus");
+
+            if (includeOtherNames == null)
+                throw new System.ArgumentNullException("includeOtherNames");
+
+            if (pageNumber == null)
+                throw new System.ArgumentNullException("pageNumber");
+
+            if (pageSize == null)
+                throw new System.ArgumentNullException("pageSize");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+                    if (!string.IsNullOrEmpty(_baseUrl)) urlBuilder_.Append(_baseUrl);
+                    // Operation Path: "api/v1/provider/export"
+                    urlBuilder_.Append("api/v1/provider/export");
+                    urlBuilder_.Append('?');
+                    if (npiFilter != null)
+                    {
+                            foreach (var item_ in npiFilter) { urlBuilder_.Append(System.Uri.EscapeDataString("NpiFilter")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(item_, System.Globalization.CultureInfo.InvariantCulture))).Append('&'); }
+                    }
+                    if (lastName != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("LastName")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(lastName, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (firstName != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("FirstName")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(firstName, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (organizationName != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("OrganizationName")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(organizationName, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (entityTypeFilter != null)
+                    {
+                            foreach (var item_ in entityTypeFilter) { urlBuilder_.Append(System.Uri.EscapeDataString("EntityTypeFilter")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(item_, System.Globalization.CultureInfo.InvariantCulture))).Append('&'); }
+                    }
+                    if (credentialFilter != null)
+                    {
+                            foreach (var item_ in credentialFilter) { urlBuilder_.Append(System.Uri.EscapeDataString("CredentialFilter")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(item_, System.Globalization.CultureInfo.InvariantCulture))).Append('&'); }
+                    }
+                    if (sexFilter != null)
+                    {
+                            foreach (var item_ in sexFilter) { urlBuilder_.Append(System.Uri.EscapeDataString("SexFilter")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(item_, System.Globalization.CultureInfo.InvariantCulture))).Append('&'); }
+                    }
+                    if (stateFilter != null)
+                    {
+                            foreach (var item_ in stateFilter) { urlBuilder_.Append(System.Uri.EscapeDataString("StateFilter")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(item_, System.Globalization.CultureInfo.InvariantCulture))).Append('&'); }
+                    }
+                    if (city != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("City")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(city, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (postalCode != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("PostalCode")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(postalCode, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (nearPostalCode != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("NearPostalCode")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(nearPostalCode, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (radiusMiles != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("RadiusMiles")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(radiusMiles, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Append(System.Uri.EscapeDataString("AddressType")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(addressType, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    if (phone != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("Phone")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(phone, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (taxonomyFilter != null)
+                    {
+                            foreach (var item_ in taxonomyFilter) { urlBuilder_.Append(System.Uri.EscapeDataString("TaxonomyFilter")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(item_, System.Globalization.CultureInfo.InvariantCulture))).Append('&'); }
+                    }
+                    urlBuilder_.Append(System.Uri.EscapeDataString("PrimaryTaxonomyOnly")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(primaryTaxonomyOnly, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    if (specialty != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("Specialty")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(specialty, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (licenseStateCode != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("LicenseStateCode")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(licenseStateCode, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (licenseNumber != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("LicenseNumber")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(licenseNumber, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Append(System.Uri.EscapeDataString("Status")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(status, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    if (performsHcpcsFilter != null)
+                    {
+                            foreach (var item_ in performsHcpcsFilter) { urlBuilder_.Append(System.Uri.EscapeDataString("PerformsHcpcsFilter")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(item_, System.Globalization.CultureInfo.InvariantCulture))).Append('&'); }
+                    }
+                    if (prescribesInPartD != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("PrescribesInPartD")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(prescribesInPartD, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (inShortageCountyFilter != null)
+                    {
+                            foreach (var item_ in inShortageCountyFilter) { urlBuilder_.Append(System.Uri.EscapeDataString("InShortageCountyFilter")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(item_, System.Globalization.CultureInfo.InvariantCulture))).Append('&'); }
+                    }
+                    if (medicareEnrolled != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("MedicareEnrolled")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(medicareEnrolled, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (medicareOptedOut != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("MedicareOptedOut")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(medicareOptedOut, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (canOrderAndRefer != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("CanOrderAndRefer")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(canOrderAndRefer, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Append(System.Uri.EscapeDataString("ExclusionStatus")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(exclusionStatus, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    if (enumerationDateFrom != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("EnumerationDateFrom")).Append('=').Append(System.Uri.EscapeDataString(enumerationDateFrom.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (enumerationDateTo != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("EnumerationDateTo")).Append('=').Append(System.Uri.EscapeDataString(enumerationDateTo.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (lastUpdateDateFrom != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("LastUpdateDateFrom")).Append('=').Append(System.Uri.EscapeDataString(lastUpdateDateFrom.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (lastUpdateDateTo != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("LastUpdateDateTo")).Append('=').Append(System.Uri.EscapeDataString(lastUpdateDateTo.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Append(System.Uri.EscapeDataString("IncludeOtherNames")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(includeOtherNames, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    if (authorizedOfficialLastName != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("AuthorizedOfficialLastName")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(authorizedOfficialLastName, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (graduationYearFrom != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("GraduationYearFrom")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(graduationYearFrom, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (graduationYearTo != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("GraduationYearTo")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(graduationYearTo, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (medicalSchool != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("MedicalSchool")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(medicalSchool, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (facilityCcnFilter != null)
+                    {
+                            foreach (var item_ in facilityCcnFilter) { urlBuilder_.Append(System.Uri.EscapeDataString("FacilityCcnFilter")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(item_, System.Globalization.CultureInfo.InvariantCulture))).Append('&'); }
+                    }
+                    if (countyFipsFilter != null)
+                    {
+                            foreach (var item_ in countyFipsFilter) { urlBuilder_.Append(System.Uri.EscapeDataString("CountyFipsFilter")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(item_, System.Globalization.CultureInfo.InvariantCulture))).Append('&'); }
+                    }
+                    if (groupPacId != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("GroupPacId")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(groupPacId, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (offersTelehealth != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("OffersTelehealth")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(offersTelehealth, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (acceptsMedicareAssignment != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("AcceptsMedicareAssignment")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(acceptsMedicareAssignment, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Append(System.Uri.EscapeDataString("PageNumber")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(pageNumber, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    urlBuilder_.Append(System.Uri.EscapeDataString("PageSize")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(pageSize, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    if (order != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("Order")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(order, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (search != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("Search")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(search, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Length--;
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<string>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 422)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<UnprocessableEntityResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<UnprocessableEntityResponseModel>("Unprocessable Content", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 429)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Too Many Requests", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Error", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <summary>
         /// Checks that an NPI belongs to an active provider with the given last name
         /// </summary>
         /// <returns>OK</returns>
@@ -2117,6 +3402,378 @@ namespace Nullref.NpiData.ApiClient
                         if (status_ == 200)
                         {
                             var objectResponse_ = await ReadObjectResponseAsync<ProviderVerifyResultModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 422)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<UnprocessableEntityResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<UnprocessableEntityResponseModel>("Unprocessable Content", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 429)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Too Many Requests", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Error", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <summary>
+        /// The watch list: the changes for up to 5,000 NPIs, with the same cursor as the feed. Limited separately from normal browsing.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual System.Threading.Tasks.Task<ProviderChangeFeedModel> QueryAsync(ProviderChangeWatchQueryModel body)
+        {
+            return QueryAsync(body, System.Threading.CancellationToken.None);
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// The watch list: the changes for up to 5,000 NPIs, with the same cursor as the feed. Limited separately from normal browsing.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<ProviderChangeFeedModel> QueryAsync(ProviderChangeWatchQueryModel body, System.Threading.CancellationToken cancellationToken)
+        {
+            if (body == null)
+                throw new System.ArgumentNullException("body");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    var json_ = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(body, JsonSerializerSettings);
+                    var content_ = new System.Net.Http.ByteArrayContent(json_);
+                    content_.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse("application/json");
+                    request_.Content = content_;
+                    request_.Method = new System.Net.Http.HttpMethod("POST");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+                    if (!string.IsNullOrEmpty(_baseUrl)) urlBuilder_.Append(_baseUrl);
+                    // Operation Path: "api/v1/provider/changes/query"
+                    urlBuilder_.Append("api/v1/provider/changes/query");
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ProviderChangeFeedModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 422)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<UnprocessableEntityResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<UnprocessableEntityResponseModel>("Unprocessable Content", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 429)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Too Many Requests", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Error", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <summary>
+        /// Bulk verify: up to 5,000 rows of NPI (with optional last name and license) as JSON, answered with one CSV row each. Off unless the operator has released it (404 until then). Nothing is stored. Limited separately from normal browsing.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual System.Threading.Tasks.Task<string> VerifyBatchAsync(ProviderVerifyBatchModel body)
+        {
+            return VerifyBatchAsync(body, System.Threading.CancellationToken.None);
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Bulk verify: up to 5,000 rows of NPI (with optional last name and license) as JSON, answered with one CSV row each. Off unless the operator has released it (404 until then). Nothing is stored. Limited separately from normal browsing.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<string> VerifyBatchAsync(ProviderVerifyBatchModel body, System.Threading.CancellationToken cancellationToken)
+        {
+            if (body == null)
+                throw new System.ArgumentNullException("body");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    var json_ = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(body, JsonSerializerSettings);
+                    var content_ = new System.Net.Http.ByteArrayContent(json_);
+                    content_.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse("application/json");
+                    request_.Content = content_;
+                    request_.Method = new System.Net.Http.HttpMethod("POST");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+                    if (!string.IsNullOrEmpty(_baseUrl)) urlBuilder_.Append(_baseUrl);
+                    // Operation Path: "api/v1/provider/verify-batch"
+                    urlBuilder_.Append("api/v1/provider/verify-batch");
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<string>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 422)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<UnprocessableEntityResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<UnprocessableEntityResponseModel>("Unprocessable Content", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 429)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Too Many Requests", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Error", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <summary>
+        /// Bulk verify with an uploaded CSV file (an npi column, optionally last_name, license_state, license_number; or one NPI per line). Same answer and limits as the JSON form (POST verify-batch).
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual System.Threading.Tasks.Task<string> UploadAsync(Body body, FileParameter file)
+        {
+            return UploadAsync(body, file, System.Threading.CancellationToken.None);
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Bulk verify with an uploaded CSV file (an npi column, optionally last_name, license_state, license_number; or one NPI per line). Same answer and limits as the JSON form (POST verify-batch).
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<string> UploadAsync(Body body, FileParameter file, System.Threading.CancellationToken cancellationToken)
+        {
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    var json_ = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(body, JsonSerializerSettings);
+                    var content_ = new System.Net.Http.ByteArrayContent(json_);
+                    content_.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse("multipart/form-data");
+                    request_.Content = content_;
+                    request_.Method = new System.Net.Http.HttpMethod("POST");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+                    if (!string.IsNullOrEmpty(_baseUrl)) urlBuilder_.Append(_baseUrl);
+                    // Operation Path: "api/v1/provider/verify-batch/upload"
+                    urlBuilder_.Append("api/v1/provider/verify-batch/upload");
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<string>(response_, headers_, cancellationToken).ConfigureAwait(false);
                             if (objectResponse_.Object == null)
                             {
                                 throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
@@ -3322,6 +4979,18 @@ namespace Nullref.NpiData.ApiClient
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class FeatureFlagsModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("bulkVerify")]
+        public bool BulkVerify { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("exclusionBanner")]
+        public bool ExclusionBanner { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class FieldErrorModel
     {
 
@@ -3338,6 +5007,71 @@ namespace Nullref.NpiData.ApiClient
 
         [System.Text.Json.Serialization.JsonPropertyName("attributeId")]
         public System.Guid? AttributeId { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class HealthModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("status")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<HealthStatusConstants>))]
+        public HealthStatusConstants Status { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("databaseReachable")]
+        public bool DatabaseReachable { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("checkedTimestamp")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        public NodaTime.LocalDateTime CheckedTimestamp { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("sources")]
+        [System.ComponentModel.DataAnnotations.Required]
+        public System.Collections.ObjectModel.Collection<HealthSourceModel> Sources { get; set; } = new System.Collections.ObjectModel.Collection<HealthSourceModel>();
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class HealthSourceModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("fileKind")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ImportFileKindConstants>))]
+        public ImportFileKindConstants FileKind { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("state")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SourceFreshnessConstants>))]
+        public SourceFreshnessConstants State { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("cadenceHours")]
+        public int CadenceHours { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("lastSucceededTimestamp")]
+        public NodaTime.LocalDateTime? LastSucceededTimestamp { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("dueByTimestamp")]
+        public NodaTime.LocalDateTime? DueByTimestamp { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public enum HealthStatusConstants
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Unknown")]
+        Unknown = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Healthy")]
+        Healthy = 1,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Degraded")]
+        Degraded = 2,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Unhealthy")]
+        Unhealthy = 3,
 
     }
 
@@ -3959,6 +5693,184 @@ namespace Nullref.NpiData.ApiClient
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ProviderChangeFeedModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("items")]
+        [System.ComponentModel.DataAnnotations.Required]
+        public System.Collections.ObjectModel.Collection<ProviderChangeModel> Items { get; set; } = new System.Collections.ObjectModel.Collection<ProviderChangeModel>();
+
+        [System.Text.Json.Serialization.JsonPropertyName("nextAfterSequence")]
+        public long NextAfterSequence { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("hasMore")]
+        public bool HasMore { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("nextBeforeSequence")]
+        public long? NextBeforeSequence { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ProviderChangeModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("sequence")]
+        public long Sequence { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("npi")]
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.StringLength(10, MinimumLength = 1)]
+        public string Npi { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("changeType")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ProviderChangeTypeConstants>))]
+        public ProviderChangeTypeConstants ChangeType { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("detectedTimestamp")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        public NodaTime.LocalDateTime DetectedTimestamp { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("summary")]
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.StringLength(300, MinimumLength = 1)]
+        public string Summary { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("oldValue")]
+        [System.ComponentModel.DataAnnotations.StringLength(500)]
+        public string OldValue { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("newValue")]
+        [System.ComponentModel.DataAnnotations.StringLength(500)]
+        public string NewValue { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ProviderChangeModelPaginatedResponseModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("items")]
+        [System.ComponentModel.DataAnnotations.Required]
+        public System.Collections.ObjectModel.Collection<ProviderChangeModel> Items { get; set; } = new System.Collections.ObjectModel.Collection<ProviderChangeModel>();
+
+        [System.Text.Json.Serialization.JsonPropertyName("search")]
+        [System.ComponentModel.DataAnnotations.StringLength(100)]
+        public string Search { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("order")]
+        [System.ComponentModel.DataAnnotations.StringLength(100)]
+        public string Order { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("totalItems")]
+        public int TotalItems { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("pageNumber")]
+        public int PageNumber { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("pageSize")]
+        public int PageSize { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("totalPages")]
+        public int TotalPages { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("sortableFields")]
+        [System.ComponentModel.DataAnnotations.Required]
+        public System.Collections.ObjectModel.Collection<string> SortableFields { get; set; } = new System.Collections.ObjectModel.Collection<string>();
+
+        [System.Text.Json.Serialization.JsonPropertyName("noCount")]
+        public bool NoCount { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("noCountLookAhead")]
+        public int NoCountLookAhead { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("isLastPage")]
+        public bool IsLastPage { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public enum ProviderChangeTypeConstants
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Unknown")]
+        Unknown = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"NewProvider")]
+        NewProvider = 1,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Deactivated")]
+        Deactivated = 2,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Reactivated")]
+        Reactivated = 3,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"NameChanged")]
+        NameChanged = 4,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"PracticeAddressChanged")]
+        PracticeAddressChanged = 5,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"MailingAddressChanged")]
+        MailingAddressChanged = 6,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"TaxonomyChanged")]
+        TaxonomyChanged = 7,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"CredentialChanged")]
+        CredentialChanged = 8,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"ExclusionAdded")]
+        ExclusionAdded = 9,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"ExclusionRemoved")]
+        ExclusionRemoved = 10,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"MedicareRevoked")]
+        MedicareRevoked = 11,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"MedicareOptOutStarted")]
+        MedicareOptOutStarted = 12,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"MedicareOptOutEnded")]
+        MedicareOptOutEnded = 13,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"LicenseStatusChanged")]
+        LicenseStatusChanged = 14,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"PendingEnrollmentAdded")]
+        PendingEnrollmentAdded = 15,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"PendingEnrollmentCleared")]
+        PendingEnrollmentCleared = 16,
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ProviderChangeWatchQueryModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("npis")]
+        [System.ComponentModel.DataAnnotations.Required]
+        public System.Collections.ObjectModel.Collection<string> Npis { get; set; } = new System.Collections.ObjectModel.Collection<string>();
+
+        [System.Text.Json.Serialization.JsonPropertyName("afterSequence")]
+        public long AfterSequence { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("since")]
+        public NodaTime.LocalDate? Since { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("changeTypeFilter")]
+        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
+        public System.Collections.ObjectModel.Collection<ProviderChangeTypeConstants> ChangeTypeFilter { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("limit")]
+        public int Limit { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class ProviderExclusionModel
     {
 
@@ -4149,6 +6061,9 @@ namespace Nullref.NpiData.ApiClient
 
         [System.Text.Json.Serialization.JsonPropertyName("isExcluded")]
         public bool IsExcluded { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("addressSuppressed")]
+        public bool AddressSuppressed { get; set; }
 
         [System.Text.Json.Serialization.JsonPropertyName("enumerationDate")]
         public NodaTime.LocalDate? EnumerationDate { get; set; }
@@ -4381,6 +6296,9 @@ namespace Nullref.NpiData.ApiClient
         [System.Text.Json.Serialization.JsonPropertyName("isExcluded")]
         public bool IsExcluded { get; set; }
 
+        [System.Text.Json.Serialization.JsonPropertyName("addressSuppressed")]
+        public bool AddressSuppressed { get; set; }
+
         [System.Text.Json.Serialization.JsonPropertyName("exclusions")]
         [System.ComponentModel.DataAnnotations.Required]
         public System.Collections.ObjectModel.Collection<ProviderExclusionModel> Exclusions { get; set; } = new System.Collections.ObjectModel.Collection<ProviderExclusionModel>();
@@ -4560,6 +6478,38 @@ namespace Nullref.NpiData.ApiClient
         [System.Text.Json.Serialization.JsonPropertyName("cmsSecondarySpecialties")]
         [System.ComponentModel.DataAnnotations.StringLength(400)]
         public string CmsSecondarySpecialties { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ProviderVerifyBatchModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("rows")]
+        [System.ComponentModel.DataAnnotations.Required]
+        public System.Collections.ObjectModel.Collection<ProviderVerifyBatchRowModel> Rows { get; set; } = new System.Collections.ObjectModel.Collection<ProviderVerifyBatchRowModel>();
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ProviderVerifyBatchRowModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("npi")]
+        [System.ComponentModel.DataAnnotations.StringLength(100)]
+        public string Npi { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("lastName")]
+        [System.ComponentModel.DataAnnotations.StringLength(100)]
+        public string LastName { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("licenseState")]
+        [System.ComponentModel.DataAnnotations.StringLength(100)]
+        public string LicenseState { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("licenseNumber")]
+        [System.ComponentModel.DataAnnotations.StringLength(100)]
+        public string LicenseNumber { get; set; }
 
     }
 
@@ -4777,6 +6727,24 @@ namespace Nullref.NpiData.ApiClient
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public enum SourceFreshnessConstants
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Unknown")]
+        Unknown = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Fresh")]
+        Fresh = 1,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Stale")]
+        Stale = 2,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Missing")]
+        Missing = 3,
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class StateLicenseModel
     {
 
@@ -4943,6 +6911,52 @@ namespace Nullref.NpiData.ApiClient
         [System.ComponentModel.DataAnnotations.Required]
         public string TraceId { get; set; }
 
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class Body
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("File")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        public byte[] File { get; set; }
+
+        private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NSwag", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class FileParameter
+    {
+        public FileParameter(System.IO.Stream data)
+            : this (data, null, null)
+        {
+        }
+
+        public FileParameter(System.IO.Stream data, string fileName)
+            : this (data, fileName, null)
+        {
+        }
+
+        public FileParameter(System.IO.Stream data, string fileName, string contentType)
+        {
+            Data = data;
+            FileName = fileName;
+            ContentType = contentType;
+        }
+
+        public System.IO.Stream Data { get; private set; }
+
+        public string FileName { get; private set; }
+
+        public string ContentType { get; private set; }
     }
 
 

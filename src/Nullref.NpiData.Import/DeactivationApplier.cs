@@ -61,6 +61,8 @@ public sealed class DeactivationApplier(string connectionString, ILoggerFactory 
         await context.SaveChangesAsync(cancellationToken);
         _logger.LogInformation("Deactivation run {RunId} started for {File}", run.Id, run.FileName);
 
+        var writeChanges = await ChangeBaseline.HasFinishedFullLoad(connection, run.Id, cancellationToken);
+
         long rowsRead = 0;
         int updated = 0, unchanged = 0, inserted = 0, rejected = 0, errorsKept = 0;
         var errors = new List<ImportRunError>();
@@ -80,7 +82,7 @@ public sealed class DeactivationApplier(string connectionString, ILoggerFactory 
 
         async Task Flush()
         {
-            var result = await ApplyBatch(connection, batch, mapper, header, run.Id, cancellationToken);
+            var result = await ApplyBatch(connection, batch, mapper, header, run.Id, writeChanges, cancellationToken);
             updated += result.Updated;
             unchanged += result.Unchanged;
             inserted += result.Inserted;
@@ -184,6 +186,7 @@ public sealed class DeactivationApplier(string connectionString, ILoggerFactory 
         NppesRowMapper mapper,
         NppesHeader header,
         Guid runId,
+        bool writeChanges,
         CancellationToken cancellationToken)
     {
         var now = timeProvider.GetUtcNow().UtcDateTime;
@@ -210,6 +213,11 @@ public sealed class DeactivationApplier(string connectionString, ILoggerFactory 
             }
 
             await Execute(connection, "ANALYZE deactivation_batch", cancellationToken);
+
+            if (writeChanges)
+            {
+                await ChangeDetection.Run(connection, transaction, ChangeDetection.DeactivationReportSql, runId, now, NppesImporter.AuditUser, cancellationToken);
+            }
 
             await using (var update = new NpgsqlCommand("""
                 UPDATE public.provider p
@@ -262,7 +270,7 @@ public sealed class DeactivationApplier(string connectionString, ILoggerFactory 
                 providers.Add(mapper.Map(fields));
             }
 
-            var merged = await BatchMerger.Merge(connection, providers, new BatchContext(runId, now, NppesImporter.AuditUser), cancellationToken);
+            var merged = await BatchMerger.Merge(connection, providers, new BatchContext(runId, now, NppesImporter.AuditUser, writeChanges), cancellationToken);
             inserted = merged.Inserted;
         }
 

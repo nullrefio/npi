@@ -168,6 +168,13 @@ public class ProviderModel : AbstractValidatableModel, IModel
     [Required]
     public bool IsExcluded { get; internal set; }
 
+    /// <summary>
+    /// True when the practice and/or mailing street address is withheld at the provider's documented request (plan W-D9): the street lines are
+    /// <c>null</c> and the ZIP+4 is cut to five digits. City, state, phone, name, licenses and exclusions are unchanged.
+    /// </summary>
+    [Required]
+    public bool AddressSuppressed { get; internal set; }
+
     /// <summary>Every OIG list entry for the NPI, current first. Empty for nearly every provider. Linked by exact NPI only.</summary>
     [Required]
     public List<ProviderExclusionModel> Exclusions { get; internal set; } = [];

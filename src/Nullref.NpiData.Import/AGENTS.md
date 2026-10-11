@@ -246,3 +246,26 @@ When a run succeeds, `NppesImporter` stores `TotalProviders`, `IndividualCount` 
   downloaded in the development sandbox. Run it once on the real file and check `Rejected` is 0.
 
 - **Real-file check, HRSA HPSA and OIG LEIE (2026-10-04):** the HRSA file's header ends with a comma (66 names, 65 values per row), which rejected every row; `SourceHeader` now ignores trailing empty header names (`ColumnCount` vs `FileColumnCount`, `AcceptsRowLength`). HRSA's separate `HPSA Discipline Class` file per discipline was not downloaded: only the primary-care file was seen. Designation types in the real file include more kinds than the three we map (rural health clinics, FQHCs, correctional, tribal), all mapped to Facility.
+
+## Operations: alerts and `check-health` (plan W1)
+
+- `Program.Main` raises an `ImportFailed` alert when `import`, `import-taxonomy`, `update` or `refresh-all` fails (exit code other than 0 or 2, or an exception). The alert text is the command name plus an exit code, a layout message or an exception type: never provider data.
+- After a snapshot source loads (`import --Source=...` and `refresh-all`), `OpsChecks.CheckUnmatchedSpike` compares its `unmatched` count with the previous succeeded run and alerts when it is more than 3x higher and at least 100 (`UnmatchedSpike`): the usual sign that a publisher changed a layout.
+- `check-health` prints each monitored source's freshness (`SourceCadence`) and the free space of each `Ops:DiskPaths` folder (default `D:\npi`; folders that do not exist here are skipped), alerts for a source that just went stale (then weekly) and for a disk under `Ops:DiskMinFreePercent` (15). Exit code 7 when something needs attention. `check-health.bat` (repo root) runs it. The server's own checks are `deploy/backup.sh`, `restore-test.sh` and `check-disk.sh`.
+- Logs: Serilog console plus rolling file `logs/import-.log`, 30 days. No client IP ever appears in an import log.
+- Alerts go to `Ops:WebhookUrl` (a Slack-style `{"text": ...}` webhook; empty means log only). A failed send is logged and never fails the run. The URL is never logged.
+
+## `suppress` (plan W2.2, operator only)
+
+`suppress --Npi=<npi> --Practice=true --Mailing=true --Reason="<why>" --ReviewedBy="<who>"` sets (or, run again, updates) the provider's `ProviderDisplaySuppression`; `--Remove=true` deletes it. The options use the usual `--Name=value` syntax (a bare `--Practice` would swallow the next argument as its value). Exit codes: 0 ok, 2 invalid (bad NPI, no address chosen, missing or over-long reason or reviewer), 4 NPI not in `provider`. The output names the NPI and the flags only, never a name, an address or the reason. `SuppressCommand` is testable on its own (`SuppressCommandTests`). `suppress` is not an alerting command. No source import touches this table, so a suppression survives re-imports; the `import --Source=...` snapshot-replace deletes only its own source's tables.
+
+## Change events (plan W3.2)
+
+`ChangeDetection` (NPPES, deactivation report) and `SnapshotChangeDetection` (exclusions, revocations, opt-outs) hold the SQL; both run **inside the transaction that applies the change**. Rules worth knowing:
+
+- **Baseline.** The first finished full NPPES load writes no events (`ChangeBaseline.HasFinishedFullLoad`: a succeeded `NppesFull` run with no message exists besides this one). A first load done in `--Limit` / `--MaxSeconds` slices writes none in any slice (a slice carries a message); the first load after the last slice does. A snapshot source writes none on its first load (`HasPreviousLoad`) and none on a `--Limit` run.
+- **NPPES.** In `BatchMerger.Merge`, after `batch_changed` is built and before the update, `NppesDiffSql` builds `batch_diff` for the changed providers and one statement per field group writes its event; `NppesNewProviderSql` runs after the insert. NPPES runs in per-batch transactions, so a whole run cannot be rolled back; an event can still never exist without its change. The deactivation report writes `Deactivated` for providers it deactivates and for the deactivated-only rows it inserts.
+- **Mass-change guard.** A snapshot run that would write more than 5% of its matched providers' worth of events (and more than `MassChangeFloor`, 100 by default so a tiny source is not refused over one change) **fails before commit**: the events and the snapshot roll back and the run is marked Failed. Pass `--AcceptMassChange=true` when the change is real. (The plan's flag is `--accept-mass-change`; the importer's syntax is `--Name=value`, so the name follows it.) NPPES has no guard: its chunks commit one by one.
+- **Pruning.** `ChangePruning.Prune` deletes events older than 24 months after each finished NPPES run, 50,000 rows at a time.
+- **Strings compare under `"C"`** (a case-only edit is a change) and `message` is compared with `COLLATE "C"` too: the `ci_collation` columns refuse `LIKE` (`nondeterministic collations are not supported for LIKE`, found by the tests).
+- Tests: `ChangeEventTests` (NPPES), `SnapshotChangeTests` (snapshots, guard, rollback), all on a real PostgreSQL. The test `Reset` helpers delete `provider_change` first.

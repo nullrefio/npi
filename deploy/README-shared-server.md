@@ -118,3 +118,13 @@ migrations; the database is then empty again until `server-import.bat import`.
   `nginx.conf`, `nuget.docker.config`) from the first draft are superseded by
   this setup, which builds locally and ships published output like the other
   sites.
+
+## Operations: backups, restore test, alerts (plan W1)
+
+One-time, after the first deploy:
+
+1. Mount a disk (or a separate folder on another volume) at `/var/backups/npidata`, owned by `ubuntu`. Backups on the database volume do not survive losing it.
+2. Optionally add `OPS_WEBHOOK_URL=<webhook>` and `OFFSITE_CMD=<command that copies "$FILE" off the host>` to `~/npi/.env`. `OPS_WEBHOOK_URL` is passed to the API; the scripts read both. `chmod 600 ~/npi/.env` stays.
+3. Run `bash ~/npi/backup.sh`, then `bash ~/npi/restore-test.sh`, once by hand and read the output.
+4. Add the three cron lines from `deploy/AGENTS.md` (`crontab -e`).
+5. Register an external uptime check on `https://npidata.cc/api/health`.
