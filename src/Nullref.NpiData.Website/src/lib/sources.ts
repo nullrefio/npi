@@ -70,6 +70,13 @@ export const SOURCES: SourceInfo[] = [
     coverage: 'Providers who opted out of Medicare for a period.',
   },
   {
+    kind: 'CmsOtpProviders',
+    name: 'Opioid Treatment Program Providers',
+    publisher: 'CMS',
+    cadence: 'Weekly',
+    coverage: 'Programs enrolled in Medicare, by NPI. A program not in the file has no data here, which is not a statement that it is not a program.',
+  },
+  {
     kind: 'CmsRevoked',
     name: 'Medicare Revoked Providers',
     publisher: 'CMS',
@@ -264,7 +271,7 @@ export const DATA_GROUPS: DataGroup[] = [
     value: 'Whether a provider is enrolled in Medicare, has an enrollment application pending, can order and refer, opted out or was revoked, when revalidation is due, and what they bill most often.',
     from: 'CMS Medicare enrollment, utilization and Part D files',
     updated: 'Enrollment monthly, activity yearly',
-    kinds: ['CmsPublicEnrollment', 'CmsOrderReferring', 'CmsOptOut', 'CmsRevoked', 'CmsPendingPhysician', 'CmsPendingNonPhysician', 'CmsRevalidationDue', 'CmsUtilizationByProvider', 'CmsUtilizationByService', 'CmsPartDByProvider'],
+    kinds: ['CmsPublicEnrollment', 'CmsOrderReferring', 'CmsOptOut', 'CmsOtpProviders', 'CmsRevoked', 'CmsPendingPhysician', 'CmsPendingNonPhysician', 'CmsRevalidationDue', 'CmsUtilizationByProvider', 'CmsUtilizationByService', 'CmsPartDByProvider'],
   },
   {
     title: 'Distance and shortage areas',

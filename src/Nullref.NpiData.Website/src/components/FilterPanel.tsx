@@ -70,6 +70,7 @@ function sectionCounts(d: SearchState): Record<SectionKey, number> {
       d.acceptsMedicareAssignment,
       d.medicareEnrolled,
       d.medicareOptedOut,
+      d.isOpioidTreatmentProgram,
       d.canOrderAndRefer,
     ),
     license: n(!!d.licenseStateCode, !!d.licenseNumber, !!d.authorizedOfficialLastName),
@@ -433,6 +434,14 @@ export function FilterPanel({ value, errors = {}, onSubmit, onReset }: Props) {
               onChange={(e) => set('medicareOptedOut', e.target.checked)}
             />
             Opted out of Medicare
+          </label>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={draft.isOpioidTreatmentProgram}
+              onChange={(e) => set('isOpioidTreatmentProgram', e.target.checked)}
+            />
+            Medicare-enrolled opioid treatment program
           </label>
           <label className="check">
             <input

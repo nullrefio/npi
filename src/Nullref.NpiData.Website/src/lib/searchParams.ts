@@ -58,6 +58,7 @@ export interface SearchState {
   /** CMS Medicare enrollment files. Only `true` is sent: not being in a file is not a "no". */
   medicareEnrolled: boolean
   medicareOptedOut: boolean
+  isOpioidTreatmentProgram: boolean
   canOrderAndRefer: boolean
   prescribesInPartD: boolean
   status: StatusFilter
@@ -104,6 +105,7 @@ export const EMPTY_SEARCH: SearchState = {
   acceptsMedicareAssignment: false,
   medicareEnrolled: false,
   medicareOptedOut: false,
+  isOpioidTreatmentProgram: false,
   canOrderAndRefer: false,
   prescribesInPartD: false,
   status: 'Active',
@@ -167,6 +169,7 @@ const FLAG_KEYS = [
   'acceptsMedicareAssignment',
   'medicareEnrolled',
   'medicareOptedOut',
+  'isOpioidTreatmentProgram',
   'canOrderAndRefer',
   'prescribesInPartD',
 ] as const satisfies readonly (keyof SearchState)[]
@@ -412,6 +415,12 @@ export function activeFilters(state: SearchState): ActiveFilter[] {
       key: 'medicareOptedOut',
       label: 'Opted out of Medicare',
       remove: { medicareOptedOut: false },
+    })
+  if (state.isOpioidTreatmentProgram)
+    chips.push({
+      key: 'isOpioidTreatmentProgram',
+      label: 'Opioid treatment program',
+      remove: { isOpioidTreatmentProgram: false },
     })
   if (state.canOrderAndRefer)
     chips.push({

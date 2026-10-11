@@ -31,6 +31,7 @@ rates and maximum lengths from a scan of all 9,551,447 rows, is in `docs/npi-pro
 | `ProviderMedicareEnrollment` | `Entity/ProviderMedicareEnrollment.cs` | about 3 M | One Medicare FFS enrollment per provider and enrollment ID (E4) |
 | `ProviderOrderReferring` | `Entity/ProviderOrderReferring.cs` | about 2 M | What a provider may order or refer for Medicare patients, 1:1 (E4) |
 | `ProviderOptOut` | `Entity/ProviderOptOut.cs` | under 100 k | Medicare opt-out affidavits: dates and specialty only (E4) |
+| `ProviderOtpEnrollment` | `Entity/ProviderOtpEnrollment.cs` | about 1.4 k | Medicare-enrolled opioid treatment programs, 1:1, earliest effective date (X6) |
 | `ProviderRevocation` | `Entity/ProviderRevocation.cs` | under 20 k | Medicare revocations as the file states them (E4) |
 | `ProviderMedicarePending` | `Entity/ProviderMedicarePending.cs` | about 12 k | Providers listed in a CMS pending initial enrollment file, one row per file (W5) |
 | `ProviderRevalidationDue` | `Entity/ProviderRevalidationDue.cs` | about 280 k | Revalidation due dates, only enrollments that have one (W5) |
@@ -71,6 +72,7 @@ Five of the nine tables, five of the entities, three configurations are the orig
 | `ProviderExclusion.ProviderId` | `Provider` | Cascade | Restrict | Owned child, same reason |
 | `ProviderMedicareEnrollment.ProviderId`, `ProviderOptOut.ProviderId`, `ProviderRevocation.ProviderId`, `ProviderMedicarePending.ProviderId`, `ProviderRevalidationDue.ProviderId` | `Provider` | Cascade | Restrict | Owned children, same reason |
 | `ProviderOrderReferring.ProviderId` | `Provider` | Cascade | Restrict | 1:1 owned child (unique index), same reason |
+| `ProviderOtpEnrollment.ProviderId` | `Provider` | Cascade | Restrict | 1:1 owned child (unique index), same reason |
 | `ProviderPracticeSummary.ProviderId`, `ProviderPartDSummary.ProviderId` | `Provider` | Cascade | Restrict | 1:1 owned children (unique index), same reason |
 | `ProviderChange.ProviderId` | `Provider` | Cascade | Restrict | Owned child, same reason. `ProviderChange.ImportRunId` is a Restrict FK to `ImportRun` (an event keeps the run that found it) |
 | `MedicalEquipmentSupplierCategory.SupplierId` | `MedicalEquipmentSupplier` | Cascade | Restrict | Owned child, same reason: the importer deletes the categories first |
@@ -206,6 +208,10 @@ Linked by **exact NPI only**. Never imported: names, UPIN, date of birth, addres
 
 `ProviderId` FK (indexed), `OptOutEffectiveDate` timestamptz, `OptOutEndDate` timestamptz?, `Specialty` varchar(100)?. Names and addresses in the file are never imported. Whether an opt-out is current is computed from the dates at read time.
 
+### `ProviderOtpEnrollment` (source `CmsOtpProviders`)
+
+`ProviderId` FK (unique), `EffectiveDate` timestamptz (the file's Medicare ID effective date; the earliest when the file lists the NPI on several rows or sites). Name, address and phone in the file are never imported. A provider with no row has **no data**, not "not a program".
+
 ### `ProviderRevocation` (source `CmsRevoked`)
 
 `ProviderId` FK (indexed), `RevocationDate` timestamptz?, `ReasonCode` varchar(20)?, `ReasonDescription` varchar(200)?, `ReenrollmentBarEndDate` timestamptz?. Every field but the provider is nullable: the file layout is unconfirmed (plan E4.0), so nothing is invented.
@@ -339,7 +345,7 @@ Stored as `integer`, defined in `Nullref.NpiData.Domain.Types`. Each carries `[E
 | `ExclusionFilterConstants` | search filter only, never stored | Unknown 0, Any 1, ExcludedOnly 2, NotExcluded 3 |
 | `ImportRunStatusConstants` | `import_run.status` | Unknown 0, Running 1, Succeeded 2, Failed 3 |
 | `MuaDesignationConstants` | `underserved_area.designation_type` | Unknown 0, Mua 1, Mup 2, ExceptionalMup 3, GovernorsMup 4, GovernorsMua 5 |
-| `ImportFileKindConstants` | `import_run.file_kind` | Unknown 0, NppesFull 1, NppesWeekly 2, NuccTaxonomy 3, then the enrichment sources of PLAN-provider-enrichment.md: CmsClinicians 4, CmsFacilityAffiliation 5, CmsFacility 6, OigLeie 7, CmsPublicEnrollment 8, CmsOrderReferring 9, CmsOptOut 10, CmsRevoked 11, CmsUtilizationByProvider 12, CmsUtilizationByService 13, CmsPartDByProvider 14, NullrefGeolocation 15, HrsaHpsa 16, CmsOpenPayments 17, StateBoardTx 18, StateBoardCa 19, CensusZctaCounty 20, then (PLAN-provider-enrichment-2.md) HrsaMuaP 32, HrsaHealthCenterSites 33, then (PLAN-easy-wins.md W5) CmsDmeSuppliers 41, CmsPendingPhysician 42, CmsRevalidationDue 43, CmsPendingNonPhysician 44 CensusAcs 45, CensusCbsaDelineation 46, BlsOews 47 (plan W7, the numbers the plan lists; the plan's W6 number 44 was taken by W5, so W6 will use 53, after W13's 52; 21 to 31 stay reserved and unused; append-only; no database check constraint, so a new value needs no migration) |
+| `ImportFileKindConstants` | `import_run.file_kind` | Unknown 0, NppesFull 1, NppesWeekly 2, NuccTaxonomy 3, then the enrichment sources of PLAN-provider-enrichment.md: CmsClinicians 4, CmsFacilityAffiliation 5, CmsFacility 6, OigLeie 7, CmsPublicEnrollment 8, CmsOrderReferring 9, CmsOptOut 10, CmsRevoked 11, CmsUtilizationByProvider 12, CmsUtilizationByService 13, CmsPartDByProvider 14, NullrefGeolocation 15, HrsaHpsa 16, CmsOpenPayments 17, StateBoardTx 18, StateBoardCa 19, CensusZctaCounty 20, then (PLAN-provider-enrichment-2.md) CmsOtpProviders 29, HrsaMuaP 32, HrsaHealthCenterSites 33, then (PLAN-easy-wins.md W5) CmsDmeSuppliers 41, CmsPendingPhysician 42, CmsRevalidationDue 43, CmsPendingNonPhysician 44 CensusAcs 45, CensusCbsaDelineation 46, BlsOews 47 (plan W7, the numbers the plan lists; the plan's W6 number 44 was taken by W5, so W6 will use 53, after W13's 52; 21 to 28 and 30 to 31 stay reserved and unused; append-only; no database check constraint, so a new value needs no migration) |
 
 `ProviderSearchAddressConstants` and `ProviderStatusFilterConstants` are search filters only and are not stored.
 

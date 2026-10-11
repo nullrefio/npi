@@ -60,6 +60,11 @@ export const SOURCE_LEGAL_NOTES: Record<string, SourceLegalNote> = {
     match: NPI,
     correct: 'With the provider’s Medicare Administrative Contractor, which holds the opt-out affidavit.',
   },
+  CmsOtpProviders: {
+    match: NPI,
+    correct: 'With CMS, through the program’s Medicare enrollment record (PECOS).',
+    correctUrl: 'https://pecos.cms.hhs.gov/',
+  },
   CmsRevoked: {
     match: NPI,
     correct: 'With CMS or the provider’s Medicare Administrative Contractor, which issue revocations.',

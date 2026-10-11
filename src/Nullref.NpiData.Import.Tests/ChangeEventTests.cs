@@ -17,7 +17,7 @@ public class ChangeEventTests
         return Convert.ToInt64(await command.ExecuteScalarAsync());
     }
 
-    private static Task Reset() => Scalar("WITH apc AS (DELETE FROM public.provider_change RETURNING 1), a AS (DELETE FROM public.provider_taxonomy RETURNING 1), bpn AS (DELETE FROM public.provider_medicare_pending RETURNING 1), brv AS (DELETE FROM public.provider_revalidation_due RETURNING 1), b AS (DELETE FROM public.provider RETURNING 1), c AS (DELETE FROM public.import_run_error RETURNING 1), d AS (DELETE FROM public.import_run RETURNING 1) SELECT 0");
+    private static Task Reset() => Scalar("WITH apc AS (DELETE FROM public.provider_change RETURNING 1), a AS (DELETE FROM public.provider_taxonomy RETURNING 1), bpn AS (DELETE FROM public.provider_medicare_pending RETURNING 1), brv AS (DELETE FROM public.provider_revalidation_due RETURNING 1), otpx AS (DELETE FROM public.provider_otp_enrollment RETURNING 1), b AS (DELETE FROM public.provider RETURNING 1), c AS (DELETE FROM public.import_run_error RETURNING 1), d AS (DELETE FROM public.import_run RETURNING 1) SELECT 0");
 
     private static string Variant(Func<string, string> edit)
     {

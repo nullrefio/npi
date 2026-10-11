@@ -42,6 +42,13 @@ public class MedicareStatusModel : AbstractValidatableModel, IModel
     [Required]
     public List<MedicareOptOutModel> OptOuts { get; internal set; } = [];
 
+    /// <summary>
+    /// The date from which the CMS Opioid Treatment Program Providers file lists the provider as a Medicare-enrolled program (the earliest "Medicare ID
+    /// effective date" when it lists several sites); <c>null</c> when the file does not list the provider, which is no data and not "not a program".
+    /// </summary>
+    [LocalDateRange]
+    public LocalDate? OpioidTreatmentProgramSince { get; internal set; }
+
     /// <summary>True when the revocation file lists the provider.</summary>
     [Required]
     public bool Revoked { get; internal set; }

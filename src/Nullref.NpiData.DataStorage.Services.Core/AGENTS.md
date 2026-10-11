@@ -36,6 +36,7 @@ Master rules: [`../AGENTS.md`](../AGENTS.md). The coding standard is `C:\code\st
 
 - `ProviderModel.ShortageAreas` (also on the batch endpoint) lists the geographic and population HRSA designations in the county of the practice ZIP (`zip_county` then `shortage_area`; one query for all providers, `AttachShortageAreas`). **Null** when the ZIP has no county or the county has none, so absence is never a statement about the area. Facility designations are not linked.
 - Filter `InShortageCountyFilter` (at most three `HpsaDisciplineConstants`, any-of) is a correlated `EXISTS` over `zip_county` and `shortage_area`; `ProposedForWithdrawal` counts as designated. Approximate by design (tract-level designations, ZIPs that cross counties); never word it as "in a shortage area".
+- `MedicareStatusModel.OpioidTreatmentProgramSince` comes from `Provider.OtpEnrollment` (1:1, included by `WithProviderIncludes`; the Medicare section also exists when only this row does). Filter `IsOpioidTreatmentProgram` (true only) is `OtpEnrollment != null`.
 
 ### Area data (plan W7)
 

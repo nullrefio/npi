@@ -716,6 +716,7 @@ const MEDICARE_SOURCE_LABELS: Record<string, string> = {
   CmsPublicEnrollment: 'CMS Medicare Public Provider Enrollment',
   CmsOrderReferring: 'CMS Order and Referring',
   CmsOptOut: 'CMS Opt-Out Affidavits',
+  CmsOtpProviders: 'CMS Opioid Treatment Program Providers',
   CmsRevoked: 'CMS revoked Medicare providers',
   CmsPendingPhysician: 'CMS Pending Initial Logging and Tracking: Physicians',
   CmsPendingNonPhysician: 'CMS Pending Initial Logging and Tracking: Non-Physicians',

@@ -680,6 +680,11 @@ public class ProviderService : ServiceBase, IProviderService
             source = source.Where(x => x.PendingList.Any());
         }
 
+        if (query.IsOpioidTreatmentProgram == true)
+        {
+            source = source.Where(x => x.OtpEnrollment != null);
+        }
+
         if (query.MedicareOptedOut == true)
         {
             var start = Today().ToUtcStart();

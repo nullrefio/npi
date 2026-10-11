@@ -334,6 +334,20 @@ describe('providerView', () => {
     })
   })
 
+  describe('Opioid treatment program (X6)', () => {
+    const medicare = { enrolled: false, enrollmentStates: [], enrollmentTypes: [], optedOut: false, optOuts: [], revoked: false, revocations: [], enrollmentPending: false, enrollmentPendingCategories: [], opioidTreatmentProgramSince: '2018-01-15' }
+    it('states since when the program is enrolled, and names the source', () => {
+      const m = providerView({ ...person, medicare } as unknown as Provider, now).medicare
+      expect(m.lines.some((l) => l.startsWith('Medicare-enrolled Opioid Treatment Program since '))).toBe(true)
+      expect(m.sources).toContain('CmsOtpProviders')
+    })
+    it('says nothing when the file does not list the provider', () => {
+      const m = providerView({ ...person, medicare: { ...medicare, opioidTreatmentProgramSince: null } } as unknown as Provider, now).medicare
+      expect(m.lines.some((l) => l.includes('Opioid Treatment Program'))).toBe(false)
+      expect(m.sources).not.toContain('CmsOtpProviders')
+    })
+  })
+
   describe('HRSA MUA/P and health centers (X7.2)', () => {
     const ctx = {
       countyFips: '13121',

@@ -1883,6 +1883,7 @@ export interface paths {
                     InUnderservedCounty?: boolean;
                     MedicareEnrolled?: boolean;
                     MedicareOptedOut?: boolean;
+                    IsOpioidTreatmentProgram?: boolean;
                     MedicareEnrollmentPending?: boolean;
                     CanOrderAndRefer?: boolean;
                     ExclusionStatus: components["schemas"]["ExclusionFilterConstants"];
@@ -2318,6 +2319,7 @@ export interface paths {
                     InUnderservedCounty?: boolean;
                     MedicareEnrolled?: boolean;
                     MedicareOptedOut?: boolean;
+                    IsOpioidTreatmentProgram?: boolean;
                     MedicareEnrollmentPending?: boolean;
                     CanOrderAndRefer?: boolean;
                     ExclusionStatus: components["schemas"]["ExclusionFilterConstants"];
@@ -3340,7 +3342,7 @@ export interface components {
         /** @enum {string} */
         HpsaStatusConstants: "Designated" | "ProposedForWithdrawal";
         /** @enum {string} */
-        ImportFileKindConstants: "Unknown" | "NppesFull" | "NppesWeekly" | "NuccTaxonomy" | "CmsClinicians" | "CmsFacilityAffiliation" | "CmsFacility" | "OigLeie" | "CmsPublicEnrollment" | "CmsOrderReferring" | "CmsOptOut" | "CmsRevoked" | "CmsUtilizationByProvider" | "CmsUtilizationByService" | "CmsPartDByProvider" | "NullrefGeolocation" | "HrsaHpsa" | "CmsOpenPayments" | "StateBoardTx" | "StateBoardCa" | "CensusZctaCounty" | "HrsaMuaP" | "HrsaHealthCenterSites" | "CmsDmeSuppliers" | "CmsPendingPhysician" | "CmsRevalidationDue" | "CmsPendingNonPhysician" | "CensusAcs" | "CensusCbsaDelineation" | "BlsOews" | "Hrsa340B" | "VaFacilities" | "CmsPhysicianFeeSchedule";
+        ImportFileKindConstants: "Unknown" | "NppesFull" | "NppesWeekly" | "NuccTaxonomy" | "CmsClinicians" | "CmsFacilityAffiliation" | "CmsFacility" | "OigLeie" | "CmsPublicEnrollment" | "CmsOrderReferring" | "CmsOptOut" | "CmsRevoked" | "CmsUtilizationByProvider" | "CmsUtilizationByService" | "CmsPartDByProvider" | "NullrefGeolocation" | "HrsaHpsa" | "CmsOpenPayments" | "StateBoardTx" | "StateBoardCa" | "CensusZctaCounty" | "CmsOtpProviders" | "HrsaMuaP" | "HrsaHealthCenterSites" | "CmsDmeSuppliers" | "CmsPendingPhysician" | "CmsRevalidationDue" | "CmsPendingNonPhysician" | "CensusAcs" | "CensusCbsaDelineation" | "BlsOews" | "Hrsa340B" | "VaFacilities" | "CmsPhysicianFeeSchedule";
         ImportRunErrorModel: {
             /** Format: int32 */
             readonly rowNumber: number;
@@ -3694,6 +3696,11 @@ export interface components {
              */
             readonly optOutUntil?: string | null;
             readonly optOuts: components["schemas"]["MedicareOptOutModel"][];
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly opioidTreatmentProgramSince?: string | null;
             readonly revoked: boolean;
             readonly revocations: components["schemas"]["MedicareRevocationModel"][];
             readonly enrollmentPending: boolean;

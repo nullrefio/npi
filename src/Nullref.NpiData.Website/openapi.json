@@ -2143,6 +2143,13 @@
             }
           },
           {
+            "name": "IsOpioidTreatmentProgram",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "MedicareEnrollmentPending",
             "in": "query",
             "schema": {
@@ -3005,6 +3012,13 @@
           },
           {
             "name": "MedicareOptedOut",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "IsOpioidTreatmentProgram",
             "in": "query",
             "schema": {
               "type": "boolean"
@@ -5416,6 +5430,7 @@
           "StateBoardTx",
           "StateBoardCa",
           "CensusZctaCounty",
+          "CmsOtpProviders",
           "HrsaMuaP",
           "HrsaHealthCenterSites",
           "CmsDmeSuppliers",
@@ -7389,6 +7404,17 @@
             "displayName": "Opt Outs",
             "description": "",
             "allowSort": false
+          },
+          "opioidTreatmentProgramSince": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Opioid Treatment Program Since",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
           },
           "revoked": {
             "type": "boolean",

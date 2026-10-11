@@ -110,6 +110,11 @@ public enum ImportFileKindConstants
     [Description("The US Census ZCTA-to-county relationship file.")]
     CensusZctaCounty = 20,
 
+    /// <summary>CMS Opioid Treatment Program Providers (Medicare-enrolled OTPs).</summary>
+    [Display(Name = "Medicare opioid treatment programs")]
+    [Description("CMS Opioid Treatment Program Providers.")]
+    CmsOtpProviders = 29,
+
     /// <summary>HRSA Medically Underserved Areas and Populations.</summary>
     [Display(Name = "HRSA underserved areas")]
     [Description("HRSA Medically Underserved Areas and Populations.")]

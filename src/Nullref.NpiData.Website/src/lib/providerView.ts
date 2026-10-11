@@ -548,6 +548,10 @@ function medicareView(p: Provider): MedicareView {
       }
     }
   }
+  if (m.opioidTreatmentProgramSince) {
+    sources.push('CmsOtpProviders')
+    lines.push(`Medicare-enrolled Opioid Treatment Program since ${formatDate(m.opioidTreatmentProgramSince)}`)
+  }
   if (m.enrollmentPending) {
     for (const c of m.enrollmentPendingCategories) {
       sources.push(c === 'NonPhysician' ? 'CmsPendingNonPhysician' : 'CmsPendingPhysician')

@@ -152,6 +152,9 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
     /// <summary><c>true</c> keeps providers with a Medicare opt-out period in effect today (no end date counts as open-ended). <c>false</c> or unset applies no filter.</summary>
     public bool? MedicareOptedOut { get; set; }
 
+    /// <summary><c>true</c> keeps providers listed in the CMS Opioid Treatment Program Providers file. <c>false</c> or unset applies no filter: not being in the file is not a "no".</summary>
+    public bool? IsOpioidTreatmentProgram { get; set; }
+
     /// <summary><c>true</c> keeps providers listed in a CMS pending initial enrollment file (an application received and not finished). <c>false</c> or unset applies no filter.</summary>
     public bool? MedicareEnrollmentPending { get; set; }
 
