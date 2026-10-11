@@ -18,7 +18,7 @@ public class PostgresChangeFeedTests
         var builder = new DbContextOptionsBuilder<DataContext>();
         builder.UseNpiDataNpgsql(PostgresFactAttribute.ConnectionString!, NullLoggerFactory.Instance);
         await using var context = new DataContext(new ContextStartup("test-user"), builder.Options);
-        await context.Database.ExecuteSqlRawAsync("TRUNCATE public.provider, public.import_run, public.taxonomy, public.facility, public.medical_equipment_supplier, public.zip_geo, public.zip_county, public.county_cbsa, public.area_demographics, public.occupation_wage, public.area_provider_supply, public.facility340b_entity, public.va_facility CASCADE");
+        await context.Database.ExecuteSqlRawAsync("TRUNCATE public.provider, public.import_run, public.taxonomy, public.facility, public.medical_equipment_supplier, public.zip_geo, public.zip_county, public.county_cbsa, public.area_demographics, public.occupation_wage, public.area_provider_supply, public.facility340b_entity, public.va_facility, public.health_center_site CASCADE");
         MockDataSeeder.Seed(context);
         context.ChangeTracker.Clear();
 
@@ -66,6 +66,6 @@ public class PostgresChangeFeedTests
             "INSERT INTO public.provider_change (id, sequence, provider_id, npi, change_type, import_run_id, detected_timestamp, summary, created_by, created_timestamp, modified_by, modified_timestamp) "
             + $"VALUES (gen_random_uuid(), 999, '{jane}', '{MockNpis.SmithJane}', 4, '{runId}', now(), 'x', 'x', now(), 'x', now())"));
 
-        await context.Database.ExecuteSqlRawAsync("TRUNCATE public.provider, public.import_run, public.taxonomy, public.facility, public.medical_equipment_supplier, public.zip_geo, public.zip_county, public.county_cbsa, public.area_demographics, public.occupation_wage, public.area_provider_supply, public.facility340b_entity, public.va_facility CASCADE");
+        await context.Database.ExecuteSqlRawAsync("TRUNCATE public.provider, public.import_run, public.taxonomy, public.facility, public.medical_equipment_supplier, public.zip_geo, public.zip_county, public.county_cbsa, public.area_demographics, public.occupation_wage, public.area_provider_supply, public.facility340b_entity, public.va_facility, public.health_center_site CASCADE");
     }
 }

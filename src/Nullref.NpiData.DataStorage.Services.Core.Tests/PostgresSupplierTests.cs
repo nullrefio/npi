@@ -18,7 +18,7 @@ public class PostgresSupplierTests
         var builder = new DbContextOptionsBuilder<DataContext>();
         builder.UseNpiDataNpgsql(PostgresFactAttribute.ConnectionString!, NullLoggerFactory.Instance);
         await using var context = new DataContext(new ContextStartup("test-user"), builder.Options);
-        await context.Database.ExecuteSqlRawAsync("TRUNCATE public.provider, public.import_run, public.taxonomy, public.facility, public.medical_equipment_supplier, public.zip_geo, public.zip_county, public.county_cbsa, public.area_demographics, public.occupation_wage, public.area_provider_supply, public.facility340b_entity, public.va_facility CASCADE");
+        await context.Database.ExecuteSqlRawAsync("TRUNCATE public.provider, public.import_run, public.taxonomy, public.facility, public.medical_equipment_supplier, public.zip_geo, public.zip_county, public.county_cbsa, public.area_demographics, public.occupation_wage, public.area_provider_supply, public.facility340b_entity, public.va_facility, public.health_center_site CASCADE");
         MockDataSeeder.Seed(context);
         context.ChangeTracker.Clear();
 
@@ -31,6 +31,6 @@ public class PostgresSupplierTests
         Assert.Equal([2, 1, 2], (await service.GetCategories()).Items.Select(x => x.SupplierCount).ToList());
         Assert.Equal(["Canes and/or Crutches", "Oxygen Equipment and/or Supplies"], (await service.Get("34300001")).Categories);
 
-        await context.Database.ExecuteSqlRawAsync("TRUNCATE public.provider, public.import_run, public.taxonomy, public.facility, public.medical_equipment_supplier, public.zip_geo, public.zip_county, public.county_cbsa, public.area_demographics, public.occupation_wage, public.area_provider_supply, public.facility340b_entity, public.va_facility CASCADE");
+        await context.Database.ExecuteSqlRawAsync("TRUNCATE public.provider, public.import_run, public.taxonomy, public.facility, public.medical_equipment_supplier, public.zip_geo, public.zip_county, public.county_cbsa, public.area_demographics, public.occupation_wage, public.area_provider_supply, public.facility340b_entity, public.va_facility, public.health_center_site CASCADE");
     }
 }
