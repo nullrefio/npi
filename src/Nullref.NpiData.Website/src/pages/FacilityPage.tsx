@@ -107,8 +107,8 @@ export default function FacilityPage() {
   const query = useFacility(valid ? key : '')
   useDocumentMeta(
     query.data
-      ? `${formatName(query.data.name)} | NPI Registry Lookup`
-      : 'Facility | NPI Registry Lookup',
+      ? `${formatName(query.data.name)} | NPI Data`
+      : 'Facility | NPI Data',
   )
 
   if (!valid) {

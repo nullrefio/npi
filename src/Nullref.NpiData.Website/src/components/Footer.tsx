@@ -11,7 +11,7 @@ export function Footer() {
       <div className="container">
         <div className="footer-columns">
           <div>
-            <h2>NPI Registry Lookup</h2>
+            <h2>NPI Data</h2>
             <p>
               A fast, free way to find any U.S. healthcare provider by name, specialty, location or
               license. Built on the CMS NPPES registry and joined with public Medicare, exclusion,

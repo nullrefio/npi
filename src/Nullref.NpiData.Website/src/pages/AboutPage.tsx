@@ -10,7 +10,7 @@ export default function AboutPage() {
   const sources = useImportSources()
   const rows = sourceRows(sources.data?.items)
   useDocumentMeta(
-    'What is an NPI? About this data | NPI Registry Lookup',
+    'What is an NPI? About this data | NPI Data',
     'What a National Provider Identifier is, what is in a record, where the data comes from and how fresh it is.',
   )
   return (
@@ -58,6 +58,12 @@ export default function AboutPage() {
           not been deactivated, or was reactivated after its deactivation.
         </li>
       </ul>
+
+      <h2 id="pdf">PDF profile</h2>
+      <p>
+        Every provider page has a Download PDF button. The PDF is built in your browser from the same
+        record the page shows, so the two cannot disagree. Nothing is uploaded.
+      </p>
 
       <h2>Where the data comes from, and how fresh it is</h2>
       <p>

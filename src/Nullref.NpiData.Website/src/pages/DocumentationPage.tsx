@@ -232,7 +232,7 @@ function ImpactCalculator() {
     ['Placements per year', placements, setPlacements, '100'],
     ['Candidates screened per placement', ratio, setRatio, '0.5'],
     ['Minutes of manual lookups per candidate today', before, setBefore, '1'],
-    ['Minutes with NPI Registry Lookup', after, setAfter, '1'],
+    ['Minutes with NPI Data', after, setAfter, '1'],
     ['Loaded hourly cost of a coordinator (USD)', rate, setRate, '1'],
   ]
   return (
@@ -281,8 +281,8 @@ export default function DocumentationPage() {
   const rows = sourceRows(sources.data?.items)
   const total = latest.data?.totalProviders ?? 0
   useDocumentMeta(
-    'Documentation: NPI data for recruiting and credentialing | NPI Registry Lookup',
-    'How a recruiting firm with its own credentialing department uses NPI Registry Lookup to source, pre-screen, prepare files and monitor clinicians, and what the data can and cannot tell you.',
+    'Documentation: NPI data for recruiting and credentialing | NPI Data',
+    'How a recruiting firm with its own credentialing department uses NPI Data to source, pre-screen, prepare files and monitor clinicians, and what the data can and cannot tell you.',
   )
   return (
     <div className="home documentation">
@@ -425,7 +425,7 @@ export default function DocumentationPage() {
         <div>
           <h2 id="doc-not">This is not primary source verification</h2>
           <p>
-            NPI Registry Lookup is not a credentials verification organization. Accreditation
+            NPI Data is not a credentials verification organization. Accreditation
             standards such as NCQA and The Joint Commission require verification at the primary
             source. The site helps a credentialing team decide where to spend that effort and
             pre-fills the file; the board, school and other primary sources remain the authority.

@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Route, Routes, useLocation } from 'react-router-dom'
 import { Header } from './components/Header'
 import { Footer } from './components/Footer'
 
@@ -13,13 +13,15 @@ const DocumentationPage = lazy(() => import('./pages/DocumentationPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
 export function App() {
+  // Home draws its own full-width bands, so its <main> has no width limit or padding.
+  const isHome = useLocation().pathname === '/'
   return (
     <div className="app">
       <a className="skip-link" href="#main">
         Skip to content
       </a>
       <Header />
-      <main id="main" className="main">
+      <main id="main" className={isHome ? 'main main-home' : 'main'}>
         <Suspense
           fallback={
             <p className="muted" role="status">

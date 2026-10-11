@@ -65,7 +65,7 @@ export async function buildProviderPdf(p: Provider, options: PdfOptions = {}): P
   doc.setProperties({
     title: `${view.name || p.npi} - NPI ${p.npi}`,
     subject: 'NPI provider profile',
-    author: 'NPI Registry Lookup',
+    author: 'NPI Data',
     keywords: `NPI, ${p.npi}`,
   })
   new Layout(doc, view, options.dataAsOf ?? '', now).render()
@@ -159,7 +159,7 @@ class Layout {
     this.fill(WHITE)
     d.roundedRect(M, 28, 34, 34, 8, 8, 'F')
     this.text('NPI', M + 17, 50, 12, true, INDIGO, { align: 'center' })
-    this.text('NPI Registry Lookup', M + 46, 43, 15, true, WHITE)
+    this.text('NPI Data', M + 46, 43, 15, true, WHITE)
     this.text('Provider profile', M + 46, 58, 9.5, false, [214, 209, 255])
     this.text(this.longDate(this.now), PAGE_W - M, 43, 9, false, [214, 209, 255], {
       align: 'right',

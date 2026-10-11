@@ -1,27 +1,45 @@
-import { Link, NavLink } from 'react-router-dom'
-import { ExternalLink } from './ExternalLink'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { ThemeToggle } from './ThemeToggle'
 
-export function Header() {
+/** Ring-and-N mark, drawn inline so it follows the brand tokens. Keep in step with public/favicon.svg. */
+function BrandMark() {
   return (
-    <header className="site-header">
+    <svg className="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" strokeWidth="4" />
+      <path
+        d="M23 42V22l18 20V22"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+export function Header() {
+  // On Home the band continues into the hero (one band); elsewhere it is the header alone.
+  const isHome = useLocation().pathname === '/'
+  return (
+    <header className={isHome ? 'site-header site-header-home' : 'site-header'}>
       <div className="container header-row">
         <Link to="/" className="brand">
-          <span className="brand-mark" aria-hidden="true">
-            NPI
-          </span>
-          Registry Lookup
+          <BrandMark />
+          NPI Data
         </Link>
         <nav aria-label="Main" className="nav">
-          <NavLink to="/search">Search</NavLink>
+          <NavLink to="/search">Provider search</NavLink>
           <NavLink to="/shortage-areas">Shortage map</NavLink>
-          <NavLink to="/about">About</NavLink>
-          <ExternalLink href="/api/swagger">API</ExternalLink>
+          <NavLink to="/documentation">API docs</NavLink>
+          <NavLink to="/about">About the data</NavLink>
+        </nav>
+        <div className="header-actions">
           <ThemeToggle />
           <Link className="nav-cta" to="/search">
-            Find a provider
+            Search providers
           </Link>
-        </nav>
+        </div>
       </div>
     </header>
   )

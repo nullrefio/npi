@@ -115,7 +115,7 @@ function Detail({ p }: { p: Provider }) {
   const [pdfError, setPdfError] = useState('')
   const dataAsOf = latest.data?.finishedTimestamp ?? latest.data?.startedTimestamp ?? ''
   const description = `${view.name}${view.specialty ? `, ${view.specialty}` : ''}. NPI ${p.npi}.`
-  useDocumentMeta(`${view.name || p.npi} (NPI ${p.npi}) | NPI Registry Lookup`, description)
+  useDocumentMeta(`${view.name || p.npi} (NPI ${p.npi}) | NPI Data`, description)
 
   const downloadPdf = async () => {
     setBusy(true)
@@ -635,7 +635,7 @@ export default function ProviderPage() {
   const { npi = '' } = useParams()
   const valid = /^\d{10}$/.test(npi)
   const query = useProvider(valid ? npi : '')
-  useDocumentMeta(valid ? `NPI ${npi} | NPI Registry Lookup` : 'Invalid NPI | NPI Registry Lookup')
+  useDocumentMeta(valid ? `NPI ${npi} | NPI Data` : 'Invalid NPI | NPI Data')
 
   if (!valid) {
     return (

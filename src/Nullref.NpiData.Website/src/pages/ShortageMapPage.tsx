@@ -78,7 +78,7 @@ export default function ShortageMapPage() {
       ? `${labelOf(state.fips)}: shortage designations`
       : 'Health professional shortage areas by county'
   useDocumentMeta(
-    `${title} | NPI Registry Lookup`,
+    `${title} | NPI Data`,
     state.fips
       ? `HRSA shortage and medically underserved designations in ${labelOf(state.fips)}, with the providers the NPI registry lists there.`
       : 'A map of HRSA primary care, mental health and dental health shortage areas and medically underserved areas, county by county, joined to the NPI registry.',

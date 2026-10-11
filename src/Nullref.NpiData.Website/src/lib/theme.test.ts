@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 /**
  * Tokens live on :root (light) and [data-theme='dark'] in index.css. Every text/background pair must pass
- * WCAG AA in BOTH themes, and the dark palette is the original HireHub-style one.
+ * WCAG AA in BOTH themes, and the dark palette is the Clinical one (navy-black ground, lifted teal).
  */
 const css = readFileSync(new URL('../index.css', import.meta.url), 'utf8')
 
@@ -56,13 +56,17 @@ describe('theme tokens', () => {
     expect(colors(darkOverrides)).toEqual(colors(light))
   })
 
-  it('keeps the dark palette: near-black canvas, indigo actions, mint highlights', () => {
+  it('keeps the Clinical dark palette: navy-black ground, lifted teal actions, a distinct navy band', () => {
     const dark = themes.dark
-    expect(dark['color-bg']).toBe('#0a0a11')
-    expect(dark['color-surface']).toBe('#12131d')
-    expect(dark['color-primary']).toBe('#5b4cf0')
-    expect(dark['color-accent']).toBe('#36e6a0')
+    expect(dark['color-bg']).toBe('#0b1220')
+    expect(dark['color-surface']).toBe('#121b2b')
+    expect(dark['color-primary']).toBe('#2ba3c7')
+    expect(dark['color-on-primary']).toBe('#04121a')
+    expect(dark['color-brand']).toBe('#0e2a4d')
     expect(luminance(dark['color-bg'])).toBeLessThan(0.02)
+    expect(luminance(dark['color-brand'])).toBeGreaterThan(luminance(dark['color-bg']))
+    expect(themes.light['color-primary']).toBe('#0a6e8f')
+    expect(themes.light['color-brand']).toBe('#0b2545')
     expect(luminance(themes.light['color-bg'])).toBeGreaterThan(0.8)
     for (const k of ['color-amber', 'color-pink', 'color-sky', 'color-violet'])
       expect(dark[k]).toMatch(/^#[0-9a-f]{6}$/)
@@ -110,6 +114,10 @@ describe('theme tokens', () => {
     ['color-on-accent', 'color-pink', 'avatar text on pink'],
     ['color-on-accent', 'color-sky', 'avatar text on sky'],
     ['color-on-accent', 'color-violet', 'avatar text on violet'],
+    ['color-on-brand', 'color-brand', 'text on the brand band'],
+    ['color-on-brand-muted', 'color-brand', 'muted text on the brand band'],
+    ['color-link', 'color-surface-raised', 'links on inner panels'],
+    ['color-ink', 'color-icon-tile', 'text on icon tiles'],
     ['color-ink', 'color-band-start', 'text on the API band, left edge'],
     ['color-ink', 'color-band-end', 'text on the API band, right edge'],
     ['color-ink-muted', 'color-band-start', 'muted text on the API band, left edge'],
@@ -121,6 +129,16 @@ describe('theme tokens', () => {
 
     it.each(text)('%s on %s passes WCAG AA (4.5:1): %s', (fg, bg) => {
       expect(contrast(t[fg], t[bg])).toBeGreaterThanOrEqual(4.5)
+    })
+
+    it('text on the stat tiles passes over the brand band', () => {
+      const tile = over(t['color-brand-tile'], t['color-brand'])
+      expect(contrast(t['color-on-brand'], tile)).toBeGreaterThanOrEqual(4.5)
+      expect(contrast(t['color-on-brand-muted'], tile)).toBeGreaterThanOrEqual(4.5)
+    })
+
+    it('icons on icon tiles pass 3:1 (non-text)', () => {
+      expect(contrast(t['color-primary'], t['color-icon-tile'])).toBeGreaterThanOrEqual(3)
     })
 
     it('badge text passes on its tinted fill', () => {
