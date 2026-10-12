@@ -5706,6 +5706,7 @@
           "CensusZctaCounty",
           "CmsTaxonomyCrosswalk",
           "GsaSamExclusions",
+          "StateMedicaidExclusion",
           "CmsOtpProviders",
           "CmsFacilityEnrollment",
           "CmsFacilityOwners",
@@ -8971,6 +8972,7 @@
           "npi",
           "samExclusions",
           "sex",
+          "stateMedicaidExclusions",
           "taxonomies"
         ],
         "type": "object",
@@ -9449,6 +9451,16 @@
             },
             "readOnly": true,
             "displayName": "Sam Exclusions",
+            "description": "",
+            "allowSort": false
+          },
+          "stateMedicaidExclusions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StateMedicaidExclusionModel"
+            },
+            "readOnly": true,
+            "displayName": "State Medicaid Exclusions",
             "description": "",
             "allowSort": false
           },
@@ -10382,6 +10394,84 @@
             "nullable": true,
             "readOnly": true,
             "displayName": "Discipline Summary",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "StateMedicaidExclusionModel": {
+        "required": [
+          "isCurrent",
+          "listName",
+          "stateCode"
+        ],
+        "type": "object",
+        "properties": {
+          "stateCode": {
+            "maxLength": 2,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "State Code",
+            "description": "",
+            "allowSort": false
+          },
+          "listName": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "List Name",
+            "description": "",
+            "allowSort": false
+          },
+          "actionText": {
+            "maxLength": 200,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Action Text",
+            "description": "",
+            "allowSort": false
+          },
+          "effectiveDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Effective Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "End Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "reinstatementDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Reinstatement Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "isCurrent": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Is Current",
             "description": "",
             "allowSort": false
           }

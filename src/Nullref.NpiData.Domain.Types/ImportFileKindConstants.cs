@@ -115,6 +115,11 @@ public enum ImportFileKindConstants
     [Description("The SAM.gov Exclusions public extract.")]
     GsaSamExclusions = 25,
 
+    /// <summary>A state Medicaid exclusion, suspension or termination list. One source per state (<c>StateMedicaidNy</c>, ...), all recorded under this kind.</summary>
+    [Display(Name = "State Medicaid exclusion lists")]
+    [Description("A state Medicaid exclusion, suspension or termination list.")]
+    StateMedicaidExclusion = 26,
+
     /// <summary>CMS Medicare Provider and Supplier Taxonomy Crosswalk.</summary>
     [Display(Name = "Medicare specialty crosswalk")]
     [Description("CMS Medicare Provider and Supplier Taxonomy Crosswalk.")]

@@ -3379,7 +3379,7 @@ export interface components {
         /** @enum {string} */
         HpsaStatusConstants: "Designated" | "ProposedForWithdrawal";
         /** @enum {string} */
-        ImportFileKindConstants: "Unknown" | "NppesFull" | "NppesWeekly" | "NuccTaxonomy" | "CmsClinicians" | "CmsFacilityAffiliation" | "CmsFacility" | "OigLeie" | "CmsPublicEnrollment" | "CmsOrderReferring" | "CmsOptOut" | "CmsRevoked" | "CmsUtilizationByProvider" | "CmsUtilizationByService" | "CmsPartDByProvider" | "NullrefGeolocation" | "HrsaHpsa" | "CmsOpenPayments" | "StateBoardTx" | "StateBoardCa" | "CensusZctaCounty" | "CmsTaxonomyCrosswalk" | "GsaSamExclusions" | "CmsOtpProviders" | "CmsFacilityEnrollment" | "CmsFacilityOwners" | "HrsaMuaP" | "HrsaHealthCenterSites" | "CmsMipsClinician" | "CmsDmeSuppliers" | "CmsPendingPhysician" | "CmsRevalidationDue" | "CmsPendingNonPhysician" | "CensusAcs" | "CensusCbsaDelineation" | "BlsOews" | "Hrsa340B" | "VaFacilities" | "CmsPhysicianFeeSchedule";
+        ImportFileKindConstants: "Unknown" | "NppesFull" | "NppesWeekly" | "NuccTaxonomy" | "CmsClinicians" | "CmsFacilityAffiliation" | "CmsFacility" | "OigLeie" | "CmsPublicEnrollment" | "CmsOrderReferring" | "CmsOptOut" | "CmsRevoked" | "CmsUtilizationByProvider" | "CmsUtilizationByService" | "CmsPartDByProvider" | "NullrefGeolocation" | "HrsaHpsa" | "CmsOpenPayments" | "StateBoardTx" | "StateBoardCa" | "CensusZctaCounty" | "CmsTaxonomyCrosswalk" | "GsaSamExclusions" | "StateMedicaidExclusion" | "CmsOtpProviders" | "CmsFacilityEnrollment" | "CmsFacilityOwners" | "HrsaMuaP" | "HrsaHealthCenterSites" | "CmsMipsClinician" | "CmsDmeSuppliers" | "CmsPendingPhysician" | "CmsRevalidationDue" | "CmsPendingNonPhysician" | "CensusAcs" | "CensusCbsaDelineation" | "BlsOews" | "Hrsa340B" | "VaFacilities" | "CmsPhysicianFeeSchedule";
         ImportRunErrorModel: {
             /** Format: int32 */
             readonly rowNumber: number;
@@ -4023,6 +4023,7 @@ export interface components {
             readonly addressSuppressed: boolean;
             readonly exclusions: components["schemas"]["ProviderExclusionModel"][];
             readonly samExclusions: components["schemas"]["SamExclusionModel"][];
+            readonly stateMedicaidExclusions: components["schemas"]["StateMedicaidExclusionModel"][];
             /**
              * Format: date
              * @example 2018-01-09
@@ -4196,6 +4197,27 @@ export interface components {
             readonly expirationDate?: string | null;
             readonly hasPublicDiscipline?: boolean | null;
             readonly disciplineSummary?: string | null;
+        };
+        StateMedicaidExclusionModel: {
+            readonly stateCode: string;
+            readonly listName: string;
+            readonly actionText?: string | null;
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly effectiveDate?: string | null;
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly endDate?: string | null;
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly reinstatementDate?: string | null;
+            readonly isCurrent: boolean;
         };
         TaxonomyListModel: {
             readonly code: string;

@@ -542,6 +542,11 @@ public class ProviderService : ServiceBase, IProviderService
             .Select(x => x.Provider.Npi)
             .Distinct()
             .ToListAsync());
+        excluded.UnionWith(await _context.ProviderStateMedicaidExclusion.AsNoTracking()
+            .Where(x => x.ReinstatementDate == null && (x.EndDate == null || x.EndDate >= todayStart) && npis.Contains(x.Provider.Npi))
+            .Select(x => x.Provider.Npi)
+            .Distinct()
+            .ToListAsync());
         foreach (var item in items)
         {
             item.IsExcluded = excluded.Contains(item.Npi);
@@ -574,7 +579,8 @@ public class ProviderService : ServiceBase, IProviderService
         // Only for a verified NPI + name: a mismatch answers false to both, so nothing is revealed about an NPI that was not named correctly.
         var todayStart = Today().ToUtcStart();
         var isExcluded = isMatch && await matches.AnyAsync(x => x.ExclusionList.Any(e => e.ReinstatementDate == null)
-            || x.SamExclusionList.Any(e => e.TerminationDate == null || e.TerminationDate >= todayStart));
+            || x.SamExclusionList.Any(e => e.TerminationDate == null || e.TerminationDate >= todayStart)
+            || x.StateMedicaidExclusionList.Any(e => e.ReinstatementDate == null && (e.EndDate == null || e.EndDate >= todayStart)));
 
         return new ProviderVerifyResultModel { IsMatch = isMatch, IsExcluded = isExcluded };
     }
@@ -703,8 +709,8 @@ public class ProviderService : ServiceBase, IProviderService
         var exclusionToday = Today().ToUtcStart();
         source = query.ExclusionStatus switch
         {
-            ExclusionFilterConstants.ExcludedOnly => source.Where(x => x.ExclusionList.Any(e => e.ReinstatementDate == null) || x.SamExclusionList.Any(e => e.TerminationDate == null || e.TerminationDate >= exclusionToday)),
-            ExclusionFilterConstants.NotExcluded => source.Where(x => !x.ExclusionList.Any(e => e.ReinstatementDate == null) && !x.SamExclusionList.Any(e => e.TerminationDate == null || e.TerminationDate >= exclusionToday)),
+            ExclusionFilterConstants.ExcludedOnly => source.Where(x => x.ExclusionList.Any(e => e.ReinstatementDate == null) || x.SamExclusionList.Any(e => e.TerminationDate == null || e.TerminationDate >= exclusionToday) || x.StateMedicaidExclusionList.Any(e => e.ReinstatementDate == null && (e.EndDate == null || e.EndDate >= exclusionToday))),
+            ExclusionFilterConstants.NotExcluded => source.Where(x => !x.ExclusionList.Any(e => e.ReinstatementDate == null) && !x.SamExclusionList.Any(e => e.TerminationDate == null || e.TerminationDate >= exclusionToday) && !x.StateMedicaidExclusionList.Any(e => e.ReinstatementDate == null && (e.EndDate == null || e.EndDate >= exclusionToday))),
             _ => source,
         };
 

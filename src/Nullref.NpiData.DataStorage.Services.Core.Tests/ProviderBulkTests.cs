@@ -88,8 +88,9 @@ public class ProviderBulkTests(ITestOutputHelper outputHelper) : TestBase(output
 
         var rows = await Verify(Row(MockNpis.SmithersAlan), Row(MockNpis.BakerDanaReactivated), Row(MockNpis.SmithJane), Row(MockNpis.LeeSam));
 
-        Assert.Equal(["Yes", "LEIE;SAM"], [rows[0]["excluded"], rows[0]["exclusion_sources"]]);
+        Assert.Equal("Yes", rows[0]["excluded"]);
         Assert.Equal(["Yes", "SAM"], [rows[3]["excluded"], rows[3]["exclusion_sources"]]);
+        Assert.Equal("LEIE;SAM;MEDICAID-IA", rows[0]["exclusion_sources"]);
         Assert.Equal(["No", string.Empty], [rows[1]["excluded"], rows[1]["exclusion_sources"]]);
         Assert.Equal("No", rows[2]["excluded"]);
         Assert.All(rows, r => Assert.Equal("2026-09-10", r["as_of_oig_leie"]));

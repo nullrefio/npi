@@ -9353,53 +9353,56 @@ namespace Nullref.NpiData.ApiClient
         [System.Runtime.Serialization.EnumMember(Value = @"GsaSamExclusions")]
         GsaSamExclusions = 22,
 
+        [System.Runtime.Serialization.EnumMember(Value = @"StateMedicaidExclusion")]
+        StateMedicaidExclusion = 23,
+
         [System.Runtime.Serialization.EnumMember(Value = @"CmsOtpProviders")]
-        CmsOtpProviders = 23,
+        CmsOtpProviders = 24,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsFacilityEnrollment")]
-        CmsFacilityEnrollment = 24,
+        CmsFacilityEnrollment = 25,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsFacilityOwners")]
-        CmsFacilityOwners = 25,
+        CmsFacilityOwners = 26,
 
         [System.Runtime.Serialization.EnumMember(Value = @"HrsaMuaP")]
-        HrsaMuaP = 26,
+        HrsaMuaP = 27,
 
         [System.Runtime.Serialization.EnumMember(Value = @"HrsaHealthCenterSites")]
-        HrsaHealthCenterSites = 27,
+        HrsaHealthCenterSites = 28,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsMipsClinician")]
-        CmsMipsClinician = 28,
+        CmsMipsClinician = 29,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsDmeSuppliers")]
-        CmsDmeSuppliers = 29,
+        CmsDmeSuppliers = 30,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsPendingPhysician")]
-        CmsPendingPhysician = 30,
+        CmsPendingPhysician = 31,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsRevalidationDue")]
-        CmsRevalidationDue = 31,
+        CmsRevalidationDue = 32,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsPendingNonPhysician")]
-        CmsPendingNonPhysician = 32,
+        CmsPendingNonPhysician = 33,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CensusAcs")]
-        CensusAcs = 33,
+        CensusAcs = 34,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CensusCbsaDelineation")]
-        CensusCbsaDelineation = 34,
+        CensusCbsaDelineation = 35,
 
         [System.Runtime.Serialization.EnumMember(Value = @"BlsOews")]
-        BlsOews = 35,
+        BlsOews = 36,
 
         [System.Runtime.Serialization.EnumMember(Value = @"Hrsa340B")]
-        Hrsa340B = 36,
+        Hrsa340B = 37,
 
         [System.Runtime.Serialization.EnumMember(Value = @"VaFacilities")]
-        VaFacilities = 37,
+        VaFacilities = 38,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsPhysicianFeeSchedule")]
-        CmsPhysicianFeeSchedule = 38,
+        CmsPhysicianFeeSchedule = 39,
 
     }
 
@@ -11194,6 +11197,10 @@ namespace Nullref.NpiData.ApiClient
         [System.ComponentModel.DataAnnotations.Required]
         public System.Collections.ObjectModel.Collection<SamExclusionModel> SamExclusions { get; set; } = new System.Collections.ObjectModel.Collection<SamExclusionModel>();
 
+        [System.Text.Json.Serialization.JsonPropertyName("stateMedicaidExclusions")]
+        [System.ComponentModel.DataAnnotations.Required]
+        public System.Collections.ObjectModel.Collection<StateMedicaidExclusionModel> StateMedicaidExclusions { get; set; } = new System.Collections.ObjectModel.Collection<StateMedicaidExclusionModel>();
+
         [System.Text.Json.Serialization.JsonPropertyName("enumerationDate")]
         public NodaTime.LocalDate? EnumerationDate { get; set; }
 
@@ -11722,6 +11729,38 @@ namespace Nullref.NpiData.ApiClient
         [System.Text.Json.Serialization.JsonPropertyName("disciplineSummary")]
         [System.ComponentModel.DataAnnotations.StringLength(500)]
         public string DisciplineSummary { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class StateMedicaidExclusionModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("stateCode")]
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 1)]
+        public string StateCode { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("listName")]
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.StringLength(100, MinimumLength = 1)]
+        public string ListName { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("actionText")]
+        [System.ComponentModel.DataAnnotations.StringLength(200)]
+        public string ActionText { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("effectiveDate")]
+        public NodaTime.LocalDate? EffectiveDate { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("endDate")]
+        public NodaTime.LocalDate? EndDate { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("reinstatementDate")]
+        public NodaTime.LocalDate? ReinstatementDate { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("isCurrent")]
+        public bool IsCurrent { get; set; }
 
     }
 

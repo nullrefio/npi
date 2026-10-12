@@ -186,7 +186,7 @@ public static class Extensions
                         PromotingInteroperabilityScore = x.PromotingInteroperabilityScore, ImprovementActivitiesScore = x.ImprovementActivitiesScore, CostScore = x.CostScore,
                     })
                     .ToList(),
-            IsExcluded = item.ExclusionList.Any(x => x.ReinstatementDate == null) || item.SamExclusionList.Any(x => x.IsCurrent(today)),
+            IsExcluded = item.ExclusionList.Any(x => x.ReinstatementDate == null) || item.SamExclusionList.Any(x => x.IsCurrent(today)) || item.StateMedicaidExclusionList.Any(x => x.IsCurrent(today)),
             Exclusions = item.ExclusionList
                 .OrderBy(x => x.ReinstatementDate != null)
                 .ThenByDescending(x => x.ExclusionDate)
@@ -200,6 +200,13 @@ public static class Extensions
                 .ThenByDescending(x => x.ActiveDate)
                 .ThenBy(x => x.ExcludingAgency, StringComparer.Ordinal)
                 .ThenBy(x => x.SamNumber, StringComparer.Ordinal)
+                .ToList(),
+            StateMedicaidExclusions = item.StateMedicaidExclusionList
+                .Select(x => x.ToModel(today))
+                .OrderBy(x => !x.IsCurrent)
+                .ThenBy(x => x.StateCode, StringComparer.Ordinal)
+                .ThenByDescending(x => x.EffectiveDate)
+                .ThenBy(x => x.ActionText, StringComparer.Ordinal)
                 .ToList(),
             AcceptsMedicareAssignment = profile?.AcceptsMedicareAssignment ?? MedicareAssignmentConstants.Unknown,
             EnumerationDate = item.EnumerationDate.ToLocalDate(),
@@ -388,6 +395,24 @@ public static class Extensions
     public static bool IsCurrent(this DbEntity.ProviderSamExclusion item, LocalDate? today)
         => item.TerminationDate is null || (today is { } d && item.TerminationDate.ToLocalDate() >= d);
 
+    /// <summary>A state entry is current when the list states no reinstatement and the fixed term, if any, has not ended. With no <paramref name="today"/> an end date is not held against it.</summary>
+    public static bool IsCurrent(this DbEntity.ProviderStateMedicaidExclusion item, LocalDate? today)
+        => item.ReinstatementDate is null && (item.EndDate is null || today is null || item.EndDate.ToLocalDate() >= today);
+
+    public static StateMedicaidExclusionModel ToModel(this DbEntity.ProviderStateMedicaidExclusion item, LocalDate? today)
+    {
+        return new StateMedicaidExclusionModel
+        {
+            StateCode = item.StateCode,
+            ListName = item.ListName,
+            ActionText = item.ActionText,
+            EffectiveDate = item.EffectiveDate.ToLocalDate(),
+            EndDate = item.EndDate.ToLocalDate(),
+            ReinstatementDate = item.ReinstatementDate.ToLocalDate(),
+            IsCurrent = item.IsCurrent(today),
+        };
+    }
+
     public static SamExclusionModel ToModel(this DbEntity.ProviderSamExclusion item, LocalDate? today)
     {
         return new SamExclusionModel
@@ -457,6 +482,7 @@ public static class Extensions
             .Include(x => x.FacilityAffiliationList)
             .Include(x => x.ExclusionList)
             .Include(x => x.SamExclusionList)
+            .Include(x => x.StateMedicaidExclusionList)
             .Include(x => x.MedicareEnrollmentList)
             .Include(x => x.OrderReferring)
             .Include(x => x.OptOutList)

@@ -138,7 +138,9 @@ function render(url: string, seed?: (c: QueryClient) => void): string {
 }
 
 const failures: string[] = []
+let checks = 0
 function check(name: string, html: string, min = 80) {
+  checks++
   if (/\bundefined\b|\bNaN\b|\[object Object\]/.test(html)) failures.push(`${name}: contains undefined/NaN`)
   if (html.length < min) failures.push(`${name}: suspiciously short (${html.length})`)
 }
@@ -286,6 +288,16 @@ const samOnlyHtml = render('/provider/1508836339', (c) => {
 check('/provider/person (SAM only)', samOnlyHtml, 800)
 if (!samOnlyHtml.includes('SAM.gov exclusions list')) failures.push('/provider/person (SAM only): the SAM notice is missing')
 if (samOnlyHtml.includes('Listed on the HHS-OIG exclusion list')) failures.push('/provider/person (SAM only): the OIG notice shows for a SAM-only listing')
+const stateOnlyHtml = render('/provider/1508836339', (c) => {
+  c.setQueryData(queryKeys.provider('1508836339'), {
+    ...enriched, isExcluded: true,
+    stateMedicaidExclusions: [{ stateCode: 'NY', listName: 'NYS Medicaid Exclusion List', actionText: null, effectiveDate: '2021-05-01', endDate: null, reinstatementDate: null, isCurrent: true }],
+  })
+  c.setQueryData(queryKeys.features(), bannerOn)
+})
+check('/provider/person (state list only)', stateOnlyHtml, 800)
+if (!stateOnlyHtml.includes('state Medicaid exclusion list')) failures.push('/provider/person (state list only): the state notice is missing')
+if (stateOnlyHtml.includes('Listed on the HHS-OIG exclusion list')) failures.push('/provider/person (state list only): the OIG notice shows for a state-only listing')
 check('/provider/person (reinstated)', render('/provider/1508836339', (c) => c.setQueryData(queryKeys.provider('1508836339'), { ...enriched, exclusions: [{ exclusionTypeCode: '1128a1', exclusionTypeText: '1128(a)(1): x', exclusionDate: '2019-01-01', reinstatementDate: '2023-06-01', isCurrent: false }] })), 600)
 const suppressedHtml = render('/provider/1508836339', (c) => c.setQueryData(queryKeys.provider('1508836339'), {
   ...enriched, addressSuppressed: true, practiceAddressLine1: null, mailingAddressLine1: null, practicePostalCode: '30342', mailingPostalCode: '30301',
@@ -366,4 +378,4 @@ if (failures.length > 0) {
   console.error(failures.join('\n'))
   process.exit(1)
 }
-console.log(`smoke ok: ${searches.length * 3 + 38} renders`)
+console.log(`smoke ok: ${checks} renders`)

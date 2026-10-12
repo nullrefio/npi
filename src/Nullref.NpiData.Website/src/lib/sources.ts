@@ -56,6 +56,13 @@ export const SOURCES: SourceInfo[] = [
     coverage: 'Matched by exact NPI only, and the extract carries an NPI on about one entry in nine, so not being shown here does not mean not on SAM.gov.',
   },
   {
+    kind: 'StateMedicaidExclusion',
+    name: 'State Medicaid exclusion lists',
+    publisher: 'State Medicaid agencies (Arizona, Iowa, Maryland, Massachusetts, New York so far)',
+    cadence: 'Monthly or as each state updates',
+    coverage: 'Only the states named here are loaded, matched by exact NPI only. Most lists carry an NPI for some entries only, so not being shown does not mean not on a state list.',
+  },
+  {
     kind: 'CmsPublicEnrollment',
     name: 'Medicare Public Provider Enrollment',
     publisher: 'CMS',
@@ -292,7 +299,7 @@ export const DATA_GROUPS: DataGroup[] = [
     value: 'A clear notice when a provider is on the federal exclusion lists (HHS-OIG and SAM.gov), plus the state board\u2019s own license status and expiry for Texas and California.',
     from: 'HHS Office of Inspector General, SAM.gov, Texas Medical Board, California DCA',
     updated: 'Monthly',
-    kinds: ['OigLeie', 'GsaSamExclusions', 'StateBoardTx', 'StateBoardCa'],
+    kinds: ['OigLeie', 'GsaSamExclusions', 'StateMedicaidExclusion', 'StateBoardTx', 'StateBoardCa'],
   },
   {
     title: 'Medicare status and activity',

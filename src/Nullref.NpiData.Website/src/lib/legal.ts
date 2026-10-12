@@ -51,6 +51,10 @@ export const SOURCE_LEGAL_NOTES: Record<string, SourceLegalNote> = {
     correct: 'With SAM.gov (GSA), which keeps the list, or with the agency that excluded the entry.',
     correctUrl: 'https://sam.gov/search/?index=ex',
   },
+  StateMedicaidExclusion: {
+    match: 'Exact NPI only. An entry with no NPI, or with a value that is not a ten digit NPI, is never linked to anyone, and no entry is matched by name.',
+    correct: 'With the state Medicaid agency that publishes the list.',
+  },
   CmsPublicEnrollment: {
     match: NPI,
     correct: 'Through the provider’s Medicare enrollment record (PECOS).',

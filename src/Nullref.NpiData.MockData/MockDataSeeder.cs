@@ -687,6 +687,23 @@ public static class MockDataSeeder
                 ActiveDate = active, TerminationDate = terminated, IsIndefinite = terminated is null, CreatedInSamDate = active.AddDays(1),
             });
 
+        // State Medicaid lists: TAYLOR Alex is on the New York list only (IsExcluded comes from a state list alone); JONES Maria has an Arizona entry whose
+        // term has ended (listed, not current); SMITHERS Alan is also on the Iowa list, so a provider can carry several lists
+        context.ProviderStateMedicaidExclusion.Add(new DbEntity.ProviderStateMedicaidExclusion
+        {
+            ProviderId = ids[MockNpis.TaylorAlex], StateCode = "NY", ListName = "NYS Medicaid Exclusion List", EffectiveDate = new DateTime(2021, 5, 1, 0, 0, 0, DateTimeKind.Utc),
+        });
+        context.ProviderStateMedicaidExclusion.Add(new DbEntity.ProviderStateMedicaidExclusion
+        {
+            ProviderId = ids[MockNpis.JonesMaria], StateCode = "AZ", ListName = "AHCCCS State Exclusion List", EffectiveDate = new DateTime(2018, 1, 5, 0, 0, 0, DateTimeKind.Utc),
+            EndDate = new DateTime(2023, 1, 5, 0, 0, 0, DateTimeKind.Utc),
+        });
+        context.ProviderStateMedicaidExclusion.Add(new DbEntity.ProviderStateMedicaidExclusion
+        {
+            ProviderId = ids[MockNpis.SmithersAlan], StateCode = "IA", ListName = "Iowa Medicaid Sanctions List", ActionText = "Termination",
+            EffectiveDate = new DateTime(2024, 4, 2, 0, 0, 0, DateTimeKind.Utc),
+        });
+
         // SAM.gov exclusions: SMITHERS Alan is on both lists (the same listing under two SAM numbers, shown once); LEE Sam is on SAM only (so IsExcluded
         // comes from SAM alone); BAKER Dana has an entry whose termination date has passed (listed, not current, no banner)
         SamExclusion(MockNpis.SmithersAlan, "00000000-0000-4000-8000-000000000101", "HHS", new DateTime(2024, 3, 12, 0, 0, 0, DateTimeKind.Utc), null);

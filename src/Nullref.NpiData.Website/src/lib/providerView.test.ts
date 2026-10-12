@@ -197,6 +197,21 @@ describe('providerView', () => {
       ])
       expect(providerView(enriched, now).currentSamExclusions).toEqual([])
     })
+    it('shows only current state Medicaid entries in the state\'s words, with a link when the list is known', () => {
+      const listed = {
+        ...enriched,
+        stateMedicaidExclusions: [
+          { stateCode: 'IA', listName: 'Iowa Medicaid Sanctions List', actionText: 'Termination', effectiveDate: '2024-04-02', endDate: '2027-02-02', isCurrent: true },
+          { stateCode: 'NY', listName: 'NYS Medicaid Exclusion List', actionText: null, effectiveDate: null, endDate: null, isCurrent: true },
+          { stateCode: 'ZZ', listName: 'Old list', actionText: null, effectiveDate: '2018-01-05', endDate: '2023-01-05', isCurrent: false },
+        ],
+      } as unknown as Provider
+      expect(providerView(listed, now).currentStateMedicaidExclusions).toEqual([
+        { stateCode: 'IA', listName: 'Iowa Medicaid Sanctions List', action: 'Termination', since: 'Apr 2, 2024', until: 'until Feb 2, 2027', url: expect.stringContaining('hhs.iowa.gov') },
+        { stateCode: 'NY', listName: 'NYS Medicaid Exclusion List', action: '', since: '', until: 'Permanent or open-ended', url: expect.stringContaining('omig.ny.gov') },
+      ])
+      expect(providerView(enriched, now).currentStateMedicaidExclusions).toEqual([])
+    })
     it('falls back to the raw code for an authority we have no text for', () => {
       const odd = { ...enriched, exclusions: [{ exclusionTypeCode: '1128x9', exclusionTypeText: '1128x9', exclusionDate: '2024-03-12', isCurrent: true }] } as unknown as Provider
       expect(providerView(odd, now).currentExclusions[0]).toMatchObject({ authority: '1128x9', description: '', listedAs: '' })

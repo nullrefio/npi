@@ -177,7 +177,7 @@ function Detail({ p }: { p: Provider }) {
         <Link to="/search">← Back to search</Link>
       </p>
 
-      {features.data?.exclusionBanner ? <ExclusionBanner exclusions={view.currentExclusions} samExclusions={view.currentSamExclusions} /> : null}
+      {features.data?.exclusionBanner ? <ExclusionBanner exclusions={view.currentExclusions} samExclusions={view.currentSamExclusions} stateExclusions={view.currentStateMedicaidExclusions} /> : null}
 
       <header className="profile-hero" style={toneStyle(p.npi)}>
         <div className="profile-head">
@@ -710,6 +710,7 @@ function pageSources(view: ProviderView): { kind: string; label: string }[] {
   if (view.currentExclusions.length > 0)
     add('OigLeie', 'HHS-OIG List of Excluded Individuals/Entities')
   if (view.currentSamExclusions.length > 0) add('GsaSamExclusions', 'SAM.gov Exclusions public extract')
+  if (view.currentStateMedicaidExclusions.length > 0) add('StateMedicaidExclusion', 'State Medicaid exclusion lists')
   if (view.shortage.found) add('HrsaHpsa', 'HRSA Health Professional Shortage Areas')
   if (view.area.found) {
     add('CensusAcs', 'Census Bureau American Community Survey')

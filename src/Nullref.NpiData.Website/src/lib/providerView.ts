@@ -1,3 +1,4 @@
+import { STATE_MEDICAID_LISTS } from './stateMedicaid'
 import { formatDollars, pricePath } from './priceMap'
 import type { Provider } from './api'
 import { supplyText, wageText } from './area'
@@ -129,6 +130,8 @@ export interface ProviderView {
   currentExclusions: ExclusionView[]
   /** SAM.gov exclusion entries that name this NPI and are current. Empty never means "not on SAM": the extract carries an NPI on about one row in nine. */
   currentSamExclusions: SamExclusionView[]
+  /** Entries of the loaded state Medicaid lists that name this NPI and are current. Empty never means "not on a state list": only some states' lists are loaded. */
+  currentStateMedicaidExclusions: StateMedicaidExclusionView[]
   medicare: MedicareView
   /** Medicare utilization and Part D (not the practice address, which is `practice`). */
   activity: ActivityView
@@ -257,6 +260,20 @@ export interface SamExclusionView {
   program: string
   /** "Indefinite", or "until Jan 1, 2030". */
   until: string
+}
+
+export interface StateMedicaidExclusionView {
+  stateCode: string
+  /** The list as the state names it. */
+  listName: string
+  /** The state's own action or reason text; empty when the list gives none. */
+  action: string
+  /** "Mar 12, 2024"; empty when the list gives no date. */
+  since: string
+  /** "Permanent or open-ended", or "until Jan 1, 2030". */
+  until: string
+  /** The state's page for the list, when known, so the reader can verify. */
+  url: string
 }
 
 export const FACILITY_TYPE_LABELS: Record<string, string> = {
@@ -453,6 +470,17 @@ export function providerView(p: Provider, now: Date = new Date()): ProviderView 
       until: x.isIndefinite || !x.terminationDate ? 'Indefinite' : `until ${formatDate(x.terminationDate)}`,
     }))
 
+  const currentStateMedicaidExclusions: StateMedicaidExclusionView[] = (p.stateMedicaidExclusions ?? [])
+    .filter((x) => x.isCurrent)
+    .map((x) => ({
+      stateCode: x.stateCode,
+      listName: x.listName,
+      action: x.actionText ?? '',
+      since: x.effectiveDate ? formatDate(x.effectiveDate) : '',
+      until: x.endDate ? `until ${formatDate(x.endDate)}` : 'Permanent or open-ended',
+      url: STATE_MEDICAID_LISTS[x.stateCode]?.url ?? '',
+    }))
+
   const medicare = medicareView(p)
   const activity = activityView(p)
   const shortage = shortageView(p)
@@ -533,6 +561,7 @@ export function providerView(p: Provider, now: Date = new Date()): ProviderView 
     clinicianBadges,
     currentExclusions,
     currentSamExclusions,
+    currentStateMedicaidExclusions,
     medicare,
     activity,
     shortage,

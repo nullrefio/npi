@@ -173,7 +173,7 @@ public class ProviderModel : AbstractValidatableModel, IModel
     public MedicareStatusModel? Medicare { get; internal set; }
 
     // enrichment: HHS-OIG exclusion list and SAM.gov exclusions
-    /// <summary>True when at least one <see cref="Exclusions"/> entry is in effect (no reinstatement date) or at least one <see cref="SamExclusions"/> entry is current. Exact NPI match only.</summary>
+    /// <summary>True when at least one <see cref="Exclusions"/> entry is in effect (no reinstatement date) or at least one <see cref="SamExclusions"/> or <see cref="StateMedicaidExclusions"/> entry is current. Exact NPI match only.</summary>
     [Required]
     public bool IsExcluded { get; internal set; }
 
@@ -191,6 +191,10 @@ public class ProviderModel : AbstractValidatableModel, IModel
     /// <summary>Every SAM.gov exclusion extract entry that names the NPI, current first. Empty for nearly every provider. Linked by exact NPI only: the extract has an NPI on about one row in nine, so an empty list never means "not on SAM".</summary>
     [Required]
     public List<SamExclusionModel> SamExclusions { get; internal set; } = [];
+
+    /// <summary>Entries of the state Medicaid exclusion lists that name the NPI, current first, for the states whose lists are loaded. Empty for nearly every provider, and never proof that a state has not listed the NPI.</summary>
+    [Required]
+    public List<StateMedicaidExclusionModel> StateMedicaidExclusions { get; internal set; } = [];
 
     // dates
     [LocalDateRange]

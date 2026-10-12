@@ -490,7 +490,7 @@ export function FilterPanel({ value, errors = {}, onSubmit, onReset }: Props) {
             </select>
           </div>
           <div className="field">
-            <label htmlFor="f-exclusion">Exclusion lists (HHS-OIG, SAM.gov)</label>
+            <label htmlFor="f-exclusion">Exclusion lists (HHS-OIG, SAM.gov, some states)</label>
             <select
               id="f-exclusion"
               value={draft.exclusionStatus}

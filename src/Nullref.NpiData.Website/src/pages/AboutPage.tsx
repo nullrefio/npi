@@ -176,6 +176,16 @@ export default function AboutPage() {
         and the exclusion filter count either list.
       </p>
 
+      <h2>State Medicaid exclusion lists</h2>
+      <p>
+        Some state Medicaid agencies publish their own lists of providers excluded, suspended or
+        terminated from the state program. The provider page shows an entry from a state list, in the
+        state&rsquo;s own words and with a link to the state&rsquo;s page, when the list names the
+        provider&rsquo;s NPI. Only the states named on the sources table are loaded, so this is not a
+        complete check of every state, and most lists give an NPI for only some entries. The{' '}
+        <strong>Excluded</strong> badge and the exclusion filter count these lists as well.
+      </p>
+
       <h2>Medicare enrollment</h2>
       <p>
         The provider page can show what CMS&rsquo;s Medicare enrollment files say: where the

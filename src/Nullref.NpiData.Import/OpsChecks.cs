@@ -87,6 +87,12 @@ public static class OpsChecks
     /// </summary>
     public static async Task CheckUnmatchedSpike(string connectionString, ImportFileKindConstants kind, IOpsNotifier notifier, ILogger logger, CancellationToken cancellationToken = default)
     {
+        // Every state Medicaid list is recorded under one kind, so "the previous run" would be another state's file: no comparison is meaningful.
+        if (kind == ImportFileKindConstants.StateMedicaidExclusion)
+        {
+            return;
+        }
+
         try
         {
             var counts = new List<int>();

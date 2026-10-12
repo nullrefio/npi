@@ -45,7 +45,7 @@ public class ProviderExclusionTests(ITestOutputHelper outputHelper) : TestBase(o
 
     [Fact]
     public async Task Search_ExcludedOnly_ReturnsOnlyCurrentExclusionsFromEitherList()
-        => Assert.Equal(new[] { MockNpis.SmithersAlan, MockNpis.LeeSam }.OrderBy(x => x).ToList(), await Search(new ProviderListQueryModel { ExclusionStatus = ExclusionFilterConstants.ExcludedOnly, Status = ProviderStatusFilterConstants.All }));
+        => Assert.Equal(new[] { MockNpis.SmithersAlan, MockNpis.LeeSam, MockNpis.TaylorAlex }.OrderBy(x => x).ToList(), await Search(new ProviderListQueryModel { ExclusionStatus = ExclusionFilterConstants.ExcludedOnly, Status = ProviderStatusFilterConstants.All }));
 
     [Fact]
     public async Task Search_NotExcluded_DropsOnlyCurrentExclusions()
@@ -53,7 +53,7 @@ public class ProviderExclusionTests(ITestOutputHelper outputHelper) : TestBase(o
         var all = await Search(new ProviderListQueryModel { Status = ProviderStatusFilterConstants.All });
         var not = await Search(new ProviderListQueryModel { ExclusionStatus = ExclusionFilterConstants.NotExcluded, Status = ProviderStatusFilterConstants.All });
 
-        Assert.Equal(all.Where(x => x != MockNpis.SmithersAlan && x != MockNpis.LeeSam).ToList(), not);
+        Assert.Equal(all.Where(x => x != MockNpis.SmithersAlan && x != MockNpis.LeeSam && x != MockNpis.TaylorAlex).ToList(), not);
         Assert.Contains(MockNpis.BakerDanaReactivated, not);
     }
 
@@ -134,6 +134,59 @@ public class ProviderExclusionTests(ITestOutputHelper outputHelper) : TestBase(o
 
         Assert.True(result.IsMatch);
         Assert.True(result.IsExcluded);
+    }
+
+    // ---- state Medicaid lists (X4.2) ----
+
+    [Fact]
+    public async Task Find_StateListOnly_IsExcludedWithTheStatesOwnWording()
+    {
+        var model = await ProviderService().Get(MockNpis.TaylorAlex);
+
+        Assert.True(model.IsExcluded);
+        Assert.Empty(model.Exclusions);
+        Assert.Empty(model.SamExclusions);
+        var entry = Assert.Single(model.StateMedicaidExclusions);
+        Assert.True(entry.IsCurrent);
+        Assert.Equal("NY", entry.StateCode);
+        Assert.Equal("NYS Medicaid Exclusion List", entry.ListName);
+        Assert.Null(entry.ActionText);
+        Assert.Equal(new NodaTime.LocalDate(2021, 5, 1), entry.EffectiveDate);
+    }
+
+    [Fact]
+    public async Task Find_StateEntryWhoseTermEnded_IsListedButNotCurrent()
+    {
+        var model = await ProviderService().Get(MockNpis.JonesMaria);
+
+        Assert.False(model.IsExcluded);
+        var entry = Assert.Single(model.StateMedicaidExclusions);
+        Assert.False(entry.IsCurrent);
+        Assert.Equal(new NodaTime.LocalDate(2023, 1, 5), entry.EndDate);
+    }
+
+    [Fact]
+    public async Task Find_OnSeveralLists_ShowsEachListSeparately()
+    {
+        var model = await ProviderService().Get(MockNpis.SmithersAlan);
+
+        Assert.Single(model.Exclusions);
+        Assert.Single(model.SamExclusions);
+        var state = Assert.Single(model.StateMedicaidExclusions);
+        Assert.Equal(("IA", "Termination"), (state.StateCode, state.ActionText));
+    }
+
+    [Fact]
+    public async Task Search_ListAndVerify_CountAStateListOnlyProvider()
+    {
+        var page = await ProviderService().Get(new ProviderListQueryModel { NpiFilter = [MockNpis.TaylorAlex, MockNpis.JonesMaria] });
+        var verify = await ProviderService().Verify(new ProviderVerifyModel { Npi = MockNpis.TaylorAlex, LastName = "Taylor" });
+        var ended = await ProviderService().Verify(new ProviderVerifyModel { Npi = MockNpis.JonesMaria, LastName = "Jones" });
+
+        Assert.True(page.Items.Single(x => x.Npi == MockNpis.TaylorAlex).IsExcluded);
+        Assert.False(page.Items.Single(x => x.Npi == MockNpis.JonesMaria).IsExcluded);
+        Assert.True(verify.IsExcluded);
+        Assert.False(ended.IsExcluded);
     }
 
     [Fact]

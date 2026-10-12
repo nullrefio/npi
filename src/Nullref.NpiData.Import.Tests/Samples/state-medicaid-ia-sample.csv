@@ -1,0 +1,5 @@
+Enrollment Type,Specialty,NPI,Affiliated NPI,Last Name,First Name,Legal Business Name,Type of Sanction,Effective Date,Sanction End Date,Eligible to Reapply Date,Authority,State License Type,State License Number
+Individual,LPN,1000000001,,EXAMPLE,ONE,,Participation Suspension,2024-03-12,Indefinite,,LPN,RN,1
+Individual,RN,X123456789,,EXAMPLE,TWO,,Federal Exclusion,2020-01-01,Federal Authority,,Federal,N/A,N/A
+Organization,Clinic,1000000005,,,,EXAMPLE CLINIC,Termination,2022-02-02,2027-02-02,2027-03-01,State,N/A,N/A
+Individual,RN,1000000016,,EXAMPLE,FOUR,,Termination,2021-01-01 - on payment plan,Indefinite,,State,N/A,N/A

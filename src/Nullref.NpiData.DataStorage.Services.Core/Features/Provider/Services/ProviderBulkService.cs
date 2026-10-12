@@ -224,7 +224,7 @@ public class ProviderBulkService : ServiceBase, IProviderBulkService
 
     private sealed record LicenseLookup(HashSet<string> LoadedStates, Dictionary<(string State, string Number), DbEntity.StateLicense> Rows);
 
-    /// <summary>The lists that currently name the NPI, semicolon separated: <c>LEIE</c> and/or <c>SAM</c>.</summary>
+    /// <summary>The lists that currently name the NPI, semicolon separated: <c>LEIE</c>, <c>SAM</c> and <c>MEDICAID-XX</c> per state.</summary>
     private static string ExclusionSources(ProviderModel provider)
     {
         var sources = new List<string>(2);
@@ -237,6 +237,8 @@ public class ProviderBulkService : ServiceBase, IProviderBulkService
         {
             sources.Add("SAM");
         }
+
+        sources.AddRange(provider.StateMedicaidExclusions.Where(x => x.IsCurrent).Select(x => $"MEDICAID-{x.StateCode}").Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal));
 
         return string.Join(';', sources);
     }

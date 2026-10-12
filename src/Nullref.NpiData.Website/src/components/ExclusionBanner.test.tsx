@@ -7,11 +7,12 @@ import { ExclusionBanner, OIG_SEARCH_URL, SAM_SEARCH_URL } from './ExclusionBann
 function renderBanner(
   exclusions: Parameters<typeof ExclusionBanner>[0]['exclusions'],
   samExclusions: Parameters<typeof ExclusionBanner>[0]['samExclusions'] = [],
+  stateExclusions: Parameters<typeof ExclusionBanner>[0]['stateExclusions'] = [],
 ) {
   return render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <MemoryRouter>
-        <ExclusionBanner exclusions={exclusions} samExclusions={samExclusions} />
+        <ExclusionBanner exclusions={exclusions} samExclusions={samExclusions} stateExclusions={stateExclusions} />
       </MemoryRouter>
     </QueryClientProvider>,
   )
@@ -43,6 +44,17 @@ describe('ExclusionBanner', () => {
     expect(screen.getByText(/Listed since Apr 1, 2022 by OPM, Prohibition\/Restriction, Reciprocal program, Individual\. Term: Indefinite\./)).toBeInTheDocument()
     expect(screen.getByText(/entered for a different person or an employer/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Verify on SAM\.gov/ })).toHaveAttribute('href', SAM_SEARCH_URL)
+  })
+
+  it('shows a state-list-only listing with the state\'s wording and a link to the state\'s page', () => {
+    renderBanner([], [], [
+      { stateCode: 'IA', listName: 'Iowa Medicaid Sanctions List', action: 'Termination', since: 'Apr 2, 2024', until: 'Permanent or open-ended', url: 'https://example.test/ia' },
+    ])
+    expect(screen.getByText('Listed on a state Medicaid exclusion list')).toBeInTheDocument()
+    expect(screen.queryByText('Listed on the HHS-OIG exclusion list')).not.toBeInTheDocument()
+    expect(screen.getByText(/Iowa Medicaid Sanctions List; Termination; listed since Apr 2, 2024; term: Permanent or open-ended\./)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Verify on the state.s page \(IA\)/ })).toHaveAttribute('href', 'https://example.test/ia')
+    expect(screen.getByText(/only some states.{1,3}lists are loaded/)).toBeInTheDocument()
   })
 
   it('shows both lists side by side without merging them', () => {
