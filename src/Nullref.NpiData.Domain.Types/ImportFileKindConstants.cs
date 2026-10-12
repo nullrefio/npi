@@ -105,6 +105,11 @@ public enum ImportFileKindConstants
     [Description("California Department of Consumer Affairs license data.")]
     StateBoardCa = 19,
 
+    /// <summary>The Washington State Department of Health Health Care Provider Credential Data (plan X5). 27 is kept for Florida, which is not loaded.</summary>
+    [Display(Name = "Washington DOH credentials")]
+    [Description("The Washington State Department of Health Health Care Provider Credential Data.")]
+    StateBoardWa = 28,
+
     /// <summary>The US Census ZCTA-to-county relationship file.</summary>
     [Display(Name = "Census ZCTA to county")]
     [Description("The US Census ZCTA-to-county relationship file.")]

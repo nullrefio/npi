@@ -54,6 +54,20 @@ public class ProviderStateLicenseTests(ITestOutputHelper outputHelper) : TestBas
     }
 
     [Fact]
+    public async Task Find_WashingtonLicense_MatchesAcrossTheOldAndNewNumberFormats()
+    {
+        // NPPES lists PT00174894 (the older form); the Department's file has PT.PT.00174894 (the form since March 2026)
+        var license = Assert.Single((await ProviderService().Get(MockNpis.TaylorAlex)).StateLicenses!);
+
+        Assert.True(license.Found);
+        Assert.Equal("WA", license.LicenseStateCode);
+        Assert.Equal("PT00174894", license.LicenseNumber);
+        Assert.Equal("Washington State Department of Health", license.Board);
+        Assert.Equal("Physical Therapist License", license.LicenseType);
+        Assert.Equal(new NodaTime.LocalDate(2027, 1, 15), license.ExpirationDate);
+    }
+
+    [Fact]
     public async Task Find_LicenseInAStateWithNoBoardData_HasNoEntryAtAll()
     {
         // SMITH Jane is licensed in GA only; no GA board file is loaded, so nothing is said about it

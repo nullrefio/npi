@@ -19,7 +19,7 @@ public class StateBoardSourcesTests
     }
 
     private static Task Arrange() =>
-        Scalar("WITH a AS (DELETE FROM public.state_license RETURNING 1), b AS (DELETE FROM public.import_run_error WHERE import_run_id IN (SELECT id FROM public.import_run WHERE file_kind IN (18, 19)) RETURNING 1), c AS (DELETE FROM public.import_run WHERE file_kind IN (18, 19) RETURNING 1) SELECT 0");
+        Scalar("WITH a AS (DELETE FROM public.state_license RETURNING 1), b AS (DELETE FROM public.import_run_error WHERE import_run_id IN (SELECT id FROM public.import_run WHERE file_kind IN (18, 19, 28)) RETURNING 1), c AS (DELETE FROM public.import_run WHERE file_kind IN (18, 19, 28) RETURNING 1) SELECT 0");
 
     private static Task<SnapshotImportResult> Import(ISnapshotImportSource source, string sample) =>
         new SnapshotImporter(PostgresFactAttribute.ConnectionString!, NullLoggerFactory.Instance, TimeProvider.System).Run(source, new SnapshotImportOptions { File = SamplePath(sample) });
@@ -27,6 +27,7 @@ public class StateBoardSourcesTests
     [Theory]
     [InlineData("state-board-tx-sample.csv", typeof(StateBoardTxSource))]
     [InlineData("state-board-ca-sample.csv", typeof(StateBoardCaSource))]
+    [InlineData("state-board-wa-sample.csv", typeof(StateBoardWaSource))]
     public void Header_OfTheSample_Resolves(string sample, Type sourceType)
     {
         var source = (ISnapshotImportSource)sourceType.GetField("Instance")!.GetValue(null)!;
@@ -35,6 +36,20 @@ public class StateBoardSourcesTests
         Assert.Equal(columns.Count, SourceHeader.Resolve(source.Columns, columns).ColumnCount);
         Assert.Null(source.MatchTable);
         Assert.DoesNotContain("Licensee Name", source.Columns.Mapped);
+        Assert.DoesNotContain("LastName", source.Columns.Mapped);
+        Assert.DoesNotContain("BirthYear", source.Columns.Mapped);
+    }
+
+    [Fact]
+    public void Wa_NamesAndBirthYear_CannotBeRead()
+    {
+        var columns = File.ReadLines(SamplePath("state-board-wa-sample.csv")).First().Split(',').ToList();
+        var header = SourceHeader.Resolve(StateBoardWaSource.Instance.Columns, columns);
+        var row = new SourceRow(1, new string[header.ColumnCount], header, new SourceStats());
+
+        Assert.Throws<InvalidOperationException>(() => row.Raw("BirthYear"));
+        Assert.Throws<InvalidOperationException>(() => row.Raw("LastName"));
+        Assert.Equal(ImportFileKindConstants.StateBoardWa, SourceRegistry.Find("StateBoardWa")!.Kind);
     }
 
     [Fact]
@@ -95,5 +110,26 @@ public class StateBoardSourcesTests
         await Import(StateBoardTxSource.Instance, "state-board-tx-sample.csv");
         Assert.Equal(5, await Scalar("SELECT count(*) FROM public.state_license WHERE state_code = 'TX'"));
         Assert.Equal(2, await Scalar("SELECT count(*) FROM public.state_license WHERE state_code = 'CA'"));
+    }
+
+    [PostgresFact]
+    public async Task Wa_KeysByProfessionCodeAndDigits_AndKeepsTheBoardsOwnWords()
+    {
+        await Arrange();
+
+        var result = await Import(StateBoardWaSource.Instance, "state-board-wa-sample.csv");
+
+        Assert.True(result.Finished);
+        Assert.Equal(8, result.RowsRead);
+        Assert.Equal(1, result.Rejected);
+        Assert.Equal(1, result.Counters["discipline_flag_unreadable"]); // ActionTaken "Pending"
+        Assert.Equal(6, await Scalar("SELECT count(*) FROM public.state_license WHERE state_code = 'WA'"));
+        // the new-format number and its .MSL twin are one key and one type, so one row is kept; the nursing assistant number with the same 8 digits is another key
+        Assert.Equal(1, await Scalar("SELECT count(*) FROM public.state_license WHERE license_number_normalized = 'RN00174894'"));
+        Assert.Equal(1, await Scalar("SELECT count(*) FROM public.state_license WHERE license_number_normalized = 'NA00174894' AND status = 'Expired'"));
+        Assert.Equal(1, await Scalar("SELECT count(*) FROM public.state_license WHERE license_number = 'PT.PT.60123456' AND license_number_normalized = 'PT60123456' AND status = 'Active With Conditions' AND issue_date = '2012-04-02' AND expiration_date = '2027-01-15' AND has_public_discipline AND board = 'Washington State Department of Health' AND discipline_summary IS NULL"));
+        Assert.Equal(1, await Scalar("SELECT count(*) FROM public.state_license WHERE license_number = 'MD.MD.70070534' AND has_public_discipline IS NULL AND status = 'Suspended'"));
+        Assert.Equal(1, await Scalar("SELECT count(*) FROM public.state_license WHERE license_number = 'MHC.LH.70181646' AND issue_date IS NULL AND expiration_date IS NULL"));
+        Assert.Equal(1, await Scalar("SELECT count(*) FROM public.state_license WHERE license_number = 'ARNP.AP.70146522-NP' AND license_number_normalized = 'AP70146522'"));
     }
 }

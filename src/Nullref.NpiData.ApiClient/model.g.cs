@@ -9356,53 +9356,56 @@ namespace Nullref.NpiData.ApiClient
         [System.Runtime.Serialization.EnumMember(Value = @"StateMedicaidExclusion")]
         StateMedicaidExclusion = 23,
 
+        [System.Runtime.Serialization.EnumMember(Value = @"StateBoardWa")]
+        StateBoardWa = 24,
+
         [System.Runtime.Serialization.EnumMember(Value = @"CmsOtpProviders")]
-        CmsOtpProviders = 24,
+        CmsOtpProviders = 25,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsFacilityEnrollment")]
-        CmsFacilityEnrollment = 25,
+        CmsFacilityEnrollment = 26,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsFacilityOwners")]
-        CmsFacilityOwners = 26,
+        CmsFacilityOwners = 27,
 
         [System.Runtime.Serialization.EnumMember(Value = @"HrsaMuaP")]
-        HrsaMuaP = 27,
+        HrsaMuaP = 28,
 
         [System.Runtime.Serialization.EnumMember(Value = @"HrsaHealthCenterSites")]
-        HrsaHealthCenterSites = 28,
+        HrsaHealthCenterSites = 29,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsMipsClinician")]
-        CmsMipsClinician = 29,
+        CmsMipsClinician = 30,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsDmeSuppliers")]
-        CmsDmeSuppliers = 30,
+        CmsDmeSuppliers = 31,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsPendingPhysician")]
-        CmsPendingPhysician = 31,
+        CmsPendingPhysician = 32,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsRevalidationDue")]
-        CmsRevalidationDue = 32,
+        CmsRevalidationDue = 33,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsPendingNonPhysician")]
-        CmsPendingNonPhysician = 33,
+        CmsPendingNonPhysician = 34,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CensusAcs")]
-        CensusAcs = 34,
+        CensusAcs = 35,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CensusCbsaDelineation")]
-        CensusCbsaDelineation = 35,
+        CensusCbsaDelineation = 36,
 
         [System.Runtime.Serialization.EnumMember(Value = @"BlsOews")]
-        BlsOews = 36,
+        BlsOews = 37,
 
         [System.Runtime.Serialization.EnumMember(Value = @"Hrsa340B")]
-        Hrsa340B = 37,
+        Hrsa340B = 38,
 
         [System.Runtime.Serialization.EnumMember(Value = @"VaFacilities")]
-        VaFacilities = 38,
+        VaFacilities = 39,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsPhysicianFeeSchedule")]
-        CmsPhysicianFeeSchedule = 39,
+        CmsPhysicianFeeSchedule = 40,
 
     }
 

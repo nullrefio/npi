@@ -54,6 +54,11 @@ const BOARDS: Record<string, { kind: string; label: string; url: string }> = {
     label: 'California Department of Consumer Affairs license data',
     url: 'https://search.dca.ca.gov/',
   },
+  WA: {
+    kind: 'StateBoardWa',
+    label: 'Washington State Department of Health',
+    url: 'https://wahelms.my.site.com/s/license-search',
+  },
 }
 
 export interface TimelineEvent {

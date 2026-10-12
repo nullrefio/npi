@@ -61,6 +61,7 @@ public static class RefreshPlanner
         "CmsOpenPaymentsOwnership",
         nameof(ImportFileKindConstants.StateBoardTx),
         nameof(ImportFileKindConstants.StateBoardCa),
+        nameof(ImportFileKindConstants.StateBoardWa),
     ];
 
     private static readonly Regex YearSuffix = new(@"_(?<y>(19|20)\d\d)(?=\.|_|$)", RegexOptions.Compiled);

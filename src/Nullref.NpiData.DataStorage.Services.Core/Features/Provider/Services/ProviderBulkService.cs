@@ -58,7 +58,7 @@ public class ProviderBulkService : ServiceBase, IProviderBulkService
     private static readonly ImportFileKindConstants[] SourceKinds =
     [
         ImportFileKindConstants.NppesFull, ImportFileKindConstants.NppesWeekly, ImportFileKindConstants.OigLeie, ImportFileKindConstants.GsaSamExclusions, ImportFileKindConstants.CmsPublicEnrollment,
-        ImportFileKindConstants.CmsOptOut, ImportFileKindConstants.CmsRevoked, ImportFileKindConstants.StateBoardTx, ImportFileKindConstants.StateBoardCa,
+        ImportFileKindConstants.CmsOptOut, ImportFileKindConstants.CmsRevoked, ImportFileKindConstants.StateBoardTx, ImportFileKindConstants.StateBoardCa, ImportFileKindConstants.StateBoardWa,
     ];
 
     private readonly IProviderService _providers;
@@ -200,7 +200,7 @@ public class ProviderBulkService : ServiceBase, IProviderBulkService
     {
         var wanted = chunk
             .Where(x => !string.IsNullOrWhiteSpace(x.LicenseState) && !string.IsNullOrWhiteSpace(x.LicenseNumber))
-            .Select(x => (State: x.LicenseState!.Trim().ToUpperInvariant(), Number: NpiNormalization.LicenseNumberNormalized(x.LicenseNumber)))
+            .Select(x => (State: x.LicenseState!.Trim().ToUpperInvariant(), Number: NpiNormalization.LicenseNumberNormalized(x.LicenseState, x.LicenseNumber)))
             .Where(x => x.Number != null)
             .Distinct()
             .ToList();
@@ -265,7 +265,7 @@ public class ProviderBulkService : ServiceBase, IProviderBulkService
         string licenseExpiration = string.Empty;
         string licenseBoardAsOf = string.Empty;
         var state = input.LicenseState?.Trim().ToUpperInvariant();
-        var number = NpiNormalization.LicenseNumberNormalized(input.LicenseNumber);
+        var number = NpiNormalization.LicenseNumberNormalized(input.LicenseState, input.LicenseNumber);
         if (string.IsNullOrEmpty(state) || number is null)
         {
             licenseFound = "NotProvided";
@@ -376,11 +376,11 @@ public class ProviderBulkService : ServiceBase, IProviderBulkService
         LocalDate? Of(ImportFileKindConstants kind) => byKind.TryGetValue(kind, out var date) ? date : null;
         var nppes = NppesKinds.Select(Of).Where(x => x != null).DefaultIfEmpty(null).Max();
         return new AsOfDates(nppes, Of(ImportFileKindConstants.OigLeie), Of(ImportFileKindConstants.CmsPublicEnrollment), Of(ImportFileKindConstants.CmsOptOut),
-            Of(ImportFileKindConstants.CmsRevoked), Of(ImportFileKindConstants.StateBoardTx), Of(ImportFileKindConstants.StateBoardCa), Of(ImportFileKindConstants.GsaSamExclusions));
+            Of(ImportFileKindConstants.CmsRevoked), Of(ImportFileKindConstants.StateBoardTx), Of(ImportFileKindConstants.StateBoardCa), Of(ImportFileKindConstants.GsaSamExclusions), Of(ImportFileKindConstants.StateBoardWa));
     }
 
-    private sealed record AsOfDates(LocalDate? Nppes, LocalDate? OigLeie, LocalDate? CmsEnrollment, LocalDate? CmsOptOut, LocalDate? CmsRevoked, LocalDate? BoardTx, LocalDate? BoardCa, LocalDate? Sam)
+    private sealed record AsOfDates(LocalDate? Nppes, LocalDate? OigLeie, LocalDate? CmsEnrollment, LocalDate? CmsOptOut, LocalDate? CmsRevoked, LocalDate? BoardTx, LocalDate? BoardCa, LocalDate? Sam, LocalDate? BoardWa)
     {
-        public LocalDate? Board(string state) => state switch { "TX" => BoardTx, "CA" => BoardCa, _ => null };
+        public LocalDate? Board(string state) => state switch { "TX" => BoardTx, "CA" => BoardCa, "WA" => BoardWa, _ => null };
     }
 }

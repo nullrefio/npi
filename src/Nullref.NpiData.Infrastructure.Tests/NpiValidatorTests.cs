@@ -103,3 +103,43 @@ public class NpiNormalizationTests
         Assert.NotEqual(NpiNormalization.LicenseNumberNormalized("12345"), NpiNormalization.LicenseNumberNormalized("123450"));
     }
 }
+
+public class WashingtonLicenseNormalizationTests
+{
+    [Theory]
+    [InlineData("RN.RN.00174894", "RN00174894")]
+    [InlineData("RN.RN.00174894.MSL", "RN00174894")]
+    [InlineData("RN00174894", "RN00174894")]
+    [InlineData("rn 00174894", "RN00174894")]
+    [InlineData("RN.00174894", "RN00174894")]
+    [InlineData("MASS.MA.70152913", "MA70152913")]
+    [InlineData("ARNP.AP.70146522-NP", "AP70146522")]
+    [InlineData("CAAR.CG.70181001", "CG70181001")]
+    [InlineData("ATHL.A1.61646804", "A161646804")]
+    [InlineData("APTP.N3.60080072", "N360080072")]
+    public void Wa_NewAndOldFormats_ShareTheProfessionCodeAndDigits(string input, string expected)
+    {
+        Assert.Equal(expected, NpiNormalization.LicenseNumberNormalized("WA", input));
+        Assert.Equal(expected, NpiNormalization.LicenseNumberNormalized("wa", input));
+    }
+
+    [Theory]
+    [InlineData("70091572", "70091572")]            // digits only: no profession code, so no match with the board's keys
+    [InlineData("RNTP61234567", "RNTP61234567")]    // a four-letter code glued to the digits is not the older two-letter form
+    [InlineData("CH0034685", "CH34685")]
+    [InlineData("RN.RN", "RNRN")]
+    [InlineData("MD11111111.MD22222222", "MD11111111MD22222222")]
+    public void Wa_ShapesWithoutOneCodeAndEightDigits_FallBackToTheGeneralRule(string input, string expected)
+    {
+        Assert.Equal(expected, NpiNormalization.LicenseNumberNormalized("WA", input));
+    }
+
+    [Fact]
+    public void OtherStates_AndNoState_UseTheGeneralRule()
+    {
+        Assert.Equal("RNRN174894", NpiNormalization.LicenseNumberNormalized("TX", "RN.RN.00174894"));
+        Assert.Equal("RNRN174894", NpiNormalization.LicenseNumberNormalized(null, "RN.RN.00174894"));
+        Assert.Equal("RN174894", NpiNormalization.LicenseNumberNormalized("TX", "RN00174894"));
+        Assert.Null(NpiNormalization.LicenseNumberNormalized("WA", "..."));
+    }
+}

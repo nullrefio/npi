@@ -259,6 +259,13 @@ export const SOURCES: SourceInfo[] = [
     coverage: 'Matched by license number, not NPI. California licenses only.',
   },
   {
+    kind: 'StateBoardWa',
+    name: 'Washington Health Care Provider Credential Data',
+    publisher: 'Washington State Department of Health',
+    cadence: 'Daily at the Department, loaded monthly',
+    coverage: 'Matched by license number, not NPI. Washington licenses only: nurses, therapists, counselors and other health professions. Names and birth years in the file are never loaded.',
+  },
+  {
     kind: 'CmsOpenPayments',
     name: 'Open Payments',
     publisher: 'CMS',
@@ -296,10 +303,10 @@ export const DATA_GROUPS: DataGroup[] = [
   },
   {
     title: 'Exclusions and licenses',
-    value: 'A clear notice when a provider is on the federal exclusion lists (HHS-OIG and SAM.gov), plus the state board\u2019s own license status and expiry for Texas and California.',
-    from: 'HHS Office of Inspector General, SAM.gov, Texas Medical Board, California DCA',
+    value: 'A clear notice when a provider is on the federal exclusion lists (HHS-OIG and SAM.gov), plus the state board\u2019s own license status and expiry for Texas, California and Washington.',
+    from: 'HHS Office of Inspector General, SAM.gov, Texas Medical Board, California DCA, Washington DOH',
     updated: 'Monthly',
-    kinds: ['OigLeie', 'GsaSamExclusions', 'StateMedicaidExclusion', 'StateBoardTx', 'StateBoardCa'],
+    kinds: ['OigLeie', 'GsaSamExclusions', 'StateMedicaidExclusion', 'StateBoardTx', 'StateBoardCa', 'StateBoardWa'],
   },
   {
     title: 'Medicare status and activity',

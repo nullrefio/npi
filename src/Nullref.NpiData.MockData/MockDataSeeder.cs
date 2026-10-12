@@ -187,7 +187,7 @@ public static class MockDataSeeder
         new() { Npi = MockNpis.WilliamsBrownAnn, Last = "WILLIAMS-BROWN", First = "ANN", Credential = "MD", Sex = ProviderSexConstants.Female, OtherLast = "WILLIS", OtherNameType = ProviderOtherNameTypeConstants.FormerName, City = "CHICAGO", State = "IL", Zip = "60601", Phone = "3125550104",
                 Taxonomy = [("207R00000X", "IL", "55555", true)] },
         new() { Npi = MockNpis.TaylorAlex, Last = "TAYLOR", First = "ALEX", Credential = "P.T.", Sex = ProviderSexConstants.NotSpecified, City = "SEATTLE", State = "WA", Zip = "98101", Phone = "2065550105",
-                Taxonomy = [("225100000X", "WA", "66666", true)] },
+                Taxonomy = [("225100000X", "WA", "PT00174894", true)] },
         new() { Npi = MockNpis.LeeSam, Last = "LEE", First = "SAM", City = "SEATTLE", State = "WA", Zip = "98109", Phone = "2065550106",
                 Taxonomy = [("208D00000X", null, null, true)] },
         new() { Npi = MockNpis.AcmePrimaryCare, EntityType = NpiEntityTypeConstants.Organization, Org = "ACME PRIMARY CARE LLC", City = "AUSTIN", State = "TX", Zip = "78701", Phone = "5125550107",
@@ -414,7 +414,7 @@ public static class MockDataSeeder
         void License(string state, string number, string board, string type, string status, DateTime? issued, DateTime? expires, bool? discipline, string? summary) =>
             context.StateLicense.Add(new DbEntity.StateLicense
             {
-                StateCode = state, LicenseNumber = number, LicenseNumberNormalized = Nullref.NpiData.Infrastructure.NpiNormalization.LicenseNumberNormalized(number)!, Board = board,
+                StateCode = state, LicenseNumber = number, LicenseNumberNormalized = Nullref.NpiData.Infrastructure.NpiNormalization.LicenseNumberNormalized(state, number)!, Board = board,
                 LicenseType = type, Status = status, IssueDate = issued, ExpirationDate = expires, HasPublicDiscipline = discipline, DisciplineSummary = summary,
             });
 
@@ -423,6 +423,8 @@ public static class MockDataSeeder
         License("TX", "70707", tx, "Physician and Surgeon", "Active", new DateTime(2010, 3, 15, 0, 0, 0, DateTimeKind.Utc), new DateTime(2026, 1, 31, 0, 0, 0, DateTimeKind.Utc), true, "Board order: reprimand and fine");
         License("TX", "11111", tx, "Physician and Surgeon", "Inactive", new DateTime(1999, 1, 1, 0, 0, 0, DateTimeKind.Utc), null, false, null);
         License("CA", "A12345", "Medical Board of California", "Physician and Surgeon", "Current", new DateTime(2001, 5, 1, 0, 0, 0, DateTimeKind.Utc), new DateTime(2026, 12, 31, 0, 0, 0, DateTimeKind.Utc), null, null);
+        // Washington (X5): NPPES writes the older form PT00174894, the Department's file the new one PT.PT.00174894; both are the key PT00174894
+        License("WA", "PT.PT.00174894", "Washington State Department of Health", "Physical Therapist License", "Active", new DateTime(2012, 4, 2, 0, 0, 0, DateTimeKind.Utc), new DateTime(2027, 1, 15, 0, 0, 0, DateTimeKind.Utc), false, null);
         context.SaveChanges();
     }
 

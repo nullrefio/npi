@@ -76,6 +76,58 @@ public static class NpiNormalization
         return result.Length > maxLength ? result[..maxLength] : result;
     }
 
+    /// <summary>
+    /// The state-aware form of <see cref="LicenseNumberNormalized(string?, int)"/>: the importer and the provider service call this one, so a board
+    /// whose numbers cannot be compared by the general rule gets its own. <b>Washington</b> (plan X5): the Department of Health changed its credential
+    /// number in March 2026 to <c>XXXX.XX.00000000[.suffix]</c> and NPPES still holds both that and the older <c>XX00000000</c>. The 8 digits identify a
+    /// <i>person</i>, not a credential (the same digits sit under RN, nursing assistant and health care assistant numbers), so the key is the two-character
+    /// profession code in front of the digits plus the digits: <c>RN.RN.00174894</c>, <c>RN.RN.00174894.MSL</c> and <c>RN00174894</c> are all
+    /// <c>RN00174894</c>. A number with no such code (digits only, four-letter code, other shapes) falls back to the general rule and so does not match.
+    /// </summary>
+    public static string? LicenseNumberNormalized(string? stateCode, string? licenseNumber, int maxLength = 30)
+    {
+        if (licenseNumber is not null && string.Equals(stateCode?.Trim(), "WA", StringComparison.OrdinalIgnoreCase) && WashingtonKey(licenseNumber) is { } key)
+        {
+            return key.Length > maxLength ? key[..maxLength] : key;
+        }
+
+        return LicenseNumberNormalized(licenseNumber, maxLength);
+    }
+
+    private static string? WashingtonKey(string licenseNumber)
+    {
+        var text = licenseNumber.Trim().ToUpperInvariant();
+        string? core = null;
+        var coreStart = -1;
+        for (var i = 0; i + 8 <= text.Length; i++)
+        {
+            var isRun = text.AsSpan(i, 8).IndexOfAnyExceptInRange('0', '9') < 0
+                && (i == 0 || !char.IsAsciiDigit(text[i - 1]))
+                && (i + 8 == text.Length || !char.IsAsciiDigit(text[i + 8]));
+            if (!isRun)
+            {
+                continue;
+            }
+
+            if (core is not null)
+            {
+                return null; // two 8-digit runs: not a Washington credential number
+            }
+
+            core = text.Substring(i, 8);
+            coreStart = i;
+        }
+
+        if (core is null)
+        {
+            return null;
+        }
+
+        // the code is the last segment in front of the digits ("RN.RN.", "ATHL.A1.", or the glued "MD" of MD00174894): two characters, the first a letter
+        var segments = text[..coreStart].Split([' ', '.', '-', '_'], StringSplitOptions.RemoveEmptyEntries);
+        return segments.Length > 0 && segments[^1] is { Length: 2 } code && char.IsAsciiLetter(code[0]) && char.IsAsciiLetterOrDigit(code[1]) ? code + core : null;
+    }
+
     /// <summary>The digits of a phone number, or <c>null</c> when there are none.</summary>
     public static string? PhoneDigits(string? phone)
     {

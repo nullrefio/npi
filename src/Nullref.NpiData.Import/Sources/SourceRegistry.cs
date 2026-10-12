@@ -47,6 +47,7 @@ public static class SourceRegistry
         CmsOpenPaymentsOwnershipSource.Instance,
         StateBoardTxSource.Instance,
         StateBoardCaSource.Instance,
+        StateBoardWaSource.Instance,
     ];
 
     public static IReadOnlyList<IImportSource> All => Sources;

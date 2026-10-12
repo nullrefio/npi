@@ -102,8 +102,8 @@ const QUESTIONS = [
   ],
   [
     'Is their license current?',
-    'License numbers by state from the registry; for Texas and California, the board’s own status, expiry and any public disciplinary flag.',
-    'NPPES, Texas Medical Board, California DCA',
+    'License numbers by state from the registry; for Texas, California and Washington, the board’s own status, expiry and any public disciplinary flag.',
+    'NPPES, Texas Medical Board, California DCA, Washington DOH',
   ],
   [
     'Can they bill Medicare?',
@@ -166,8 +166,12 @@ const CAPABILITIES = [
     'HRSA shortage and underserved designations by county, plus providers per 100,000 people by field, linked to the providers who practice there.',
   ],
   [
+    'Medicare prices',
+    'What Medicare\u2019s Physician Fee Schedule allows for a code in every payment locality and county, in an office or a facility, next to the previous year and beside a provider\u2019s most frequent services.',
+  ],
+  [
     'Open REST API',
-    'Search, single and batch lookup (100 NPIs per call), NPI and name verification, facilities, shortage areas by county and data freshness.',
+    'Search, single and batch lookup (100 NPIs per call), NPI and name verification, facilities, shortage areas by county, Medicare fee schedule amounts and data freshness.',
   ],
 ] as const
 
@@ -181,7 +185,7 @@ const NOT_COVERED = [
 const LIMITS = [
   'NPPES details are self-reported by providers and can be out of date.',
   'Exclusions are matched by exact NPI only, so “not flagged” is not proof of absence.',
-  'Board license status covers Texas and California today; other states show the NPPES license number.',
+  'Board license status covers Texas, California and Washington today; other states show the NPPES license number.',
   'Medicare files cover Medicare only. Not being listed does not mean not enrolled.',
   'Shortage designations are matched at county level and are approximate.',
 ]
@@ -207,7 +211,7 @@ const ROADMAP = [
     false,
     'Identifies research-active, academic clinicians: a distinct recruiting segment.',
   ],
-  ['More state license boards', false, 'Board-level license status beyond Texas and California.'],
+  ['More state license boards', false, 'Board-level license status beyond Texas, California and Washington.'],
   [
     'Secondary practice locations',
     false,

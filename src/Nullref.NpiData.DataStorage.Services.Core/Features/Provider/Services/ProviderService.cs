@@ -356,7 +356,7 @@ public class ProviderService : ServiceBase, IProviderService
 
     /// <summary>
     /// Sets <see cref="ProviderModel.StateLicenses"/>: for each license NPPES lists in a state whose board file is loaded, the board's row when the
-    /// normalized number matches (<see cref="NpiNormalization.LicenseNumberNormalized"/>, the importer's rule) or "not found". Two queries for all the
+    /// normalized number matches (<see cref="NpiNormalization.LicenseNumberNormalized(string?, string?, int)"/>, the importer's rule) or "not found". Two queries for all the
     /// providers. States with no board data produce no entry. Several board rows for one number (different license types): the one with the latest expiry.
     /// </summary>
     private async Task AttachStateLicenses(IReadOnlyList<DbEntity.Provider> providers, IReadOnlyList<ProviderModel> models)
@@ -364,7 +364,7 @@ public class ProviderService : ServiceBase, IProviderService
         var wanted = providers
             .SelectMany(p => p.ProviderTaxonomyList)
             .Where(t => t.LicenseStateCode != null && t.LicenseNumber != null)
-            .Select(t => (State: t.LicenseStateCode!.ToUpperInvariant(), Number: NpiNormalization.LicenseNumberNormalized(t.LicenseNumber)))
+            .Select(t => (State: t.LicenseStateCode!.ToUpperInvariant(), Number: NpiNormalization.LicenseNumberNormalized(t.LicenseStateCode, t.LicenseNumber)))
             .Where(x => x.Number != null)
             .Distinct()
             .ToList();
@@ -400,8 +400,8 @@ public class ProviderService : ServiceBase, IProviderService
                 }
 
                 var state = t.LicenseStateCode.ToUpperInvariant();
-                var key = (state, NpiNormalization.LicenseNumberNormalized(t.LicenseNumber) ?? string.Empty);
-                if (list.Any(x => x.LicenseStateCode == state && NpiNormalization.LicenseNumberNormalized(x.LicenseNumber) == key.Item2))
+                var key = (state, NpiNormalization.LicenseNumberNormalized(state, t.LicenseNumber) ?? string.Empty);
+                if (list.Any(x => x.LicenseStateCode == state && NpiNormalization.LicenseNumberNormalized(state, x.LicenseNumber) == key.Item2))
                 {
                     continue;
                 }

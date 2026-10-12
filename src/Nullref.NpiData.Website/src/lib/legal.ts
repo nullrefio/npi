@@ -197,6 +197,11 @@ export const SOURCE_LEGAL_NOTES: Record<string, SourceLegalNote> = {
     correct: 'With the California Department of Consumer Affairs.',
     correctUrl: 'https://www.dca.ca.gov/',
   },
+  StateBoardWa: {
+    match: 'Exact license: the profession code and the 8 digits of the license a provider lists in NPPES, in the Department’s old or new number format, are looked up in the Department’s file. Never by name. A number listed without a profession code is not matched.',
+    correct: 'With the Washington State Department of Health.',
+    correctUrl: 'https://doh.wa.gov/licenses-permits-and-certificates',
+  },
 }
 
 const FALLBACK: SourceLegalNote = {

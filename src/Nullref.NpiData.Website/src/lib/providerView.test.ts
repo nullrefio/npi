@@ -502,6 +502,24 @@ describe('providerView', () => {
       expect(t[0].board?.kind).toBe('StateBoardTx')
       expect(t[1].board).toBeNull()
     })
+    it('a Washington license links to the Department of Health with the Department\'s own words', () => {
+      const t = providerView(
+        {
+          ...person,
+          taxonomies: [{ slot: 1, taxonomyCode: '225100000X', isPrimary: true, licenseStateCode: 'WA', licenseNumber: 'PT00174894' }],
+          stateLicenses: [
+            {
+              licenseStateCode: 'WA', licenseNumber: 'PT00174894', found: true, board: 'Washington State Department of Health',
+              licenseType: 'Physical Therapist License', status: 'Active', expirationDate: '2027-01-15', hasPublicDiscipline: false,
+            },
+          ],
+        } as unknown as Provider,
+        now,
+      ).taxonomies
+      expect(t[0].board?.summary).toBe('Washington State Department of Health: Physical Therapist License, Active, expires Jan 15, 2027')
+      expect(t[0].board?.kind).toBe('StateBoardWa')
+      expect(t[0].board?.hasDiscipline).toBe(false)
+    })
     it('a null discipline flag is not a clean record: it shows no discipline line at all', () => {
       const t = withBoard([
         { licenseStateCode: 'TX', licenseNumber: '50505', found: true, licenseType: 'Physician and Surgeon', status: 'Active', hasPublicDiscipline: null },

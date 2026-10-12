@@ -6,7 +6,7 @@ namespace Nullref.NpiData.Import.Sources;
 /// A state license board's public file (plan E8), one source per state, all filling <c>state_license</c> and each replacing only the rows of its
 /// own state. Keyed by license, not NPI (<see cref="MatchTable"/> is null). Only the license number, type, status, dates, the board's public
 /// discipline flag and its own discipline text are mapped: <b>no licensee name, address or date of birth can be read</b>. The license number is
-/// stored as written and normalized with <see cref="NpiNormalization.LicenseNumberNormalized"/>, the same call the provider service uses to link.
+/// stored as written and normalized with <see cref="NpiNormalization.LicenseNumberNormalized(string?, string?, int)"/>, the same call the provider service uses to link.
 /// A repeated state, number and type keeps the row with the latest expiry. Header names are written from the boards' published layouts and are
 /// <b>unverified against real files</b>.
 /// </summary>
@@ -78,7 +78,7 @@ public abstract class StateBoardSource : ISnapshotImportSource
     public void MapRow(SourceRow row, IStageSink sink)
     {
         var number = row.Code(_number, 30);
-        var normalized = NpiNormalization.LicenseNumberNormalized(number);
+        var normalized = NpiNormalization.LicenseNumberNormalized(StateCode, number);
         if (number is null || normalized is null)
         {
             throw new RowRejectedException("The license number is empty.");
@@ -130,4 +130,18 @@ public sealed class StateBoardCaSource() : StateBoardSource(
     "License Number", "License Type", "Primary Status", "Issue Date", "Expiration Date", "Board", "Discipline", "Discipline Summary")
 {
     public static readonly StateBoardCaSource Instance = new();
+}
+
+/// <summary>
+/// Washington State Department of Health "Health Care Provider Credential Data" (data.wa.gov, dataset <c>qxh8-f4bd</c>, public domain, updated daily;
+/// plan X5). The file has no NPI and no board column (every row is the Department's) and no discipline text, only <c>ActionTaken</c> (Yes, No,
+/// Pending; Pending is counted <c>discipline_flag_unreadable</c> and stored as null). <b>Never mapped, so unreadable:</b> last, first and middle
+/// name, <c>BirthYear</c> (the Department says it was removed for privacy and 1,723 rows still carry one), <c>CEDueDate</c> and <c>LastIssueDate</c>.
+/// The issue date is <c>FirstIssueDate</c>. Numbers are compared by profession code plus the 8 digits (see <see cref="NpiNormalization"/>).
+/// </summary>
+public sealed class StateBoardWaSource() : StateBoardSource(
+    "StateBoardWa", ImportFileKindConstants.StateBoardWa, "WA", "Washington State Department of Health", "https://data.wa.gov/d/qxh8-f4bd",
+    "CredentialNumber", "CredentialType", "Status", "FirstIssueDate", "ExpirationDate", "Board", "ActionTaken", "ActionSummary")
+{
+    public static readonly StateBoardWaSource Instance = new();
 }
