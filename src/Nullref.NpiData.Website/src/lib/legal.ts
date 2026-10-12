@@ -26,6 +26,21 @@ export const SOURCE_LEGAL_NOTES: Record<string, SourceLegalNote> = {
     correct: 'The provider updates their own record in NPPES.',
     correctUrl: 'https://nppes.cms.hhs.gov/',
   },
+  NppesPracticeLocation: {
+    match: NPI,
+    correct: 'The provider updates their own record in NPPES.',
+    correctUrl: 'https://nppes.cms.hhs.gov/',
+  },
+  NppesOtherName: {
+    match: NPI,
+    correct: 'The provider updates their own record in NPPES.',
+    correctUrl: 'https://nppes.cms.hhs.gov/',
+  },
+  NppesEndpoint: {
+    match: NPI,
+    correct: 'The provider updates their own record in NPPES.',
+    correctUrl: 'https://nppes.cms.hhs.gov/',
+  },
   CmsClinicians: {
     match: NPI,
     correct: 'Through the provider’s Medicare enrollment record (PECOS), which CMS publishes this file from.',

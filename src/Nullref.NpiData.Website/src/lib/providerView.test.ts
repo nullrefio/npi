@@ -566,4 +566,35 @@ describe('providerView address suppression (W-D9)', () => {
     expect(v.mailing.withheld).toBe(true)
     expect(v.practice.withheld).toBe(false)
   })
+
+  it('shows secondary locations, additional organization names and endpoints as published', () => {
+    const v = providerView(
+      {
+        ...person,
+        entityType: 'Organization',
+        organizationName: 'GENERAL HOSPITAL',
+        secondaryLocations: [
+          { addressLine1: '2 SIDE ST', city: 'AUSTIN', state: 'TX', postalCode: '787010001', phone: '5125550199', phoneExtension: '12' },
+        ],
+        otherOrganizationNames: [{ name: 'GRADY CAMPUS', nameType: 'DoingBusinessAs' }],
+        endpoints: [
+          { endpointType: 'DIRECT', endpointTypeDescription: 'Direct Messaging Address', endpoint: 'a@b.example', useDescription: 'Other', isAffiliated: true, affiliationName: 'ALLIANCE' },
+        ],
+      } as Provider,
+      now,
+    )
+    expect(v.secondaryLocations).toHaveLength(1)
+    expect(v.secondaryLocations[0].lines.join(' ')).toMatch(/2 SIDE ST|2 Side St/i)
+    expect(v.secondaryLocations[0].phone).toContain('ext. 12')
+    expect(v.otherNames).toContainEqual({ label: 'Doing business as', value: 'GRADY CAMPUS' })
+    expect(v.endpoints[0].typeLabel).toBe('Direct Messaging Address')
+    expect(v.endpoints[0].value).toBe('a@b.example')
+    expect(v.endpoints[0].details).toContain('Affiliated with ALLIANCE')
+  })
+
+  it('has empty lists when the API sends none', () => {
+    const v = providerView(person as Provider, now)
+    expect(v.secondaryLocations).toEqual([])
+    expect(v.endpoints).toEqual([])
+  })
 })

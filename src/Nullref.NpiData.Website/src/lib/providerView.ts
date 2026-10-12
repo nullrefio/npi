@@ -81,6 +81,23 @@ export interface AddressView {
   withheld: boolean
 }
 
+/** One secondary practice location NPPES lists (plan X1). */
+export interface SecondaryLocationView {
+  key: string
+  lines: string[]
+  phone: string
+  /** True when the street lines are withheld at the provider's documented request, like the main address. */
+  withheld: boolean
+}
+
+/** One electronic endpoint from the NPPES Endpoint Reference File, shown as published and never made a link. */
+export interface EndpointView {
+  key: string
+  typeLabel: string
+  value: string
+  details: string[]
+}
+
 /** One group practice from CMS Doctors and Clinicians. */
 export interface GroupView {
   key: string
@@ -119,6 +136,8 @@ export interface ProviderView {
   mailing: AddressView
   identity: Row[]
   otherNames: Row[]
+  secondaryLocations: SecondaryLocationView[]
+  endpoints: EndpointView[]
   official: Row[]
   taxonomies: TaxonomyView[]
   licensedStates: string[]
@@ -549,7 +568,37 @@ export function providerView(p: Provider, now: Date = new Date()): ProviderView 
       row('Primary taxonomy code', p.primaryTaxonomyCode),
       row('Practice country', (p.practiceCountryCode ?? '').toUpperCase()),
     ]),
-    otherNames: rows([row(otherType || 'Other name', otherPerson)]),
+    otherNames: rows([
+      row(otherType || 'Other name', otherPerson),
+      ...(p.otherOrganizationNames ?? []).map((n) =>
+        row(OTHER_NAME_LABELS[n.nameType] ?? 'Other name', n.name),
+      ),
+    ]),
+    secondaryLocations: (p.secondaryLocations ?? []).map((l, i) => ({
+      key: `${i}`,
+      lines: address(
+        {
+          line1: l.addressLine1,
+          line2: l.addressLine2,
+          city: l.city,
+          state: l.state,
+          postalCode: l.postalCode,
+        },
+        l.countryCode,
+      ),
+      phone: formatPhone(l.phone) + (l.phoneExtension ? ` ext. ${l.phoneExtension}` : ''),
+      withheld: p.addressSuppressed === true && !l.addressLine1,
+    })),
+    endpoints: (p.endpoints ?? []).map((e, i) => ({
+      key: `${i}`,
+      typeLabel: e.endpointTypeDescription || e.endpointType,
+      value: e.endpoint,
+      details: [
+        e.description,
+        e.useDescription,
+        e.isAffiliated ? `Affiliated with ${e.affiliationName ?? 'another organization'}` : null,
+      ].filter((x): x is string => !!x && x.trim() !== ''),
+    })),
     official: rows([
       row('Name', official),
       row('Title or position', formatName(p.authorizedOfficialTitle)),

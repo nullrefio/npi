@@ -21,6 +21,27 @@ export const SOURCES: SourceInfo[] = [
     coverage: 'Every NPI issued. Self-reported by providers, so it can be out of date.',
   },
   {
+    kind: 'NppesPracticeLocation',
+    name: 'NPPES practice locations',
+    publisher: 'CMS',
+    cadence: 'Monthly full file, weekly updates',
+    coverage: 'Secondary practice locations a provider lists beyond the main address. Self-reported, and not every provider lists any.',
+  },
+  {
+    kind: 'NppesOtherName',
+    name: 'NPPES other names',
+    publisher: 'CMS',
+    cadence: 'Monthly full file, weekly updates',
+    coverage: 'Additional names of organizations (doing business as, former legal business name). People’s former names are in the main NPPES file.',
+  },
+  {
+    kind: 'NppesEndpoint',
+    name: 'NPPES endpoints',
+    publisher: 'CMS',
+    cadence: 'Monthly full file, weekly updates',
+    coverage: 'Electronic addresses (such as Direct messaging or FHIR) providers chose to publish. Shown as written, never tested.',
+  },
+  {
     kind: 'CmsClinicians',
     name: 'Doctors and Clinicians',
     publisher: 'CMS',
@@ -292,7 +313,7 @@ export const DATA_GROUPS: DataGroup[] = [
     value: 'The registry itself: name, credentials, specialties, practice and mailing address, phone and state license numbers for every NPI.',
     from: 'CMS NPPES registry, NUCC specialty codes',
     updated: 'Weekly updates, monthly full file',
-    kinds: ['NppesFull'],
+    kinds: ['NppesFull', 'NppesPracticeLocation', 'NppesOtherName', 'NppesEndpoint'],
   },
   {
     title: 'Training and affiliations',

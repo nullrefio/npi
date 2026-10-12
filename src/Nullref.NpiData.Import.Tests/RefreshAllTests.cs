@@ -12,8 +12,8 @@ public class RefreshAllTests
     {
         Assert.Equal(RefreshPlanner.Order.Length, RefreshPlanner.Order.Distinct().Count());
         Assert.All(RefreshPlanner.Order, name => Assert.IsAssignableFrom<ISnapshotImportSource>(SourceRegistry.Find(name)));
-        // every enrichment snapshot source is in the order, except what is not a file import
-        var missing = SourceRegistry.All.OfType<ISnapshotImportSource>().Select(x => x.Name).Except(RefreshPlanner.Order).ToList();
+        // every enrichment snapshot source is in the order, except what is not a file import and the NPPES side files, which the `update` command owns (plan X1)
+        var missing = SourceRegistry.All.OfType<ISnapshotImportSource>().Select(x => x.Name).Where(x => !x.StartsWith("Nppes", StringComparison.Ordinal)).Except(RefreshPlanner.Order).ToList();
         Assert.Empty(missing);
     }
 

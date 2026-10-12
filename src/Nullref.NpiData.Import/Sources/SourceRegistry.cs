@@ -48,6 +48,9 @@ public static class SourceRegistry
         StateBoardTxSource.Instance,
         StateBoardCaSource.Instance,
         StateBoardWaSource.Instance,
+        NppesPracticeLocationSource.Instance,
+        NppesOtherNameSource.Instance,
+        NppesEndpointSource.Instance,
     ];
 
     public static IReadOnlyList<IImportSource> All => Sources;

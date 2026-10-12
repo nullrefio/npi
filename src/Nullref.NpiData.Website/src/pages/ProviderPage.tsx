@@ -301,6 +301,38 @@ function Detail({ p }: { p: Provider }) {
               <Rows rows={view.otherNames} />
             </Panel>
           ) : null}
+          {view.secondaryLocations.length > 0 ? (
+            <Panel title="Other practice locations" color="var(--color-accent)" className="span-2">
+              <ul className="plain-list">
+                {view.secondaryLocations.map((l) => (
+                  <li key={l.key}>
+                    <Location
+                      view={{ lines: l.lines, phone: l.phone, withheld: l.withheld }}
+                      empty="No address on file."
+                    />
+                  </li>
+                ))}
+              </ul>
+              <SourceNote kind="NppesPracticeLocation" label="NPPES Practice Location Reference File" />
+            </Panel>
+          ) : null}
+          {view.endpoints.length > 0 ? (
+            <Panel title="Electronic contact" color="var(--color-sky)" className="span-2">
+              <p className="muted">
+                Endpoints the provider published in NPPES, shown as written. They are not checked or
+                tested here.
+              </p>
+              <ul className="plain-list">
+                {view.endpoints.map((e) => (
+                  <li key={e.key}>
+                    <strong>{e.typeLabel}:</strong> <span className="mono">{e.value}</span>
+                    {e.details.length > 0 ? <small> ({e.details.join('; ')})</small> : null}
+                  </li>
+                ))}
+              </ul>
+              <SourceNote kind="NppesEndpoint" label="NPPES Endpoint Reference File" />
+            </Panel>
+          ) : null}
           {view.official.length > 0 ? (
             <Panel title="Authorized official" color="var(--color-pink)">
               <Rows rows={view.official} />

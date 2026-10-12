@@ -75,7 +75,8 @@ export default function AboutPage() {
       <h2>Where the data comes from, and how fresh it is</h2>
       <p>
         The spine is the public NPPES registry published by CMS: every provider page starts from
-        it. Other public datasets are joined to it by NPI (state licenses by license number), and
+        it, together with its side files: other practice locations, organizations&rsquo; additional
+        names and electronic endpoints. Other public datasets are joined to it by NPI (state licenses by license number), and
         each one adds something the registry does not carry: training and hospital affiliations,
         Medicare status and activity, federal exclusions, state board license status, practice
         location by distance, shortage areas and industry payments. Nothing here is private, and no

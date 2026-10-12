@@ -34,6 +34,9 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
 
     public const int MaxSearchTokens = 5;
 
+    /// <summary>NPPES has six endpoint types.</summary>
+    public const int MaxEndpointTypeFilterItems = 10;
+
     /// <summary>The radius used when <see cref="NearPostalCode"/> is given without <see cref="RadiusMiles"/>.</summary>
     public const int DefaultRadiusMiles = 25;
 
@@ -178,9 +181,22 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
     [LocalDateRange]
     public LocalDate? LastUpdateDateTo { get; set; }
 
-    /// <summary>Let the name filters and the free text also match the former / other name.</summary>
+    /// <summary>
+    /// Let the name filters and the free text also match the former / other name. For an organization this also matches its additional names from the
+    /// NPPES Other Name Reference File (doing business as, former legal business name).
+    /// </summary>
     [Required]
     public bool IncludeOtherNames { get; set; }
+
+    /// <summary>
+    /// Let the state, city, ZIP and distance filters also match the secondary practice locations NPPES lists, not only the main practice address (default
+    /// true). A distance search then measures to the nearest of the provider's locations. <see cref="AddressType"/> <c>Mailing</c> ignores secondary locations.
+    /// </summary>
+    [Required]
+    public bool IncludeSecondaryLocations { get; set; } = true;
+
+    /// <summary>NPPES endpoint types (DIRECT, CONNECT, SOAP, FHIR, REST, OTHERS): providers with an endpoint of any of them.</summary>
+    public List<string>? EndpointTypeFilter { get; set; }
 
     /// <summary>Starts with, case-insensitive; organizations only.</summary>
     [AutoTrim]
@@ -230,6 +246,12 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
             yield return new ValidationResult($"The search text can be at most {ModelMaxLengthValues.SearchText} characters.", [nameof(Search)]);
 
         foreach (var error in CheckList(NpiFilter, nameof(NpiFilter), x => NpiValidator.IsTenDigits(x), "must be 10 digits"))
+            yield return error;
+
+        if (EndpointTypeFilter is { Count: > MaxEndpointTypeFilterItems })
+            yield return new ValidationResult($"{nameof(EndpointTypeFilter)} can have at most {MaxEndpointTypeFilterItems} entries.", [nameof(EndpointTypeFilter)]);
+
+        foreach (var error in CheckList(EndpointTypeFilter, nameof(EndpointTypeFilter), x => x.Length <= DbEntity.ProviderEndpoint.MaxLengthValues.EndpointType && x.All(char.IsAsciiLetter), "must be an endpoint type such as DIRECT or FHIR"))
             yield return error;
 
         foreach (var error in CheckList(StateFilter, nameof(StateFilter), IsTwoLetters, "must be a 2-letter state code"))

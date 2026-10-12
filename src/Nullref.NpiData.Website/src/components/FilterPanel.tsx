@@ -3,6 +3,7 @@ import type { CSSProperties, FormEvent, ReactNode } from 'react'
 import { STATES } from '../lib/states'
 import {
   DEFAULT_RADIUS_MILES,
+  ENDPOINT_TYPES,
   HPSA_DISCIPLINES,
   RADIUS_MILES,
   clearedFilters,
@@ -47,6 +48,7 @@ function sectionCounts(d: SearchState): Record<SectionKey, number> {
       d.sexFilter.length > 0,
       d.taxonomyFilter.length > 0,
       d.primaryTaxonomyOnly,
+      d.endpointTypeFilter.length > 0,
     ),
     location: n(
       d.stateFilter.length > 0,
@@ -57,6 +59,7 @@ function sectionCounts(d: SearchState): Record<SectionKey, number> {
       d.countyFipsFilter.length > 0,
       !!d.phone,
       d.addressType !== 'PracticeLocation',
+      !d.includeSecondaryLocations,
     ),
     clinician: n(
       !!d.graduationYearFrom,
@@ -210,7 +213,7 @@ export function FilterPanel({ value, errors = {}, onSubmit, onReset }: Props) {
               checked={draft.includeOtherNames}
               onChange={(e) => set('includeOtherNames', e.target.checked)}
             />
-            Include former names
+            Include former and other names
           </label>
         </Section>
         <Section
@@ -283,6 +286,19 @@ export function FilterPanel({ value, errors = {}, onSubmit, onReset }: Props) {
             />
             Primary specialty only
           </label>
+          <div className="field" style={{ marginTop: '0.7rem' }}>
+            <span className="field-label">Electronic endpoint</span>
+            {ENDPOINT_TYPES.map((t) => (
+              <label key={t} className="check">
+                <input
+                  type="checkbox"
+                  checked={draft.endpointTypeFilter.includes(t)}
+                  onChange={() => set('endpointTypeFilter', toggle(draft.endpointTypeFilter, t))}
+                />
+                {t}
+              </label>
+            ))}
+          </div>
         </Section>
         <Section
           id="location"
@@ -304,6 +320,14 @@ export function FilterPanel({ value, errors = {}, onSubmit, onReset }: Props) {
               <option value="Any">Either</option>
             </select>
           </div>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={draft.includeSecondaryLocations}
+              onChange={(e) => set('includeSecondaryLocations', e.target.checked)}
+            />
+            Include other practice locations
+          </label>
           <div className="field">
             <label htmlFor="f-state">State</label>
             <select

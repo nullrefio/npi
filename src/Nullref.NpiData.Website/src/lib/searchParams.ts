@@ -26,6 +26,8 @@ export interface SearchState {
   firstName: string
   organizationName: string
   includeOtherNames: boolean
+  /** Let the state, city, ZIP and distance filters also match the secondary practice locations NPPES lists (the API default is true). */
+  includeSecondaryLocations: boolean
   entityTypeFilter: EntityType[]
   credentialFilter: string[]
   sexFilter: Sex[]
@@ -50,6 +52,8 @@ export interface SearchState {
   facilityCcnFilter: string[]
   /** County FIPS codes (five digits, at most 20): providers whose practice ZIP maps to one of them. URL-only, reached from the shortage map. */
   countyFipsFilter: string[]
+  /** NPPES endpoint types: providers with an endpoint of one of them. */
+  endpointTypeFilter: EndpointType[]
   /** HCPCS codes (five characters): providers with one of them among their ten most frequent Medicare services. */
   performsHcpcsFilter: string[]
   inShortageCountyFilter: Hpsa[]
@@ -78,6 +82,7 @@ export const EMPTY_SEARCH: SearchState = {
   firstName: '',
   organizationName: '',
   includeOtherNames: false,
+  includeSecondaryLocations: true,
   entityTypeFilter: [],
   credentialFilter: [],
   sexFilter: [],
@@ -99,6 +104,7 @@ export const EMPTY_SEARCH: SearchState = {
   groupPacId: '',
   facilityCcnFilter: [],
   countyFipsFilter: [],
+  endpointTypeFilter: [],
   performsHcpcsFilter: [],
   inShortageCountyFilter: [],
   offersTelehealth: false,
@@ -154,6 +160,7 @@ const LIST_KEYS = [
   'taxonomyFilter',
   'facilityCcnFilter',
   'countyFipsFilter',
+  'endpointTypeFilter',
   'performsHcpcsFilter',
   'inShortageCountyFilter',
 ] as const satisfies readonly (keyof SearchState)[]
@@ -177,6 +184,8 @@ const FLAG_KEYS = [
 const ADDRESS_TYPES: AddressType[] = ['PracticeLocation', 'Mailing', 'Any']
 const STATUSES: StatusFilter[] = ['Active', 'Deactivated', 'All']
 const EXCLUSION_STATUSES: ExclusionFilter[] = ['Any', 'ExcludedOnly', 'NotExcluded']
+export const ENDPOINT_TYPES = ['DIRECT', 'CONNECT', 'SOAP', 'FHIR', 'REST', 'OTHERS'] as const
+export type EndpointType = (typeof ENDPOINT_TYPES)[number]
 const ENTITY_TYPES: EntityType[] = ['Individual', 'Organization']
 const SEXES: Sex[] = ['Male', 'Female', 'NotSpecified', 'Unknown']
 export const HPSA_DISCIPLINES: { value: Hpsa; label: string }[] = [
@@ -214,6 +223,11 @@ export function parseSearchParams(params: URLSearchParams): SearchState {
   }
   for (const key of BOOL_KEYS) mutable[key] = params.get(key) === 'true'
   for (const key of FLAG_KEYS) mutable[key] = params.get(key) === 'true'
+  state.includeSecondaryLocations = params.get('includeSecondaryLocations') !== 'false'
+  state.endpointTypeFilter = onlyAllowed(
+    state.endpointTypeFilter.map((t) => t.toUpperCase()),
+    ENDPOINT_TYPES,
+  )
   state.entityTypeFilter = onlyAllowed(state.entityTypeFilter, ENTITY_TYPES)
   state.sexFilter = onlyAllowed(state.sexFilter, SEXES)
   state.inShortageCountyFilter = onlyAllowed(
@@ -245,6 +259,7 @@ export function serializeSearchParams(state: SearchState): URLSearchParams {
   for (const key of LIST_KEYS) for (const v of state[key]) out.append(key, v)
   for (const key of BOOL_KEYS) if (state[key]) out.set(key, 'true')
   for (const key of FLAG_KEYS) if (state[key]) out.set(key, 'true')
+  if (!state.includeSecondaryLocations) out.set('includeSecondaryLocations', 'false')
   if (state.addressType !== EMPTY_SEARCH.addressType) out.set('addressType', state.addressType)
   if (state.status !== EMPTY_SEARCH.status) out.set('status', state.status)
   if (state.exclusionStatus !== EMPTY_SEARCH.exclusionStatus)
@@ -263,6 +278,7 @@ export function toApiQuery(state: SearchState): URLSearchParams {
   out.set('addressType', state.addressType)
   out.set('primaryTaxonomyOnly', String(state.primaryTaxonomyOnly))
   out.set('includeOtherNames', String(state.includeOtherNames))
+  out.set('includeSecondaryLocations', String(state.includeSecondaryLocations))
   out.set('status', state.status)
   out.set('pageNumber', String(state.pageNumber))
   out.set('pageSize', String(state.pageSize))
@@ -293,6 +309,7 @@ export function hasAnyFilter(state: SearchState): boolean {
     state.exclusionStatus !== EMPTY_SEARCH.exclusionStatus ||
     state.addressType !== EMPTY_SEARCH.addressType ||
     state.includeOtherNames ||
+    !state.includeSecondaryLocations ||
     state.primaryTaxonomyOnly
   )
 }
@@ -382,6 +399,7 @@ export function activeFilters(state: SearchState): ActiveFilter[] {
     ['taxonomyFilter', 'Taxonomy'],
     ['facilityCcnFilter', 'Facility'],
     ['countyFipsFilter', 'County FIPS'],
+    ['endpointTypeFilter', 'Endpoint'],
   ]
   for (const [key, label] of lists) {
     for (const v of state[key]) {

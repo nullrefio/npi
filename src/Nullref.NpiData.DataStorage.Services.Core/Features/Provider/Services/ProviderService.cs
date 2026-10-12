@@ -81,8 +81,7 @@ public class ProviderService : ServiceBase, IProviderService
         var lambda = await ProviderBaseQuery(query);
         if (near is not null)
         {
-            var zips = near.Zips.Keys.ToList();
-            lambda = lambda.Where(x => x.PracticePostalCode5 != null && zips.Contains(x.PracticePostalCode5));
+            lambda = lambda.Where(NearPredicate(near.Zips.Keys.ToList(), query.IncludeSecondaryLocations));
         }
 
         var cacher = lambda.GetQueryCountCache(_serviceConfiguration);
@@ -93,7 +92,7 @@ public class ProviderService : ServiceBase, IProviderService
             .Mapper(query, x => x.ToListModel(names));
         if (near is not null && SortsByDistance(query.Order, out var ascending))
         {
-            mapper.ApplyQuery(OrderByDistance(mapper.AsQueryable(), near, ascending));
+            mapper.ApplyQuery(OrderByDistance(mapper.AsQueryable(), near, ascending, query.IncludeSecondaryLocations));
             mapper.HasAppliedSort = true;
             query.Order = "DistanceMiles," + (ascending ? "Asc" : "Desc");
         }
@@ -103,13 +102,7 @@ public class ProviderService : ServiceBase, IProviderService
         }
 
         var page = await mapper.ToPagedModel(cacher);
-        if (near is not null)
-        {
-            foreach (var item in page.Items)
-            {
-                item.DistanceMiles = item.PracticePostalCode is { Length: >= 5 } zip && near.Zips.TryGetValue(zip[..5], out var miles) ? Math.Round(miles, 1) : null;
-            }
-        }
+        await FillLocations(page.Items, query, near);
 
         await MarkExcluded(page.Items);
         await ApplySuppressions(page.Items, x => x.Npi, (x, flags) => x.ApplySuppression(flags));
@@ -126,15 +119,14 @@ public class ProviderService : ServiceBase, IProviderService
         var lambda = await ProviderBaseQuery(query);
         if (near is not null)
         {
-            var zips = near.Zips.Keys.ToList();
-            lambda = lambda.Where(x => x.PracticePostalCode5 != null && zips.Contains(x.PracticePostalCode5));
+            lambda = lambda.Where(NearPredicate(near.Zips.Keys.ToList(), query.IncludeSecondaryLocations));
         }
 
         var names = await _taxonomyService.GetDisplayNames();
         var mapper = lambda.WithProviderListIncludes().Mapper(query, x => x.ToListModel(names));
         if (near is not null && SortsByDistance(query.Order, out var ascending))
         {
-            mapper.ApplyQuery(OrderByDistance(mapper.AsQueryable(), near, ascending));
+            mapper.ApplyQuery(OrderByDistance(mapper.AsQueryable(), near, ascending, query.IncludeSecondaryLocations));
         }
         else
         {
@@ -145,13 +137,7 @@ public class ProviderService : ServiceBase, IProviderService
         var rows = await mapper.AsQueryable().Take(maxRows + 1).ToListAsync();
         var hasMore = rows.Count > maxRows;
         var items = rows.Take(maxRows).Select(x => x.ToListModel(names)).ToList();
-        if (near is not null)
-        {
-            foreach (var item in items)
-            {
-                item.DistanceMiles = item.PracticePostalCode is { Length: >= 5 } zip && near.Zips.TryGetValue(zip[..5], out var miles) ? Math.Round(miles, 1) : null;
-            }
-        }
+        await FillLocations(items, query, near);
 
         await MarkExcluded(items);
         await ApplySuppressions(items, x => x.Npi, (x, flags) => x.ApplySuppression(flags));
@@ -284,22 +270,125 @@ public class ProviderService : ServiceBase, IProviderService
     /// last name and NPI so paging is stable. Written with <c>Math</c> calls the PostgreSQL provider translates to <c>sin</c>, <c>cos</c>,
     /// <c>asin</c>, <c>sqrt</c> and <c>least</c>.
     /// </summary>
-    private IQueryable<DbEntity.Provider> OrderByDistance(IQueryable<DbEntity.Provider> source, NearArea near, bool ascending)
+    private IQueryable<DbEntity.Provider> OrderByDistance(IQueryable<DbEntity.Provider> source, NearArea near, bool ascending, bool includeSecondary)
     {
         const double rad = Math.PI / 180;
         double lat = near.Latitude, lng = near.Longitude, cosLat = Math.Cos(lat * rad);
         var zipGeo = _context.ZipGeo;
 
-        Expression<Func<DbEntity.Provider, double>> distance = x => zipGeo
-            .Where(z => z.Zip5 == x.PracticePostalCode5)
-            .Select(z => 2 * EarthRadiusMiles * Math.Asin(Math.Min(1.0,
-                Math.Sqrt(
-                    Math.Sin((z.Latitude!.Value - lat) * rad / 2) * Math.Sin((z.Latitude!.Value - lat) * rad / 2)
-                    + cosLat * Math.Cos(z.Latitude!.Value * rad) * Math.Sin((z.Longitude!.Value - lng) * rad / 2) * Math.Sin((z.Longitude!.Value - lng) * rad / 2)))))
-            .FirstOrDefault();
+        // Nullable in the secondary case, so a ZIP with no coordinates is "unknown" (ignored by the minimum) and not "0 miles".
+        Expression<Func<DbEntity.Provider, double>> distance;
+        if (includeSecondary)
+        {
+            // Nearest of the practice address and the secondary locations.
+            distance = x => Math.Min(
+                zipGeo.Where(z => z.Zip5 == x.PracticePostalCode5).Select(z => (double?)(2 * EarthRadiusMiles * Math.Asin(Math.Min(1.0,
+                    Math.Sqrt(
+                        Math.Sin((z.Latitude!.Value - lat) * rad / 2) * Math.Sin((z.Latitude!.Value - lat) * rad / 2)
+                        + cosLat * Math.Cos(z.Latitude!.Value * rad) * Math.Sin((z.Longitude!.Value - lng) * rad / 2) * Math.Sin((z.Longitude!.Value - lng) * rad / 2)))))).FirstOrDefault() ?? 1e9,
+                x.PracticeLocationList.Select(l => zipGeo.Where(z => z.Zip5 == l.PostalCode5).Select(z => (double?)(2 * EarthRadiusMiles * Math.Asin(Math.Min(1.0,
+                    Math.Sqrt(
+                        Math.Sin((z.Latitude!.Value - lat) * rad / 2) * Math.Sin((z.Latitude!.Value - lat) * rad / 2)
+                        + cosLat * Math.Cos(z.Latitude!.Value * rad) * Math.Sin((z.Longitude!.Value - lng) * rad / 2) * Math.Sin((z.Longitude!.Value - lng) * rad / 2)))))).FirstOrDefault()).Min() ?? 1e9);
+        }
+        else
+        {
+            distance = x => zipGeo
+                .Where(z => z.Zip5 == x.PracticePostalCode5)
+                .Select(z => 2 * EarthRadiusMiles * Math.Asin(Math.Min(1.0,
+                    Math.Sqrt(
+                        Math.Sin((z.Latitude!.Value - lat) * rad / 2) * Math.Sin((z.Latitude!.Value - lat) * rad / 2)
+                        + cosLat * Math.Cos(z.Latitude!.Value * rad) * Math.Sin((z.Longitude!.Value - lng) * rad / 2) * Math.Sin((z.Longitude!.Value - lng) * rad / 2)))))
+                .FirstOrDefault();
+        }
 
         var ordered = ascending ? source.OrderBy(distance) : source.OrderByDescending(distance);
         return ordered.ThenBy(x => x.LastName).ThenBy(x => x.Npi);
+    }
+
+    /// <summary>The providers with the main practice address, or (when asked) any secondary location, in one of the ZIP codes.</summary>
+    private static Expression<Func<DbEntity.Provider, bool>> NearPredicate(List<string> zips, bool includeSecondary)
+        => includeSecondary
+            ? x => (x.PracticePostalCode5 != null && zips.Contains(x.PracticePostalCode5))
+                || x.PracticeLocationList.Any(l => l.PostalCode5 != null && zips.Contains(l.PostalCode5))
+            : x => x.PracticePostalCode5 != null && zips.Contains(x.PracticePostalCode5);
+
+    /// <summary>
+    /// Fills what comes from the secondary locations, after paging, with one query on the page's NPIs: <c>SecondaryLocationCount</c>, the
+    /// <c>MatchedLocation</c> (only when a secondary location matched the location filters and the main address did not) and <c>DistanceMiles</c>
+    /// (to the nearest location). Runs before suppression, which cuts the street lines.
+    /// </summary>
+    private async Task FillLocations(List<ProviderListModel> items, ProviderListQueryModel query, NearArea? near)
+    {
+        if (items.Count == 0)
+        {
+            return;
+        }
+
+        var npis = items.Select(x => x.Npi).ToList();
+        var rows = await (from l in _context.ProviderPracticeLocation.AsNoTracking()
+                          join p in _context.Provider.AsNoTracking() on l.ProviderId equals p.Id
+                          where npis.Contains(p.Npi)
+                          orderby p.Npi, l.Ordinal
+                          select new { p.Npi, Location = l }).ToListAsync();
+        var byNpi = rows.GroupBy(x => x.Npi).ToDictionary(g => g.Key, g => g.Select(x => x.Location).ToList());
+
+        var states = query.StateFilter?.Where(x => !string.IsNullOrWhiteSpace(x)).Select(x => x.Trim()).ToList() is { Count: > 0 } s ? s : null;
+        var city = string.IsNullOrWhiteSpace(query.City) ? null : query.City.Trim();
+        var zip5 = string.IsNullOrWhiteSpace(query.PostalCode) ? null : new string(query.PostalCode.Where(char.IsAsciiDigit).ToArray())[..5];
+        var locationSearched = states is not null || city is not null || zip5 is not null || near is not null;
+        var useSecondary = query.IncludeSecondaryLocations && query.AddressType != ProviderSearchAddressConstants.Mailing;
+
+        foreach (var item in items)
+        {
+            byNpi.TryGetValue(item.Npi, out var locations);
+            locations ??= [];
+            item.SecondaryLocationCount = locations.Count;
+
+            double? mainMiles = item.PracticePostalCode is { Length: >= 5 } mz && near is not null && near.Zips.TryGetValue(mz[..5], out var m) ? m : null;
+            double? best = mainMiles;
+            DbEntity.ProviderPracticeLocation? nearest = null;
+            if (near is not null && query.IncludeSecondaryLocations)
+            {
+                foreach (var l in locations)
+                {
+                    if (l.PostalCode5 is { } z && near.Zips.TryGetValue(z, out var miles) && (best is null || miles < best))
+                    {
+                        best = miles;
+                        nearest = l;
+                    }
+                }
+            }
+
+            if (near is not null)
+            {
+                item.DistanceMiles = best is null ? null : Math.Round(best.Value, 1);
+            }
+
+            if (!locationSearched || !useSecondary || locations.Count == 0)
+            {
+                continue;
+            }
+
+            if (near is not null)
+            {
+                item.MatchedLocation = nearest?.ToModel();
+                continue;
+            }
+
+            // State, city and ZIP must all hold on the same address: if the main address satisfies them, it is the match.
+            bool Matches(string? st, string? ct, string? zp) =>
+                (states is null || (st is not null && states.Contains(st, StringComparer.OrdinalIgnoreCase)))
+                && (city is null || string.Equals(ct, city, StringComparison.OrdinalIgnoreCase))
+                && (zip5 is null || zp == zip5);
+
+            if (Matches(item.PracticeState, item.PracticeCity, item.PracticePostalCode is { Length: >= 5 } pz ? pz[..5] : null))
+            {
+                continue;
+            }
+
+            item.MatchedLocation = locations.FirstOrDefault(l => Matches(l.State, l.City, l.PostalCode5))?.ToModel();
+        }
     }
 
     /// <summary>Great-circle distance in miles between two points given in degrees.</summary>
@@ -610,7 +699,8 @@ public class ProviderService : ServiceBase, IProviderService
             foreach (var token in Tokens(search))
             {
                 source = query.IncludeOtherNames
-                    ? source.WhereContainsCi(db, token, x => x.LastName, x => x.FirstName, x => x.OrganizationName, x => x.OtherLastName, x => x.OtherFirstName)
+                    ? source.WhereOrSkip(DbExtensions.ContainsCiPredicate<DbEntity.Provider>(db, token, x => x.LastName, x => x.FirstName, x => x.OrganizationName, x => x.OtherLastName, x => x.OtherFirstName)
+                        .OrElse(DbExtensions.AnyChildPredicate<DbEntity.Provider, DbEntity.ProviderOtherName>(x => x.OtherNameList, DbExtensions.ContainsCiPredicate<DbEntity.ProviderOtherName>(db, token, o => o.Name))))
                     : source.WhereContainsCi(db, token, x => x.LastName, x => x.FirstName, x => x.OrganizationName);
             }
         }
@@ -623,8 +713,12 @@ public class ProviderService : ServiceBase, IProviderService
                 .WhereStartsWithCi(db, query.LastName, x => x.LastName)
                 .WhereStartsWithCi(db, query.FirstName, x => x.FirstName);
 
+        source = query.IncludeOtherNames
+            ? source.WhereOrSkip(DbExtensions.ContainsCiPredicate<DbEntity.Provider>(db, query.OrganizationName, x => x.OrganizationName)
+                .OrElse(DbExtensions.AnyChildPredicate<DbEntity.Provider, DbEntity.ProviderOtherName>(x => x.OtherNameList, DbExtensions.ContainsCiPredicate<DbEntity.ProviderOtherName>(db, query.OrganizationName, o => o.Name))))
+            : source.WhereContainsCi(db, query.OrganizationName, x => x.OrganizationName);
+
         source = source
-            .WhereContainsCi(db, query.OrganizationName, x => x.OrganizationName)
             .WhereStartsWithCi(db, query.AuthorizedOfficialLastName, x => x.AuthorizedOfficialLastName)
             .WhereOrSkip(LocationPredicate(query));
 
@@ -646,6 +740,12 @@ public class ProviderService : ServiceBase, IProviderService
         }
 
         source = WhereEnrichment(source, query);
+        if (query.EndpointTypeFilter is { Count: > 0 } endpointTypes)
+        {
+            var types = endpointTypes.Select(x => x.Trim().ToUpperInvariant()).Distinct().ToList();
+            source = source.Where(x => x.EndpointList.Any(e => types.Contains(e.EndpointType)));
+        }
+
         if (query.PerformsHcpcsFilter is { Count: > 0 } hcpcs)
         {
             var codes = hcpcs.Select(x => x.Trim().ToUpperInvariant()).Distinct().ToList();
@@ -786,11 +886,21 @@ public class ProviderService : ServiceBase, IProviderService
             .AndAlso(DbExtensions.EqualsCiPredicate<DbEntity.Provider>(db, query.City, x => x.MailingCity))
             .AndAlso(DbExtensions.StartsWithCiPredicate<DbEntity.Provider>(db, zip5, x => x.MailingPostalCode));
 
+        // A secondary location matches when it satisfies state, city and ZIP together (one EXISTS, so all three hold on the same row).
+        Expression<Func<DbEntity.Provider, bool>>? secondary = null;
+        if (query.IncludeSecondaryLocations && query.AddressType != ProviderSearchAddressConstants.Mailing)
+        {
+            Expression<Func<DbEntity.ProviderPracticeLocation, bool>>? onLocation = DbExtensions.AnyEqualCiPredicate<DbEntity.ProviderPracticeLocation>(db, query.StateFilter, x => x.State)
+                .AndAlso(DbExtensions.EqualsCiPredicate<DbEntity.ProviderPracticeLocation>(db, query.City, x => x.City))
+                .AndAlso(zip5 is null ? null : (Expression<Func<DbEntity.ProviderPracticeLocation, bool>>)(x => x.PostalCode5 == zip5));
+            secondary = DbExtensions.AnyChildPredicate<DbEntity.Provider, DbEntity.ProviderPracticeLocation>(x => x.PracticeLocationList, onLocation);
+        }
+
         return query.AddressType switch
         {
             ProviderSearchAddressConstants.Mailing => mailing,
-            ProviderSearchAddressConstants.Any => practice.OrElse(mailing),
-            _ => practice,
+            ProviderSearchAddressConstants.Any => practice.OrElse(secondary).OrElse(mailing),
+            _ => practice.OrElse(secondary),
         };
     }
 

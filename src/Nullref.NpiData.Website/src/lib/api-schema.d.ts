@@ -1893,6 +1893,8 @@ export interface paths {
                     LastUpdateDateFrom?: string;
                     LastUpdateDateTo?: string;
                     IncludeOtherNames: boolean;
+                    IncludeSecondaryLocations: boolean;
+                    EndpointTypeFilter?: string[];
                     AuthorizedOfficialLastName?: string;
                     GraduationYearFrom?: number;
                     GraduationYearTo?: number;
@@ -2329,6 +2331,8 @@ export interface paths {
                     LastUpdateDateFrom?: string;
                     LastUpdateDateTo?: string;
                     IncludeOtherNames: boolean;
+                    IncludeSecondaryLocations: boolean;
+                    EndpointTypeFilter?: string[];
                     AuthorizedOfficialLastName?: string;
                     GraduationYearFrom?: number;
                     GraduationYearTo?: number;
@@ -3379,7 +3383,7 @@ export interface components {
         /** @enum {string} */
         HpsaStatusConstants: "Designated" | "ProposedForWithdrawal";
         /** @enum {string} */
-        ImportFileKindConstants: "Unknown" | "NppesFull" | "NppesWeekly" | "NuccTaxonomy" | "CmsClinicians" | "CmsFacilityAffiliation" | "CmsFacility" | "OigLeie" | "CmsPublicEnrollment" | "CmsOrderReferring" | "CmsOptOut" | "CmsRevoked" | "CmsUtilizationByProvider" | "CmsUtilizationByService" | "CmsPartDByProvider" | "NullrefGeolocation" | "HrsaHpsa" | "CmsOpenPayments" | "StateBoardTx" | "StateBoardCa" | "CensusZctaCounty" | "CmsTaxonomyCrosswalk" | "GsaSamExclusions" | "StateMedicaidExclusion" | "StateBoardWa" | "CmsOtpProviders" | "CmsFacilityEnrollment" | "CmsFacilityOwners" | "HrsaMuaP" | "HrsaHealthCenterSites" | "CmsMipsClinician" | "CmsDmeSuppliers" | "CmsPendingPhysician" | "CmsRevalidationDue" | "CmsPendingNonPhysician" | "CensusAcs" | "CensusCbsaDelineation" | "BlsOews" | "Hrsa340B" | "VaFacilities" | "CmsPhysicianFeeSchedule";
+        ImportFileKindConstants: "Unknown" | "NppesFull" | "NppesWeekly" | "NuccTaxonomy" | "CmsClinicians" | "CmsFacilityAffiliation" | "CmsFacility" | "OigLeie" | "CmsPublicEnrollment" | "CmsOrderReferring" | "CmsOptOut" | "CmsRevoked" | "CmsUtilizationByProvider" | "CmsUtilizationByService" | "CmsPartDByProvider" | "NullrefGeolocation" | "HrsaHpsa" | "CmsOpenPayments" | "StateBoardTx" | "StateBoardCa" | "CensusZctaCounty" | "NppesPracticeLocation" | "NppesOtherName" | "NppesEndpoint" | "CmsTaxonomyCrosswalk" | "GsaSamExclusions" | "StateMedicaidExclusion" | "StateBoardWa" | "CmsOtpProviders" | "CmsFacilityEnrollment" | "CmsFacilityOwners" | "HrsaMuaP" | "HrsaHealthCenterSites" | "CmsMipsClinician" | "CmsDmeSuppliers" | "CmsPendingPhysician" | "CmsRevalidationDue" | "CmsPendingNonPhysician" | "CensusAcs" | "CensusCbsaDelineation" | "BlsOews" | "Hrsa340B" | "VaFacilities" | "CmsPhysicianFeeSchedule";
         ImportRunErrorModel: {
             /** Format: int32 */
             readonly rowNumber: number;
@@ -3879,6 +3883,16 @@ export interface components {
             /** Format: int32 */
             limit: number;
         };
+        ProviderEndpointModel: {
+            readonly endpointType: string;
+            readonly endpointTypeDescription?: string | null;
+            readonly endpoint: string;
+            readonly description?: string | null;
+            readonly useCode?: string | null;
+            readonly useDescription?: string | null;
+            readonly isAffiliated?: boolean | null;
+            readonly affiliationName?: string | null;
+        };
         ProviderExclusionModel: {
             readonly exclusionTypeCode: string;
             readonly exclusionTypeText: string;
@@ -3940,6 +3954,9 @@ export interface components {
             /** Format: double */
             readonly distanceMiles?: number | null;
             readonly practicePhone?: string | null;
+            /** Format: int32 */
+            readonly secondaryLocationCount: number;
+            readonly matchedLocation?: components["schemas"]["ProviderLocationModel"] | null;
             readonly isActive: boolean;
             readonly isExcluded: boolean;
             readonly addressSuppressed: boolean;
@@ -3971,6 +3988,16 @@ export interface components {
             /** Format: int32 */
             noCountLookAhead: number;
             isLastPage: boolean;
+        };
+        ProviderLocationModel: {
+            readonly addressLine1?: string | null;
+            readonly addressLine2?: string | null;
+            readonly city?: string | null;
+            readonly state?: string | null;
+            readonly postalCode?: string | null;
+            readonly countryCode?: string | null;
+            readonly phone?: string | null;
+            readonly phoneExtension?: string | null;
         };
         ProviderModel: {
             readonly npi: string;
@@ -4016,6 +4043,9 @@ export interface components {
             readonly stateLicenses?: components["schemas"]["StateLicenseModel"][] | null;
             readonly industryPayments?: components["schemas"]["IndustryPaymentModel"][] | null;
             readonly mipsScores?: components["schemas"]["MipsScoreModel"][] | null;
+            readonly secondaryLocations?: components["schemas"]["ProviderLocationModel"][] | null;
+            readonly otherOrganizationNames?: components["schemas"]["ProviderOtherNameModel"][] | null;
+            readonly endpoints?: components["schemas"]["ProviderEndpointModel"][] | null;
             readonly shortageAreas?: components["schemas"]["ShortageAreaModel"][] | null;
             readonly areaContext?: components["schemas"]["ProviderAreaContextModel"] | null;
             readonly medicare?: components["schemas"]["MedicareStatusModel"] | null;
@@ -4054,6 +4084,15 @@ export interface components {
             items: components["schemas"]["ProviderModel"][];
             search?: string | null;
             order?: string | null;
+        };
+        ProviderOtherNameModel: {
+            readonly name: string;
+            readonly nameType: components["schemas"]["ProviderOtherNameTypeConstants"];
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly createdDate?: string | null;
         };
         /** @enum {string} */
         ProviderOtherNameTypeConstants: "Unknown" | "FormerName" | "ProfessionalName" | "DoingBusinessAs" | "FormerLegalBusinessName" | "Other";

@@ -160,6 +160,16 @@ public class ProviderModel : AbstractValidatableModel, IModel
     /// <summary>MIPS scores of the latest performance year, one per reporting source. <c>null</c> when the NPI is not in the file: no data, never a zero. Never searchable or sortable.</summary>
     public List<MipsScoreModel>? MipsScores { get; internal set; }
 
+    // NPPES side files
+    /// <summary>Secondary practice locations from the NPPES Practice Location Reference File, in file order. <c>null</c> when NPPES lists none.</summary>
+    public List<ProviderLocationModel>? SecondaryLocations { get; internal set; }
+
+    /// <summary>Additional organization names (doing business as, former legal name, other) from the NPPES Other Name Reference File. <c>null</c> when NPPES lists none.</summary>
+    public List<ProviderOtherNameModel>? OtherOrganizationNames { get; internal set; }
+
+    /// <summary>Electronic endpoints (Direct, HIE, FHIR and others) from the NPPES Endpoint Reference File, as published. <c>null</c> when NPPES lists none.</summary>
+    public List<ProviderEndpointModel>? Endpoints { get; internal set; }
+
     // enrichment: HRSA shortage designations
     /// <summary>HRSA shortage designations (geographic and population) in the county of the practice ZIP code, each approximate (see <see cref="ShortageAreaModel"/>). <c>null</c> when the county is unknown or the data lists none: absence is never a statement about the area.</summary>
     public List<ShortageAreaModel>? ShortageAreas { get; internal set; }

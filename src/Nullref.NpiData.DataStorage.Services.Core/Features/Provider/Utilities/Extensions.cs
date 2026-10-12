@@ -51,6 +51,15 @@ public static class Extensions
             model.PracticeAddressLine1 = null;
             model.PracticeAddressLine2 = null;
             model.PracticePostalCode = ZipFive(model.PracticePostalCode);
+
+            // the secondary practice locations are practice addresses too: a provider who asked for the street address to be withheld is not
+            // revealed by a second listing of it
+            foreach (var location in model.SecondaryLocations ?? [])
+            {
+                location.AddressLine1 = null;
+                location.AddressLine2 = null;
+                location.PostalCode = ZipFive(location.PostalCode);
+            }
         }
 
         if (suppression.Mailing)
@@ -63,12 +72,24 @@ public static class Extensions
         model.AddressSuppressed = suppression.Practice || suppression.Mailing;
     }
 
+    public static ProviderLocationModel ToModel(this DbEntity.ProviderPracticeLocation item) => new()
+    {
+        AddressLine1 = item.AddressLine1, AddressLine2 = item.AddressLine2, City = item.City, State = item.State, PostalCode = item.PostalCode, CountryCode = item.CountryCode,
+        Phone = item.Phone, PhoneExtension = item.PhoneExtension,
+    };
+
     /// <summary>The list shape carries no street lines, so only the ZIP+4 is cut, and only for a practice suppression.</summary>
     public static void ApplySuppression(this ProviderListModel model, AddressSuppression suppression)
     {
         if (suppression.Practice)
         {
             model.PracticePostalCode = ZipFive(model.PracticePostalCode);
+            if (model.MatchedLocation is { } matched)
+            {
+                matched.AddressLine1 = null;
+                matched.AddressLine2 = null;
+                matched.PostalCode = ZipFive(matched.PostalCode);
+            }
         }
 
         model.AddressSuppressed = suppression.Practice || suppression.Mailing;
@@ -172,6 +193,25 @@ public static class Extensions
                     .Select(x => new IndustryPaymentModel
                     {
                         Category = x.Category, ProgramYear = x.ProgramYear, TotalDollars = x.TotalDollars, PaymentCount = x.PaymentCount, TopNatureOfPayment = x.TopNatureOfPayment,
+                    })
+                    .ToList(),
+            SecondaryLocations = item.PracticeLocationList.Count == 0 ? null : item.PracticeLocationList.OrderBy(x => x.Ordinal).Select(x => x.ToModel()).ToList(),
+            OtherOrganizationNames = item.OtherNameList.Count == 0
+                ? null
+                : item.OtherNameList
+                    .OrderBy(x => x.NameType)
+                    .ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase)
+                    .Select(x => new ProviderOtherNameModel { Name = x.Name, NameType = x.NameType, CreatedDate = x.CreatedDate.ToLocalDate() })
+                    .ToList(),
+            Endpoints = item.EndpointList.Count == 0
+                ? null
+                : item.EndpointList
+                    .OrderBy(x => x.EndpointType, StringComparer.Ordinal)
+                    .ThenBy(x => x.Endpoint, StringComparer.Ordinal)
+                    .Select(x => new ProviderEndpointModel
+                    {
+                        EndpointType = x.EndpointType, EndpointTypeDescription = x.EndpointTypeDescription, Endpoint = x.Endpoint, Description = x.Description, UseCode = x.UseCode,
+                        UseDescription = x.UseDescription, IsAffiliated = x.IsAffiliated, AffiliationName = x.AffiliationName,
                     })
                     .ToList(),
             MipsScores = item.MipsScoreList.Count == 0
@@ -495,6 +535,9 @@ public static class Extensions
             .Include(x => x.TopServiceList)
             .Include(x => x.IndustryPaymentList)
             .Include(x => x.MipsScoreList)
+            .Include(x => x.PracticeLocationList)
+            .Include(x => x.OtherNameList)
+            .Include(x => x.EndpointList)
             .AsSplitQuery();
 
     /// <summary>

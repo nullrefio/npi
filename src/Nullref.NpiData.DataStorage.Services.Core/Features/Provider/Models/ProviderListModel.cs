@@ -70,6 +70,17 @@ public class ProviderListModel : AbstractValidatableModel, IModel
     [MaxLength(DbEntity.Provider.MaxLengthValues.PracticePhone)]
     public string? PracticePhone { get; internal set; }
 
+    /// <summary>How many secondary practice locations NPPES lists for the provider (0 when none). The list view shows the main address and "+N locations".</summary>
+    [Required]
+    public int SecondaryLocationCount { get; internal set; }
+
+    /// <summary>
+    /// Set when a location search (state, city, ZIP or a distance search) was matched by a secondary practice location and not by the main practice
+    /// address: the secondary location that matched, or the nearest one in a distance search. <c>null</c> means the main practice address is the match, or no
+    /// location was searched.
+    /// </summary>
+    public ProviderLocationModel? MatchedLocation { get; internal set; }
+
     [Required]
     public bool IsActive { get; internal set; }
 

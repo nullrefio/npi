@@ -139,7 +139,7 @@ const CAPABILITIES = [
   ],
   [
     'Distance and shortage filters',
-    'Providers within 5 to 100 miles of any ZIP, in a county with a shortage designation, or performing a given service.',
+    'Providers within 5 to 100 miles of any ZIP, in a county with a shortage designation, or performing a given service. State, city, ZIP and distance also match the other practice locations a provider lists in NPPES, and a distance search measures to the nearest one.',
   ],
   [
     'One page per provider',
@@ -184,6 +184,7 @@ const NOT_COVERED = [
 
 const LIMITS = [
   'NPPES details are self-reported by providers and can be out of date.',
+  'Other practice locations, additional organization names and electronic endpoints come from NPPES side files and are shown as published. Many providers list none, and endpoints are never tested.',
   'Exclusions are matched by exact NPI only, so “not flagged” is not proof of absence.',
   'Board license status covers Texas, California and Washington today; other states show the NPPES license number.',
   'Medicare files cover Medicare only. Not being listed does not mean not enrolled.',

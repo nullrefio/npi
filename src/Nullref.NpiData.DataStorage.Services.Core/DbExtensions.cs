@@ -109,6 +109,19 @@ public static class DbExtensions
     public static Expression<Func<T, bool>>? StartsWithCiPredicate<T>(DatabaseFacade database, string? term, params Expression<Func<T, string?>>[] selectors)
         => LikePredicate(database, term, LikePattern.StartsWith, selectors);
 
+    /// <summary>The predicate behind <see cref="WhereContainsCi{T}"/>, for building an OR across columns and child rows. <c>null</c> when <paramref name="term"/> is empty.</summary>
+    public static Expression<Func<T, bool>>? ContainsCiPredicate<T>(DatabaseFacade database, string? term, params Expression<Func<T, string?>>[] selectors)
+        => LikePredicate(database, term, LikePattern.Contains, selectors);
+
+    /// <summary>
+    /// <c>x.Children.Any(predicate)</c> as an expression, so a condition on a child table (an <c>EXISTS</c>) can be OR'd with conditions on the parent.
+    /// <c>null</c> when <paramref name="predicate"/> is <c>null</c>, so "nothing asked" stays "no filter".
+    /// </summary>
+    public static Expression<Func<T, bool>>? AnyChildPredicate<T, TChild>(Expression<Func<T, List<TChild>>> children, Expression<Func<TChild, bool>>? predicate)
+        => predicate is null
+            ? null
+            : Expression.Lambda<Func<T, bool>>(Expression.Call(typeof(Enumerable), nameof(Enumerable.Any), [typeof(TChild)], children.Body, predicate), children.Parameters);
+
     /// <summary>AND of two optional predicates (a <c>null</c> side is ignored).</summary>
     public static Expression<Func<T, bool>>? AndAlso<T>(this Expression<Func<T, bool>>? left, Expression<Func<T, bool>>? right)
         => Combine(left, right, Expression.AndAlso);

@@ -1,0 +1,7 @@
+"NPI","Provider Secondary Practice Location Address- Address Line 1","Provider Secondary Practice Location Address-  Address Line 2","Provider Secondary Practice Location Address - City Name","Provider Secondary Practice Location Address - State Name","Provider Secondary Practice Location Address - Postal Code","Provider Secondary Practice Location Address - Country Code (If outside U.S.)","Provider Secondary Practice Location Address - Telephone Number","Provider Secondary Practice Location Address - Telephone Extension","Provider Practice Location Address - Fax Number"
+"1000000001","1 TEST ST","SUITE 2","ATLANTA","GA","303031234","US","(404) 555-0101","12","4045550199"
+"1000000001","2 TEST AVE","","DECATUR","GA","30030","US","4045550102","",""
+"1000000001","3 TEST RD","","TORONTO","ON","M5V 2T6","CA","","",""
+"1000000002","10 CLINIC WAY","","AUSTIN","TX","78701","US","5125550103","",""
+"1000000004","","","","","","","","",""
+"9999999991","99 NOBODY LN","","NOWHERE","ZZ","00000","US","","",""

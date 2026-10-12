@@ -19,3 +19,7 @@ CREATE INDEX IF NOT EXISTS ix_va_facility_name_trgm
     ON va_facility USING gin ((name COLLATE "C") gin_trgm_ops);
 CREATE INDEX IF NOT EXISTS ix_provider_clinician_profile_medical_school_trgm
     ON provider_clinician_profile USING gin ((medical_school COLLATE "C") gin_trgm_ops);
+
+-- NPPES side files (PLAN-provider-enrichment-2.md X1): the organization name search also matches the additional names.
+CREATE INDEX IF NOT EXISTS ix_provider_other_name_name_trgm
+    ON provider_other_name USING gin ((name COLLATE "C") gin_trgm_ops);

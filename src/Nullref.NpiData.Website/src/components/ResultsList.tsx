@@ -133,6 +133,15 @@ export function ResultsList({ items, state, sortableFields, onSort }: Props) {
                     <PinIcon />
                     {where}
                     {p.distanceMiles != null ? ` · ${formatMiles(p.distanceMiles)}` : ''}
+                    {p.secondaryLocationCount > 0
+                      ? ` · +${p.secondaryLocationCount} ${p.secondaryLocationCount === 1 ? 'location' : 'locations'}`
+                      : ''}
+                  </span>
+                ) : null}
+                {p.matchedLocation ? (
+                  <span className="result-meta">
+                    <PinIcon />
+                    Matched at {[p.matchedLocation.city, p.matchedLocation.state].filter(Boolean).join(', ')}
                   </span>
                 ) : null}
                 {phone ? (

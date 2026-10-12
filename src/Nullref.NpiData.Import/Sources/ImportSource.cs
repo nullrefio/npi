@@ -63,6 +63,12 @@ public interface ISnapshotImportSource : IImportSource
     /// with the source's name, in name order, instead of only the last one. Each file is its own run.</summary>
     bool AcceptsSeveralFiles => false;
 
+    /// <summary>
+    /// True when the named file holds only part of the source's data, so the merge must replace just the providers it lists (the SQL reads <c>@partial</c>). Only the
+    /// NPPES weekly side files are partial; every other source replaces its whole snapshot.
+    /// </summary>
+    bool ReplacesOnlyListedProviders(string fileName) => false;
+
     /// <summary>Turns one record into stage rows. Throws <see cref="RowRejectedException"/> for a row that cannot be used.</summary>
     void MapRow(SourceRow row, IStageSink sink);
 

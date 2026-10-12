@@ -534,6 +534,36 @@ public static class MockDataSeeder
         context.SaveChanges();
     }
 
+    /// <summary>The NPPES side files (plan X1): secondary practice locations, additional organization names and endpoints.</summary>
+    private static void SeedNppesSideFiles(DataContext context, Dictionary<string, Guid> ids)
+    {
+        void Location(string npi, int ordinal, string line1, string city, string state, string postalCode) =>
+            context.ProviderPracticeLocation.Add(new DbEntity.ProviderPracticeLocation
+            {
+                ProviderId = ids[npi], Ordinal = ordinal, AddressLine1 = line1, AddressLine2 = "SUITE 2", City = city, State = state, PostalCode = postalCode, PostalCode5 = postalCode[..5],
+                CountryCode = "US", Phone = "5125550199",
+            });
+
+        // SMITH, Jane practices in Atlanta GA (30342) and also lists a clinic in Austin TX and one in Seattle WA.
+        Location(MockNpis.SmithJane, 1, "200 CONGRESS AVE", "AUSTIN", "TX", "787010001");
+        Location(MockNpis.SmithJane, 2, "300 PIKE ST", "SEATTLE", "WA", "981010002");
+
+        context.ProviderOtherName.Add(new DbEntity.ProviderOtherName { ProviderId = ids[MockNpis.GeneralHospital], Name = "GRADY MEMORIAL CAMPUS", NameType = ProviderOtherNameTypeConstants.DoingBusinessAs });
+        context.ProviderOtherName.Add(new DbEntity.ProviderOtherName { ProviderId = ids[MockNpis.GeneralHospital], Name = "ATLANTA CITY HOSPITAL", NameType = ProviderOtherNameTypeConstants.FormerLegalBusinessName });
+
+        context.ProviderEndpoint.Add(new DbEntity.ProviderEndpoint
+        {
+            ProviderId = ids[MockNpis.GeneralHospital], EndpointType = "DIRECT", EndpointTypeDescription = "Direct Messaging Address", Endpoint = "records@direct.generalhospital.example",
+            Description = "Medical records", UseCode = "OTHER", UseDescription = "Other", IsAffiliated = false,
+        });
+        context.ProviderEndpoint.Add(new DbEntity.ProviderEndpoint
+        {
+            ProviderId = ids[MockNpis.GeneralHospital], EndpointType = "FHIR", EndpointTypeDescription = "FHIR URL", Endpoint = "https://fhir.generalhospital.example/r4",
+            UseCode = "OTHER", UseDescription = "Other", IsAffiliated = true, AffiliationName = "ATLANTA HEALTH ALLIANCE",
+        });
+        context.SaveChanges();
+    }
+
     private static void SeedEnrichment(DataContext context)
     {
         SeedZipGeo(context);
@@ -559,6 +589,7 @@ public static class MockDataSeeder
         context.SaveChanges();
 
         var ids = context.Provider.ToDictionary(x => x.Npi, x => x.Id);
+        SeedNppesSideFiles(context, ids);
 
         void Profile(string npi, string pac, string? school, int? year, string? primary, string? secondary, bool? telehealth, MedicareAssignmentConstants assignment) =>
             context.ProviderClinicianProfile.Add(new DbEntity.ProviderClinicianProfile

@@ -47,3 +47,24 @@ describe('ResultsList distance', () => {
     expect(screen.getByRole('button', { name: 'Sort by Distance, ascending' })).toHaveAttribute('aria-pressed', 'true')
   })
 })
+
+describe('ResultsList secondary locations', () => {
+  it('shows "+N locations" and the matched location', () => {
+    render(
+      <MemoryRouter>
+        <ResultsList
+          items={[
+            { ...item('1000000001', null), secondaryLocationCount: 2, matchedLocation: { city: 'SEATTLE', state: 'WA' } } as ProviderList,
+            { ...item('1000000002', null), secondaryLocationCount: 1 } as ProviderList,
+          ]}
+          state={EMPTY_SEARCH}
+          sortableFields={['LastName']}
+          onSort={vi.fn()}
+        />
+      </MemoryRouter>,
+    )
+    expect(screen.getByText(/\+2 locations/)).toBeInTheDocument()
+    expect(screen.getByText(/\+1 location(?!s)/)).toBeInTheDocument()
+    expect(screen.getByText(/Matched at Seattle, WA|Matched at SEATTLE, WA/i)).toBeInTheDocument()
+  })
+})

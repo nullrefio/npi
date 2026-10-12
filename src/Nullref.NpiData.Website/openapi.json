@@ -2228,6 +2228,24 @@
             }
           },
           {
+            "name": "IncludeSecondaryLocations",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "EndpointTypeFilter",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
             "name": "AuthorizedOfficialLastName",
             "in": "query",
             "schema": {
@@ -3100,6 +3118,24 @@
             "required": true,
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "name": "IncludeSecondaryLocations",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "EndpointTypeFilter",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
             }
           },
           {
@@ -5704,6 +5740,9 @@
           "StateBoardTx",
           "StateBoardCa",
           "CensusZctaCounty",
+          "NppesPracticeLocation",
+          "NppesOtherName",
+          "NppesEndpoint",
           "CmsTaxonomyCrosswalk",
           "GsaSamExclusions",
           "StateMedicaidExclusion",
@@ -8433,6 +8472,87 @@
         },
         "additionalProperties": false
       },
+      "ProviderEndpointModel": {
+        "required": [
+          "endpoint",
+          "endpointType"
+        ],
+        "type": "object",
+        "properties": {
+          "endpointType": {
+            "maxLength": 20,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Endpoint Type",
+            "description": "",
+            "allowSort": false
+          },
+          "endpointTypeDescription": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Endpoint Type Description",
+            "description": "",
+            "allowSort": false
+          },
+          "endpoint": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Endpoint",
+            "description": "",
+            "allowSort": false
+          },
+          "description": {
+            "maxLength": 1000,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Description",
+            "description": "",
+            "allowSort": false
+          },
+          "useCode": {
+            "maxLength": 30,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Use Code",
+            "description": "",
+            "allowSort": false
+          },
+          "useDescription": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Use Description",
+            "description": "",
+            "allowSort": false
+          },
+          "isAffiliated": {
+            "type": "boolean",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Is Affiliated",
+            "description": "",
+            "allowSort": false
+          },
+          "affiliationName": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Affiliation Name",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
       "ProviderExclusionModel": {
         "required": [
           "exclusionDate",
@@ -8704,6 +8824,7 @@
           "isActive",
           "isExcluded",
           "npi",
+          "secondaryLocationCount",
           "sex"
         ],
         "type": "object",
@@ -8847,6 +8968,26 @@
             "description": "",
             "allowSort": false
           },
+          "secondaryLocationCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Secondary Location Count",
+            "description": "",
+            "allowSort": false
+          },
+          "matchedLocation": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProviderLocationModel"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Matched Location",
+            "description": "",
+            "allowSort": false
+          },
           "isActive": {
             "type": "boolean",
             "readOnly": true,
@@ -8955,6 +9096,84 @@
           },
           "isLastPage": {
             "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProviderLocationModel": {
+        "type": "object",
+        "properties": {
+          "addressLine1": {
+            "maxLength": 55,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Address Line1",
+            "description": "",
+            "allowSort": false
+          },
+          "addressLine2": {
+            "maxLength": 55,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Address Line2",
+            "description": "",
+            "allowSort": false
+          },
+          "city": {
+            "maxLength": 40,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "City",
+            "description": "",
+            "allowSort": false
+          },
+          "state": {
+            "maxLength": 40,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "State",
+            "description": "",
+            "allowSort": false
+          },
+          "postalCode": {
+            "maxLength": 20,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Postal Code",
+            "description": "",
+            "allowSort": false
+          },
+          "countryCode": {
+            "maxLength": 2,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Country Code",
+            "description": "",
+            "allowSort": false
+          },
+          "phone": {
+            "maxLength": 20,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Phone",
+            "description": "",
+            "allowSort": false
+          },
+          "phoneExtension": {
+            "maxLength": 10,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Phone Extension",
+            "description": "",
+            "allowSort": false
           }
         },
         "additionalProperties": false
@@ -9386,6 +9605,39 @@
             "description": "",
             "allowSort": false
           },
+          "secondaryLocations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProviderLocationModel"
+            },
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Secondary Locations",
+            "description": "",
+            "allowSort": false
+          },
+          "otherOrganizationNames": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProviderOtherNameModel"
+            },
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Other Organization Names",
+            "description": "",
+            "allowSort": false
+          },
+          "endpoints": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProviderEndpointModel"
+            },
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Endpoints",
+            "description": "",
+            "allowSort": false
+          },
           "shortageAreas": {
             "type": "array",
             "items": {
@@ -9544,6 +9796,47 @@
             "maxLength": 100,
             "type": "string",
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProviderOtherNameModel": {
+        "required": [
+          "name",
+          "nameType"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Name",
+            "description": "",
+            "allowSort": false
+          },
+          "nameType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProviderOtherNameTypeConstants"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "Name Type",
+            "description": "",
+            "allowSort": false
+          },
+          "createdDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Created Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
           }
         },
         "additionalProperties": false

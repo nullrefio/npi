@@ -168,7 +168,7 @@ public class ProviderSearchTests(ITestOutputHelper outputHelper) : TestBase(outp
     [Fact]
     public async Task Get_StateFilterTwoStates_AreOred()
     {
-        var found = await Search(new() { StateFilter = ["WA", "OR"] });
+        var found = await Search(new() { StateFilter = ["WA", "OR"], IncludeSecondaryLocations = false });
 
         Assert.Equal(Expect(MockNpis.TaylorAlex, MockNpis.LeeSam, MockNpis.BakerDanaReactivated), found);
     }

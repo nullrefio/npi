@@ -195,6 +195,8 @@ Exit codes: 0 ok / already up to date, 1 failed, 2 usage, 3 CMS changed the page
 OpenAPI contract, the generated website types and the ApiClient. The updater tells the two apart by file name. If you ever want a
 `NppesDeactivation` kind, add it in one commit with all of those.
 
+**NPPES side files (plan X1).** After the main file, `ImportWeekly` and `ImportFull` run `ImportSideFiles`: the `pl_`, `othername_` and `endpoint_` files in the same zip (found by the `SideFileName` regex in `NppesUpdater.ExtractSideFiles`) go through the normal importer as sources `NppesPracticeLocation`, `NppesOtherName` and `NppesEndpoint` (`Sources/NppesSideFileSources.cs`, SQL `nppes-*.sql`). They are not in `refresh-all`. A monthly file (`_20050523-YYYYMMDD`, `NppesSideFile.IsWeekly`) replaces all rows; a weekly one only the rows of the NPIs it lists, through `ISnapshotImportSource.ReplacesOnlyListedProviders` and the merge parameter `@partial`. A failed side file does not undo the main import: the run prints `SIDE_FILES_FAILED=` and exits 1. Fax, the endpoint's affiliation address and content columns are unmapped. See `docs/profile-nppes-side-files.md`.
+
 The command is the first argument without a dash (`update`, `import --File=...`) and wins over a `"Command"` setting in
 `appsettings.development.json`; `--Command=x` also works.
 

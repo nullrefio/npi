@@ -512,7 +512,8 @@ input::placeholder {
 .api-band :focus-visible {
   outline-color: var(--color-on-brand);
 }
-label {
+label,
+.field-label {
   display: block;
   font-size: 0.82rem;
   font-weight: 600;

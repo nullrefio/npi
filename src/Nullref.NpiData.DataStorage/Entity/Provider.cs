@@ -229,6 +229,15 @@ public class Provider : AuditableEntityBase
     /// <summary>OIG LEIE entries matched by exact NPI. Empty for nearly every provider.</summary>
     public virtual List<ProviderExclusion> ExclusionList { get; set; } = [];
 
+    /// <summary>Secondary practice locations from the NPPES Practice Location Reference File (plan X1), in file order.</summary>
+    public virtual List<ProviderPracticeLocation> PracticeLocationList { get; set; } = [];
+
+    /// <summary>Additional organization names from the NPPES Other Name Reference File (plan X1).</summary>
+    public virtual List<ProviderOtherName> OtherNameList { get; set; } = [];
+
+    /// <summary>Electronic endpoints from the NPPES Endpoint Reference File (plan X1).</summary>
+    public virtual List<ProviderEndpoint> EndpointList { get; set; } = [];
+
     /// <summary>SAM.gov exclusion extract entries matched by exact NPI. Empty for nearly every provider.</summary>
     public virtual List<ProviderSamExclusion> SamExclusionList { get; set; } = [];
 

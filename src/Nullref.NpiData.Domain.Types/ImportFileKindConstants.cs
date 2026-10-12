@@ -115,6 +115,21 @@ public enum ImportFileKindConstants
     [Description("The US Census ZCTA-to-county relationship file.")]
     CensusZctaCounty = 20,
 
+    /// <summary>The NPPES Practice Location Reference File (secondary practice locations, plan X1).</summary>
+    [Display(Name = "NPPES practice locations")]
+    [Description("The NPPES Practice Location Reference File: secondary practice locations.")]
+    NppesPracticeLocation = 21,
+
+    /// <summary>The NPPES Other Name Reference File (additional organization names, plan X1).</summary>
+    [Display(Name = "NPPES other names")]
+    [Description("The NPPES Other Name Reference File: additional organization names.")]
+    NppesOtherName = 22,
+
+    /// <summary>The NPPES Endpoint Reference File (Direct, FHIR and other electronic endpoints, plan X1).</summary>
+    [Display(Name = "NPPES endpoints")]
+    [Description("The NPPES Endpoint Reference File: electronic endpoints.")]
+    NppesEndpoint = 23,
+
     /// <summary>The SAM.gov Exclusions public extract (daily).</summary>
     [Display(Name = "SAM.gov exclusions")]
     [Description("The SAM.gov Exclusions public extract.")]

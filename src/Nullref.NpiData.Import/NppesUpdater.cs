@@ -46,6 +46,12 @@ public sealed record UpdateResult
     public IReadOnlyList<string> WeeklyApplied { get; init; } = [];
     public bool DeactivationApplied { get; init; }
     public bool NothingToDo { get; init; }
+
+    /// <summary>
+    /// The side files (practice locations, other names, endpoints, plan X1) that failed to load. The main file of that zip was already applied and is not
+    /// repeated by the next run, so a non-empty list needs the side file loaded by hand (<c>import --Source=...</c>) or the next monthly file; the command exits non-zero.
+    /// </summary>
+    public IReadOnlyList<string> SideFileFailures { get; init; } = [];
 }
 
 /// <summary>The weekly files on the page do not continue from the data in the database; a full import is needed.</summary>
@@ -74,11 +80,17 @@ public sealed partial class NppesUpdater(string connectionString, ILoggerFactory
     [GeneratedRegex(@"^npidata_pfile_(?<s>\d{8})-(?<e>\d{8})\.csv$", RegexOptions.IgnoreCase)]
     private static partial Regex DataFileName();
 
+    [GeneratedRegex(@"^(?<k>pl|othername|endpoint)_pfile_\d{8}-\d{8}\.csv$", RegexOptions.IgnoreCase)]
+    private static partial Regex SideFileName();
+
+    private readonly List<string> _sideFileFailures = [];
+
     [GeneratedRegex(@"^NPPES Deactivated NPI Report (?<d>\d{8})\.xlsx$", RegexOptions.IgnoreCase)]
     private static partial Regex DeactivationRunName();
 
     public async Task<UpdateResult> Run(UpdateOptions options, CancellationToken cancellationToken = default)
     {
+        _sideFileFailures.Clear();
         var pageUrl = new Uri(options.PageUrl);
         _logger.LogInformation("Reading {Page}", pageUrl);
         var html = await GetStringWithRetry(pageUrl, cancellationToken);
@@ -182,6 +194,7 @@ public sealed partial class NppesUpdater(string connectionString, ILoggerFactory
             WeeklyApplied = applied,
             DeactivationApplied = deactivationApplied,
             NothingToDo = !fullImported && applied.Count == 0 && !deactivationApplied,
+            SideFileFailures = [.. _sideFileFailures],
         };
     }
 
@@ -279,6 +292,7 @@ public sealed partial class NppesUpdater(string connectionString, ILoggerFactory
             _logger.LogInformation(
                 "{Zip}: rows {Rows:N0}, inserted {Inserted:N0}, updated {Updated:N0}, unchanged {Unchanged:N0}, rejected {Rejected:N0}",
                 file.ZipName, result.RowsRead, result.Inserted, result.Updated, result.Unchanged, result.Rejected);
+            await ImportSideFiles(Path.Combine(folder, file.ZipName), folder, options, cancellationToken);
         }
         finally
         {
@@ -300,11 +314,67 @@ public sealed partial class NppesUpdater(string connectionString, ILoggerFactory
             _logger.LogInformation(
                 "{Zip}: rows {Rows:N0}, inserted {Inserted:N0}, updated {Updated:N0}, unchanged {Unchanged:N0}, rejected {Rejected:N0}",
                 file.ZipName, result.RowsRead, result.Inserted, result.Updated, result.Unchanged, result.Rejected);
+            await ImportSideFiles(Path.Combine(folder, file.ZipName), folder, options, cancellationToken);
         }
         finally
         {
             Cleanup(folder, options);
         }
+    }
+
+    /// <summary>
+    /// Loads the practice location, other name and endpoint files of a zip right after its main file (plan X1: main file, side files, then geolocation). The monthly
+    /// files replace the whole table, a weekly file only the NPIs it lists (<see cref="NppesSideFile"/>). A failure is recorded in
+    /// <see cref="UpdateResult.SideFileFailures"/> and does not stop the run: the main file is already committed.
+    /// </summary>
+    private async Task ImportSideFiles(string zipPath, string folder, UpdateOptions options, CancellationToken cancellationToken)
+    {
+        var entries = ExtractSideFiles(zipPath, folder);
+
+        foreach (var (path, source) in entries)
+        {
+            try
+            {
+                var result = await new Sources.SnapshotImporter(connectionString, loggerFactory, timeProvider).Run(
+                    source, new Sources.SnapshotImportOptions { File = path, BatchSize = options.BatchSize }, cancellationToken);
+                _logger.LogInformation(
+                    "{File}: rows {Rows:N0}, inserted {Inserted:N0}, unmatched {Unmatched:N0}, rejected {Rejected:N0}{Mode}",
+                    System.IO.Path.GetFileName(path), result.RowsRead, result.Inserted, result.Unmatched, result.Rejected,
+                    source.ReplacesOnlyListedProviders(path) ? " (weekly: only the listed NPIs replaced)" : " (monthly: whole table replaced)");
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogError(ex, "The side file {File} failed to load. The main file of this zip is already applied; load this file by hand.", System.IO.Path.GetFileName(path));
+                _sideFileFailures.Add(System.IO.Path.GetFileName(path));
+            }
+        }
+    }
+
+    /// <summary>Unpacks the practice location, other name and endpoint files of an NPPES zip into <paramref name="folder"/> (never the header-only <c>_fileheader</c> files) and names their sources.</summary>
+    internal static IReadOnlyList<(string Path, Sources.ISnapshotImportSource Source)> ExtractSideFiles(string zipPath, string folder)
+    {
+        var entries = new List<(string Path, Sources.ISnapshotImportSource Source)>();
+        using var archive = ZipFile.OpenRead(zipPath);
+        foreach (var entry in archive.Entries)
+        {
+            var match = SideFileName().Match(entry.Name);
+            if (!match.Success)
+            {
+                continue;
+            }
+
+            var source = match.Groups["k"].Value.ToLowerInvariant() switch
+            {
+                "pl" => (Sources.ISnapshotImportSource)Sources.NppesPracticeLocationSource.Instance,
+                "othername" => Sources.NppesOtherNameSource.Instance,
+                _ => Sources.NppesEndpointSource.Instance,
+            };
+            var target = System.IO.Path.Combine(folder, entry.Name);
+            entry.ExtractToFile(target, overwrite: true);
+            entries.Add((target, source));
+        }
+
+        return entries;
     }
 
     private async Task ApplyDeactivation(DeactivationFileLink report, UpdateOptions options, CancellationToken cancellationToken)

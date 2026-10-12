@@ -33,6 +33,9 @@ rates and maximum lengths from a scan of all 9,551,447 rows, is in `docs/npi-pro
 | `ProviderMedicareEnrollment` | `Entity/ProviderMedicareEnrollment.cs` | about 3 M | One Medicare FFS enrollment per provider and enrollment ID (E4) |
 | `ProviderOrderReferring` | `Entity/ProviderOrderReferring.cs` | about 2 M | What a provider may order or refer for Medicare patients, 1:1 (E4) |
 | `ProviderOptOut` | `Entity/ProviderOptOut.cs` | under 100 k | Medicare opt-out affidavits: dates and specialty only (E4) |
+| `ProviderPracticeLocation` | `Entity/ProviderPracticeLocation.cs` | about 1.26 M | Secondary practice locations from the NPPES Practice Location file, 1:n (X1) |
+| `ProviderOtherName` | `Entity/ProviderOtherName.cs` | about 0.86 M | Additional organization names (doing business as, former legal business name), 1:n (X1) |
+| `ProviderEndpoint` | `Entity/ProviderEndpoint.cs` | about 0.6 M | Electronic endpoints from the NPPES Endpoint file, 1:n (X1) |
 | `ProviderOtpEnrollment` | `Entity/ProviderOtpEnrollment.cs` | about 1.4 k | Medicare-enrolled opioid treatment programs, 1:1, earliest effective date (X6) |
 | `ProviderMipsScore` | `Entity/ProviderMipsScore.cs` | about 520 k | CMS MIPS final and category scores of the latest performance year, per clinician and reporting source (X8) |
 | `FacilityEnrollment` | `Entity/FacilityEnrollment.cs` | about 58 k | CMS facility enrollment (hospital, SNF, home health, hospice, RHC, FQHC): organization, NPI, PAC ID, CCN, no foreign key (X6.2) |
@@ -81,6 +84,7 @@ Five of the nine tables, five of the entities, three configurations are the orig
 | `ProviderMedicareEnrollment.ProviderId`, `ProviderOptOut.ProviderId`, `ProviderRevocation.ProviderId`, `ProviderMedicarePending.ProviderId`, `ProviderRevalidationDue.ProviderId` | `Provider` | Cascade | Restrict | Owned children, same reason |
 | `ProviderOrderReferring.ProviderId` | `Provider` | Cascade | Restrict | 1:1 owned child (unique index), same reason |
 | `ProviderOtpEnrollment.ProviderId` | `Provider` | Cascade | Restrict | 1:1 owned child (unique index), same reason |
+| `ProviderPracticeLocation.ProviderId`, `ProviderOtherName.ProviderId`, `ProviderEndpoint.ProviderId` | `Provider` | Cascade | Restrict | 1:n owned children, same reason |
 | `ProviderMipsScore.ProviderId` | `Provider` | Cascade | Restrict | owned child (index), same reason |
 | `FacilityEnrollment`, `FacilityOwner` | none | none | none | lookups with no foreign keys: `FacilityOwner.EnrollmentId` joins `FacilityEnrollment.EnrollmentId` by value, `FacilityEnrollment.Ccn` joins `Facility.Ccn` and `FacilityEnrollment.Npi` joins `Provider.Npi` at read time |
 | `ProviderPracticeSummary.ProviderId`, `ProviderPartDSummary.ProviderId` | `Provider` | Cascade | Restrict | 1:1 owned children (unique index), same reason |
@@ -231,6 +235,14 @@ A provider is excluded by a state when it has a row with no reinstatement date a
 ### `ProviderOptOut` (source `CmsOptOut`)
 
 `ProviderId` FK (indexed), `OptOutEffectiveDate` timestamptz, `OptOutEndDate` timestamptz?, `Specialty` varchar(100)?. Names and addresses in the file are never imported. Whether an opt-out is current is computed from the dates at read time.
+
+### `ProviderPracticeLocation` (source `NppesPracticeLocation`, kind 21), `ProviderOtherName` (`NppesOtherName`, kind 22), `ProviderEndpoint` (`NppesEndpoint`, kind 23)
+
+The NPPES side files (plan X1, `docs/profile-nppes-side-files.md`). Rows only for NPIs in `provider`; written by the `update` command after the main file (not by `refresh-all`). A monthly file replaces every row of the table; a weekly file replaces the rows of the NPIs it lists (`@partial`), so a removal of a provider's last row is only seen at the next monthly file.
+
+- `ProviderPracticeLocation`: `ProviderId`, `Ordinal` (file order, from 1), `AddressLine1/2` varchar(55), `City` varchar(40), `State` varchar(40) (two letters for US, free text abroad), `PostalCode` varchar(20) as written, `PostalCode5` varchar(5) (derived, indexed), `CountryCode` varchar(2), `Phone` varchar(20) digits, `PhoneExtension` varchar(10). Composite index `SecondaryLocation (State, City)`. The fax column is never read.
+- `ProviderOtherName`: `Name` varchar(100), `NameType` (`ProviderOtherNameTypeConstants`: DoingBusinessAs 3, FormerLegalBusinessName 4, Other 5), `CreatedDate`. Trigram index `ix_provider_other_name_name_trgm` (`Scripts/Always/020_trigram_indexes.sql`). Exact repeats are kept once.
+- `ProviderEndpoint`: `EndpointType` varchar(20) (indexed: DIRECT, CONNECT, SOAP, FHIR, REST, OTHERS), `EndpointTypeDescription` 100, `Endpoint` varchar(1000), `Description` 1000, `UseCode` 30, `UseDescription` 100, `IsAffiliated`, `AffiliationName` 100. The affiliation's address, content type and "other use" columns are never read. Exact repeats are kept once.
 
 ### `ProviderOtpEnrollment` (source `CmsOtpProviders`)
 
@@ -384,7 +396,7 @@ Stored as `integer`, defined in `Nullref.NpiData.Domain.Types`. Each carries `[E
 | `ExclusionFilterConstants` | search filter only, never stored | Unknown 0, Any 1, ExcludedOnly 2, NotExcluded 3 |
 | `ImportRunStatusConstants` | `import_run.status` | Unknown 0, Running 1, Succeeded 2, Failed 3 |
 | `MuaDesignationConstants` | `underserved_area.designation_type` | Unknown 0, Mua 1, Mup 2, ExceptionalMup 3, GovernorsMup 4, GovernorsMua 5 |
-| `ImportFileKindConstants` | `import_run.file_kind` | Unknown 0, NppesFull 1, NppesWeekly 2, NuccTaxonomy 3, then the enrichment sources of PLAN-provider-enrichment.md: CmsClinicians 4, CmsFacilityAffiliation 5, CmsFacility 6, OigLeie 7, CmsPublicEnrollment 8, CmsOrderReferring 9, CmsOptOut 10, CmsRevoked 11, CmsUtilizationByProvider 12, CmsUtilizationByService 13, CmsPartDByProvider 14, NullrefGeolocation 15, HrsaHpsa 16, CmsOpenPayments 17, StateBoardTx 18, StateBoardCa 19, CensusZctaCounty 20, then (PLAN-provider-enrichment-2.md) CmsTaxonomyCrosswalk 24, GsaSamExclusions 25, StateMedicaidExclusion 26, StateBoardWa 28, CmsOtpProviders 29, CmsFacilityEnrollment 30, CmsFacilityOwners 31, CmsMipsClinician 34, HrsaMuaP 32, HrsaHealthCenterSites 33, then (PLAN-easy-wins.md W5) CmsDmeSuppliers 41, CmsPendingPhysician 42, CmsRevalidationDue 43, CmsPendingNonPhysician 44 CensusAcs 45, CensusCbsaDelineation 46, BlsOews 47 (plan W7, the numbers the plan lists; the plan's W6 number 44 was taken by W5, so W6 will use 53, after W13's 52; 21 to 23, 27 (held for Florida) and 35 to 40 stay reserved and unused; append-only; no database check constraint, so a new value needs no migration) |
+| `ImportFileKindConstants` | `import_run.file_kind` | Unknown 0, NppesFull 1, NppesWeekly 2, NuccTaxonomy 3, then the enrichment sources of PLAN-provider-enrichment.md: CmsClinicians 4, CmsFacilityAffiliation 5, CmsFacility 6, OigLeie 7, CmsPublicEnrollment 8, CmsOrderReferring 9, CmsOptOut 10, CmsRevoked 11, CmsUtilizationByProvider 12, CmsUtilizationByService 13, CmsPartDByProvider 14, NullrefGeolocation 15, HrsaHpsa 16, CmsOpenPayments 17, StateBoardTx 18, StateBoardCa 19, CensusZctaCounty 20, then (PLAN-provider-enrichment-2.md) NppesPracticeLocation 21, NppesOtherName 22, NppesEndpoint 23 (plan X1), CmsTaxonomyCrosswalk 24, GsaSamExclusions 25, StateMedicaidExclusion 26, StateBoardWa 28, CmsOtpProviders 29, CmsFacilityEnrollment 30, CmsFacilityOwners 31, CmsMipsClinician 34, HrsaMuaP 32, HrsaHealthCenterSites 33, then (PLAN-easy-wins.md W5) CmsDmeSuppliers 41, CmsPendingPhysician 42, CmsRevalidationDue 43, CmsPendingNonPhysician 44 CensusAcs 45, CensusCbsaDelineation 46, BlsOews 47 (plan W7, the numbers the plan lists; the plan's W6 number 44 was taken by W5, so W6 will use 53, after W13's 52; 27 (held for Florida) and 35 to 40 stay reserved and unused; append-only; no database check constraint, so a new value needs no migration) |
 
 `ProviderSearchAddressConstants` and `ProviderStatusFilterConstants` are search filters only and are not stored.
 

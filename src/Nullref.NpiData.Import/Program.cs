@@ -543,6 +543,12 @@ public class Program
         Console.WriteLine($"DATA_THROUGH_BEFORE={result.AppliedThroughBefore:yyyy-MM-dd} DATA_THROUGH_AFTER={result.AppliedThroughAfter:yyyy-MM-dd}");
         Console.WriteLine($"FULL={result.FullImported} WEEKLY_FILES={result.WeeklyApplied.Count} DEACTIVATION={result.DeactivationApplied}{(options.DryRun ? " DRYRUN" : string.Empty)}");
         Console.WriteLine(result.NothingToDo ? "UP_TO_DATE" : "DONE");
+        if (result.SideFileFailures.Count > 0)
+        {
+            Console.WriteLine($"SIDE_FILES_FAILED={string.Join(',', result.SideFileFailures)}");
+            return 1;
+        }
+
         return 0;
     }
 

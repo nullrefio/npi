@@ -271,6 +271,7 @@ public sealed class SnapshotImporter(string connectionString, ILoggerFactory log
             command.Parameters.AddWithValue("run_id", NpgsqlTypes.NpgsqlDbType.Uuid, runId);
             command.Parameters.AddWithValue("now", NpgsqlTypes.NpgsqlDbType.TimestampTz, now);
             command.Parameters.AddWithValue("by", NpgsqlTypes.NpgsqlDbType.Varchar, AuditUser);
+            command.Parameters.AddWithValue("partial", NpgsqlTypes.NpgsqlDbType.Boolean, source.ReplacesOnlyListedProviders(options.File));
         }
 
         var unmatched = 0;

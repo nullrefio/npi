@@ -167,7 +167,7 @@ public class ProviderControllerIT(CustomWebApplicationFactory factory, ITestOutp
         { "entityTypeFilter=Organization", [MockNpis.AcmePrimaryCare, MockNpis.GeneralHospital, MockNpis.MainStreetPharmacy] },
         { "credentialFilter=D.O.", [MockNpis.SmithJohn] },
         { "sexFilter=NotSpecified", [MockNpis.TaylorAlex] },
-        { "stateFilter=WA&stateFilter=OR", [MockNpis.TaylorAlex, MockNpis.LeeSam, MockNpis.BakerDanaReactivated] },
+        { "stateFilter=WA&stateFilter=OR&includeSecondaryLocations=false", [MockNpis.TaylorAlex, MockNpis.LeeSam, MockNpis.BakerDanaReactivated] },
         { "city=houston&firstName=gr", [MockNpis.KimGraceCardio] },
         { "postalCode=30342", [MockNpis.SmithJane, MockNpis.PatelAnilMd] },
         { "city=marietta&addressType=Mailing", [MockNpis.GeneralHospital] },
