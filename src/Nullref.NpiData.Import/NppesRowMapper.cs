@@ -125,7 +125,9 @@ internal sealed class NppesRowMapper(NppesHeader header)
             "M" => ProviderSexConstants.Male,
             "F" => ProviderSexConstants.Female,
             "X" => ProviderSexConstants.NotSpecified,
-            var other => throw new FormatException($"Provider Sex Code '{other}' is not M, F or X."),
+            // NPPES publishes U for a few thousand providers (1,420 in the 2026-09 full file); the enum documents it as "NPPES U or blank".
+            "U" => ProviderSexConstants.Unknown,
+            var other => throw new FormatException($"Provider Sex Code '{other}' is not M, F, X or U."),
         };
 
         ProviderOtherNameTypeConstants? otherNameType = Normalizer.Clean(row[header[NppesColumns.OtherLastNameType]]) switch

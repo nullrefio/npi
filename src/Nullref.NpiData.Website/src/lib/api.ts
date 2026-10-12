@@ -8,6 +8,7 @@ type Schemas = components['schemas']
 export type ProviderList = Schemas['ProviderListModel']
 export type ProviderPage = Schemas['ProviderListModelPaginatedResponseModel']
 export type Provider = Schemas['ProviderModel']
+export type StateExclusionCoverage = Schemas['StateExclusionCoverageModel']
 export type ProviderTaxonomy = Schemas['ProviderTaxonomyModel']
 export type TaxonomyItem = Schemas['TaxonomyListModel']
 export type TaxonomyPage = Schemas['TaxonomyListModelPaginatedResponseModel']
@@ -171,6 +172,10 @@ export const fetchSourceRun = (kind: string) =>
 /** The last successful load of every source, one each: the About page's sources table. */
 export const fetchImportSources = () =>
   request<{ items: ImportRun[] }>('/import-run/sources')
+
+/** The state Medicaid exclusion lists that are loaded, one per state: the About page's exclusion coverage table. */
+export const fetchStateExclusionCoverage = () =>
+  request<{ items: StateExclusionCoverage[] }>('/import-run/state-exclusion-coverage')
 
 /**
  * The platform's health, with each monitored source's freshness. Not versioned (`/api/health`), so it is built from the base

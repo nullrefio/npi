@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { formatDate } from '../lib/format'
-import { useHealth, useImportSources, useLatestImport } from '../lib/queries'
+import { useHealth, useImportSources, useLatestImport, useStateExclusionCoverage } from '../lib/queries'
 import { sourceRows } from '../lib/sources'
 import { useDocumentMeta } from '../lib/useDocumentMeta'
 
@@ -186,6 +186,7 @@ export default function AboutPage() {
         complete check of every state, and most lists give an NPI for only some entries. The{' '}
         <strong>Excluded</strong> badge and the exclusion filter count these lists as well.
       </p>
+      <StateExclusionCoverage />
 
       <h2>Medicare enrollment</h2>
       <p>
@@ -267,5 +268,39 @@ export default function AboutPage() {
         .
       </p>
     </article>
+  )
+}
+
+/** Which state Medicaid lists are loaded and what each holds. A state not in the table is not loaded: that says nothing about whether it has a list. */
+function StateExclusionCoverage() {
+  const coverage = useStateExclusionCoverage()
+  const items = coverage.data?.items ?? []
+  if (items.length === 0) return <p>No state Medicaid list is loaded yet.</p>
+  return (
+    <div className="table-scroll">
+      <table>
+        <caption>State Medicaid lists loaded</caption>
+        <thead>
+          <tr>
+            <th>State</th>
+            <th>List</th>
+            <th>Listings matched to a provider</th>
+            <th>Providers</th>
+            <th>Last loaded</th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((r) => (
+            <tr key={`${r.stateCode}:${r.listName}`}>
+              <td>{r.stateCode}</td>
+              <td>{r.listName}</td>
+              <td>{r.listings.toLocaleString('en-US')}</td>
+              <td>{r.providers.toLocaleString('en-US')}</td>
+              <td>{formatDate(r.loadedTimestamp)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }

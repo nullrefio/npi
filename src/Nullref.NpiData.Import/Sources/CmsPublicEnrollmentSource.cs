@@ -4,8 +4,7 @@ namespace Nullref.NpiData.Import.Sources;
 
 /// <summary>
 /// CMS Medicare Fee-For-Service Public Provider Enrollment file: one row per NPI x enrollment. Replaces <c>provider_medicare_enrollment</c> as a
-/// snapshot. Names in the file are never read. The header contract is written from CMS's published layout and is <b>not yet verified
-/// against a real file</b> (no download has been permitted); it is non-strict so a CMS rename degrades to empty values, not a failed run.
+/// snapshot. Names in the file are never read. The header contract matches the real 2026-07-17 file's header (checked against the data.cms.gov API's column list, 2026-10-12; the file itself was not loaded); it is non-strict so a CMS rename degrades to empty values, not a failed run.
 /// </summary>
 public sealed class CmsPublicEnrollmentSource : ISnapshotImportSource
 {

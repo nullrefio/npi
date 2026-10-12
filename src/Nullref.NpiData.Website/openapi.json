@@ -924,6 +924,66 @@
         }
       }
     },
+    "/api/v1/import-run/state-exclusion-coverage": {
+      "get": {
+        "tags": [
+          "ImportRun"
+        ],
+        "summary": "Lists the state Medicaid exclusion lists that are loaded (state, list name, listings, providers, last load), for the exclusion coverage table",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateExclusionCoverageModelListItemsModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/import-run/by-source/{kind}": {
       "get": {
         "tags": [
@@ -10583,6 +10643,87 @@
           "Missing"
         ],
         "type": "string"
+      },
+      "StateExclusionCoverageModel": {
+        "required": [
+          "listings",
+          "listName",
+          "loadedTimestamp",
+          "providers",
+          "stateCode"
+        ],
+        "type": "object",
+        "properties": {
+          "stateCode": {
+            "maxLength": 2,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "State Code",
+            "description": "",
+            "allowSort": false
+          },
+          "listName": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "List Name",
+            "description": "",
+            "allowSort": false
+          },
+          "listings": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Listings",
+            "description": "",
+            "allowSort": false
+          },
+          "providers": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Providers",
+            "description": "",
+            "allowSort": false
+          },
+          "loadedTimestamp": {
+            "type": "string",
+            "readOnly": true,
+            "example": "2018-01-09T14:04:06Z",
+            "displayName": "Loaded Timestamp",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDateTime"
+          }
+        },
+        "additionalProperties": false
+      },
+      "StateExclusionCoverageModelListItemsModel": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StateExclusionCoverageModel"
+            }
+          },
+          "search": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "order": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
       },
       "StateLicenseModel": {
         "required": [

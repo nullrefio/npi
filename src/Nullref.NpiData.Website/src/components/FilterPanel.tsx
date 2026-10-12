@@ -56,6 +56,7 @@ function sectionCounts(d: SearchState): Record<SectionKey, number> {
       !!d.postalCode,
       !!d.nearPostalCode,
       d.inShortageCountyFilter.length > 0,
+      d.inUnderservedCounty,
       d.countyFipsFilter.length > 0,
       !!d.phone,
       d.addressType !== 'PracticeLocation',
@@ -393,6 +394,14 @@ export function FilterPanel({ value, errors = {}, onSubmit, onReset }: Props) {
               approximate.
             </p>
           </fieldset>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={draft.inUnderservedCounty}
+              onChange={(e) => set('inUnderservedCounty', e.target.checked)}
+            />
+            County has a medically underserved area designation
+          </label>
         </Section>
         <Section
           id="clinician"

@@ -24,6 +24,10 @@ public interface IImportRunService
     /// <summary>The last successful run of every source that has one, for the About page's sources table. Newest first.</summary>
     [QueryMethod("Sources")]
     Task<ListItemsModel<ImportRunListModel>> Sources();
+
+    /// <summary>The state Medicaid exclusion lists that are loaded, one per state and list, with what each holds. Anonymous, for the About page's coverage table.</summary>
+    [QueryMethod("StateExclusionCoverage")]
+    Task<ListItemsModel<StateExclusionCoverageModel>> StateExclusionCoverage();
 }
 
 /// <summary>Read-only access to the importer's run history.</summary>
@@ -108,5 +112,26 @@ public class ImportRunService : ServiceBase, IImportRunService
             .ToListAsync();
 
         return new ListItemsModel<ImportRunListModel> { Items = latest.Select(x => x.ToListModel()).ToList() };
+    }
+
+    public async Task<ListItemsModel<StateExclusionCoverageModel>> StateExclusionCoverage()
+    {
+        var rows = await _context.ProviderStateMedicaidExclusion.AsNoTracking()
+            .GroupBy(x => new { x.StateCode, x.ListName })
+            .Select(g => new { g.Key.StateCode, g.Key.ListName, Listings = g.Count(), Providers = g.Select(x => x.ProviderId).Distinct().Count(), Loaded = g.Max(x => x.ModifiedTimestamp) })
+            .OrderBy(x => x.StateCode)
+            .ToListAsync();
+
+        return new ListItemsModel<StateExclusionCoverageModel>
+        {
+            Items = rows.Select(x => new StateExclusionCoverageModel
+            {
+                StateCode = x.StateCode,
+                ListName = x.ListName,
+                Listings = x.Listings,
+                Providers = x.Providers,
+                LoadedTimestamp = x.Loaded.ToLocalDateTime(),
+            }).ToList(),
+        };
     }
 }

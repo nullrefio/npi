@@ -63,6 +63,8 @@ export interface SearchState {
   medicareEnrolled: boolean
   medicareOptedOut: boolean
   isOpioidTreatmentProgram: boolean
+  /** Practice ZIP lies in a county with a HRSA medically underserved area designation. Only `true` is sent. */
+  inUnderservedCounty: boolean
   canOrderAndRefer: boolean
   prescribesInPartD: boolean
   status: StatusFilter
@@ -112,6 +114,7 @@ export const EMPTY_SEARCH: SearchState = {
   medicareEnrolled: false,
   medicareOptedOut: false,
   isOpioidTreatmentProgram: false,
+  inUnderservedCounty: false,
   canOrderAndRefer: false,
   prescribesInPartD: false,
   status: 'Active',
@@ -177,6 +180,7 @@ const FLAG_KEYS = [
   'medicareEnrolled',
   'medicareOptedOut',
   'isOpioidTreatmentProgram',
+  'inUnderservedCounty',
   'canOrderAndRefer',
   'prescribesInPartD',
 ] as const satisfies readonly (keyof SearchState)[]
@@ -433,6 +437,12 @@ export function activeFilters(state: SearchState): ActiveFilter[] {
       key: 'medicareOptedOut',
       label: 'Opted out of Medicare',
       remove: { medicareOptedOut: false },
+    })
+  if (state.inUnderservedCounty)
+    chips.push({
+      key: 'inUnderservedCounty',
+      label: 'County with a medically underserved area designation',
+      remove: { inUnderservedCounty: false },
     })
   if (state.isOpioidTreatmentProgram)
     chips.push({

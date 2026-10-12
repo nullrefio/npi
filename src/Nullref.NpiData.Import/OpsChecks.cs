@@ -61,6 +61,14 @@ public static class OpsChecks
         return needsAttention ? NeedsAttentionExitCode : 0;
     }
 
+    /// <summary>
+    /// The two latest successful runs to compare. Every state Medicaid list is recorded under one kind, so for that kind only runs of the same list (the same
+    /// source URL as the latest run, each state importer has its own) are compared: another state's file is no baseline.
+    /// </summary>
+    internal static string SpikeQuery(ImportFileKindConstants kind) => kind == ImportFileKindConstants.StateMedicaidExclusion
+        ? "SELECT unmatched FROM public.import_run WHERE file_kind = @kind AND status = 2 AND source_url IS NOT DISTINCT FROM (SELECT source_url FROM public.import_run WHERE file_kind = @kind AND status = 2 ORDER BY finished_timestamp DESC, id DESC LIMIT 1) ORDER BY finished_timestamp DESC, id DESC LIMIT 2"
+        : "SELECT unmatched FROM public.import_run WHERE file_kind = @kind AND status = 2 ORDER BY finished_timestamp DESC, id DESC LIMIT 2";
+
     /// <summary>The finish time of the last succeeded run of each source kind, straight from <c>import_run</c>.</summary>
     public static async Task<IReadOnlyDictionary<ImportFileKindConstants, DateTime>> ReadLastSucceeded(string connectionString, CancellationToken cancellationToken = default)
     {
@@ -87,19 +95,13 @@ public static class OpsChecks
     /// </summary>
     public static async Task CheckUnmatchedSpike(string connectionString, ImportFileKindConstants kind, IOpsNotifier notifier, ILogger logger, CancellationToken cancellationToken = default)
     {
-        // Every state Medicaid list is recorded under one kind, so "the previous run" would be another state's file: no comparison is meaningful.
-        if (kind == ImportFileKindConstants.StateMedicaidExclusion)
-        {
-            return;
-        }
-
         try
         {
             var counts = new List<int>();
             await using var connection = new NpgsqlConnection(connectionString);
             await connection.OpenAsync(cancellationToken);
             await using var command = new NpgsqlCommand(
-                "SELECT unmatched FROM public.import_run WHERE file_kind = @kind AND status = 2 ORDER BY finished_timestamp DESC, id DESC LIMIT 2",
+                SpikeQuery(kind),
                 connection);
             command.Parameters.AddWithValue("kind", (int)kind);
             await using (var reader = await command.ExecuteReaderAsync(cancellationToken))

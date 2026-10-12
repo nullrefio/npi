@@ -127,3 +127,32 @@ public class ImportRunErrorModel : AbstractValidatableModel, IModel
     [MaxLength(DbEntity.ImportRunError.MaxLengthValues.Message)]
     public string Message { get; internal set; } = string.Empty;
 }
+
+/// <summary>
+/// What one state Medicaid exclusion list currently holds, for the About page's coverage table. Counts are the rows matched to a provider by exact NPI
+/// (rows with no provider in the registry are not stored); a state with no row here is not loaded.
+/// </summary>
+[ReadOnly(true)]
+public class StateExclusionCoverageModel : AbstractValidatableModel, IModel
+{
+    [Required]
+    [MaxLength(DbEntity.ProviderStateMedicaidExclusion.MaxLengthValues.StateCode)]
+    public string StateCode { get; internal set; } = string.Empty;
+
+    /// <summary>The list's name as the state writes it.</summary>
+    [Required]
+    [MaxLength(DbEntity.ProviderStateMedicaidExclusion.MaxLengthValues.ListName)]
+    public string ListName { get; internal set; } = string.Empty;
+
+    /// <summary>Listings stored (one provider can have several).</summary>
+    [Required]
+    public int Listings { get; internal set; }
+
+    [Required]
+    public int Providers { get; internal set; }
+
+    /// <summary>When the list was last loaded.</summary>
+    [Required]
+    [LocalDateTimeRange]
+    public LocalDateTime LoadedTimestamp { get; internal set; }
+}

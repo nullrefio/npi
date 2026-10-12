@@ -880,6 +880,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/import-run/state-exclusion-coverage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the state Medicaid exclusion lists that are loaded (state, list name, listings, providers, last load), for the exclusion coverage table */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StateExclusionCoverageModelListItemsModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/import-run/by-source/{kind}": {
         parameters: {
             query?: never;
@@ -4216,6 +4288,21 @@ export interface components {
         ShortageMapLayerConstants: "Unknown" | "PrimaryCare" | "MentalHealth" | "Dental" | "MedicallyUnderserved";
         /** @enum {string} */
         SourceFreshnessConstants: "Unknown" | "Fresh" | "Stale" | "Missing";
+        StateExclusionCoverageModel: {
+            readonly stateCode: string;
+            readonly listName: string;
+            /** Format: int32 */
+            readonly listings: number;
+            /** Format: int32 */
+            readonly providers: number;
+            /** @example 2018-01-09T14:04:06Z */
+            readonly loadedTimestamp: string;
+        };
+        StateExclusionCoverageModelListItemsModel: {
+            items: components["schemas"]["StateExclusionCoverageModel"][];
+            search?: string | null;
+            order?: string | null;
+        };
         StateLicenseModel: {
             readonly licenseStateCode: string;
             readonly licenseNumber: string;

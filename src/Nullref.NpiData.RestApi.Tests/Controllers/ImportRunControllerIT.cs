@@ -10,6 +10,7 @@ public class ImportRunControllerIT(CustomWebApplicationFactory factory, ITestOut
     private static string DomainPath => $"{BaseApiUrl}{ImportRunController.ControllerMainPath}";
 
     private record ErrorDto(int RowNumber, string? Npi, string Message);
+    private record CoverageDto(string StateCode, string ListName, int Listings, int Providers);
     private record RunDto(Guid ImportRunId, string FileName, string FileKind, string Status, int Rejected, int Unmatched, string? SourceAsOfDate, int? SourceDataYear, string? SourceUrl, List<ErrorDto>? Errors);
 
     [Fact]
@@ -91,6 +92,15 @@ public class ImportRunControllerIT(CustomWebApplicationFactory factory, ITestOut
         // mock data: a succeeded NPPES full run and a succeeded taxonomy run; the weekly run failed
         Assert.Equal(["NppesFull", "NuccTaxonomy"], list.Items.Select(x => x.FileKind).Order().ToList());
         Assert.All(list.Items, x => Assert.Equal("Succeeded", x.Status));
+    }
+
+    [Fact]
+    public async Task GetStateExclusionCoverage_IsAnonymousAndListsTheLoadedStates()
+    {
+        var list = await ReadOk<ListResponse<CoverageDto>>(await _client.GetAsync($"{DomainPath}/{ImportRunController.StateExclusionCoveragePath}"));
+
+        Assert.Equal(["AZ", "IA", "NY"], list.Items.Select(x => x.StateCode).ToList());
+        Assert.All(list.Items, x => Assert.True(x.Providers >= 1));
     }
 
     [Fact]

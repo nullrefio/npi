@@ -14,6 +14,7 @@ public class ImportRunController(ILoggerFactory loggerFactory, IMediator mediato
     internal const string LatestPath = "latest";
     internal const string IdPath = "{id:guid}";
     internal const string SourcesPath = "sources";
+    internal const string StateExclusionCoveragePath = "state-exclusion-coverage";
     internal const string LatestBySourcePath = "by-source/{kind}";
 
     [SwaggerOperation(Summary = "Lists the data loads, newest first")]
@@ -30,6 +31,11 @@ public class ImportRunController(ILoggerFactory loggerFactory, IMediator mediato
     [HttpGet(SourcesPath)]
     public async Task<ActionResult<ListItemsModel<ImportRunListModel>>> GetSources()
         => Ok(await _mediator.Send(new SourcesImportRunQuery()));
+
+    [SwaggerOperation(Summary = "Lists the state Medicaid exclusion lists that are loaded (state, list name, listings, providers, last load), for the exclusion coverage table")]
+    [HttpGet(StateExclusionCoveragePath)]
+    public async Task<ActionResult<ListItemsModel<StateExclusionCoverageModel>>> GetStateExclusionCoverage()
+        => Ok(await _mediator.Send(new StateExclusionCoverageImportRunQuery()));
 
     [SwaggerOperation(Summary = "Gets the last successful load of one source (for example OigLeie); Errors holds \"Not found.\" when the source has never loaded")]
     [HttpGet(LatestBySourcePath)]

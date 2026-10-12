@@ -14,6 +14,19 @@ public class ImportRunServiceTests(ITestOutputHelper outputHelper) : TestBase(ou
     }
 
     [Fact]
+    public async Task StateExclusionCoverage_ListsEachLoadedStateOnce_WithListingsAndProviders()
+    {
+        var coverage = (await Service().StateExclusionCoverage()).Items;
+
+        Assert.Equal(["AZ", "IA", "NY"], coverage.Select(x => x.StateCode).ToList());
+        Assert.All(coverage, x =>
+        {
+            Assert.NotEmpty(x.ListName);
+            Assert.True(x.Listings >= x.Providers && x.Providers >= 1);
+        });
+    }
+
+    [Fact]
     public async Task Get_StatusFilterFailed_ReturnsTheFailedRun()
     {
         var page = await Service().Get(new ImportRunListQueryModel { StatusFilter = [ImportRunStatusConstants.Failed] });

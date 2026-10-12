@@ -23,6 +23,7 @@ import {
   fetchFeatures,
   fetchHealth,
   fetchImportSources,
+  fetchStateExclusionCoverage,
   fetchLatestImportRun,
   fetchProvider,
   fetchProviderHistory,
@@ -45,6 +46,7 @@ export const queryKeys = {
   taxonomies: (search: string) => ['taxonomy', search] as const,
   latestImport: () => ['import-run', 'latest'] as const,
   importSources: () => ['import-run', 'sources'] as const,
+  stateExclusionCoverage: () => ['import-run', 'state-exclusion-coverage'] as const,
   health: () => ['health'] as const,
   features: () => ['feature'] as const,
   sourceRun: (kind: string) => ['import-run', 'source', kind] as const,
@@ -90,6 +92,9 @@ export const useLatestImport = () =>
 
 export const useImportSources = () =>
   useQuery({ queryKey: queryKeys.importSources(), queryFn: fetchImportSources, retry: false })
+
+export const useStateExclusionCoverage = () =>
+  useQuery({ queryKey: queryKeys.stateExclusionCoverage(), queryFn: fetchStateExclusionCoverage, retry: false })
 
 /** Which sources are stale, for the About page's table. Optional decoration: a failure just means no marker. */
 export const useHealth = () =>

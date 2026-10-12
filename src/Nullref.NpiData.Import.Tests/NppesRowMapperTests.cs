@@ -111,6 +111,20 @@ public class NppesRowMapperTests
         Assert.Equal(ProviderSexConstants.NotSpecified, p.Sex);
     }
 
+    [Theory]
+    [InlineData("U", ProviderSexConstants.Unknown)]
+    [InlineData("u", ProviderSexConstants.Unknown)]
+    [InlineData("X", ProviderSexConstants.NotSpecified)]
+    public void Map_SexCode_UIsUnknownAndNotRejected(string code, ProviderSexConstants expected)
+    {
+        var header = Sample.Header();
+        var record = NppesFileReader.Read(Sample.Path).First(x => x.Fields[header[NppesColumns.Npi]] == "1000000009");
+        var fields = record.Fields.ToArray();
+        fields[header[NppesColumns.Sex]] = code;
+
+        Assert.Equal(expected, new NppesRowMapper(header).Map(fields).Sex);
+    }
+
     [Fact]
     public void Map_TooLongValue_IsCutAndCounted()
     {
