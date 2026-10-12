@@ -182,6 +182,21 @@ describe('providerView', () => {
       ])
       expect(providerView(enriched, now).currentExclusions).toEqual([])
     })
+    it('shows only current SAM entries, with SAM wording, and says Indefinite or the end date', () => {
+      const listed = {
+        ...enriched,
+        samExclusions: [
+          { samNumber: 'a', classification: 'Individual', exclusionProgram: 'Reciprocal', exclusionType: 'Prohibition/Restriction', excludingAgency: 'HHS', activeDate: '2024-03-12', isIndefinite: true, isCurrent: true },
+          { samNumber: 'b', classification: 'Firm', exclusionProgram: null, exclusionType: null, excludingAgency: null, activeDate: null, terminationDate: '2030-01-01', isIndefinite: false, isCurrent: true },
+          { samNumber: 'c', classification: 'Individual', excludingAgency: 'OPM', activeDate: '2019-01-01', terminationDate: '2023-06-01', isIndefinite: false, isCurrent: false },
+        ],
+      } as unknown as Provider
+      expect(providerView(listed, now).currentSamExclusions).toEqual([
+        { since: 'Mar 12, 2024', agency: 'HHS', classification: 'Individual', type: 'Prohibition/Restriction', program: 'Reciprocal', until: 'Indefinite' },
+        { since: '', agency: '', classification: 'Firm', type: '', program: '', until: 'until Jan 1, 2030' },
+      ])
+      expect(providerView(enriched, now).currentSamExclusions).toEqual([])
+    })
     it('falls back to the raw code for an authority we have no text for', () => {
       const odd = { ...enriched, exclusions: [{ exclusionTypeCode: '1128x9', exclusionTypeText: '1128x9', exclusionDate: '2024-03-12', isCurrent: true }] } as unknown as Provider
       expect(providerView(odd, now).currentExclusions[0]).toMatchObject({ authority: '1128x9', description: '', listedAs: '' })

@@ -31,6 +31,7 @@ public static class RefreshPlanner
         nameof(ImportFileKindConstants.CmsFacilityEnrollment),
         nameof(ImportFileKindConstants.CmsFacilityOwners),
         nameof(ImportFileKindConstants.OigLeie),
+        nameof(ImportFileKindConstants.GsaSamExclusions),
         nameof(ImportFileKindConstants.CmsPublicEnrollment),
         nameof(ImportFileKindConstants.CmsOrderReferring),
         nameof(ImportFileKindConstants.CmsOptOut),

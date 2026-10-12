@@ -680,6 +680,20 @@ public static class MockDataSeeder
             ReinstatementDate = new DateTime(2023, 6, 1, 0, 0, 0, DateTimeKind.Utc), ListedGeneral = "NURSE/NURSES AIDE",
         });
 
+        void SamExclusion(string npi, string samNumber, string agency, DateTime active, DateTime? terminated) =>
+            context.ProviderSamExclusion.Add(new DbEntity.ProviderSamExclusion
+            {
+                ProviderId = ids[npi], SamNumber = samNumber, Classification = "Individual", ExclusionProgram = "Reciprocal", ExclusionType = "Prohibition/Restriction", ExcludingAgency = agency,
+                ActiveDate = active, TerminationDate = terminated, IsIndefinite = terminated is null, CreatedInSamDate = active.AddDays(1),
+            });
+
+        // SAM.gov exclusions: SMITHERS Alan is on both lists (the same listing under two SAM numbers, shown once); LEE Sam is on SAM only (so IsExcluded
+        // comes from SAM alone); BAKER Dana has an entry whose termination date has passed (listed, not current, no banner)
+        SamExclusion(MockNpis.SmithersAlan, "00000000-0000-4000-8000-000000000101", "HHS", new DateTime(2024, 3, 12, 0, 0, 0, DateTimeKind.Utc), null);
+        SamExclusion(MockNpis.SmithersAlan, "00000000-0000-4000-8000-000000000102", "HHS", new DateTime(2024, 3, 12, 0, 0, 0, DateTimeKind.Utc), null);
+        SamExclusion(MockNpis.LeeSam, "00000000-0000-4000-8000-000000000103", "OPM", new DateTime(2022, 4, 1, 0, 0, 0, DateTimeKind.Utc), null);
+        SamExclusion(MockNpis.BakerDanaReactivated, "00000000-0000-4000-8000-000000000104", "HHS", new DateTime(2019, 1, 1, 0, 0, 0, DateTimeKind.Utc), new DateTime(2023, 6, 1, 0, 0, 0, DateTimeKind.Utc));
+
         context.SaveChanges();
     }
 

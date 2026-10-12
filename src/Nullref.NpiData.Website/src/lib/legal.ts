@@ -46,6 +46,11 @@ export const SOURCE_LEGAL_NOTES: Record<string, SourceLegalNote> = {
     correct: 'With the HHS Office of Inspector General, which keeps the list.',
     correctUrl: 'https://oig.hhs.gov/exclusions/',
   },
+  GsaSamExclusions: {
+    match: 'Exact NPI only. An entry with no NPI is never linked to anyone, and no entry is matched by name. The extract sometimes carries an NPI that belongs to someone other than the excluded person.',
+    correct: 'With SAM.gov (GSA), which keeps the list, or with the agency that excluded the entry.',
+    correctUrl: 'https://sam.gov/search/?index=ex',
+  },
   CmsPublicEnrollment: {
     match: NPI,
     correct: 'Through the provider’s Medicare enrollment record (PECOS).',

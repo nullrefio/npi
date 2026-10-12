@@ -275,6 +275,17 @@ check('/provider/person (excluded)', render('/provider/1508836339', (c) => {
   c.setQueryData(queryKeys.features(), bannerOn)
   c.setQueryData(queryKeys.sourceRun('OigLeie'), { importRunId: 'r3', fileName: 'UPDATED.csv', fileKind: 'OigLeie', status: 'Succeeded', sourceAsOfDate: '2026-09-01', sourceDataYear: null, sourceUrl: null })
 }), 800)
+const samOnlyHtml = render('/provider/1508836339', (c) => {
+  c.setQueryData(queryKeys.provider('1508836339'), {
+    ...enriched, isExcluded: true,
+    samExclusions: [{ samNumber: 'a', classification: 'Individual', exclusionProgram: 'Reciprocal', exclusionType: 'Prohibition/Restriction', excludingAgency: 'OPM', activeDate: '2022-04-01', terminationDate: null, isIndefinite: true, createdInSamDate: '2022-04-02', isCurrent: true }],
+  })
+  c.setQueryData(queryKeys.features(), bannerOn)
+  c.setQueryData(queryKeys.sourceRun('GsaSamExclusions'), { importRunId: 'r4', fileName: 'GsaSamExclusions.csv', fileKind: 'GsaSamExclusions', status: 'Succeeded', sourceAsOfDate: '2026-10-11', sourceDataYear: null, sourceUrl: null })
+})
+check('/provider/person (SAM only)', samOnlyHtml, 800)
+if (!samOnlyHtml.includes('SAM.gov exclusions list')) failures.push('/provider/person (SAM only): the SAM notice is missing')
+if (samOnlyHtml.includes('Listed on the HHS-OIG exclusion list')) failures.push('/provider/person (SAM only): the OIG notice shows for a SAM-only listing')
 check('/provider/person (reinstated)', render('/provider/1508836339', (c) => c.setQueryData(queryKeys.provider('1508836339'), { ...enriched, exclusions: [{ exclusionTypeCode: '1128a1', exclusionTypeText: '1128(a)(1): x', exclusionDate: '2019-01-01', reinstatementDate: '2023-06-01', isCurrent: false }] })), 600)
 const suppressedHtml = render('/provider/1508836339', (c) => c.setQueryData(queryKeys.provider('1508836339'), {
   ...enriched, addressSuppressed: true, practiceAddressLine1: null, mailingAddressLine1: null, practicePostalCode: '30342', mailingPostalCode: '30301',

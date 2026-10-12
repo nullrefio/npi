@@ -172,8 +172,8 @@ public class ProviderModel : AbstractValidatableModel, IModel
     /// <summary>Medicare enrollment, order and refer, opt-out and revocation. <c>null</c> when none of the four CMS files has the NPI: no data, never "not enrolled".</summary>
     public MedicareStatusModel? Medicare { get; internal set; }
 
-    // enrichment: HHS-OIG exclusion list
-    /// <summary>True when at least one <see cref="Exclusions"/> entry is in effect (no reinstatement date).</summary>
+    // enrichment: HHS-OIG exclusion list and SAM.gov exclusions
+    /// <summary>True when at least one <see cref="Exclusions"/> entry is in effect (no reinstatement date) or at least one <see cref="SamExclusions"/> entry is current. Exact NPI match only.</summary>
     [Required]
     public bool IsExcluded { get; internal set; }
 
@@ -187,6 +187,10 @@ public class ProviderModel : AbstractValidatableModel, IModel
     /// <summary>Every OIG list entry for the NPI, current first. Empty for nearly every provider. Linked by exact NPI only.</summary>
     [Required]
     public List<ProviderExclusionModel> Exclusions { get; internal set; } = [];
+
+    /// <summary>Every SAM.gov exclusion extract entry that names the NPI, current first. Empty for nearly every provider. Linked by exact NPI only: the extract has an NPI on about one row in nine, so an empty list never means "not on SAM".</summary>
+    [Required]
+    public List<SamExclusionModel> SamExclusions { get; internal set; } = [];
 
     // dates
     [LocalDateRange]

@@ -186,12 +186,20 @@ public static class Extensions
                         PromotingInteroperabilityScore = x.PromotingInteroperabilityScore, ImprovementActivitiesScore = x.ImprovementActivitiesScore, CostScore = x.CostScore,
                     })
                     .ToList(),
-            IsExcluded = item.ExclusionList.Any(x => x.ReinstatementDate == null),
+            IsExcluded = item.ExclusionList.Any(x => x.ReinstatementDate == null) || item.SamExclusionList.Any(x => x.IsCurrent(today)),
             Exclusions = item.ExclusionList
                 .OrderBy(x => x.ReinstatementDate != null)
                 .ThenByDescending(x => x.ExclusionDate)
                 .ThenBy(x => x.ExclusionTypeCode, StringComparer.Ordinal)
                 .Select(x => x.ToModel())
+                .ToList(),
+            SamExclusions = item.SamExclusionList
+                .Select(x => x.ToModel(today))
+                .DistinctBy(x => (x.Classification, x.ExclusionProgram, x.ExclusionType, x.ExcludingAgency, x.ActiveDate, x.TerminationDate, x.IsIndefinite))
+                .OrderBy(x => !x.IsCurrent)
+                .ThenByDescending(x => x.ActiveDate)
+                .ThenBy(x => x.ExcludingAgency, StringComparer.Ordinal)
+                .ThenBy(x => x.SamNumber, StringComparer.Ordinal)
                 .ToList(),
             AcceptsMedicareAssignment = profile?.AcceptsMedicareAssignment ?? MedicareAssignmentConstants.Unknown,
             EnumerationDate = item.EnumerationDate.ToLocalDate(),
@@ -376,6 +384,27 @@ public static class Extensions
         };
     }
 
+    /// <summary>A SAM entry is current when it has no termination date or the date has not passed. With no <paramref name="today"/> only an open entry counts as current.</summary>
+    public static bool IsCurrent(this DbEntity.ProviderSamExclusion item, LocalDate? today)
+        => item.TerminationDate is null || (today is { } d && item.TerminationDate.ToLocalDate() >= d);
+
+    public static SamExclusionModel ToModel(this DbEntity.ProviderSamExclusion item, LocalDate? today)
+    {
+        return new SamExclusionModel
+        {
+            SamNumber = item.SamNumber,
+            Classification = item.Classification,
+            ExclusionProgram = item.ExclusionProgram,
+            ExclusionType = item.ExclusionType,
+            ExcludingAgency = item.ExcludingAgency,
+            ActiveDate = item.ActiveDate.ToLocalDate(),
+            TerminationDate = item.TerminationDate.ToLocalDate(),
+            IsIndefinite = item.IsIndefinite,
+            CreatedInSamDate = item.CreatedInSamDate.ToLocalDate(),
+            IsCurrent = item.IsCurrent(today),
+        };
+    }
+
     public static ProviderGroupModel ToModel(this DbEntity.ProviderGroupAffiliation item)
     {
         return new ProviderGroupModel
@@ -427,6 +456,7 @@ public static class Extensions
             .Include(x => x.GroupAffiliationList)
             .Include(x => x.FacilityAffiliationList)
             .Include(x => x.ExclusionList)
+            .Include(x => x.SamExclusionList)
             .Include(x => x.MedicareEnrollmentList)
             .Include(x => x.OrderReferring)
             .Include(x => x.OptOutList)

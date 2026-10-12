@@ -5,7 +5,7 @@
  */
 export type AddressType = 'PracticeLocation' | 'Mailing' | 'Any'
 export type StatusFilter = 'Active' | 'Deactivated' | 'All'
-/** HHS-OIG exclusion list: no filter, only providers with an exclusion in effect, or none. */
+/** HHS-OIG and SAM.gov exclusion lists: no filter, only providers with an exclusion in effect, or none. */
 export type ExclusionFilter = 'Any' | 'ExcludedOnly' | 'NotExcluded'
 export type EntityType = 'Individual' | 'Organization'
 export type Sex = 'Male' | 'Female' | 'NotSpecified' | 'Unknown'
@@ -446,7 +446,7 @@ export function activeFilters(state: SearchState): ActiveFilter[] {
   if (state.exclusionStatus !== 'Any') {
     chips.push({
       key: 'exclusionStatus',
-      label: state.exclusionStatus === 'ExcludedOnly' ? 'On OIG exclusion list' : 'Not on OIG exclusion list',
+      label: state.exclusionStatus === 'ExcludedOnly' ? 'On an exclusion list' : 'Not on an exclusion list',
       remove: { exclusionStatus: 'Any' },
     })
   }

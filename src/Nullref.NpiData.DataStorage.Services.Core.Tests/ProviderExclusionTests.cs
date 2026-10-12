@@ -44,8 +44,8 @@ public class ProviderExclusionTests(ITestOutputHelper outputHelper) : TestBase(o
     }
 
     [Fact]
-    public async Task Search_ExcludedOnly_ReturnsOnlyCurrentExclusions()
-        => Assert.Equal([MockNpis.SmithersAlan], await Search(new ProviderListQueryModel { ExclusionStatus = ExclusionFilterConstants.ExcludedOnly, Status = ProviderStatusFilterConstants.All }));
+    public async Task Search_ExcludedOnly_ReturnsOnlyCurrentExclusionsFromEitherList()
+        => Assert.Equal(new[] { MockNpis.SmithersAlan, MockNpis.LeeSam }.OrderBy(x => x).ToList(), await Search(new ProviderListQueryModel { ExclusionStatus = ExclusionFilterConstants.ExcludedOnly, Status = ProviderStatusFilterConstants.All }));
 
     [Fact]
     public async Task Search_NotExcluded_DropsOnlyCurrentExclusions()
@@ -53,7 +53,7 @@ public class ProviderExclusionTests(ITestOutputHelper outputHelper) : TestBase(o
         var all = await Search(new ProviderListQueryModel { Status = ProviderStatusFilterConstants.All });
         var not = await Search(new ProviderListQueryModel { ExclusionStatus = ExclusionFilterConstants.NotExcluded, Status = ProviderStatusFilterConstants.All });
 
-        Assert.Equal(all.Where(x => x != MockNpis.SmithersAlan).ToList(), not);
+        Assert.Equal(all.Where(x => x != MockNpis.SmithersAlan && x != MockNpis.LeeSam).ToList(), not);
         Assert.Contains(MockNpis.BakerDanaReactivated, not);
     }
 
@@ -74,6 +74,66 @@ public class ProviderExclusionTests(ITestOutputHelper outputHelper) : TestBase(o
 
         Assert.Contains(page.Items, x => x.Npi == MockNpis.SmithersAlan && x.IsExcluded);
         Assert.All(page.Items.Where(x => x.Npi != MockNpis.SmithersAlan), x => Assert.False(x.IsExcluded));
+    }
+
+    // ---- SAM.gov (X4) ----
+
+    [Fact]
+    public async Task Find_SamOnly_IsExcludedAndSamWordingIsSams()
+    {
+        var model = await ProviderService().Get(MockNpis.LeeSam);
+
+        Assert.True(model.IsExcluded);
+        Assert.Empty(model.Exclusions);
+        var entry = Assert.Single(model.SamExclusions);
+        Assert.True(entry.IsCurrent);
+        Assert.True(entry.IsIndefinite);
+        Assert.Null(entry.TerminationDate);
+        Assert.Equal("OPM", entry.ExcludingAgency);
+        Assert.Equal("Reciprocal", entry.ExclusionProgram);
+        Assert.Equal("Prohibition/Restriction", entry.ExclusionType);
+        Assert.Equal(new NodaTime.LocalDate(2022, 4, 1), entry.ActiveDate);
+    }
+
+    [Fact]
+    public async Task Find_OnBothLists_ShowsBothAndRepeatedSamListingOnce()
+    {
+        var model = await ProviderService().Get(MockNpis.SmithersAlan);
+
+        Assert.True(model.IsExcluded);
+        Assert.Single(model.Exclusions);
+        var entry = Assert.Single(model.SamExclusions);
+        Assert.Equal("HHS", entry.ExcludingAgency);
+    }
+
+    [Fact]
+    public async Task Find_SamEntryPastItsTerminationDate_IsListedButNotCurrent()
+    {
+        var model = await ProviderService().Get(MockNpis.BakerDanaReactivated);
+
+        Assert.False(model.IsExcluded);
+        var entry = Assert.Single(model.SamExclusions);
+        Assert.False(entry.IsCurrent);
+        Assert.False(entry.IsIndefinite);
+        Assert.Equal(new NodaTime.LocalDate(2023, 6, 1), entry.TerminationDate);
+    }
+
+    [Fact]
+    public async Task Search_List_FlagsASamOnlyProvider()
+    {
+        var page = await ProviderService().Get(new ProviderListQueryModel { NpiFilter = [MockNpis.LeeSam, MockNpis.SmithJane] });
+
+        Assert.True(page.Items.Single(x => x.Npi == MockNpis.LeeSam).IsExcluded);
+        Assert.False(page.Items.Single(x => x.Npi == MockNpis.SmithJane).IsExcluded);
+    }
+
+    [Fact]
+    public async Task Verify_SamOnly_IsExcluded()
+    {
+        var result = await ProviderService().Verify(new ProviderVerifyModel { Npi = MockNpis.LeeSam, LastName = "Lee" });
+
+        Assert.True(result.IsMatch);
+        Assert.True(result.IsExcluded);
     }
 
     [Fact]

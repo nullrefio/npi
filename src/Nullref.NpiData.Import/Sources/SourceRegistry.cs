@@ -12,6 +12,7 @@ public static class SourceRegistry
         CmsFacilityEnrollmentSource.Instance,
         CmsFacilityOwnersSource.Instance,
         OigLeieSource.Instance,
+        GsaSamExclusionsSource.Instance,
         CmsPublicEnrollmentSource.Instance,
         CmsOrderReferringSource.Instance,
         CmsOptOutSource.Instance,

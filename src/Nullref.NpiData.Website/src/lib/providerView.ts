@@ -127,6 +127,8 @@ export interface ProviderView {
   clinicianBadges: string[]
   /** HHS-OIG exclusion entries in effect (no reinstatement). Empty means "not on the list", which is all the list can say. */
   currentExclusions: ExclusionView[]
+  /** SAM.gov exclusion entries that name this NPI and are current. Empty never means "not on SAM": the extract carries an NPI on about one row in nine. */
+  currentSamExclusions: SamExclusionView[]
   medicare: MedicareView
   /** Medicare utilization and Part D (not the practice address, which is `practice`). */
   activity: ActivityView
@@ -240,6 +242,21 @@ export interface ExclusionView {
   description: string
   /** How OIG lists the provider, e.g. "PHYSICIAN (MD), FAMILY PRACTICE". */
   listedAs: string
+}
+
+export interface SamExclusionView {
+  /** "Mar 12, 2024"; empty when SAM gives no active date. */
+  since: string
+  /** The excluding agency as SAM writes it, e.g. "HHS"; empty when SAM leaves it empty. */
+  agency: string
+  /** SAM's classification, e.g. "Individual". */
+  classification: string
+  /** SAM's exclusion type, e.g. "Prohibition/Restriction"; empty when absent. */
+  type: string
+  /** SAM's exclusion program, e.g. "Reciprocal"; empty when absent. */
+  program: string
+  /** "Indefinite", or "until Jan 1, 2030". */
+  until: string
 }
 
 export const FACILITY_TYPE_LABELS: Record<string, string> = {
@@ -425,6 +442,17 @@ export function providerView(p: Provider, now: Date = new Date()): ProviderView 
       }
     })
 
+  const currentSamExclusions: SamExclusionView[] = (p.samExclusions ?? [])
+    .filter((x) => x.isCurrent)
+    .map((x) => ({
+      since: x.activeDate ? formatDate(x.activeDate) : '',
+      agency: x.excludingAgency ?? '',
+      classification: x.classification,
+      type: x.exclusionType ?? '',
+      program: x.exclusionProgram ?? '',
+      until: x.isIndefinite || !x.terminationDate ? 'Indefinite' : `until ${formatDate(x.terminationDate)}`,
+    }))
+
   const medicare = medicareView(p)
   const activity = activityView(p)
   const shortage = shortageView(p)
@@ -504,6 +532,7 @@ export function providerView(p: Provider, now: Date = new Date()): ProviderView 
     facilities,
     clinicianBadges,
     currentExclusions,
+    currentSamExclusions,
     medicare,
     activity,
     shortage,

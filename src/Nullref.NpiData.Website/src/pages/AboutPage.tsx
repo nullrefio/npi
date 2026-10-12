@@ -160,6 +160,22 @@ export default function AboutPage() {
         . The notice states what the list says and nothing more.
       </p>
 
+      <h2>The SAM.gov exclusions list</h2>
+      <p>
+        SAM.gov, run by the General Services Administration, publishes the exclusions that federal
+        agencies enter, including HHS and OPM exclusions that also appear on the OIG list. When a
+        provider&rsquo;s NPI is named on a current SAM entry, the provider page shows a second notice
+        with SAM&rsquo;s own wording, next to the OIG notice and never merged with it. Only about one
+        entry in nine carries an NPI, so an entry without one is never linked to anyone by name. The
+        list also carries NPIs that were entered for a different person or for an employer, so check
+        on{' '}
+        <a href="https://sam.gov/search/?index=ex" target="_blank" rel="noreferrer">
+          SAM.gov
+        </a>{' '}
+        that an entry is about the provider before relying on it. The <strong>Excluded</strong> badge
+        and the exclusion filter count either list.
+      </p>
+
       <h2>Medicare enrollment</h2>
       <p>
         The provider page can show what CMS&rsquo;s Medicare enrollment files say: where the

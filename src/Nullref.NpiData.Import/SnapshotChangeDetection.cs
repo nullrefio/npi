@@ -22,6 +22,10 @@ internal static class SnapshotChangeDetection
     private const string LeieOld = "(SELECT e.provider_id, p.npi, e.exclusion_type_code, e.exclusion_date, e.reinstatement_date FROM public.provider_exclusion e JOIN public.provider p ON p.id = e.provider_id)";
     private const string LeieMatch = "o.provider_id = x.provider_id AND o.exclusion_type_code COLLATE \"C\" IS NOT DISTINCT FROM x.exclusion_type_code COLLATE \"C\" AND o.exclusion_date IS NOT DISTINCT FROM x.exclusion_date";
 
+    private const string SamNew = "(SELECT DISTINCT m.provider_id, m.npi, s.sam_number, s.excluding_agency, s.active_date FROM stage.sam_row s JOIN npi_map m ON m.npi = s.npi)";
+    private const string SamOld = "(SELECT e.provider_id, p.npi, e.sam_number, e.excluding_agency, e.active_date FROM public.provider_sam_exclusion e JOIN public.provider p ON p.id = e.provider_id)";
+    private const string SamMatch = "o.provider_id = x.provider_id AND o.sam_number COLLATE \"C\" = x.sam_number COLLATE \"C\"";
+
     private const string RevokedNew = "(SELECT DISTINCT m.provider_id, m.npi, s.revocation_date, s.reason_code FROM stage.revocation_row s JOIN npi_map m ON m.npi = s.npi)";
     private const string RevokedOld = "(SELECT r.provider_id, r.revocation_date, r.reason_code FROM public.provider_revocation r)";
 
@@ -40,6 +44,17 @@ internal static class SnapshotChangeDetection
         Insert(ProviderChangeTypeConstants.ExclusionRemoved,
             "'Exclusion reinstated ' || to_char(x.reinstatement_date, 'YYYY-MM-DD') || ' (' || coalesce(x.exclusion_type_code, 'unknown') || ')'",
             LeieNew, $"x.reinstatement_date IS NOT NULL AND EXISTS (SELECT 1 FROM {LeieOld} o WHERE {LeieMatch} AND o.reinstatement_date IS NULL)"),
+    ];
+
+    // SAM entries are keyed by provider and SAM number; the extract lists active entries only, so an entry that is gone was removed or ended.
+    private static readonly IReadOnlyList<string> Sam =
+    [
+        Insert(ProviderChangeTypeConstants.ExclusionAdded,
+            "'SAM exclusion listed' || coalesce(' by ' || x.excluding_agency, '') || coalesce(' dated ' || to_char(x.active_date, 'YYYY-MM-DD'), '')",
+            SamNew, $"NOT EXISTS (SELECT 1 FROM {SamOld} o WHERE {SamMatch})"),
+        Insert(ProviderChangeTypeConstants.ExclusionRemoved,
+            "'SAM exclusion no longer listed' || coalesce(' (' || x.excluding_agency || ')', '') || coalesce(' dated ' || to_char(x.active_date, 'YYYY-MM-DD'), '')",
+            SamOld, $"NOT EXISTS (SELECT 1 FROM {SamNew} o WHERE {SamMatch})"),
     ];
 
     private static readonly IReadOnlyList<string> Revoked =
@@ -82,6 +97,7 @@ internal static class SnapshotChangeDetection
     internal static IReadOnlyList<string> For(ImportFileKindConstants kind) => kind switch
     {
         ImportFileKindConstants.OigLeie => Leie,
+        ImportFileKindConstants.GsaSamExclusions => Sam,
         ImportFileKindConstants.CmsRevoked => Revoked,
         ImportFileKindConstants.CmsOptOut => OptOut,
         ImportFileKindConstants.CmsPendingPhysician or ImportFileKindConstants.CmsPendingNonPhysician => Pending,

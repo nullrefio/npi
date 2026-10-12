@@ -3209,6 +3209,98 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.HasAnnotation("PrimaryKeyClustered", false);
                 });
 
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderSamExclusion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("ActiveDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("active_date");
+
+                    b.Property<string>("Classification")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("classification")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime?>("CreatedInSamDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_in_sam_date");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<string>("ExcludingAgency")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("excluding_agency")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("ExclusionProgram")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("exclusion_program")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("ExclusionType")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("exclusion_type")
+                        .UseCollation("ci_collation");
+
+                    b.Property<bool>("IsIndefinite")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_indefinite");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<Guid>("ProviderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("provider_id");
+
+                    b.Property<string>("SamNumber")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("sam_number")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime?>("TerminationDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("termination_date");
+
+                    b.HasKey("Id")
+                        .HasName("pk_provider_sam_exclusion");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_ProviderSamExclusion_Id");
+
+                    b.HasIndex("ProviderId")
+                        .HasDatabaseName("ix_provider_sam_exclusion_provider_id");
+
+                    b.ToTable("provider_sam_exclusion", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderTaxonomy", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4220,6 +4312,18 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.Navigation("Provider");
                 });
 
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderSamExclusion", b =>
+                {
+                    b.HasOne("Nullref.NpiData.DataStorage.Entity.Provider", "Provider")
+                        .WithMany("SamExclusionList")
+                        .HasForeignKey("ProviderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_provider_sam_exclusion_provider_provider_id");
+
+                    b.Navigation("Provider");
+                });
+
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderTaxonomy", b =>
                 {
                     b.HasOne("Nullref.NpiData.DataStorage.Entity.Provider", "Provider")
@@ -4291,6 +4395,8 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.Navigation("RevalidationDueList");
 
                     b.Navigation("RevocationList");
+
+                    b.Navigation("SamExclusionList");
 
                     b.Navigation("TopServiceList");
                 });

@@ -110,6 +110,11 @@ public enum ImportFileKindConstants
     [Description("The US Census ZCTA-to-county relationship file.")]
     CensusZctaCounty = 20,
 
+    /// <summary>The SAM.gov Exclusions public extract (daily).</summary>
+    [Display(Name = "SAM.gov exclusions")]
+    [Description("The SAM.gov Exclusions public extract.")]
+    GsaSamExclusions = 25,
+
     /// <summary>CMS Medicare Provider and Supplier Taxonomy Crosswalk.</summary>
     [Display(Name = "Medicare specialty crosswalk")]
     [Description("CMS Medicare Provider and Supplier Taxonomy Crosswalk.")]

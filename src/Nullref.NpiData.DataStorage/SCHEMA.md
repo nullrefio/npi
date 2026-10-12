@@ -28,6 +28,7 @@ rates and maximum lengths from a scan of all 9,551,447 rows, is in `docs/npi-pro
 | `ProviderFacilityAffiliation` | `Entity/ProviderFacilityAffiliation.cs` | about 2.3 M | A clinician's hospital or other facility affiliation, by CCN (E2) |
 | `Facility` | `Entity/Facility.cs` | tens of thousands | Lookup: CCN to facility name, type, address (E2) |
 | `ProviderExclusion` | `Entity/ProviderExclusion.cs` | under 100 k | HHS-OIG exclusion list entries, matched by exact NPI only (E3) |
+| `ProviderSamExclusion` | `Entity/ProviderSamExclusion.cs` | about 8 k | SAM.gov exclusion extract entries that carry a usable NPI, matched by exact NPI only (X4.1) |
 | `ProviderMedicareEnrollment` | `Entity/ProviderMedicareEnrollment.cs` | about 3 M | One Medicare FFS enrollment per provider and enrollment ID (E4) |
 | `ProviderOrderReferring` | `Entity/ProviderOrderReferring.cs` | about 2 M | What a provider may order or refer for Medicare patients, 1:1 (E4) |
 | `ProviderOptOut` | `Entity/ProviderOptOut.cs` | under 100 k | Medicare opt-out affidavits: dates and specialty only (E4) |
@@ -74,6 +75,7 @@ Five of the nine tables, five of the entities, three configurations are the orig
 | `ProviderGroupAffiliation.ProviderId` | `Provider` | Cascade | Restrict | Owned child, same reason |
 | `ProviderFacilityAffiliation.ProviderId` | `Provider` | Cascade | Restrict | Owned child, same reason |
 | `ProviderExclusion.ProviderId` | `Provider` | Cascade | Restrict | Owned child, same reason |
+| `ProviderSamExclusion.ProviderId` | `Provider` | Cascade | Restrict | Owned child, same reason |
 | `ProviderMedicareEnrollment.ProviderId`, `ProviderOptOut.ProviderId`, `ProviderRevocation.ProviderId`, `ProviderMedicarePending.ProviderId`, `ProviderRevalidationDue.ProviderId` | `Provider` | Cascade | Restrict | Owned children, same reason |
 | `ProviderOrderReferring.ProviderId` | `Provider` | Cascade | Restrict | 1:1 owned child (unique index), same reason |
 | `ProviderOtpEnrollment.ProviderId` | `Provider` | Cascade | Restrict | 1:1 owned child (unique index), same reason |
@@ -201,6 +203,14 @@ with no row in a source's table has **no data from that source**, which the API 
 `ProviderId` FK (indexed), `ExclusionTypeCode` varchar(10) (OIG authority, lower case, e.g. `1128b4`; display text from `ExclusionTypeDisplay`, not a lookup table), `ExclusionDate` timestamptz,
 `ReinstatementDate` timestamptz? (set means no longer in effect), `WaiverDate` timestamptz?, `WaiverState` varchar(2)?, `ListedGeneral` / `ListedSpecialty` varchar(50)? (as OIG lists them).
 Linked by **exact NPI only**. Never imported: names, UPIN, date of birth, address. Unique per provider x type x exclusion date.
+
+### `ProviderSamExclusion` (source `GsaSamExclusions`, kind 25)
+
+`ProviderId` FK (indexed), `SamNumber` varchar(40) (a GUID in the V2 extract; the plan said 20), `Classification` varchar(50), `ExclusionProgram` / `ExclusionType` / `ExcludingAgency` varchar(100)? (as SAM lists them),
+`ActiveDate` timestamptz?, `TerminationDate` timestamptz? (null when `Indefinite` or empty), `IsIndefinite` bool, `CreatedInSamDate` timestamptz?.
+Linked by **exact NPI only**: of 169,033 rows of the real extract 19,997 carry an NPI and 12,454 of those are `0000000000`, so 7,543 rows (5,066 NPIs) can ever link; rows without a usable NPI are counted (`no_npi`), never staged.
+One row per provider x SAM number: a listing the extract repeats under several SAM numbers (170 rows) is stored as published and shown once by the API. Never imported: names, addresses, UEI, CAGE, CT code, comments, cross-references.
+A provider is excluded by SAM when it has a row with no termination date or one that has not passed.
 
 ### `ProviderMedicareEnrollment` (source `CmsPublicEnrollment`)
 
@@ -366,7 +376,7 @@ Stored as `integer`, defined in `Nullref.NpiData.Domain.Types`. Each carries `[E
 | `ExclusionFilterConstants` | search filter only, never stored | Unknown 0, Any 1, ExcludedOnly 2, NotExcluded 3 |
 | `ImportRunStatusConstants` | `import_run.status` | Unknown 0, Running 1, Succeeded 2, Failed 3 |
 | `MuaDesignationConstants` | `underserved_area.designation_type` | Unknown 0, Mua 1, Mup 2, ExceptionalMup 3, GovernorsMup 4, GovernorsMua 5 |
-| `ImportFileKindConstants` | `import_run.file_kind` | Unknown 0, NppesFull 1, NppesWeekly 2, NuccTaxonomy 3, then the enrichment sources of PLAN-provider-enrichment.md: CmsClinicians 4, CmsFacilityAffiliation 5, CmsFacility 6, OigLeie 7, CmsPublicEnrollment 8, CmsOrderReferring 9, CmsOptOut 10, CmsRevoked 11, CmsUtilizationByProvider 12, CmsUtilizationByService 13, CmsPartDByProvider 14, NullrefGeolocation 15, HrsaHpsa 16, CmsOpenPayments 17, StateBoardTx 18, StateBoardCa 19, CensusZctaCounty 20, then (PLAN-provider-enrichment-2.md) CmsTaxonomyCrosswalk 24, CmsOtpProviders 29, CmsFacilityEnrollment 30, CmsFacilityOwners 31, CmsMipsClinician 34, HrsaMuaP 32, HrsaHealthCenterSites 33, then (PLAN-easy-wins.md W5) CmsDmeSuppliers 41, CmsPendingPhysician 42, CmsRevalidationDue 43, CmsPendingNonPhysician 44 CensusAcs 45, CensusCbsaDelineation 46, BlsOews 47 (plan W7, the numbers the plan lists; the plan's W6 number 44 was taken by W5, so W6 will use 53, after W13's 52; 21 to 23, 25 to 28 and 35 to 40 stay reserved and unused; append-only; no database check constraint, so a new value needs no migration) |
+| `ImportFileKindConstants` | `import_run.file_kind` | Unknown 0, NppesFull 1, NppesWeekly 2, NuccTaxonomy 3, then the enrichment sources of PLAN-provider-enrichment.md: CmsClinicians 4, CmsFacilityAffiliation 5, CmsFacility 6, OigLeie 7, CmsPublicEnrollment 8, CmsOrderReferring 9, CmsOptOut 10, CmsRevoked 11, CmsUtilizationByProvider 12, CmsUtilizationByService 13, CmsPartDByProvider 14, NullrefGeolocation 15, HrsaHpsa 16, CmsOpenPayments 17, StateBoardTx 18, StateBoardCa 19, CensusZctaCounty 20, then (PLAN-provider-enrichment-2.md) CmsTaxonomyCrosswalk 24, GsaSamExclusions 25, CmsOtpProviders 29, CmsFacilityEnrollment 30, CmsFacilityOwners 31, CmsMipsClinician 34, HrsaMuaP 32, HrsaHealthCenterSites 33, then (PLAN-easy-wins.md W5) CmsDmeSuppliers 41, CmsPendingPhysician 42, CmsRevalidationDue 43, CmsPendingNonPhysician 44 CensusAcs 45, CensusCbsaDelineation 46, BlsOews 47 (plan W7, the numbers the plan lists; the plan's W6 number 44 was taken by W5, so W6 will use 53, after W13's 52; 21 to 23, 26 to 28 and 35 to 40 stay reserved and unused; append-only; no database check constraint, so a new value needs no migration) |
 
 `ProviderSearchAddressConstants` and `ProviderStatusFilterConstants` are search filters only and are not stored.
 

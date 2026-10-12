@@ -57,7 +57,7 @@ public class ProviderBulkService : ServiceBase, IProviderBulkService
 
     private static readonly ImportFileKindConstants[] SourceKinds =
     [
-        ImportFileKindConstants.NppesFull, ImportFileKindConstants.NppesWeekly, ImportFileKindConstants.OigLeie, ImportFileKindConstants.CmsPublicEnrollment,
+        ImportFileKindConstants.NppesFull, ImportFileKindConstants.NppesWeekly, ImportFileKindConstants.OigLeie, ImportFileKindConstants.GsaSamExclusions, ImportFileKindConstants.CmsPublicEnrollment,
         ImportFileKindConstants.CmsOptOut, ImportFileKindConstants.CmsRevoked, ImportFileKindConstants.StateBoardTx, ImportFileKindConstants.StateBoardCa,
     ];
 
@@ -224,6 +224,23 @@ public class ProviderBulkService : ServiceBase, IProviderBulkService
 
     private sealed record LicenseLookup(HashSet<string> LoadedStates, Dictionary<(string State, string Number), DbEntity.StateLicense> Rows);
 
+    /// <summary>The lists that currently name the NPI, semicolon separated: <c>LEIE</c> and/or <c>SAM</c>.</summary>
+    private static string ExclusionSources(ProviderModel provider)
+    {
+        var sources = new List<string>(2);
+        if (provider.Exclusions.Any(x => x.IsCurrent))
+        {
+            sources.Add("LEIE");
+        }
+
+        if (provider.SamExclusions.Any(x => x.IsCurrent))
+        {
+            sources.Add("SAM");
+        }
+
+        return string.Join(';', sources);
+    }
+
     private static string[] VerifyCells(int rowNumber, ProviderVerifyBatchRowModel input, Dictionary<string, ProviderModel> providers, LicenseLookup licenses, AsOfDates asOf)
     {
         var npiText = input.Npi?.Trim() ?? string.Empty;
@@ -237,8 +254,8 @@ public class ProviderBulkService : ServiceBase, IProviderBulkService
             ? "NotProvided"
             : found && string.Equals(provider!.LastName?.Trim(), input.LastName!.Trim(), StringComparison.OrdinalIgnoreCase) ? "Yes" : "No";
 
-        var excluded = !found ? string.Empty : asOf.OigLeie is null ? "NotLoaded" : BulkCsv.Yes(provider!.IsExcluded);
-        var exclusionSources = found && provider!.IsExcluded ? "LEIE" : string.Empty;
+        var excluded = !found ? string.Empty : provider!.IsExcluded ? BulkCsv.Yes(true) : asOf.OigLeie is null ? "NotLoaded" : BulkCsv.Yes(false);
+        var exclusionSources = found && provider!.IsExcluded ? ExclusionSources(provider) : string.Empty;
 
         // License columns: what the board's file says about the number the caller gave, not about the provider's own NPPES licenses.
         string licenseFound;
@@ -357,10 +374,10 @@ public class ProviderBulkService : ServiceBase, IProviderBulkService
         LocalDate? Of(ImportFileKindConstants kind) => byKind.TryGetValue(kind, out var date) ? date : null;
         var nppes = NppesKinds.Select(Of).Where(x => x != null).DefaultIfEmpty(null).Max();
         return new AsOfDates(nppes, Of(ImportFileKindConstants.OigLeie), Of(ImportFileKindConstants.CmsPublicEnrollment), Of(ImportFileKindConstants.CmsOptOut),
-            Of(ImportFileKindConstants.CmsRevoked), Of(ImportFileKindConstants.StateBoardTx), Of(ImportFileKindConstants.StateBoardCa));
+            Of(ImportFileKindConstants.CmsRevoked), Of(ImportFileKindConstants.StateBoardTx), Of(ImportFileKindConstants.StateBoardCa), Of(ImportFileKindConstants.GsaSamExclusions));
     }
 
-    private sealed record AsOfDates(LocalDate? Nppes, LocalDate? OigLeie, LocalDate? CmsEnrollment, LocalDate? CmsOptOut, LocalDate? CmsRevoked, LocalDate? BoardTx, LocalDate? BoardCa)
+    private sealed record AsOfDates(LocalDate? Nppes, LocalDate? OigLeie, LocalDate? CmsEnrollment, LocalDate? CmsOptOut, LocalDate? CmsRevoked, LocalDate? BoardTx, LocalDate? BoardCa, LocalDate? Sam)
     {
         public LocalDate? Board(string state) => state switch { "TX" => BoardTx, "CA" => BoardCa, _ => null };
     }

@@ -229,6 +229,9 @@ public class Provider : AuditableEntityBase
     /// <summary>OIG LEIE entries matched by exact NPI. Empty for nearly every provider.</summary>
     public virtual List<ProviderExclusion> ExclusionList { get; set; } = [];
 
+    /// <summary>SAM.gov exclusion extract entries matched by exact NPI. Empty for nearly every provider.</summary>
+    public virtual List<ProviderSamExclusion> SamExclusionList { get; set; } = [];
+
     /// <summary>Medicare enrollments (CMS Public Provider Enrollment). Empty means no data, not "not enrolled".</summary>
     public virtual List<ProviderMedicareEnrollment> MedicareEnrollmentList { get; set; } = [];
 

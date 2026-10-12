@@ -177,7 +177,7 @@ function Detail({ p }: { p: Provider }) {
         <Link to="/search">← Back to search</Link>
       </p>
 
-      {features.data?.exclusionBanner ? <ExclusionBanner exclusions={view.currentExclusions} /> : null}
+      {features.data?.exclusionBanner ? <ExclusionBanner exclusions={view.currentExclusions} samExclusions={view.currentSamExclusions} /> : null}
 
       <header className="profile-hero" style={toneStyle(p.npi)}>
         <div className="profile-head">
@@ -709,6 +709,7 @@ function pageSources(view: ProviderView): { kind: string; label: string }[] {
   for (const kind of view.activity.sources) add(kind, PRACTICE_SOURCE_LABELS[kind] ?? kind)
   if (view.currentExclusions.length > 0)
     add('OigLeie', 'HHS-OIG List of Excluded Individuals/Entities')
+  if (view.currentSamExclusions.length > 0) add('GsaSamExclusions', 'SAM.gov Exclusions public extract')
   if (view.shortage.found) add('HrsaHpsa', 'HRSA Health Professional Shortage Areas')
   if (view.area.found) {
     add('CensusAcs', 'Census Bureau American Community Survey')

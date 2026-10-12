@@ -5705,6 +5705,7 @@
           "StateBoardCa",
           "CensusZctaCounty",
           "CmsTaxonomyCrosswalk",
+          "GsaSamExclusions",
           "CmsOtpProviders",
           "CmsFacilityEnrollment",
           "CmsFacilityOwners",
@@ -8968,6 +8969,7 @@
           "isActive",
           "isExcluded",
           "npi",
+          "samExclusions",
           "sex",
           "taxonomies"
         ],
@@ -9440,6 +9442,16 @@
             "description": "",
             "allowSort": false
           },
+          "samExclusions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SamExclusionModel"
+            },
+            "readOnly": true,
+            "displayName": "Sam Exclusions",
+            "description": "",
+            "allowSort": false
+          },
           "enumerationDate": {
             "type": "string",
             "format": "date",
@@ -9801,6 +9813,110 @@
             "type": "boolean",
             "readOnly": true,
             "displayName": "Is Excluded",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "SamExclusionModel": {
+        "required": [
+          "classification",
+          "isCurrent",
+          "isIndefinite",
+          "samNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "samNumber": {
+            "maxLength": 40,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Sam Number",
+            "description": "",
+            "allowSort": false
+          },
+          "classification": {
+            "maxLength": 50,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Classification",
+            "description": "",
+            "allowSort": false
+          },
+          "exclusionProgram": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Exclusion Program",
+            "description": "",
+            "allowSort": false
+          },
+          "exclusionType": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Exclusion Type",
+            "description": "",
+            "allowSort": false
+          },
+          "excludingAgency": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Excluding Agency",
+            "description": "",
+            "allowSort": false
+          },
+          "activeDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Active Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "terminationDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Termination Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "isIndefinite": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Is Indefinite",
+            "description": "",
+            "allowSort": false
+          },
+          "createdInSamDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Created In Sam Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "isCurrent": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Is Current",
             "description": "",
             "allowSort": false
           }

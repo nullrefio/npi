@@ -85,7 +85,7 @@ const RECORD_SECTIONS: { name: string; source: string }[] = [
   { name: 'Registry', source: 'CMS NPPES registry' },
   { name: 'Medicare', source: 'CMS Medicare enrollment files' },
   { name: 'License board', source: 'State medical board' },
-  { name: 'Exclusions', source: 'HHS-OIG exclusion list' },
+  { name: 'Exclusions', source: 'HHS-OIG and SAM.gov exclusion lists' },
   { name: 'Training', source: 'CMS Doctors and Clinicians' },
 ]
 

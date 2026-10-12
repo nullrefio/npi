@@ -9350,53 +9350,56 @@ namespace Nullref.NpiData.ApiClient
         [System.Runtime.Serialization.EnumMember(Value = @"CmsTaxonomyCrosswalk")]
         CmsTaxonomyCrosswalk = 21,
 
+        [System.Runtime.Serialization.EnumMember(Value = @"GsaSamExclusions")]
+        GsaSamExclusions = 22,
+
         [System.Runtime.Serialization.EnumMember(Value = @"CmsOtpProviders")]
-        CmsOtpProviders = 22,
+        CmsOtpProviders = 23,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsFacilityEnrollment")]
-        CmsFacilityEnrollment = 23,
+        CmsFacilityEnrollment = 24,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsFacilityOwners")]
-        CmsFacilityOwners = 24,
+        CmsFacilityOwners = 25,
 
         [System.Runtime.Serialization.EnumMember(Value = @"HrsaMuaP")]
-        HrsaMuaP = 25,
+        HrsaMuaP = 26,
 
         [System.Runtime.Serialization.EnumMember(Value = @"HrsaHealthCenterSites")]
-        HrsaHealthCenterSites = 26,
+        HrsaHealthCenterSites = 27,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsMipsClinician")]
-        CmsMipsClinician = 27,
+        CmsMipsClinician = 28,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsDmeSuppliers")]
-        CmsDmeSuppliers = 28,
+        CmsDmeSuppliers = 29,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsPendingPhysician")]
-        CmsPendingPhysician = 29,
+        CmsPendingPhysician = 30,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsRevalidationDue")]
-        CmsRevalidationDue = 30,
+        CmsRevalidationDue = 31,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsPendingNonPhysician")]
-        CmsPendingNonPhysician = 31,
+        CmsPendingNonPhysician = 32,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CensusAcs")]
-        CensusAcs = 32,
+        CensusAcs = 33,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CensusCbsaDelineation")]
-        CensusCbsaDelineation = 33,
+        CensusCbsaDelineation = 34,
 
         [System.Runtime.Serialization.EnumMember(Value = @"BlsOews")]
-        BlsOews = 34,
+        BlsOews = 35,
 
         [System.Runtime.Serialization.EnumMember(Value = @"Hrsa340B")]
-        Hrsa340B = 35,
+        Hrsa340B = 36,
 
         [System.Runtime.Serialization.EnumMember(Value = @"VaFacilities")]
-        VaFacilities = 36,
+        VaFacilities = 37,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsPhysicianFeeSchedule")]
-        CmsPhysicianFeeSchedule = 37,
+        CmsPhysicianFeeSchedule = 38,
 
     }
 
@@ -11187,6 +11190,10 @@ namespace Nullref.NpiData.ApiClient
         [System.ComponentModel.DataAnnotations.Required]
         public System.Collections.ObjectModel.Collection<ProviderExclusionModel> Exclusions { get; set; } = new System.Collections.ObjectModel.Collection<ProviderExclusionModel>();
 
+        [System.Text.Json.Serialization.JsonPropertyName("samExclusions")]
+        [System.ComponentModel.DataAnnotations.Required]
+        public System.Collections.ObjectModel.Collection<SamExclusionModel> SamExclusions { get; set; } = new System.Collections.ObjectModel.Collection<SamExclusionModel>();
+
         [System.Text.Json.Serialization.JsonPropertyName("enumerationDate")]
         public NodaTime.LocalDate? EnumerationDate { get; set; }
 
@@ -11422,6 +11429,49 @@ namespace Nullref.NpiData.ApiClient
 
         [System.Text.Json.Serialization.JsonPropertyName("isExcluded")]
         public bool IsExcluded { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class SamExclusionModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("samNumber")]
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.StringLength(40, MinimumLength = 1)]
+        public string SamNumber { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("classification")]
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.StringLength(50, MinimumLength = 1)]
+        public string Classification { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("exclusionProgram")]
+        [System.ComponentModel.DataAnnotations.StringLength(100)]
+        public string ExclusionProgram { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("exclusionType")]
+        [System.ComponentModel.DataAnnotations.StringLength(100)]
+        public string ExclusionType { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("excludingAgency")]
+        [System.ComponentModel.DataAnnotations.StringLength(100)]
+        public string ExcludingAgency { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("activeDate")]
+        public NodaTime.LocalDate? ActiveDate { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("terminationDate")]
+        public NodaTime.LocalDate? TerminationDate { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("isIndefinite")]
+        public bool IsIndefinite { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("createdInSamDate")]
+        public NodaTime.LocalDate? CreatedInSamDate { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("isCurrent")]
+        public bool IsCurrent { get; set; }
 
     }
 
