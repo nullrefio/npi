@@ -9234,35 +9234,38 @@ namespace Nullref.NpiData.ApiClient
         [System.Runtime.Serialization.EnumMember(Value = @"HrsaHealthCenterSites")]
         HrsaHealthCenterSites = 24,
 
+        [System.Runtime.Serialization.EnumMember(Value = @"CmsMipsClinician")]
+        CmsMipsClinician = 25,
+
         [System.Runtime.Serialization.EnumMember(Value = @"CmsDmeSuppliers")]
-        CmsDmeSuppliers = 25,
+        CmsDmeSuppliers = 26,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsPendingPhysician")]
-        CmsPendingPhysician = 26,
+        CmsPendingPhysician = 27,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsRevalidationDue")]
-        CmsRevalidationDue = 27,
+        CmsRevalidationDue = 28,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsPendingNonPhysician")]
-        CmsPendingNonPhysician = 28,
+        CmsPendingNonPhysician = 29,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CensusAcs")]
-        CensusAcs = 29,
+        CensusAcs = 30,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CensusCbsaDelineation")]
-        CensusCbsaDelineation = 30,
+        CensusCbsaDelineation = 31,
 
         [System.Runtime.Serialization.EnumMember(Value = @"BlsOews")]
-        BlsOews = 31,
+        BlsOews = 32,
 
         [System.Runtime.Serialization.EnumMember(Value = @"Hrsa340B")]
-        Hrsa340B = 32,
+        Hrsa340B = 33,
 
         [System.Runtime.Serialization.EnumMember(Value = @"VaFacilities")]
-        VaFacilities = 33,
+        VaFacilities = 34,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsPhysicianFeeSchedule")]
-        CmsPhysicianFeeSchedule = 34,
+        CmsPhysicianFeeSchedule = 35,
 
     }
 
@@ -10236,6 +10239,39 @@ namespace Nullref.NpiData.ApiClient
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MipsScoreModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("performanceYear")]
+        public int PerformanceYear { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("reportingSource")]
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.StringLength(20, MinimumLength = 1)]
+        public string ReportingSource { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("orgPacId")]
+        [System.ComponentModel.DataAnnotations.StringLength(10)]
+        public string OrgPacId { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("finalScore")]
+        public decimal? FinalScore { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("qualityScore")]
+        public decimal? QualityScore { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("promotingInteroperabilityScore")]
+        public decimal? PromotingInteroperabilityScore { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("improvementActivitiesScore")]
+        public decimal? ImprovementActivitiesScore { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("costScore")]
+        public decimal? CostScore { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum NpiEntityTypeConstants
     {
 
@@ -10982,6 +11018,9 @@ namespace Nullref.NpiData.ApiClient
 
         [System.Text.Json.Serialization.JsonPropertyName("industryPayments")]
         public System.Collections.ObjectModel.Collection<IndustryPaymentModel> IndustryPayments { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("mipsScores")]
+        public System.Collections.ObjectModel.Collection<MipsScoreModel> MipsScores { get; set; }
 
         [System.Text.Json.Serialization.JsonPropertyName("shortageAreas")]
         public System.Collections.ObjectModel.Collection<ShortageAreaModel> ShortageAreas { get; set; }

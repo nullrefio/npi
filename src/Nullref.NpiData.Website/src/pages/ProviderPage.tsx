@@ -660,6 +660,23 @@ function Detail({ p }: { p: Provider }) {
               <SourceNote kind="CmsOpenPayments" label="CMS Open Payments" />
             </details>
           ) : null}
+          {view.mips.found ? (
+            <details className="panel span-2 payments" style={{ '--sec': 'var(--color-sky)' } as CSSProperties}>
+              <summary>Medicare quality program (MIPS{view.mips.year ? `, ${view.mips.year}` : ''})</summary>
+              <p className="muted fine">
+                MIPS is the Medicare program that scores clinicians on quality, cost, improvement
+                activities and interoperability. Many clinicians are exempt or report as a group, and
+                a score is not a full measure of the quality of care.
+              </p>
+              <Rows rows={view.mips.rows} />
+              <p className="muted fine">
+                <a href="https://www.medicare.gov/care-compare/" target="_blank" rel="noreferrer">
+                  Look this clinician up on Care Compare
+                </a>
+              </p>
+              <SourceNote kind="CmsMipsClinician" label="CMS Clinician Public Reporting: Overall MIPS Performance" />
+            </details>
+          ) : null}
         </div>
       </div>
 
@@ -702,6 +719,7 @@ function pageSources(view: ProviderView): { kind: string; label: string }[] {
       add('HrsaHealthCenterSites', 'HRSA Health Center Service Delivery and Look-Alike Sites')
   }
   if (view.payments.found) add('CmsOpenPayments', 'CMS Open Payments')
+  if (view.mips.found) add('CmsMipsClinician', 'CMS Clinician Public Reporting: Overall MIPS Performance')
   return out
 }
 

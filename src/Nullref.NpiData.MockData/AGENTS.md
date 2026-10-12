@@ -33,3 +33,5 @@ Used by the service and API tests (`TestBase` seeds a fresh in-memory database p
 Fixture health center sites (X7.2): `BPS-FIXTURE-1` (Atlanta 30303, own coordinates), `-2` (Atlanta 30303, no coordinates, so the ZIP centre is used), `-3` (Austin). Fulton County has MUA/P rows `00871`/`00872`, Travis `07401`; Dallas and Harris have none.
 
 Fixture OTP listing (X6): only SmithJohn has a `ProviderOtpEnrollment` (effective 2018-01-15).
+
+Fixture MIPS (X8): SmithJane has an individual and a group score (PY 2024); the group score is a real 0 with null categories.

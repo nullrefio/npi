@@ -2479,6 +2479,87 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.HasAnnotation("PrimaryKeyClustered", false);
                 });
 
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderMipsScore", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal?>("CostScore")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("cost_score");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<decimal?>("FinalScore")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("final_score");
+
+                    b.Property<decimal?>("ImprovementActivitiesScore")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("improvement_activities_score");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<string>("OrgPacId")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("org_pac_id")
+                        .UseCollation("ci_collation");
+
+                    b.Property<int>("PerformanceYear")
+                        .HasColumnType("integer")
+                        .HasColumnName("performance_year");
+
+                    b.Property<decimal?>("PromotingInteroperabilityScore")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("promoting_interoperability_score");
+
+                    b.Property<Guid>("ProviderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("provider_id");
+
+                    b.Property<decimal?>("QualityScore")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("quality_score");
+
+                    b.Property<string>("ReportingSource")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("reporting_source")
+                        .UseCollation("ci_collation");
+
+                    b.HasKey("Id")
+                        .HasName("pk_provider_mips_score");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_ProviderMipsScore_Id");
+
+                    b.HasIndex("ProviderId")
+                        .HasDatabaseName("ix_provider_mips_score_provider_id");
+
+                    b.ToTable("provider_mips_score", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderOptOut", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3806,6 +3887,18 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.Navigation("Provider");
                 });
 
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderMipsScore", b =>
+                {
+                    b.HasOne("Nullref.NpiData.DataStorage.Entity.Provider", "Provider")
+                        .WithMany("MipsScoreList")
+                        .HasForeignKey("ProviderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_provider_mips_score_provider_provider_id");
+
+                    b.Navigation("Provider");
+                });
+
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderOptOut", b =>
                 {
                     b.HasOne("Nullref.NpiData.DataStorage.Entity.Provider", "Provider")
@@ -3941,6 +4034,8 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.Navigation("IndustryPaymentList");
 
                     b.Navigation("MedicareEnrollmentList");
+
+                    b.Navigation("MipsScoreList");
 
                     b.Navigation("OptOutList");
 

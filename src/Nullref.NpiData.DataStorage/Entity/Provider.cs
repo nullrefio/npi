@@ -236,6 +236,8 @@ public class Provider : AuditableEntityBase
     public virtual ProviderOrderReferring? OrderReferring { get; set; }
 
     public virtual ProviderOtpEnrollment? OtpEnrollment { get; set; }
+
+    public virtual List<ProviderMipsScore> MipsScoreList { get; set; } = [];
     public virtual List<ProviderOptOut> OptOutList { get; set; } = [];
     public virtual List<ProviderRevocation> RevocationList { get; set; } = [];
 

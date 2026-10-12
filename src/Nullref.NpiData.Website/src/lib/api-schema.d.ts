@@ -3342,7 +3342,7 @@ export interface components {
         /** @enum {string} */
         HpsaStatusConstants: "Designated" | "ProposedForWithdrawal";
         /** @enum {string} */
-        ImportFileKindConstants: "Unknown" | "NppesFull" | "NppesWeekly" | "NuccTaxonomy" | "CmsClinicians" | "CmsFacilityAffiliation" | "CmsFacility" | "OigLeie" | "CmsPublicEnrollment" | "CmsOrderReferring" | "CmsOptOut" | "CmsRevoked" | "CmsUtilizationByProvider" | "CmsUtilizationByService" | "CmsPartDByProvider" | "NullrefGeolocation" | "HrsaHpsa" | "CmsOpenPayments" | "StateBoardTx" | "StateBoardCa" | "CensusZctaCounty" | "CmsTaxonomyCrosswalk" | "CmsOtpProviders" | "HrsaMuaP" | "HrsaHealthCenterSites" | "CmsDmeSuppliers" | "CmsPendingPhysician" | "CmsRevalidationDue" | "CmsPendingNonPhysician" | "CensusAcs" | "CensusCbsaDelineation" | "BlsOews" | "Hrsa340B" | "VaFacilities" | "CmsPhysicianFeeSchedule";
+        ImportFileKindConstants: "Unknown" | "NppesFull" | "NppesWeekly" | "NuccTaxonomy" | "CmsClinicians" | "CmsFacilityAffiliation" | "CmsFacility" | "OigLeie" | "CmsPublicEnrollment" | "CmsOrderReferring" | "CmsOptOut" | "CmsRevoked" | "CmsUtilizationByProvider" | "CmsUtilizationByService" | "CmsPartDByProvider" | "NullrefGeolocation" | "HrsaHpsa" | "CmsOpenPayments" | "StateBoardTx" | "StateBoardCa" | "CensusZctaCounty" | "CmsTaxonomyCrosswalk" | "CmsOtpProviders" | "HrsaMuaP" | "HrsaHealthCenterSites" | "CmsMipsClinician" | "CmsDmeSuppliers" | "CmsPendingPhysician" | "CmsRevalidationDue" | "CmsPendingNonPhysician" | "CensusAcs" | "CensusCbsaDelineation" | "BlsOews" | "Hrsa340B" | "VaFacilities" | "CmsPhysicianFeeSchedule";
         ImportRunErrorModel: {
             /** Format: int32 */
             readonly rowNumber: number;
@@ -3711,6 +3711,22 @@ export interface components {
              */
             readonly revalidationDueDate?: string | null;
         };
+        MipsScoreModel: {
+            /** Format: int32 */
+            readonly performanceYear: number;
+            readonly reportingSource: string;
+            readonly orgPacId?: string | null;
+            /** Format: decimal */
+            readonly finalScore?: number | null;
+            /** Format: decimal */
+            readonly qualityScore?: number | null;
+            /** Format: decimal */
+            readonly promotingInteroperabilityScore?: number | null;
+            /** Format: decimal */
+            readonly improvementActivitiesScore?: number | null;
+            /** Format: decimal */
+            readonly costScore?: number | null;
+        };
         /** @enum {string} */
         NpiEntityTypeConstants: "Unknown" | "Individual" | "Organization";
         /** @enum {string} */
@@ -3960,6 +3976,7 @@ export interface components {
             readonly practiceActivity?: components["schemas"]["PracticeActivityModel"] | null;
             readonly stateLicenses?: components["schemas"]["StateLicenseModel"][] | null;
             readonly industryPayments?: components["schemas"]["IndustryPaymentModel"][] | null;
+            readonly mipsScores?: components["schemas"]["MipsScoreModel"][] | null;
             readonly shortageAreas?: components["schemas"]["ShortageAreaModel"][] | null;
             readonly areaContext?: components["schemas"]["ProviderAreaContextModel"] | null;
             readonly medicare?: components["schemas"]["MedicareStatusModel"] | null;

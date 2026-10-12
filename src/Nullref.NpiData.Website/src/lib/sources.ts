@@ -77,6 +77,13 @@ export const SOURCES: SourceInfo[] = [
     coverage: 'Programs enrolled in Medicare, by NPI. A program not in the file has no data here, which is not a statement that it is not a program.',
   },
   {
+    kind: 'CmsMipsClinician',
+    name: 'Clinician MIPS performance (public reporting)',
+    publisher: 'CMS',
+    cadence: 'Yearly',
+    coverage: 'Final and category scores of the latest performance year, per reporting source. A clinician not in the file has no data here. A score is not a full measure of quality.',
+  },
+  {
     kind: 'CmsRevoked',
     name: 'Medicare Revoked Providers',
     publisher: 'CMS',
@@ -271,7 +278,7 @@ export const DATA_GROUPS: DataGroup[] = [
     value: 'Whether a provider is enrolled in Medicare, has an enrollment application pending, can order and refer, opted out or was revoked, when revalidation is due, and what they bill most often.',
     from: 'CMS Medicare enrollment, utilization and Part D files',
     updated: 'Enrollment monthly, activity yearly',
-    kinds: ['CmsPublicEnrollment', 'CmsOrderReferring', 'CmsOptOut', 'CmsOtpProviders', 'CmsRevoked', 'CmsPendingPhysician', 'CmsPendingNonPhysician', 'CmsRevalidationDue', 'CmsUtilizationByProvider', 'CmsUtilizationByService', 'CmsPartDByProvider'],
+    kinds: ['CmsPublicEnrollment', 'CmsOrderReferring', 'CmsOptOut', 'CmsOtpProviders', 'CmsMipsClinician', 'CmsRevoked', 'CmsPendingPhysician', 'CmsPendingNonPhysician', 'CmsRevalidationDue', 'CmsUtilizationByProvider', 'CmsUtilizationByService', 'CmsPartDByProvider'],
   },
   {
     title: 'Distance and shortage areas',

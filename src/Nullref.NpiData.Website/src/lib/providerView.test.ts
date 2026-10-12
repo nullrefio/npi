@@ -334,6 +334,24 @@ describe('providerView', () => {
     })
   })
 
+  describe('MIPS scores (X8)', () => {
+    const scores = [
+      { performanceYear: 2024, reportingSource: 'individual', orgPacId: null, finalScore: 87.2722, qualityScore: 85.8708, promotingInteroperabilityScore: null, improvementActivitiesScore: 40, costScore: 76.4128 },
+      { performanceYear: 2024, reportingSource: 'group', orgPacId: '0042100513', finalScore: 0, qualityScore: null, promotingInteroperabilityScore: null, improvementActivitiesScore: null, costScore: null },
+    ]
+    it('lists one row per source, leaves out missing category scores and shows a real zero', () => {
+      const m = providerView({ ...person, mipsScores: scores } as unknown as Provider, now).mips
+      expect(m.found).toBe(true)
+      expect(m.year).toBe('2024')
+      expect(m.rows[0]).toEqual({ label: 'Individual score', value: 'final score 87.2722; quality 85.8708, improvement activities 40, cost 76.4128' })
+      expect(m.rows[1]).toEqual({ label: 'Group score (PAC ID 0042100513)', value: 'final score 0' })
+    })
+    it('shows no section when the clinician is not in the file', () => {
+      expect(providerView({ ...person, mipsScores: null } as unknown as Provider, now).mips.found).toBe(false)
+      expect(providerView(person, now).mips.found).toBe(false)
+    })
+  })
+
   describe('Opioid treatment program (X6)', () => {
     const medicare = { enrolled: false, enrollmentStates: [], enrollmentTypes: [], optedOut: false, optOuts: [], revoked: false, revocations: [], enrollmentPending: false, enrollmentPendingCategories: [], opioidTreatmentProgramSince: '2018-01-15' }
     it('states since when the program is enrolled, and names the source', () => {

@@ -65,6 +65,11 @@ export const SOURCE_LEGAL_NOTES: Record<string, SourceLegalNote> = {
     correct: 'With CMS, through the program’s Medicare enrollment record (PECOS).',
     correctUrl: 'https://pecos.cms.hhs.gov/',
   },
+  CmsMipsClinician: {
+    match: NPI,
+    correct: 'With CMS, through the Quality Payment Program (QPP) help desk, which publishes the scores.',
+    correctUrl: 'https://qpp.cms.gov/',
+  },
   CmsRevoked: {
     match: NPI,
     correct: 'With CMS or the provider’s Medicare Administrative Contractor, which issue revocations.',

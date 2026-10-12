@@ -174,6 +174,18 @@ public static class Extensions
                         Category = x.Category, ProgramYear = x.ProgramYear, TotalDollars = x.TotalDollars, PaymentCount = x.PaymentCount, TopNatureOfPayment = x.TopNatureOfPayment,
                     })
                     .ToList(),
+            MipsScores = item.MipsScoreList.Count == 0
+                ? null
+                : item.MipsScoreList
+                    .OrderBy(x => x.ReportingSource != "individual")
+                    .ThenByDescending(x => x.FinalScore)
+                    .ThenBy(x => x.OrgPacId, StringComparer.Ordinal)
+                    .Select(x => new MipsScoreModel
+                    {
+                        PerformanceYear = x.PerformanceYear, ReportingSource = x.ReportingSource, OrgPacId = x.OrgPacId, FinalScore = x.FinalScore, QualityScore = x.QualityScore,
+                        PromotingInteroperabilityScore = x.PromotingInteroperabilityScore, ImprovementActivitiesScore = x.ImprovementActivitiesScore, CostScore = x.CostScore,
+                    })
+                    .ToList(),
             IsExcluded = item.ExclusionList.Any(x => x.ReinstatementDate == null),
             Exclusions = item.ExclusionList
                 .OrderBy(x => x.ReinstatementDate != null)
@@ -426,6 +438,7 @@ public static class Extensions
             .Include(x => x.PartDSummary)
             .Include(x => x.TopServiceList)
             .Include(x => x.IndustryPaymentList)
+            .Include(x => x.MipsScoreList)
             .AsSplitQuery();
 
     /// <summary>

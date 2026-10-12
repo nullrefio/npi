@@ -5434,6 +5434,7 @@
           "CmsOtpProviders",
           "HrsaMuaP",
           "HrsaHealthCenterSites",
+          "CmsMipsClinician",
           "CmsDmeSuppliers",
           "CmsPendingPhysician",
           "CmsRevalidationDue",
@@ -7465,6 +7466,87 @@
         },
         "additionalProperties": false
       },
+      "MipsScoreModel": {
+        "required": [
+          "performanceYear",
+          "reportingSource"
+        ],
+        "type": "object",
+        "properties": {
+          "performanceYear": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Performance Year",
+            "description": "",
+            "allowSort": false
+          },
+          "reportingSource": {
+            "maxLength": 20,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Reporting Source",
+            "description": "",
+            "allowSort": false
+          },
+          "orgPacId": {
+            "maxLength": 10,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Org Pac Id",
+            "description": "",
+            "allowSort": false
+          },
+          "finalScore": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Final Score",
+            "description": "",
+            "allowSort": false
+          },
+          "qualityScore": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Quality Score",
+            "description": "",
+            "allowSort": false
+          },
+          "promotingInteroperabilityScore": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Promoting Interoperability Score",
+            "description": "",
+            "allowSort": false
+          },
+          "improvementActivitiesScore": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Improvement Activities Score",
+            "description": "",
+            "allowSort": false
+          },
+          "costScore": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Cost Score",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
       "NpiEntityTypeConstants": {
         "enum": [
           "Unknown",
@@ -9001,6 +9083,17 @@
             "nullable": true,
             "readOnly": true,
             "displayName": "Industry Payments",
+            "description": "",
+            "allowSort": false
+          },
+          "mipsScores": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MipsScoreModel"
+            },
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Mips Scores",
             "description": "",
             "allowSort": false
           },

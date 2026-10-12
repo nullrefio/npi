@@ -580,6 +580,8 @@ public static class MockDataSeeder
         context.ProviderRevocation.Add(new DbEntity.ProviderRevocation { ProviderId = ids[MockNpis.PatelAnilMd], RevocationDate = Utc(2023, 3, 15), ReasonCode = "A", ReasonDescription = "Felony conviction", ReenrollmentBarEndDate = Utc(2026, 3, 15) });
         // Pending initial enrollment: TAYLOR Alex (physician file) and nobody else. Revalidation: SMITH Jane has one past and one far future date, SMITH John only a past one.
         context.ProviderMedicarePending.Add(new DbEntity.ProviderMedicarePending { ProviderId = ids[MockNpis.TaylorAlex], Category = PendingEnrollmentCategoryConstants.Physician });
+        context.ProviderMipsScore.Add(new DbEntity.ProviderMipsScore { ProviderId = ids[MockNpis.SmithJane], PerformanceYear = 2024, ReportingSource = "individual", FinalScore = 87.2722m, QualityScore = 85.8708m, ImprovementActivitiesScore = 40m, CostScore = 76.4128m });
+        context.ProviderMipsScore.Add(new DbEntity.ProviderMipsScore { ProviderId = ids[MockNpis.SmithJane], PerformanceYear = 2024, ReportingSource = "group", OrgPacId = "0042100513", FinalScore = 0m });
         context.ProviderOtpEnrollment.Add(new DbEntity.ProviderOtpEnrollment { ProviderId = ids[MockNpis.SmithJohn], EffectiveDate = Utc(2018, 1, 15) });
         context.ProviderRevalidationDue.Add(new DbEntity.ProviderRevalidationDue { ProviderId = ids[MockNpis.SmithJane], EnrollmentId = "I20000000000001", DueDate = Utc(2099, 6, 30) });
         context.ProviderRevalidationDue.Add(new DbEntity.ProviderRevalidationDue { ProviderId = ids[MockNpis.SmithJane], EnrollmentId = "I20000000000002", DueDate = Utc(2020, 5, 31) });

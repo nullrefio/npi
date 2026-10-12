@@ -33,6 +33,7 @@ public static class RefreshPlanner
         nameof(ImportFileKindConstants.CmsOrderReferring),
         nameof(ImportFileKindConstants.CmsOptOut),
         nameof(ImportFileKindConstants.CmsOtpProviders),
+        nameof(ImportFileKindConstants.CmsMipsClinician),
         nameof(ImportFileKindConstants.CmsTaxonomyCrosswalk),
         nameof(ImportFileKindConstants.CmsRevoked),
         nameof(ImportFileKindConstants.CmsPendingPhysician),

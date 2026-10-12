@@ -14,6 +14,7 @@ public static class SourceRegistry
         CmsOrderReferringSource.Instance,
         CmsOptOutSource.Instance,
         CmsOtpProvidersSource.Instance,
+        CmsMipsClinicianSource.Instance,
         CmsTaxonomyCrosswalkSource.Instance,
         CmsRevokedSource.Instance,
         CmsPendingPhysicianSource.Instance,

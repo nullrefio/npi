@@ -136,6 +136,15 @@ export interface ProviderView {
   area: AreaView
   /** CMS Open Payments totals, shown collapsed at the bottom. `found` false shows no section: not being in the files says nothing about payments. */
   payments: PaymentsView
+  /** CMS MIPS scores, shown collapsed after the payments. `found` false shows no section: not being in the file says nothing about quality. */
+  mips: MipsView
+}
+
+export interface MipsView {
+  found: boolean
+  /** The performance year ("2024"), or empty when the rows disagree. */
+  year: string
+  rows: Row[]
 }
 
 export interface AreaView {
@@ -498,6 +507,7 @@ export function providerView(p: Provider, now: Date = new Date()): ProviderView 
     shortage,
     area: areaView(p),
     payments,
+    mips: mipsView(p),
   }
 }
 
@@ -633,6 +643,40 @@ const PAYMENT_LABELS: Record<string, string> = {
 
 function dollars(value: number): string {
   return `${value < 0 ? '-' : ''}$${Math.abs(value).toLocaleString('en-US')}`
+}
+
+const MIPS_SOURCE_LABELS: Record<string, string> = {
+  individual: 'Individual score',
+  group: 'Group score',
+  apm: 'APM entity score',
+  subgroup: 'Subgroup score',
+  'virtual group': 'Virtual group score',
+}
+
+function score(label: string, value: number | null | undefined): string {
+  return value === null || value === undefined ? '' : `${label} ${value}`
+}
+
+function mipsView(p: Provider): MipsView {
+  const items = p.mipsScores ?? []
+  if (items.length === 0) return { found: false, year: '', rows: [] }
+  const years = new Set(items.map((i) => i.performanceYear))
+  const rows = items.map((i) => {
+    const parts = [
+      score('quality', i.qualityScore),
+      score('promoting interoperability', i.promotingInteroperabilityScore),
+      score('improvement activities', i.improvementActivitiesScore),
+      score('cost', i.costScore),
+    ].filter(Boolean)
+    const final =
+      i.finalScore === null || i.finalScore === undefined ? 'no final score' : `final score ${i.finalScore}`
+    const org = i.orgPacId ? ` (PAC ID ${i.orgPacId})` : ''
+    return {
+      label: `${MIPS_SOURCE_LABELS[i.reportingSource] ?? i.reportingSource}${org}`,
+      value: parts.length > 0 ? `${final}; ${parts.join(', ')}` : final,
+    }
+  })
+  return { found: true, year: years.size === 1 ? String(items[0].performanceYear) : '', rows }
 }
 
 function paymentsView(p: Provider): PaymentsView {
