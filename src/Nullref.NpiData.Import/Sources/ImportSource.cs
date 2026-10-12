@@ -58,6 +58,11 @@ public interface ISnapshotImportSource : IImportSource
     /// <summary>True for a yearly dataset whose file does not state its year: the run needs <c>--DataYear</c> (the merge reads it from the run).</summary>
     bool RequiresDataYear => false;
 
+    /// <summary>
+    /// True for a source whose data comes as several files of one family (the six facility types): <c>refresh-all</c> then loads every new file whose name starts
+    /// with the source's name, in name order, instead of only the last one. Each file is its own run.</summary>
+    bool AcceptsSeveralFiles => false;
+
     /// <summary>Turns one record into stage rows. Throws <see cref="RowRejectedException"/> for a row that cannot be used.</summary>
     void MapRow(SourceRow row, IStageSink sink);
 

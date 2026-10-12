@@ -11,7 +11,7 @@ namespace Nullref.NpiData.DataStorage.Services.Core.Tests;
 [Collection("Postgres")]
 public class PostgresAreaTests
 {
-    private const string Truncate = "TRUNCATE public.provider, public.import_run, public.taxonomy, public.facility, public.medical_equipment_supplier, public.zip_geo, public.zip_county, public.county_cbsa, public.area_demographics, public.occupation_wage, public.area_provider_supply, public.facility340b_entity, public.va_facility, public.health_center_site CASCADE";
+    private const string Truncate = "TRUNCATE public.provider, public.import_run, public.taxonomy, public.facility, public.facility_enrollment, public.facility_owner, public.medical_equipment_supplier, public.zip_geo, public.zip_county, public.county_cbsa, public.area_demographics, public.occupation_wage, public.area_provider_supply, public.facility340b_entity, public.va_facility, public.health_center_site CASCADE";
 
     [PostgresFact]
     public async Task Area_OnPostgres_ReturnsTheCountyTheStateRateAndTheProviderContext()

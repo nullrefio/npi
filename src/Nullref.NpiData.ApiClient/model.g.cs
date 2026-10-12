@@ -623,7 +623,7 @@ namespace Nullref.NpiData.ApiClient
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<FacilityListModelPaginatedResponseModel> FacilityGetAsync(System.Collections.Generic.IEnumerable<string> stateFilter, System.Collections.Generic.IEnumerable<FacilityTypeConstants> facilityTypeFilter, bool? is340B, int pageNumber, int pageSize, string order, string search);
+        System.Threading.Tasks.Task<FacilityListModelPaginatedResponseModel> FacilityGetAsync(System.Collections.Generic.IEnumerable<string> stateFilter, System.Collections.Generic.IEnumerable<FacilityTypeConstants> facilityTypeFilter, bool? is340B, string ownerPacId, int pageNumber, int pageSize, string order, string search);
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
@@ -631,7 +631,7 @@ namespace Nullref.NpiData.ApiClient
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<FacilityListModelPaginatedResponseModel> FacilityGetAsync(System.Collections.Generic.IEnumerable<string> stateFilter, System.Collections.Generic.IEnumerable<FacilityTypeConstants> facilityTypeFilter, bool? is340B, int pageNumber, int pageSize, string order, string search, System.Threading.CancellationToken cancellationToken);
+        System.Threading.Tasks.Task<FacilityListModelPaginatedResponseModel> FacilityGetAsync(System.Collections.Generic.IEnumerable<string> stateFilter, System.Collections.Generic.IEnumerable<FacilityTypeConstants> facilityTypeFilter, bool? is340B, string ownerPacId, int pageNumber, int pageSize, string order, string search, System.Threading.CancellationToken cancellationToken);
 
         /// <summary>
         /// Gets one facility by its CMS Certification Number, with the number of affiliated providers
@@ -703,9 +703,9 @@ namespace Nullref.NpiData.ApiClient
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<FacilityListModelPaginatedResponseModel> FacilityGetAsync(System.Collections.Generic.IEnumerable<string> stateFilter, System.Collections.Generic.IEnumerable<FacilityTypeConstants> facilityTypeFilter, bool? is340B, int pageNumber, int pageSize, string order, string search)
+        public virtual System.Threading.Tasks.Task<FacilityListModelPaginatedResponseModel> FacilityGetAsync(System.Collections.Generic.IEnumerable<string> stateFilter, System.Collections.Generic.IEnumerable<FacilityTypeConstants> facilityTypeFilter, bool? is340B, string ownerPacId, int pageNumber, int pageSize, string order, string search)
         {
-            return FacilityGetAsync(stateFilter, facilityTypeFilter, is340B, pageNumber, pageSize, order, search, System.Threading.CancellationToken.None);
+            return FacilityGetAsync(stateFilter, facilityTypeFilter, is340B, ownerPacId, pageNumber, pageSize, order, search, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -714,7 +714,7 @@ namespace Nullref.NpiData.ApiClient
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<FacilityListModelPaginatedResponseModel> FacilityGetAsync(System.Collections.Generic.IEnumerable<string> stateFilter, System.Collections.Generic.IEnumerable<FacilityTypeConstants> facilityTypeFilter, bool? is340B, int pageNumber, int pageSize, string order, string search, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<FacilityListModelPaginatedResponseModel> FacilityGetAsync(System.Collections.Generic.IEnumerable<string> stateFilter, System.Collections.Generic.IEnumerable<FacilityTypeConstants> facilityTypeFilter, bool? is340B, string ownerPacId, int pageNumber, int pageSize, string order, string search, System.Threading.CancellationToken cancellationToken)
         {
             if (pageNumber == null)
                 throw new System.ArgumentNullException("pageNumber");
@@ -747,6 +747,10 @@ namespace Nullref.NpiData.ApiClient
                     if (is340B != null)
                     {
                         urlBuilder_.Append(System.Uri.EscapeDataString("Is340B")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(is340B, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (ownerPacId != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("OwnerPacId")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(ownerPacId, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
                     }
                     urlBuilder_.Append(System.Uri.EscapeDataString("PageNumber")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(pageNumber, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
                     urlBuilder_.Append(System.Uri.EscapeDataString("PageSize")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(pageSize, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
@@ -8697,6 +8701,60 @@ namespace Nullref.NpiData.ApiClient
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class FacilityEnrollmentModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("enrollmentId")]
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.StringLength(15, MinimumLength = 1)]
+        public string EnrollmentId { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("facilityType")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<FacilityTypeConstants>))]
+        public FacilityTypeConstants FacilityType { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("providerType")]
+        [System.ComponentModel.DataAnnotations.StringLength(60)]
+        public string ProviderType { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("npi")]
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.StringLength(10, MinimumLength = 1)]
+        public string Npi { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("hasProviderProfile")]
+        public bool HasProviderProfile { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("pacId")]
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.StringLength(10, MinimumLength = 1)]
+        public string PacId { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("organizationName")]
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.StringLength(70, MinimumLength = 1)]
+        public string OrganizationName { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("doingBusinessAs")]
+        [System.ComponentModel.DataAnnotations.StringLength(70)]
+        public string DoingBusinessAs { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("organizationStructure")]
+        [System.ComponentModel.DataAnnotations.StringLength(15)]
+        public string OrganizationStructure { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("enrollmentState")]
+        [System.ComponentModel.DataAnnotations.StringLength(2)]
+        public string EnrollmentState { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("owners")]
+        [System.ComponentModel.DataAnnotations.Required]
+        public System.Collections.ObjectModel.Collection<FacilityOwnerModel> Owners { get; set; } = new System.Collections.ObjectModel.Collection<FacilityOwnerModel>();
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class FacilityListModel
     {
 
@@ -8847,6 +8905,67 @@ namespace Nullref.NpiData.ApiClient
         [System.Text.Json.Serialization.JsonPropertyName("program340B")]
         public Facility340BModel Program340B { get; set; }
 
+        [System.Text.Json.Serialization.JsonPropertyName("enrollment")]
+        public FacilityEnrollmentModel Enrollment { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class FacilityOwnerModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("ownerPacId")]
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.StringLength(10, MinimumLength = 1)]
+        public string OwnerPacId { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("ownerType")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<OwnerTypeConstants>))]
+        public OwnerTypeConstants OwnerType { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("ownerName")]
+        [System.ComponentModel.DataAnnotations.StringLength(150)]
+        public string OwnerName { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("ownerTitle")]
+        [System.ComponentModel.DataAnnotations.StringLength(35)]
+        public string OwnerTitle { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("roleCode")]
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 1)]
+        public string RoleCode { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("role")]
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.StringLength(60, MinimumLength = 1)]
+        public string Role { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("ownershipPercent")]
+        public decimal? OwnershipPercent { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("associationDate")]
+        public NodaTime.LocalDate? AssociationDate { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("isHoldingCompany")]
+        public bool? IsHoldingCompany { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("isPrivateEquity")]
+        public bool? IsPrivateEquity { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("isReit")]
+        public bool? IsReit { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("isForProfit")]
+        public bool? IsForProfit { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("isNonProfit")]
+        public bool? IsNonProfit { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("otherEnrollmentCount")]
+        public int OtherEnrollmentCount { get; set; }
+
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -8879,6 +8998,12 @@ namespace Nullref.NpiData.ApiClient
 
         [System.Runtime.Serialization.EnumMember(Value = @"Other")]
         Other = 8,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"FederallyQualifiedHealthCenter")]
+        FederallyQualifiedHealthCenter = 9,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"RuralHealthClinic")]
+        RuralHealthClinic = 10,
 
     }
 
@@ -9228,44 +9353,50 @@ namespace Nullref.NpiData.ApiClient
         [System.Runtime.Serialization.EnumMember(Value = @"CmsOtpProviders")]
         CmsOtpProviders = 22,
 
+        [System.Runtime.Serialization.EnumMember(Value = @"CmsFacilityEnrollment")]
+        CmsFacilityEnrollment = 23,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"CmsFacilityOwners")]
+        CmsFacilityOwners = 24,
+
         [System.Runtime.Serialization.EnumMember(Value = @"HrsaMuaP")]
-        HrsaMuaP = 23,
+        HrsaMuaP = 25,
 
         [System.Runtime.Serialization.EnumMember(Value = @"HrsaHealthCenterSites")]
-        HrsaHealthCenterSites = 24,
+        HrsaHealthCenterSites = 26,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsMipsClinician")]
-        CmsMipsClinician = 25,
+        CmsMipsClinician = 27,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsDmeSuppliers")]
-        CmsDmeSuppliers = 26,
+        CmsDmeSuppliers = 28,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsPendingPhysician")]
-        CmsPendingPhysician = 27,
+        CmsPendingPhysician = 29,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsRevalidationDue")]
-        CmsRevalidationDue = 28,
+        CmsRevalidationDue = 30,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsPendingNonPhysician")]
-        CmsPendingNonPhysician = 29,
+        CmsPendingNonPhysician = 31,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CensusAcs")]
-        CensusAcs = 30,
+        CensusAcs = 32,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CensusCbsaDelineation")]
-        CensusCbsaDelineation = 31,
+        CensusCbsaDelineation = 33,
 
         [System.Runtime.Serialization.EnumMember(Value = @"BlsOews")]
-        BlsOews = 32,
+        BlsOews = 34,
 
         [System.Runtime.Serialization.EnumMember(Value = @"Hrsa340B")]
-        Hrsa340B = 33,
+        Hrsa340B = 35,
 
         [System.Runtime.Serialization.EnumMember(Value = @"VaFacilities")]
-        VaFacilities = 34,
+        VaFacilities = 36,
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsPhysicianFeeSchedule")]
-        CmsPhysicianFeeSchedule = 35,
+        CmsPhysicianFeeSchedule = 37,
 
     }
 
@@ -10273,6 +10404,21 @@ namespace Nullref.NpiData.ApiClient
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum NpiEntityTypeConstants
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Unknown")]
+        Unknown = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Individual")]
+        Individual = 1,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Organization")]
+        Organization = 2,
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public enum OwnerTypeConstants
     {
 
         [System.Runtime.Serialization.EnumMember(Value = @"Unknown")]

@@ -19,6 +19,15 @@ public static class MockEnrichment
     public const string UnlistedCcn = "149999";
 
     /// <summary>The group PAC ID of PEACHTREE FAMILY CARE (SMITH Jane, SMITH John, PATEL Anil).</summary>
+    /// <summary>The PAC ID of the holding company CMS lists as owner of both the Peachtree General and the Decatur enrollment (plan X6.2), so it has one other enrollment.</summary>
+    public const string SharedOwnerPacId = "0100000001";
+
+    /// <summary>The PAC ID of a private equity owner of the Peachtree General enrollment (indirect, 40%).</summary>
+    public const string PrivateEquityOwnerPacId = "0100000002";
+
+    /// <summary>The NPI on the Decatur enrollment: no provider with it is loaded, so the facility page shows no profile link.</summary>
+    public const string DecaturEnrollmentNpi = "1111111112";
+
     public const string PeachtreeGroupPacId = "2222222222";
 
     /// <summary>The group PAC ID of DECATUR CLINIC (SMITH Jane only).</summary>

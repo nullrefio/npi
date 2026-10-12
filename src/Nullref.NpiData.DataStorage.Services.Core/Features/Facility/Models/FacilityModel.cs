@@ -15,6 +15,9 @@ public class FacilityModel : FacilityListModel
 
     /// <summary>The 340B Drug Pricing Program entity that lists this facility's CCN (plan W8.1); <c>null</c> when none does, which is not a statement that the facility is outside the program.</summary>
     public Facility340BModel? Program340B { get; internal set; }
+
+    /// <summary>The Medicare enrollment and ownership CMS lists for this CCN (plan X6.2); <c>null</c> when none does or the enrollment files are not loaded.</summary>
+    public FacilityEnrollmentModel? Enrollment { get; internal set; }
 }
 
 /// <summary>A 340B covered entity as HRSA's OPAIS lists it. Participation in the program says nothing about the quality of care.</summary>

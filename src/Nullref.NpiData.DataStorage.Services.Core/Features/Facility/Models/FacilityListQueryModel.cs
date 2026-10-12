@@ -25,6 +25,13 @@ public class FacilityListQueryModel : PagingCriteriaModel, IValidatableObject, I
     /// <summary>True lists only facilities whose CCN a 340B covered entity currently lists; false only those none does (plan W8.1). Absent means both.</summary>
     public bool? Is340B { get; set; }
 
+    /// <summary>
+    /// A PAC ID, up to ten digits (zeros are added on the left). Lists the facilities whose enrollment CMS lists this owner, officer or manager on (plan X6.2), the other facilities of an owner. It is a filter,
+    /// not an owner page. Only facilities in the lookup are returned, which holds hospitals for now.
+    /// </summary>
+    [MaxLength(10)]
+    public string? OwnerPacId { get; set; }
+
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
         if (PageNumber < 1)
@@ -38,6 +45,9 @@ public class FacilityListQueryModel : PagingCriteriaModel, IValidatableObject, I
 
         if (StateFilter is { Count: > MaxFilterItems } || (StateFilter?.Any(x => x is null || x.Trim().Length != 2 || !x.Trim().All(char.IsAsciiLetter)) ?? false))
             yield return new ValidationResult($"Every StateFilter entry must be a 2-letter state code (at most {MaxFilterItems}).", [nameof(StateFilter)]);
+
+        if (OwnerPacId is { } pac && (pac.Trim().Length is 0 or > 10 || !pac.Trim().All(char.IsAsciiDigit)))
+            yield return new ValidationResult("OwnerPacId must be 1 to 10 digits.", [nameof(OwnerPacId)]);
 
         if (FacilityTypeFilter is { Count: > MaxFilterItems })
             yield return new ValidationResult($"FacilityTypeFilter can have at most {MaxFilterItems} entries.", [nameof(FacilityTypeFilter)]);

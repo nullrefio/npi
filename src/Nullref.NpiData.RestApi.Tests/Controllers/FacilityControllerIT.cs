@@ -85,4 +85,36 @@ public class FacilityControllerIT(CustomWebApplicationFactory factory, ITestOutp
         Assert.True(facility.Program340B!.IsActive);
         Assert.Null((await ReadOk<Facility340BDto>(await _client.GetAsync($"{DomainPath}/{MockEnrichment.DecaturLtacCcn}"))).Program340B);
     }
+
+    private record OwnerDto(string OwnerPacId, string OwnerType, string? OwnerName, string Role, decimal? OwnershipPercent, bool? IsPrivateEquity, int OtherEnrollmentCount);
+
+    private record EnrollmentDto(string EnrollmentId, string Npi, bool HasProviderProfile, List<OwnerDto> Owners);
+
+    private record FacilityEnrollmentDto(string Ccn, EnrollmentDto? Enrollment);
+
+    [Fact]
+    public async Task GetFacility_ShowsTheEnrollmentAndItsOwners_WithoutAddresses()
+    {
+        var raw = await (await _client.GetAsync($"{DomainPath}/{MockEnrichment.PeachtreeGeneralCcn}")).Content.ReadAsStringAsync();
+        var facility = System.Text.Json.JsonSerializer.Deserialize<FacilityEnrollmentDto>(raw, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))!;
+
+        Assert.True(facility.Enrollment!.HasProviderProfile);
+        Assert.Equal(4, facility.Enrollment.Owners.Count);
+        var holding = facility.Enrollment.Owners[0];
+        Assert.Equal("Organization", holding.OwnerType);
+        Assert.Equal(60m, holding.OwnershipPercent);
+        Assert.Equal(1, holding.OtherEnrollmentCount);
+        Assert.Contains("\"ownerPacId\":\"0100000001\"", raw);
+        Assert.DoesNotContain("address", raw.Replace("addressLine1", string.Empty, StringComparison.Ordinal), StringComparison.OrdinalIgnoreCase);
+        Assert.Null((await ReadOk<FacilityEnrollmentDto>(await _client.GetAsync($"{DomainPath}/{MockEnrichment.HoustonRehabCcn}"))).Enrollment);
+    }
+
+    [Fact]
+    public async Task Get_OwnerPacId_BindsAndFilters_AndABadOneIs422()
+    {
+        var page = await ReadOk<PagedResponse<FacilityDto>>(await _client.GetAsync($"{DomainPath}?ownerPacId={MockEnrichment.SharedOwnerPacId}"));
+        Assert.Equal(2, page.TotalItems);
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.GetAsync($"{DomainPath}?ownerPacId=abc")).StatusCode);
+    }
 }

@@ -143,6 +143,16 @@ export const SOURCE_LEGAL_NOTES: Record<string, SourceLegalNote> = {
     correct: 'With HRSA, through the health center or the state Primary Care Office.',
     correctUrl: 'https://data.hrsa.gov/',
   },
+  CmsFacilityEnrollment: {
+    match: 'Exact CMS Certification Number only: a facility page shows the enrollment that lists the same CCN. The organization\u2019s NPI links to its provider profile when that NPI is loaded. Never matched by name.',
+    correct: 'With CMS, through the facility\u2019s Medicare enrollment record (PECOS).',
+    correctUrl: 'https://pecos.cms.hhs.gov/',
+  },
+  CmsFacilityOwners: {
+    match: 'By the enrollment ID in the CMS file, and between facilities by the owner\u2019s PAC ID. Owner addresses are never imported or shown, and an owner is never linked to a provider profile.',
+    correct: 'With CMS, through the facility\u2019s Medicare enrollment record (PECOS), which lists its owners.',
+    correctUrl: 'https://pecos.cms.hhs.gov/',
+  },
   Hrsa340B: {
     match: 'Exact CMS Certification Number only: a hospital page shows a 340B entity that lists the same CCN. Never matched by name, and never tied to a provider.',
     correct: 'With HRSA, through the 340B OPAIS registration of the entity.',

@@ -51,6 +51,24 @@ public class RefreshAllTests
     }
 
     [Fact]
+    public void Plan_AFamilyOfFiles_LoadsEveryNewFileInNameOrder_AndEnrollmentsBeforeOwners()
+    {
+        IReadOnlySet<(ImportFileKindConstants, string, long)> loaded = new HashSet<(ImportFileKindConstants, string, long)> { (ImportFileKindConstants.CmsFacilityEnrollment, "CmsFacilityEnrollment_Hospice.csv", 5) };
+        var plan = RefreshPlanner.Plan(
+            [("CmsFacilityOwners_Hospital.csv", 9), ("CmsFacilityEnrollment_Hospital.csv", 1), ("CmsFacilityEnrollment_Hospice.csv", 5), ("CmsFacilityEnrollment_SNF.csv", 2), ("CmsFacility.csv", 3)],
+            loaded,
+            null);
+
+        // the older CmsFacility source is not confused with the longer names
+        Assert.Equal(["CmsFacility.csv"], plan.Where(x => x.Source == "CmsFacility" && x.File is not null).Select(x => x.File).ToList());
+        Assert.Equal(
+            ["CmsFacilityEnrollment_Hospice.csv:False", "CmsFacilityEnrollment_Hospital.csv:True", "CmsFacilityEnrollment_SNF.csv:True"],
+            plan.Where(x => x.Source == "CmsFacilityEnrollment").Select(x => $"{x.File}:{x.Import}").ToList());
+        var imports = plan.Where(x => x.Import).Select(x => x.File).ToList();
+        Assert.True(imports.IndexOf("CmsFacilityEnrollment_SNF.csv") < imports.IndexOf("CmsFacilityOwners_Hospital.csv"));
+    }
+
+    [Fact]
     public void Plan_SeveralYears_TakesTheLatest()
     {
         var step = RefreshPlanner.Plan([("CmsUtilizationByProvider_2022.csv", 1), ("CmsUtilizationByProvider_2023.csv", 1)], None, null).Single(x => x.Source == "CmsUtilizationByProvider");

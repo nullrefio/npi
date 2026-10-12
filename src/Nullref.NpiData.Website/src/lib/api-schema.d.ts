@@ -238,6 +238,7 @@ export interface paths {
                     StateFilter?: string[];
                     FacilityTypeFilter?: components["schemas"]["FacilityTypeConstants"][];
                     Is340B?: boolean;
+                    OwnerPacId?: string;
                     PageNumber: number;
                     PageSize: number;
                     Order?: string;
@@ -3204,6 +3205,19 @@ export interface components {
             /** Format: int32 */
             readonly contractPharmacyCount?: number | null;
         };
+        FacilityEnrollmentModel: {
+            readonly enrollmentId: string;
+            readonly facilityType: components["schemas"]["FacilityTypeConstants"];
+            readonly providerType?: string | null;
+            readonly npi: string;
+            readonly hasProviderProfile: boolean;
+            readonly pacId: string;
+            readonly organizationName: string;
+            readonly doingBusinessAs?: string | null;
+            readonly organizationStructure?: string | null;
+            readonly enrollmentState?: string | null;
+            readonly owners: components["schemas"]["FacilityOwnerModel"][];
+        };
         FacilityListModel: {
             readonly ccn: string;
             readonly name: string;
@@ -3252,9 +3266,32 @@ export interface components {
             /** Format: int32 */
             readonly affiliatedProviderCount: number;
             readonly program340B?: components["schemas"]["Facility340BModel"] | null;
+            readonly enrollment?: components["schemas"]["FacilityEnrollmentModel"] | null;
+        };
+        FacilityOwnerModel: {
+            readonly ownerPacId: string;
+            readonly ownerType: components["schemas"]["OwnerTypeConstants"];
+            readonly ownerName?: string | null;
+            readonly ownerTitle?: string | null;
+            readonly roleCode: string;
+            readonly role: string;
+            /** Format: decimal */
+            readonly ownershipPercent?: number | null;
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly associationDate?: string | null;
+            readonly isHoldingCompany?: boolean | null;
+            readonly isPrivateEquity?: boolean | null;
+            readonly isReit?: boolean | null;
+            readonly isForProfit?: boolean | null;
+            readonly isNonProfit?: boolean | null;
+            /** Format: int32 */
+            readonly otherEnrollmentCount: number;
         };
         /** @enum {string} */
-        FacilityTypeConstants: "Unknown" | "Hospital" | "InpatientRehab" | "LongTermCare" | "Hospice" | "HomeHealth" | "Dialysis" | "SkilledNursing" | "Other";
+        FacilityTypeConstants: "Unknown" | "Hospital" | "InpatientRehab" | "LongTermCare" | "Hospice" | "HomeHealth" | "Dialysis" | "SkilledNursing" | "Other" | "FederallyQualifiedHealthCenter" | "RuralHealthClinic";
         FeatureFlagsModel: {
             readonly bulkVerify: boolean;
             readonly exclusionBanner: boolean;
@@ -3342,7 +3379,7 @@ export interface components {
         /** @enum {string} */
         HpsaStatusConstants: "Designated" | "ProposedForWithdrawal";
         /** @enum {string} */
-        ImportFileKindConstants: "Unknown" | "NppesFull" | "NppesWeekly" | "NuccTaxonomy" | "CmsClinicians" | "CmsFacilityAffiliation" | "CmsFacility" | "OigLeie" | "CmsPublicEnrollment" | "CmsOrderReferring" | "CmsOptOut" | "CmsRevoked" | "CmsUtilizationByProvider" | "CmsUtilizationByService" | "CmsPartDByProvider" | "NullrefGeolocation" | "HrsaHpsa" | "CmsOpenPayments" | "StateBoardTx" | "StateBoardCa" | "CensusZctaCounty" | "CmsTaxonomyCrosswalk" | "CmsOtpProviders" | "HrsaMuaP" | "HrsaHealthCenterSites" | "CmsMipsClinician" | "CmsDmeSuppliers" | "CmsPendingPhysician" | "CmsRevalidationDue" | "CmsPendingNonPhysician" | "CensusAcs" | "CensusCbsaDelineation" | "BlsOews" | "Hrsa340B" | "VaFacilities" | "CmsPhysicianFeeSchedule";
+        ImportFileKindConstants: "Unknown" | "NppesFull" | "NppesWeekly" | "NuccTaxonomy" | "CmsClinicians" | "CmsFacilityAffiliation" | "CmsFacility" | "OigLeie" | "CmsPublicEnrollment" | "CmsOrderReferring" | "CmsOptOut" | "CmsRevoked" | "CmsUtilizationByProvider" | "CmsUtilizationByService" | "CmsPartDByProvider" | "NullrefGeolocation" | "HrsaHpsa" | "CmsOpenPayments" | "StateBoardTx" | "StateBoardCa" | "CensusZctaCounty" | "CmsTaxonomyCrosswalk" | "CmsOtpProviders" | "CmsFacilityEnrollment" | "CmsFacilityOwners" | "HrsaMuaP" | "HrsaHealthCenterSites" | "CmsMipsClinician" | "CmsDmeSuppliers" | "CmsPendingPhysician" | "CmsRevalidationDue" | "CmsPendingNonPhysician" | "CensusAcs" | "CensusCbsaDelineation" | "BlsOews" | "Hrsa340B" | "VaFacilities" | "CmsPhysicianFeeSchedule";
         ImportRunErrorModel: {
             /** Format: int32 */
             readonly rowNumber: number;
@@ -3729,6 +3766,8 @@ export interface components {
         };
         /** @enum {string} */
         NpiEntityTypeConstants: "Unknown" | "Individual" | "Organization";
+        /** @enum {string} */
+        OwnerTypeConstants: "Unknown" | "Individual" | "Organization";
         /** @enum {string} */
         PendingEnrollmentCategoryConstants: "Physician" | "NonPhysician";
         PracticeActivityModel: {

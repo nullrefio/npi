@@ -50,4 +50,14 @@ public enum FacilityTypeConstants
     [Display(Name = "Other")]
     [Description("Any other type CMS lists.")]
     Other = 8,
+
+    /// <summary>A federally qualified health center (CMS facility enrollment file).</summary>
+    [Display(Name = "Federally qualified health center")]
+    [Description("A federally qualified health center.")]
+    FederallyQualifiedHealthCenter = 9,
+
+    /// <summary>A rural health clinic (CMS facility enrollment file).</summary>
+    [Display(Name = "Rural health clinic")]
+    [Description("A rural health clinic.")]
+    RuralHealthClinic = 10,
 }

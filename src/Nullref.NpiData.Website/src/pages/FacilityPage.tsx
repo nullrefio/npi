@@ -6,7 +6,7 @@ import { SourceNote } from '../components/SourceNote'
 import { ApiError } from '../lib/api'
 import { formatDate, formatName, formatPhone, formatPostalCode } from '../lib/format'
 import { searchLink } from '../lib/home'
-import { useFacility, useProviderSearch } from '../lib/queries'
+import { useFacilitiesByOwner, useFacility, useProviderSearch } from '../lib/queries'
 import {
   EMPTY_SEARCH,
   MAX_DEEP_PAGE_ITEMS,
@@ -18,6 +18,8 @@ import {
   withSort,
 } from '../lib/searchParams'
 import type { SearchState } from '../lib/searchParams'
+import { enrollmentView } from '../lib/facilityEnrollment'
+import type { OwnerRowView } from '../lib/facilityEnrollment'
 import { FACILITY_TYPE_LABELS } from '../lib/providerView'
 import { useDocumentMeta } from '../lib/useDocumentMeta'
 
@@ -97,6 +99,168 @@ function Affiliated({ ccn }: { ccn: string }) {
         buildPageSizeHref={(s) => href(withPageSize(state, s))}
       />
     </>
+  )
+}
+
+/** One owner, officer or manager as CMS lists them, with the other enrollments that list the same PAC ID. */
+function OwnerRow({ o, showPercent, ccn }: { o: OwnerRowView; showPercent: boolean; ccn: string }) {
+  return (
+    <tr>
+      <th scope="row">
+        <span className={o.hasName ? undefined : 'muted'}>{o.name}</span>
+        {o.flags.length > 0 ? (
+          <span className="owner-flags">
+            {o.flags.map((x) => (
+              <span key={x} className="badge badge-sky">
+                {x}
+              </span>
+            ))}
+          </span>
+        ) : null}
+      </th>
+      <td>
+        {o.role}
+        {o.title ? <span className="muted"> · {o.title}</span> : null}
+      </td>
+      {showPercent ? <td>{o.percent || <span className="muted">Not stated</span>}</td> : null}
+      <td>{o.since || <span className="muted">Not stated</span>}</td>
+      <td>
+        {o.otherCount > 0 ? (
+          <Link to={`/facility/${encodeURIComponent(ccn)}?owner=${o.pac}#owner-facilities`}>
+            {`${o.otherCount.toLocaleString()} other enrollment${o.otherCount === 1 ? '' : 's'}`}
+          </Link>
+        ) : (
+          <span className="muted">None other</span>
+        )}
+      </td>
+    </tr>
+  )
+}
+
+/** The facilities in the lookup whose enrollment lists the same owner (`?owner=PAC`); the owner is a filter, never a page of its own. */
+function OwnerFacilities({ pac, ccn }: { pac: string; ccn: string }) {
+  const query = useFacilitiesByOwner(pac)
+  const others = (query.data?.items ?? []).filter((x) => x.ccn !== ccn)
+  return (
+    <div id="owner-facilities" className="owner-facilities">
+      <h3>{`Other facilities listing owner ${pac}`}</h3>
+      {query.isPending ? (
+        <SkeletonRows rows={2} />
+      ) : query.error ? (
+        <p role="alert">Could not load the other facilities of this owner.</p>
+      ) : others.length === 0 ? (
+        <p className="muted">
+          No other facility in this lookup lists this owner. The lookup holds hospitals for now, so
+          the enrollment counts above can include nursing homes, home health agencies and other
+          facility types that have no page here.
+        </p>
+      ) : (
+        <ul className="plain-list">
+          {others.map((x) => (
+            <li key={x.ccn}>
+              <Link to={`/facility/${encodeURIComponent(x.ccn)}`}>{formatName(x.name)}</Link>{' '}
+              <span className="muted">
+                {[formatName(x.city), x.state].filter(Boolean).join(', ')} · CCN {x.ccn}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+/** "Enrollment and ownership" (plan X6.2): CMS's enrollment record for the CCN and everyone it lists for it. Not shown when CMS lists no enrollment. */
+function EnrollmentSection({ facility, ccn }: { facility: Parameters<typeof enrollmentView>[0]; ccn: string }) {
+  const [params] = useSearchParams()
+  const view = enrollmentView(facility)
+  if (!view.found) return null
+  const owner = /^\d{1,10}$/.test(params.get('owner') ?? '') ? (params.get('owner') as string) : ''
+  return (
+    <section className="panel" style={{ marginTop: '1.25rem' }} aria-label="Enrollment and ownership">
+      <h2>Enrollment and ownership</h2>
+      <dl className="facility-facts">
+        <div className="kv">
+          <dt>Enrolled as</dt>
+          <dd>
+            {view.organizationName}
+            {view.doingBusinessAs ? <span className="muted"> (doing business as {view.doingBusinessAs})</span> : null}
+          </dd>
+        </div>
+        {view.structure ? (
+          <div className="kv">
+            <dt>Organization type</dt>
+            <dd>{view.structure}</dd>
+          </div>
+        ) : null}
+        <div className="kv">
+          <dt>Organization NPI</dt>
+          <dd>
+            {view.hasProfile ? <Link to={`/provider/${view.npi}`}>{view.npi}</Link> : view.npi}
+            {view.hasProfile ? null : <span className="muted"> (no profile loaded for this NPI)</span>}
+          </dd>
+        </div>
+        <div className="kv">
+          <dt>PAC ID</dt>
+          <dd>{view.pacId}</dd>
+        </div>
+      </dl>
+      {view.interests.length > 0 ? (
+        <>
+          <h3>Ownership and financial interests</h3>
+          <table className="top-services">
+            <thead>
+              <tr>
+                <th scope="col">Owner</th>
+                <th scope="col">Role</th>
+                <th scope="col">Share</th>
+                <th scope="col">Since</th>
+                <th scope="col">Same owner elsewhere</th>
+              </tr>
+            </thead>
+            <tbody>
+              {view.interests.map((o) => (
+                <OwnerRow key={o.key} o={o} showPercent ccn={ccn} />
+              ))}
+            </tbody>
+          </table>
+        </>
+      ) : (
+        <p className="muted">CMS lists no ownership interest for this enrollment.</p>
+      )}
+      {view.control.length > 0 ? (
+        <details>
+          <summary>
+            Officers, directors and managers ({view.control.length.toLocaleString()})
+          </summary>
+          <table className="top-services">
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Role</th>
+                <th scope="col">Since</th>
+                <th scope="col">Same person or company elsewhere</th>
+              </tr>
+            </thead>
+            <tbody>
+              {view.control.map((o) => (
+                <OwnerRow key={o.key} o={o} showPercent={false} ccn={ccn} />
+              ))}
+            </tbody>
+          </table>
+        </details>
+      ) : null}
+      {owner ? <OwnerFacilities pac={owner} ccn={ccn} /> : null}
+      <p className="muted fine">
+        This is what CMS lists for the Medicare enrollment, as of the file below. A role is not
+        always an ownership stake: officers, directors and managers are listed too. A company
+        marked as a holding company, private equity company or similar is marked so by the
+        enrollment, not by this site. Addresses are not shown. None of this describes the quality
+        of care.
+      </p>
+      <SourceNote kind="CmsFacilityEnrollment" label="CMS facility enrollment file" />
+      <SourceNote kind="CmsFacilityOwners" label="CMS facility All Owners file" />
+    </section>
   )
 }
 
@@ -228,6 +392,8 @@ export default function FacilityPage() {
           </>
         ) : null}
       </header>
+
+      <EnrollmentSection facility={f} ccn={key} />
 
       <section className="panel" style={{ marginTop: '1.25rem' }} aria-label="Affiliated providers">
         <h2>Providers affiliated with this facility</h2>

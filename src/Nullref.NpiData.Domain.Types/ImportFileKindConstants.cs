@@ -120,6 +120,16 @@ public enum ImportFileKindConstants
     [Description("CMS Opioid Treatment Program Providers.")]
     CmsOtpProviders = 29,
 
+    /// <summary>CMS facility enrollment files (hospital, SNF, home health, hospice, RHC, FQHC): one file per run.</summary>
+    [Display(Name = "Medicare facility enrollment")]
+    [Description("CMS facility enrollment files (PECOS).")]
+    CmsFacilityEnrollment = 30,
+
+    /// <summary>CMS facility All Owners files (same six facility types): one file per run.</summary>
+    [Display(Name = "Medicare facility owners")]
+    [Description("CMS facility All Owners files (PECOS).")]
+    CmsFacilityOwners = 31,
+
     /// <summary>CMS Clinician Public Reporting: Overall MIPS Performance.</summary>
     [Display(Name = "Clinician MIPS performance")]
     [Description("CMS Clinician Public Reporting: Overall MIPS Performance.")]

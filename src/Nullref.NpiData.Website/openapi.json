@@ -249,6 +249,14 @@
             }
           },
           {
+            "name": "OwnerPacId",
+            "in": "query",
+            "schema": {
+              "maxLength": 10,
+              "type": "string"
+            }
+          },
+          {
             "name": "PageNumber",
             "in": "query",
             "required": true,
@@ -4590,6 +4598,121 @@
         },
         "additionalProperties": false
       },
+      "FacilityEnrollmentModel": {
+        "required": [
+          "enrollmentId",
+          "facilityType",
+          "hasProviderProfile",
+          "npi",
+          "organizationName",
+          "owners",
+          "pacId"
+        ],
+        "type": "object",
+        "properties": {
+          "enrollmentId": {
+            "maxLength": 15,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Enrollment Id",
+            "description": "",
+            "allowSort": false
+          },
+          "facilityType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FacilityTypeConstants"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "Facility Type",
+            "description": "",
+            "allowSort": false
+          },
+          "providerType": {
+            "maxLength": 60,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Provider Type",
+            "description": "",
+            "allowSort": false
+          },
+          "npi": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Npi",
+            "description": "",
+            "allowSort": false
+          },
+          "hasProviderProfile": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Has Provider Profile",
+            "description": "",
+            "allowSort": false
+          },
+          "pacId": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Pac Id",
+            "description": "",
+            "allowSort": false
+          },
+          "organizationName": {
+            "maxLength": 70,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Organization Name",
+            "description": "",
+            "allowSort": false
+          },
+          "doingBusinessAs": {
+            "maxLength": 70,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Doing Business As",
+            "description": "",
+            "allowSort": false
+          },
+          "organizationStructure": {
+            "maxLength": 15,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Organization Structure",
+            "description": "",
+            "allowSort": false
+          },
+          "enrollmentState": {
+            "maxLength": 2,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Enrollment State",
+            "description": "",
+            "allowSort": false
+          },
+          "owners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FacilityOwnerModel"
+            },
+            "readOnly": true,
+            "displayName": "Owners",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
       "FacilityListModel": {
         "required": [
           "ccn",
@@ -4897,6 +5020,155 @@
             "displayName": "Program340B",
             "description": "",
             "allowSort": false
+          },
+          "enrollment": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FacilityEnrollmentModel"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Enrollment",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "FacilityOwnerModel": {
+        "required": [
+          "otherEnrollmentCount",
+          "ownerPacId",
+          "ownerType",
+          "role",
+          "roleCode"
+        ],
+        "type": "object",
+        "properties": {
+          "ownerPacId": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Owner Pac Id",
+            "description": "",
+            "allowSort": false
+          },
+          "ownerType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OwnerTypeConstants"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "Owner Type",
+            "description": "",
+            "allowSort": false
+          },
+          "ownerName": {
+            "maxLength": 150,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Owner Name",
+            "description": "",
+            "allowSort": false
+          },
+          "ownerTitle": {
+            "maxLength": 35,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Owner Title",
+            "description": "",
+            "allowSort": false
+          },
+          "roleCode": {
+            "maxLength": 2,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Role Code",
+            "description": "",
+            "allowSort": false
+          },
+          "role": {
+            "maxLength": 60,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Role",
+            "description": "",
+            "allowSort": false
+          },
+          "ownershipPercent": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Ownership Percent",
+            "description": "",
+            "allowSort": false
+          },
+          "associationDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Association Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "isHoldingCompany": {
+            "type": "boolean",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Is Holding Company",
+            "description": "",
+            "allowSort": false
+          },
+          "isPrivateEquity": {
+            "type": "boolean",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Is Private Equity",
+            "description": "",
+            "allowSort": false
+          },
+          "isReit": {
+            "type": "boolean",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Is Reit",
+            "description": "",
+            "allowSort": false
+          },
+          "isForProfit": {
+            "type": "boolean",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Is For Profit",
+            "description": "",
+            "allowSort": false
+          },
+          "isNonProfit": {
+            "type": "boolean",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Is Non Profit",
+            "description": "",
+            "allowSort": false
+          },
+          "otherEnrollmentCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Other Enrollment Count",
+            "description": "",
+            "allowSort": false
           }
         },
         "additionalProperties": false
@@ -4911,7 +5183,9 @@
           "HomeHealth",
           "Dialysis",
           "SkilledNursing",
-          "Other"
+          "Other",
+          "FederallyQualifiedHealthCenter",
+          "RuralHealthClinic"
         ],
         "type": "string"
       },
@@ -5432,6 +5706,8 @@
           "CensusZctaCounty",
           "CmsTaxonomyCrosswalk",
           "CmsOtpProviders",
+          "CmsFacilityEnrollment",
+          "CmsFacilityOwners",
           "HrsaMuaP",
           "HrsaHealthCenterSites",
           "CmsMipsClinician",
@@ -7548,6 +7824,14 @@
         "additionalProperties": false
       },
       "NpiEntityTypeConstants": {
+        "enum": [
+          "Unknown",
+          "Individual",
+          "Organization"
+        ],
+        "type": "string"
+      },
+      "OwnerTypeConstants": {
         "enum": [
           "Unknown",
           "Individual",

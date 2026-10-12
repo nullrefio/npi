@@ -59,6 +59,8 @@ public class DataContext : Nullref.EFCore.Extensions.ContextBase
     public virtual DbSet<ProviderTopService> ProviderTopService { get; protected set; } = null!;
     public virtual DbSet<ProviderIndustryPayment> ProviderIndustryPayment { get; protected set; } = null!;
     public virtual DbSet<Facility> Facility { get; protected set; } = null!;
+    public virtual DbSet<FacilityEnrollment> FacilityEnrollment { get; protected set; } = null!;
+    public virtual DbSet<FacilityOwner> FacilityOwner { get; protected set; } = null!;
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {

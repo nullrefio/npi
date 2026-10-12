@@ -31,6 +31,7 @@ import {
   fetchSupplier,
   fetchSupplierCategories,
   searchFacilities,
+  searchFacilitiesByOwner,
   searchSuppliers,
   searchProviders,
   searchTaxonomies,
@@ -49,6 +50,7 @@ export const queryKeys = {
   sourceRun: (kind: string) => ['import-run', 'source', kind] as const,
   facility: (ccn: string) => ['facility', ccn] as const,
   facilities: (search: string, only340B = false) => ['facility', 'search', search, only340B] as const,
+  facilitiesByOwner: (pac: string) => ['facility', 'owner', pac] as const,
   mapPoints: (layer: string) => ['map-point', layer] as const,
   landing: (...parts: string[]) => ['landing', ...parts] as const,
   vaFacility: (id: string) => ['va-facility', id] as const,
@@ -119,6 +121,13 @@ export const useFacility = (ccn: string) =>
     queryKey: queryKeys.facility(ccn),
     queryFn: () => fetchFacility(ccn),
     enabled: ccn !== '',
+  })
+
+export const useFacilitiesByOwner = (pac: string) =>
+  useQuery({
+    queryKey: queryKeys.facilitiesByOwner(pac),
+    queryFn: () => searchFacilitiesByOwner(pac),
+    enabled: /^\d{1,10}$/.test(pac),
   })
 
 export const useFacilitySearch = (search: string, only340B = false) =>

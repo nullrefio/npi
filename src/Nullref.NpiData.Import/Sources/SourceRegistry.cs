@@ -9,6 +9,8 @@ public static class SourceRegistry
         NppesSource.Weekly,
         CmsCliniciansSource.Instance,
         CmsFacilityAffiliationSource.Instance,
+        CmsFacilityEnrollmentSource.Instance,
+        CmsFacilityOwnersSource.Instance,
         OigLeieSource.Instance,
         CmsPublicEnrollmentSource.Instance,
         CmsOrderReferringSource.Instance,

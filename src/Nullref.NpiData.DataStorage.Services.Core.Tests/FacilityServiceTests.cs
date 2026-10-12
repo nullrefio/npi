@@ -148,4 +148,82 @@ public class FacilityServiceTests(ITestOutputHelper outputHelper) : TestBase(out
         // no entity lists the CCN: null, which is not a statement that the facility is outside the program
         Assert.Null((await Service().Get(MockEnrichment.DecaturLtacCcn)).Program340B);
     }
+
+    // ---- enrollment and owners (plan X6.2) ----
+
+    [Fact]
+    public async Task Find_ShowsTheEnrollmentWithOwnersOrderedByOwnershipFirst()
+    {
+        var enrollment = (await Service().Get(MockEnrichment.PeachtreeGeneralCcn)).Enrollment!;
+
+        Assert.Equal("O20200101000001", enrollment.EnrollmentId);
+        Assert.Equal(MockNpis.GeneralHospital, enrollment.Npi);
+        Assert.True(enrollment.HasProviderProfile);
+        Assert.Equal("PEACHTREE GENERAL HOSPITAL LLC", enrollment.OrganizationName);
+        Assert.Equal("PEACHTREE GENERAL HOSPITAL", enrollment.DoingBusinessAs);
+        Assert.Equal("LLC", enrollment.OrganizationStructure);
+        // ownership interests by percentage, then the other roles by code; a nameless owner is still listed
+        Assert.Equal(
+            ["FIXTURE HEALTH HOLDINGS LLC", "FIXTURE CAPITAL PARTNERS LP", "JANE Q DOE", null],
+            enrollment.Owners.Select(x => x.OwnerName).ToList());
+        var holding = enrollment.Owners[0];
+        Assert.Equal(60m, holding.OwnershipPercent);
+        Assert.Equal(OwnerTypeConstants.Organization, holding.OwnerType);
+        Assert.True(holding.IsHoldingCompany);
+        Assert.False(holding.IsPrivateEquity);
+        Assert.Equal(new NodaTime.LocalDate(2015, 6, 1), holding.AssociationDate);
+        Assert.True(enrollment.Owners[1].IsPrivateEquity);
+        var person = enrollment.Owners[2];
+        Assert.Equal(OwnerTypeConstants.Individual, person.OwnerType);
+        Assert.Equal("CHAIR OF THE BOARD", person.OwnerTitle);
+        Assert.Null(person.OwnershipPercent);
+        Assert.Null(person.IsHoldingCompany);
+    }
+
+    [Fact]
+    public async Task Find_CountsTheOtherEnrollmentsOfEachOwner()
+    {
+        var owners = (await Service().Get(MockEnrichment.PeachtreeGeneralCcn)).Enrollment!.Owners;
+
+        Assert.Equal(1, owners.Single(x => x.OwnerPacId == MockEnrichment.SharedOwnerPacId).OtherEnrollmentCount);
+        Assert.Equal(0, owners.Single(x => x.OwnerPacId == MockEnrichment.PrivateEquityOwnerPacId).OtherEnrollmentCount);
+    }
+
+    [Fact]
+    public async Task Find_AnEnrollmentWhoseNpiIsNotLoaded_HasNoProfile_AndAFacilityWithoutEnrollmentHasNone()
+    {
+        var decatur = (await Service().Get(MockEnrichment.DecaturLtacCcn)).Enrollment!;
+        Assert.False(decatur.HasProviderProfile);
+        Assert.Equal(MockEnrichment.DecaturEnrollmentNpi, decatur.Npi);
+        Assert.Equal(1, Assert.Single(decatur.Owners).OtherEnrollmentCount);
+
+        Assert.Null((await Service().Get(MockEnrichment.HoustonRehabCcn)).Enrollment);
+    }
+
+    [Theory]
+    [InlineData("0100000001")]
+    [InlineData("100000001")]
+    public async Task Get_OwnerPacId_ListsTheFacilitiesSharingTheOwner(string pac)
+    {
+        var page = await Service().Get(new FacilityListQueryModel { OwnerPacId = pac });
+
+        Assert.Equal([MockEnrichment.PeachtreeGeneralCcn, MockEnrichment.DecaturLtacCcn], page.Items.Select(x => x.Ccn).Order(StringComparer.Ordinal).ToList());
+    }
+
+    [Fact]
+    public async Task Get_OwnerPacId_OfOneEnrollmentOrNoneOrCombinedWithAnotherFilter()
+    {
+        Assert.Equal(MockEnrichment.PeachtreeGeneralCcn, Assert.Single((await Service().Get(new FacilityListQueryModel { OwnerPacId = MockEnrichment.PrivateEquityOwnerPacId })).Items).Ccn);
+        Assert.Empty((await Service().Get(new FacilityListQueryModel { OwnerPacId = "0999999999" })).Items);
+        Assert.Equal(MockEnrichment.DecaturLtacCcn, Assert.Single((await Service().Get(new FacilityListQueryModel { OwnerPacId = MockEnrichment.SharedOwnerPacId, FacilityTypeFilter = [FacilityTypeConstants.LongTermCare] })).Items).Ccn);
+    }
+
+    [Theory]
+    [InlineData("abc")]
+    [InlineData("12345678901")]
+    [InlineData("12 34")]
+    public async Task Get_BadOwnerPacId_Throws422(string pac)
+    {
+        await Assert.ThrowsAsync<RequestValidationException>(() => Service().Get(new FacilityListQueryModel { OwnerPacId = pac }));
+    }
 }

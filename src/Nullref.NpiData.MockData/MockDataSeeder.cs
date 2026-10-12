@@ -430,6 +430,39 @@ public static class MockDataSeeder
     /// 340B covered entities and VA facilities (plan W8). Peachtree General is an active participant (CCN link), Houston Rehab's entry ended, one clinic has no CCN.
     /// The Atlanta VA center is within 25 miles of ZIP 30342 and 30303, Dallas is far from both, and one VA facility has no coordinates.
     /// </summary>
+    /// <summary>Medicare enrollment and owners for two of the three fixture facilities (plan X6.2); the rehabilitation institute has none.</summary>
+    private static void SeedFacilityEnrollments(DataContext context)
+    {
+        DateTime D(int y, int m, int d) => new(y, m, d, 0, 0, 0, DateTimeKind.Utc);
+        void Enrollment(string id, FacilityTypeConstants type, string? providerType, string ccn, string npi, string pac, string name, string? dba, string structure, string state) =>
+            context.FacilityEnrollment.Add(new DbEntity.FacilityEnrollment
+            {
+                EnrollmentId = id, FacilityType = type, ProviderType = providerType, Ccn = ccn, Npi = npi, PacId = pac, OrganizationName = name,
+                DoingBusinessAs = dba, OrganizationStructure = structure, EnrollmentState = state,
+            });
+        void Owner(string enrollmentId, FacilityTypeConstants type, string pac, OwnerTypeConstants ownerType, string? name, string? title, string roleCode, string role,
+            decimal? percent, DateTime? since, bool? holding = null, bool? privateEquity = null, bool? forProfit = null, bool? nonProfit = null) =>
+            context.FacilityOwner.Add(new DbEntity.FacilityOwner
+            {
+                EnrollmentId = enrollmentId, FacilityType = type, OwnerPacId = pac, OwnerType = ownerType, OwnerName = name, OwnerTitle = title, RoleCode = roleCode, Role = role,
+                OwnershipPercent = percent, AssociationDate = since, IsHoldingCompany = holding, IsPrivateEquity = privateEquity, IsReit = privateEquity is null ? null : false,
+                IsForProfit = forProfit, IsNonProfit = nonProfit,
+            });
+
+        const string Direct = "5% OR GREATER DIRECT OWNERSHIP INTEREST";
+        const string Indirect = "5% OR GREATER INDIRECT OWNERSHIP INTEREST";
+        const string Hospital = "PART A PROVIDER - HOSPITAL";
+
+        Enrollment("O20200101000001", FacilityTypeConstants.Hospital, Hospital, MockEnrichment.PeachtreeGeneralCcn, MockNpis.GeneralHospital, "5000000001", "PEACHTREE GENERAL HOSPITAL LLC", "PEACHTREE GENERAL HOSPITAL", "LLC", "GA");
+        Owner("O20200101000001", FacilityTypeConstants.Hospital, MockEnrichment.SharedOwnerPacId, OwnerTypeConstants.Organization, "FIXTURE HEALTH HOLDINGS LLC", null, "34", Direct, 60m, D(2015, 6, 1), holding: true, privateEquity: false, forProfit: true, nonProfit: false);
+        Owner("O20200101000001", FacilityTypeConstants.Hospital, MockEnrichment.PrivateEquityOwnerPacId, OwnerTypeConstants.Organization, "FIXTURE CAPITAL PARTNERS LP", null, "35", Indirect, 40m, D(2019, 2, 14), holding: false, privateEquity: true, forProfit: true, nonProfit: false);
+        Owner("O20200101000001", FacilityTypeConstants.Hospital, "0100000010", OwnerTypeConstants.Individual, "JANE Q DOE", "CHAIR OF THE BOARD", "41", "CORPORATE DIRECTOR", null, D(2018, 9, 20));
+        Owner("O20200101000001", FacilityTypeConstants.Hospital, "0100000011", OwnerTypeConstants.Individual, null, null, "43", "OPERATIONAL/MANAGERIAL CONTROL", null, D(2021, 1, 5));
+
+        Enrollment("O20200101000002", FacilityTypeConstants.LongTermCare, "PART A PROVIDER - HOSPITAL", MockEnrichment.DecaturLtacCcn, MockEnrichment.DecaturEnrollmentNpi, "5000000002", "DECATUR LTAC LLC", null, "LLC", "GA");
+        Owner("O20200101000002", FacilityTypeConstants.LongTermCare, MockEnrichment.SharedOwnerPacId, OwnerTypeConstants.Organization, "FIXTURE HEALTH HOLDINGS LLC", null, "34", Direct, 100m, D(2012, 3, 1), holding: true, privateEquity: false, forProfit: true, nonProfit: false);
+    }
+
     private static void Seed340BAndVa(DataContext context)
     {
         DateTime D(int y, int m, int d) => new(y, m, d, 0, 0, 0, DateTimeKind.Utc);
@@ -519,6 +552,8 @@ public static class MockDataSeeder
         Facility(MockEnrichment.PeachtreeGeneralCcn, "PEACHTREE GENERAL HOSPITAL", FacilityTypeConstants.Hospital, "Acute Care Hospitals", "ATLANTA", "GA", 4);
         Facility(MockEnrichment.DecaturLtacCcn, "DECATUR LONG TERM ACUTE CARE", FacilityTypeConstants.LongTermCare, null, "DECATUR", "GA", null);
         Facility(MockEnrichment.HoustonRehabCcn, "HOUSTON REHABILITATION INSTITUTE", FacilityTypeConstants.InpatientRehab, null, "HOUSTON", "TX", null);
+        context.SaveChanges();
+        SeedFacilityEnrollments(context);
         context.SaveChanges();
 
         var ids = context.Provider.ToDictionary(x => x.Npi, x => x.Id);

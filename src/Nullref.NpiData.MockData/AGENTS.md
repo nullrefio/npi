@@ -35,3 +35,4 @@ Fixture health center sites (X7.2): `BPS-FIXTURE-1` (Atlanta 30303, own coordina
 Fixture OTP listing (X6): only SmithJohn has a `ProviderOtpEnrollment` (effective 2018-01-15).
 
 Fixture MIPS (X8): SmithJane has an individual and a group score (PY 2024); the group score is a real 0 with null categories.
+Fixture facility enrollments (X6.2, `SeedFacilityEnrollments`): Peachtree General has an enrollment whose NPI is the loaded General Hospital organization (profile link) and four owners (a 60% holding company, a 40% private equity owner, a director, a nameless manager); Decatur LTAC has one whose NPI is not loaded and one owner, the same holding company (`MockEnrichment.SharedOwnerPacId`, so it has one other enrollment); Houston Rehabilitation has none. The Postgres tests that truncate lookup tables list `facility_enrollment` and `facility_owner` too.

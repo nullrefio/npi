@@ -311,6 +311,31 @@ check('/facility/110001 (no providers)', render('/facility/110001', (c) => {
   c.setQueryData(queryKeys.facility('110001'), { ...facility, overallStarRating: null, affiliatedProviderCount: 0 })
   c.setQueryData(queryKeys.providerSearch({ ...EMPTY_SEARCH, facilityCcnFilter: ['110001'] }), page([]))
 }), 300)
+const enrollment = {
+  enrollmentId: 'O20200101000001', facilityType: 'Hospital', providerType: 'PART A PROVIDER - HOSPITAL', npi: '1003000126', hasProviderProfile: true, pacId: '5000000001',
+  organizationName: 'PEACHTREE GENERAL HOSPITAL LLC', doingBusinessAs: 'PEACHTREE GENERAL HOSPITAL', organizationStructure: 'LLC', enrollmentState: 'GA',
+  owners: [
+    { ownerPacId: '0100000001', ownerType: 'Organization', ownerName: 'FIXTURE HEALTH HOLDINGS LLC', roleCode: '34', role: '5% OR GREATER DIRECT OWNERSHIP INTEREST', ownershipPercent: 60, associationDate: '2015-06-01', isHoldingCompany: true, isPrivateEquity: false, isReit: false, isForProfit: true, isNonProfit: false, otherEnrollmentCount: 1 },
+    { ownerPacId: '0100000002', ownerType: 'Organization', ownerName: 'FIXTURE CAPITAL PARTNERS LP', roleCode: '35', role: '5% OR GREATER INDIRECT OWNERSHIP INTEREST', ownershipPercent: 40, associationDate: '2019-02-14', isHoldingCompany: false, isPrivateEquity: true, isReit: false, isForProfit: true, isNonProfit: false, otherEnrollmentCount: 0 },
+    { ownerPacId: '0100000010', ownerType: 'Individual', ownerName: 'JANE Q DOE', ownerTitle: 'CHAIR OF THE BOARD', roleCode: '41', role: 'CORPORATE DIRECTOR', associationDate: '2018-09-20', otherEnrollmentCount: 0 },
+    { ownerPacId: '0100000011', ownerType: 'Individual', ownerName: null, roleCode: '43', role: 'OPERATIONAL/MANAGERIAL CONTROL', associationDate: null, otherEnrollmentCount: 0 },
+  ],
+}
+for (const [name, html, texts] of [
+  ['/facility/110001 (enrollment)', render('/facility/110001', (c) => {
+    c.setQueryData(queryKeys.facility('110001'), { ...facility, enrollment })
+    c.setQueryData(queryKeys.providerSearch({ ...EMPTY_SEARCH, facilityCcnFilter: ['110001'] }), page([person, org], 1))
+  }), ['Enrollment and ownership', 'Fixture Health Holdings Llc', '60%', 'Private equity company', 'Name not published by CMS', '1 other enrollment']],
+  ['/facility/110001?owner= (other facilities)', render('/facility/110001?owner=0100000001', (c) => {
+    c.setQueryData(queryKeys.facility('110001'), { ...facility, enrollment: { ...enrollment, hasProviderProfile: false } })
+    c.setQueryData(queryKeys.providerSearch({ ...EMPTY_SEARCH, facilityCcnFilter: ['110001'] }), page([person, org], 1))
+    c.setQueryData(queryKeys.facilitiesByOwner('0100000001'), { items: [{ ccn: '110001', name: 'PEACHTREE GENERAL', facilityType: 'Hospital', city: 'ATLANTA', state: 'GA' }, { ccn: '112002', name: 'DECATUR LTAC', facilityType: 'LongTermCare', city: 'DECATUR', state: 'GA' }], totalItems: 2, pageNumber: 1, pageSize: 25, totalPages: 1 })
+  }), ['Other facilities listing owner 0100000001', 'Decatur Ltac', 'no profile loaded for this NPI']],
+] as const) {
+  check(name, html, 600)
+  for (const text of texts) if (!html.includes(text)) failures.push(`${name}: missing "${text}"`)
+}
+if (render('/facility/110001', (c) => c.setQueryData(queryKeys.facility('110001'), facility)).includes('Enrollment and ownership')) failures.push('/facility/110001: shows an enrollment section without an enrollment')
 check('/provider/org', render('/provider/1003000126', (c) => c.setQueryData(queryKeys.provider('1003000126'), { ...detail, ...org, taxonomies: [] })))
 
 for (const q of searches) {

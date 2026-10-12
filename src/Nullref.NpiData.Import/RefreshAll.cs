@@ -28,6 +28,8 @@ public static class RefreshPlanner
         nameof(ImportFileKindConstants.CmsFacility),
         nameof(ImportFileKindConstants.CmsClinicians),
         nameof(ImportFileKindConstants.CmsFacilityAffiliation),
+        nameof(ImportFileKindConstants.CmsFacilityEnrollment),
+        nameof(ImportFileKindConstants.CmsFacilityOwners),
         nameof(ImportFileKindConstants.OigLeie),
         nameof(ImportFileKindConstants.CmsPublicEnrollment),
         nameof(ImportFileKindConstants.CmsOrderReferring),
@@ -78,6 +80,19 @@ public static class RefreshPlanner
             if (candidates.Count == 0)
             {
                 steps.Add(new RefreshStep(name, null, null, false, "no file in the folder"));
+                continue;
+            }
+
+            if (source.AcceptsSeveralFiles)
+            {
+                // a family of files (six facility types): every new one, in name order, each its own run
+                foreach (var (familyFile, familySize) in candidates.OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase))
+                {
+                    steps.Add(loaded.Contains((source.Kind, familyFile, familySize))
+                        ? new RefreshStep(name, familyFile, null, false, "already loaded")
+                        : new RefreshStep(name, familyFile, null, true, "new file"));
+                }
+
                 continue;
             }
 

@@ -126,11 +126,14 @@ public class ApiClientTests : IClassFixture<CustomWebApplicationFactory>
     public async Task Facility_FindAndSearch_RoundTrip()
     {
         var facility = await _npi.Facility.FacilityGetAsync(MockEnrichment.PeachtreeGeneralCcn);
-        var page = await _npi.Facility.FacilityGetAsync(null, null, null, 1, 10, null, "peachtree");
+        var page = await _npi.Facility.FacilityGetAsync(null, null, null, null, 1, 10, null, "peachtree");
+        var shared = await _npi.Facility.FacilityGetAsync(null, null, null, MockEnrichment.SharedOwnerPacId, 1, 10, null, null);
 
         Assert.Equal(3, facility.AffiliatedProviderCount);
         Assert.Equal(Client.FacilityTypeConstants.Hospital, facility.FacilityType);
         Assert.Equal(MockEnrichment.PeachtreeGeneralCcn, Assert.Single(page.Items).Ccn);
+        Assert.Equal(2, shared.TotalItems);
+        Assert.Equal(4, facility.Enrollment!.Owners.Count);
     }
 
     [Fact]

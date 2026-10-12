@@ -154,6 +154,20 @@ export const SOURCES: SourceInfo[] = [
     coverage: 'Where the sites are, not who works at them. Counted within 10 miles of the center of a practice ZIP code.',
   },
   {
+    kind: 'CmsFacilityEnrollment',
+    name: 'Medicare facility enrollments (hospital, nursing home, home health, hospice, rural health clinic, health center)',
+    publisher: 'CMS',
+    cadence: 'Quarterly or more often',
+    coverage: 'The organization, NPI, PAC ID and CCN of each Medicare-enrolled facility, one file per type. A facility not in the file has no data here.',
+  },
+  {
+    kind: 'CmsFacilityOwners',
+    name: 'Medicare facility owners (All Owners files)',
+    publisher: 'CMS',
+    cadence: 'Quarterly or more often',
+    coverage: 'Owners, officers, directors and managers CMS lists for each enrollment, with the role and, for ownership interests, a percentage. A role is not always an ownership stake, owner addresses are not shown, and CMS publishes some owners without a name.',
+  },
+  {
     kind: 'Hrsa340B',
     name: '340B Drug Pricing Program covered entities',
     publisher: 'HRSA Office of Pharmacy Affairs',
@@ -293,6 +307,13 @@ export const DATA_GROUPS: DataGroup[] = [
     from: 'CMS Physician Fee Schedule',
     updated: 'Yearly',
     kinds: ['CmsPhysicianFeeSchedule'],
+  },
+  {
+    title: 'Facility enrollment and ownership',
+    value: 'Who CMS lists as owner, officer, director or manager of a hospital, and the other facilities that list the same owner. The same enrollment files cover nursing homes, home health agencies, hospices, rural health clinics and health centers, for facilities as they are added.',
+    from: 'CMS Medicare facility enrollment and All Owners files (PECOS)',
+    updated: 'Quarterly',
+    kinds: ['CmsFacilityEnrollment', 'CmsFacilityOwners'],
   },
   {
     title: '340B and VA facilities',

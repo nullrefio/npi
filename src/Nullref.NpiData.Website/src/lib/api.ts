@@ -21,6 +21,8 @@ export type ProviderGroup = Schemas['ProviderGroupModel']
 export type ProviderFacility = Schemas['ProviderFacilityModel']
 export type Facility = Schemas['FacilityModel']
 export type Facility340B = Schemas['Facility340BModel']
+export type FacilityEnrollment = Schemas['FacilityEnrollmentModel']
+export type FacilityOwner = Schemas['FacilityOwnerModel']
 export type VaFacility = Schemas['VaFacilityModel']
 export type VaFacilityPage = Schemas['VaFacilityModelPaginatedResponseModel']
 export type MapPoint = Schemas['MapPointModel']
@@ -185,6 +187,12 @@ export const fetchFacility = (ccn: string) =>
 export const searchFacilities = (search: string, only340B = false) => {
   const q = new URLSearchParams({ search, pageNumber: '1', pageSize: '10' })
   if (only340B) q.set('is340B', 'true')
+  return request<FacilityPage>(`/facility?${q.toString()}`)
+}
+
+/** Facilities whose CMS enrollment lists the owner (PAC ID), the other facilities of an owner (plan X6.2). */
+export const searchFacilitiesByOwner = (ownerPacId: string) => {
+  const q = new URLSearchParams({ ownerPacId, pageNumber: '1', pageSize: '25' })
   return request<FacilityPage>(`/facility?${q.toString()}`)
 }
 

@@ -479,6 +479,243 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.HasAnnotation("PrimaryKeyClustered", false);
                 });
 
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.FacilityEnrollment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Ccn")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("ccn")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<string>("DoingBusinessAs")
+                        .HasMaxLength(70)
+                        .HasColumnType("character varying(70)")
+                        .HasColumnName("doing_business_as")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("EnrollmentId")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)")
+                        .HasColumnName("enrollment_id")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("EnrollmentState")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("enrollment_state")
+                        .UseCollation("ci_collation");
+
+                    b.Property<int>("FacilityType")
+                        .HasColumnType("integer")
+                        .HasColumnName("facility_type");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<string>("Npi")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("npi")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("OrganizationName")
+                        .IsRequired()
+                        .HasMaxLength(70)
+                        .HasColumnType("character varying(70)")
+                        .HasColumnName("organization_name")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("OrganizationStructure")
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)")
+                        .HasColumnName("organization_structure")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("PacId")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("pac_id")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("ProviderType")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("provider_type")
+                        .UseCollation("ci_collation");
+
+                    b.HasKey("Id")
+                        .HasName("pk_facility_enrollment");
+
+                    b.HasIndex("Ccn")
+                        .HasDatabaseName("ix_facility_enrollment_ccn");
+
+                    b.HasIndex("EnrollmentId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_facility_enrollment_enrollment_id");
+
+                    b.HasIndex("FacilityType")
+                        .HasDatabaseName("ix_facility_enrollment_facility_type");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_FacilityEnrollment_Id");
+
+                    b.HasIndex("Npi")
+                        .HasDatabaseName("ix_facility_enrollment_npi");
+
+                    b.HasIndex("PacId")
+                        .HasDatabaseName("ix_facility_enrollment_pac_id");
+
+                    b.ToTable("facility_enrollment", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.FacilityOwner", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("AssociationDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("association_date");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<string>("EnrollmentId")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)")
+                        .HasColumnName("enrollment_id")
+                        .UseCollation("ci_collation");
+
+                    b.Property<int>("FacilityType")
+                        .HasColumnType("integer")
+                        .HasColumnName("facility_type");
+
+                    b.Property<bool?>("IsForProfit")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_for_profit");
+
+                    b.Property<bool?>("IsHoldingCompany")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_holding_company");
+
+                    b.Property<bool?>("IsNonProfit")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_non_profit");
+
+                    b.Property<bool?>("IsPrivateEquity")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_private_equity");
+
+                    b.Property<bool?>("IsReit")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_reit");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<string>("OwnerName")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("owner_name")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("OwnerPacId")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("owner_pac_id")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("OwnerTitle")
+                        .HasMaxLength(35)
+                        .HasColumnType("character varying(35)")
+                        .HasColumnName("owner_title")
+                        .UseCollation("ci_collation");
+
+                    b.Property<int>("OwnerType")
+                        .HasColumnType("integer")
+                        .HasColumnName("owner_type");
+
+                    b.Property<decimal?>("OwnershipPercent")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("ownership_percent");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("role")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("RoleCode")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("role_code")
+                        .UseCollation("ci_collation");
+
+                    b.HasKey("Id")
+                        .HasName("pk_facility_owner");
+
+                    b.HasIndex("EnrollmentId")
+                        .HasDatabaseName("ix_facility_owner_enrollment_id");
+
+                    b.HasIndex("FacilityType")
+                        .HasDatabaseName("ix_facility_owner_facility_type");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_FacilityOwner_Id");
+
+                    b.HasIndex("OwnerPacId")
+                        .HasDatabaseName("ix_facility_owner_owner_pac_id");
+
+                    b.ToTable("facility_owner", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.FeeScheduleLocality", b =>
                 {
                     b.Property<Guid>("Id")

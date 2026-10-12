@@ -250,6 +250,8 @@ export const FACILITY_TYPE_LABELS: Record<string, string> = {
   HomeHealth: 'Home health agency',
   Dialysis: 'Dialysis facility',
   SkilledNursing: 'Skilled nursing facility',
+  FederallyQualifiedHealthCenter: 'Federally qualified health center',
+  RuralHealthClinic: 'Rural health clinic',
   Other: 'Other facility',
 }
 

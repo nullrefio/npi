@@ -40,6 +40,14 @@ public class FacilityService : ServiceBase, IFacilityService
             lambda = only ? lambda.Where(x => active.Contains(x.Ccn)) : lambda.Where(x => !active.Contains(x.Ccn));
         }
 
+        if (query.OwnerPacId?.Trim() is { Length: > 0 } ownerPac)
+        {
+            var pac = ownerPac.PadLeft(DbEntity.FacilityOwner.MaxLengthValues.OwnerPacId, '0');
+            var enrollmentIds = _context.FacilityOwner.AsNoTracking().Where(o => o.OwnerPacId == pac).Select(o => o.EnrollmentId);
+            var ccns = _context.FacilityEnrollment.AsNoTracking().Where(e => e.Ccn != null && enrollmentIds.Contains(e.EnrollmentId)).Select(e => e.Ccn!);
+            lambda = lambda.Where(x => ccns.Contains(x.Ccn));
+        }
+
         foreach (var token in Tokens(query.Search))
         {
             lambda = lambda.WhereContainsCi(_context.Database, token, x => x.Name, x => x.City, x => x.Ccn);
@@ -71,7 +79,35 @@ public class FacilityService : ServiceBase, IFacilityService
             .ThenBy(x => x.Entity340BId, StringComparer.Ordinal)
             .FirstOrDefault();
         model.Program340B = entity?.ToModel(today);
+        model.Enrollment = await FindEnrollment(ccn);
         return model;
+    }
+
+    /// <summary>The enrollment CMS lists for the CCN with its owners (most ownership first), or null. Two enrollments never share a CCN in the files; if they did, the lowest enrollment ID wins.</summary>
+    private async Task<FacilityEnrollmentModel?> FindEnrollment(string ccn)
+    {
+        var enrollment = await _context.FacilityEnrollment.AsNoTracking()
+            .Where(x => x.Ccn == ccn)
+            .OrderBy(x => x.EnrollmentId)
+            .FirstOrDefaultAsync();
+        if (enrollment is null)
+        {
+            return null;
+        }
+
+        var owners = await _context.FacilityOwner.AsNoTracking().Where(x => x.EnrollmentId == enrollment.EnrollmentId).ToListAsync();
+        var pacs = owners.Select(x => x.OwnerPacId).Distinct().ToList();
+        var enrollmentCounts = pacs.Count == 0
+            ? new Dictionary<string, int>()
+            : (await _context.FacilityOwner.AsNoTracking()
+                .Where(x => pacs.Contains(x.OwnerPacId))
+                .Select(x => new { x.OwnerPacId, x.EnrollmentId })
+                .Distinct()
+                .ToListAsync())
+                .GroupBy(x => x.OwnerPacId, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(g => g.Key, g => g.Count(), StringComparer.OrdinalIgnoreCase);
+        var hasProfile = await _context.Provider.AsNoTracking().AnyAsync(x => x.Npi == enrollment.Npi);
+        return enrollment.ToModel(owners, enrollmentCounts, hasProfile);
     }
 
     private static IEnumerable<string> Tokens(string? text)
