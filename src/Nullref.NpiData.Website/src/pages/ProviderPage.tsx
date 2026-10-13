@@ -524,7 +524,7 @@ function Detail({ p }: { p: Provider }) {
                       Most frequent services
                       {view.activity.year ? '' : ` (${view.activity.topServicesYear})`}
                     </h3>
-                    <table className="top-services">
+                    <table className="top-services cards-sm">
                       <thead>
                         <tr>
                           <th scope="col">#</th>
@@ -538,16 +538,18 @@ function Detail({ p }: { p: Provider }) {
                       <tbody>
                         {view.activity.topServices.map((s) => (
                           <tr key={s.key}>
-                            <td>{s.rank}</td>
-                            <td>
+                            <td data-label="Rank">{s.rank}</td>
+                            <td data-label="Code">
                               <Link to={s.to} title="Providers with this among their top services">
                                 {s.code}
                               </Link>
                             </td>
-                            <td>{s.description}</td>
-                            <td>{s.services}</td>
-                            <td>{s.patients}</td>
-                            <td>
+                            <td data-label="Service" className="svc-desc">
+                              {s.description}
+                            </td>
+                            <td data-label="Services">{s.services}</td>
+                            <td data-label="Patients">{s.patients}</td>
+                            <td data-label="Medicare allows">
                               {s.rate ? (
                                 <Link
                                   to={s.priceTo}
