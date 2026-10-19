@@ -150,12 +150,14 @@ public class Program
                                        --Limit=N --DryRun=true --BatchSize=50000
                                        --StartOffset=N --StartRow=N --MaxSeconds=N   (NPPES: resume / time-boxed slices)
                                        --AsOf=yyyy-MM-dd --DataYear=yyyy --SourceUrl=<url>   (other sources: recorded on the run)
-                                       --AcceptMassChange=true   (let a snapshot that changes very many rows through)
+                                       --AcceptMassChange=true   (let a snapshot, an NPPES file or a deactivation report that changes very many rows through)
                                        NullrefGeolocation needs no file: it resolves new practice ZIPs (--RefreshAll=true, --Limit=N, --DryRun=true)
                       refresh-all      import every enrichment file found in a drop folder that was not loaded yet (same kind, name and size
                                        = loaded), in dependency order, then nothing else: run `update` (NPPES) first, then this
                                        --Directory=<folder> --DryRun=true (print the plan) --DataYear=yyyy (for yearly files with no _yyyy in the name)
                                        --SkipGeolocation=true (the ZIP location fill otherwise runs first when Geolocation:BaseUrl is set)
+                                       --Only=<Source[,Source]> (just these sources, e.g. --Only=StateBoardDe; skips the ZIP location fill)
+                                       --Force=true (reload a file even when the same name and size already loaded)
                                        a file is named after its source: OigLeie.csv, CmsPartDByProvider_2023.csv; exit code 6 when a source failed
                       sources          list the source names
                       check-health     print each source's freshness and each disk's free space; alert when a source just went stale or a disk is low
@@ -281,6 +283,7 @@ public class Program
             MaxSeconds = configuration.GetValue<int?>("MaxSeconds"),
             BatchSize = configuration.GetValue<int?>("BatchSize") ?? 50_000,
             FileKind = source.Kind,
+            AcceptMassChange = configuration.GetValue<bool>("AcceptMassChange"),
         };
 
         var connectionString = configuration.GetConnectionString("Default");
@@ -532,6 +535,7 @@ public class Program
             ForceDeactivation = configuration.GetValue<bool>("ForceDeactivation"),
             KeepFiles = configuration.GetValue<bool>("KeepFiles"),
             BatchSize = configuration.GetValue<int?>("BatchSize") ?? defaults.BatchSize,
+            AcceptMassChange = configuration.GetValue<bool>("AcceptMassChange"),
         };
 
         using var loggerFactory = new SerilogLoggerFactory(Log.Logger);
@@ -571,7 +575,22 @@ public class Program
 
         using var loggerFactory = new SerilogLoggerFactory(Log.Logger);
         var runner = new RefreshAllRunner(connectionString, loggerFactory, CreateNotifier(configuration));
-        var plan = await runner.Plan(directory, configuration.GetValue<int?>("DataYear"));
+        IReadOnlySet<string>? only = null;
+        if (configuration["Only"] is { Length: > 0 } onlyList)
+        {
+            var names = onlyList.Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            var unknown = names.Where(n => !RefreshPlanner.Order.Contains(n, StringComparer.OrdinalIgnoreCase)).ToList();
+            if (unknown.Count > 0)
+            {
+                Console.Error.WriteLine($"--Only names no drop-folder source: {string.Join(", ", unknown)}. Choose from: {string.Join(", ", RefreshPlanner.Order)}.");
+                return 2;
+            }
+
+            only = RefreshPlanner.Order.Where(o => names.Contains(o, StringComparer.OrdinalIgnoreCase)).ToHashSet(StringComparer.Ordinal);
+        }
+
+        var force = configuration.GetValue<bool>("Force");
+        var plan = await runner.Plan(directory, configuration.GetValue<int?>("DataYear"), only, force);
         foreach (var step in plan)
         {
             Console.WriteLine($"{(step.Import ? "IMPORT" : "SKIP  ")} {step.Source,-26} {step.File ?? "-",-40} {(step.DataYear is { } y ? $"year {y}  " : string.Empty)}{step.Reason}");
@@ -583,7 +602,7 @@ public class Program
         }
 
         var geolocationBaseUrl = configuration["Geolocation:BaseUrl"];
-        if (!configuration.GetValue<bool>("SkipGeolocation") && !string.IsNullOrWhiteSpace(geolocationBaseUrl))
+        if (only is null && !configuration.GetValue<bool>("SkipGeolocation") && !string.IsNullOrWhiteSpace(geolocationBaseUrl))
         {
             var code = await ImportGeolocation(configuration);
             Console.WriteLine($"GEOLOCATION EXIT={code}");

@@ -2937,6 +2937,152 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/source": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists every data source, grouped, with the state of its last load, its freshness against the monitored cadence and its match rate */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SourceCatalogModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/source/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets one data source by name (for example OigLeie); a name that is not a source is rejected with 422 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    kind: components["schemas"]["ImportFileKindConstants"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SourceModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/taxonomy": {
         parameters: {
             query?: never;
@@ -3455,7 +3601,7 @@ export interface components {
         /** @enum {string} */
         HpsaStatusConstants: "Designated" | "ProposedForWithdrawal";
         /** @enum {string} */
-        ImportFileKindConstants: "Unknown" | "NppesFull" | "NppesWeekly" | "NuccTaxonomy" | "CmsClinicians" | "CmsFacilityAffiliation" | "CmsFacility" | "OigLeie" | "CmsPublicEnrollment" | "CmsOrderReferring" | "CmsOptOut" | "CmsRevoked" | "CmsUtilizationByProvider" | "CmsUtilizationByService" | "CmsPartDByProvider" | "NullrefGeolocation" | "HrsaHpsa" | "CmsOpenPayments" | "StateBoardTx" | "StateBoardCa" | "CensusZctaCounty" | "NppesPracticeLocation" | "NppesOtherName" | "NppesEndpoint" | "CmsTaxonomyCrosswalk" | "GsaSamExclusions" | "StateMedicaidExclusion" | "StateBoardWa" | "CmsOtpProviders" | "CmsFacilityEnrollment" | "CmsFacilityOwners" | "HrsaMuaP" | "HrsaHealthCenterSites" | "CmsMipsClinician" | "CmsDmeSuppliers" | "CmsPendingPhysician" | "CmsRevalidationDue" | "CmsPendingNonPhysician" | "CensusAcs" | "CensusCbsaDelineation" | "BlsOews" | "Hrsa340B" | "VaFacilities" | "CmsPhysicianFeeSchedule";
+        ImportFileKindConstants: "Unknown" | "NppesFull" | "NppesWeekly" | "NuccTaxonomy" | "CmsClinicians" | "CmsFacilityAffiliation" | "CmsFacility" | "OigLeie" | "CmsPublicEnrollment" | "CmsOrderReferring" | "CmsOptOut" | "CmsRevoked" | "CmsUtilizationByProvider" | "CmsUtilizationByService" | "CmsPartDByProvider" | "NullrefGeolocation" | "HrsaHpsa" | "CmsOpenPayments" | "StateBoardTx" | "StateBoardCa" | "CensusZctaCounty" | "NppesPracticeLocation" | "NppesOtherName" | "NppesEndpoint" | "CmsTaxonomyCrosswalk" | "GsaSamExclusions" | "StateMedicaidExclusion" | "StateBoardWa" | "CmsOtpProviders" | "CmsFacilityEnrollment" | "CmsFacilityOwners" | "HrsaMuaP" | "HrsaHealthCenterSites" | "CmsMipsClinician" | "CmsDmeSuppliers" | "CmsPendingPhysician" | "CmsRevalidationDue" | "CmsPendingNonPhysician" | "CensusAcs" | "CensusCbsaDelineation" | "BlsOews" | "Hrsa340B" | "VaFacilities" | "CmsPhysicianFeeSchedule" | "StateBoardDe" | "CmsPpefReassignment" | "CmsPpefPracticeLocation" | "CmsPpefSecondarySpecialty" | "CmsPpefAdditionalNpi";
         ImportRunErrorModel: {
             /** Format: int32 */
             readonly rowNumber: number;
@@ -4286,8 +4432,60 @@ export interface components {
         };
         /** @enum {string} */
         ShortageMapLayerConstants: "Unknown" | "PrimaryCare" | "MentalHealth" | "Dental" | "MedicallyUnderserved";
+        SourceCatalogModel: {
+            /** @example 2018-01-09T14:04:06Z */
+            readonly checkedTimestamp: string;
+            /** Format: int32 */
+            readonly sourceCount: number;
+            /** Format: int32 */
+            readonly loadedCount: number;
+            /** Format: int32 */
+            readonly freshCount: number;
+            /** Format: int32 */
+            readonly staleCount: number;
+            readonly groups: components["schemas"]["SourceGroupModel"][];
+        };
         /** @enum {string} */
         SourceFreshnessConstants: "Unknown" | "Fresh" | "Stale" | "Missing";
+        SourceGroupModel: {
+            readonly title: string;
+            readonly value: string;
+            readonly sources: components["schemas"]["SourceModel"][];
+        };
+        /** @enum {string} */
+        SourceKeyConstants: "Unknown" | "Npi" | "LicenseNumber" | "Facility" | "Geography" | "Standalone";
+        SourceModel: {
+            readonly kind: components["schemas"]["ImportFileKindConstants"];
+            readonly name: string;
+            readonly publisher: string;
+            readonly group: string;
+            readonly keyedBy: components["schemas"]["SourceKeyConstants"];
+            readonly updateSchedule: string;
+            readonly coverage: string;
+            readonly officialUrl?: string | null;
+            readonly state: components["schemas"]["SourceFreshnessConstants"];
+            /** Format: int32 */
+            readonly cadenceHours?: number | null;
+            /** @example 2018-01-09T14:04:06Z */
+            readonly lastLoadedTimestamp?: string | null;
+            /** @example 2018-01-09T14:04:06Z */
+            readonly dueByTimestamp?: string | null;
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly sourceAsOfDate?: string | null;
+            /** Format: int32 */
+            readonly sourceDataYear?: number | null;
+            /** Format: int32 */
+            readonly rowsRead?: number | null;
+            /** Format: int32 */
+            readonly rejected?: number | null;
+            /** Format: int32 */
+            readonly unmatched?: number | null;
+            /** Format: double */
+            readonly matchedShare?: number | null;
+        };
         StateExclusionCoverageModel: {
             readonly stateCode: string;
             readonly listName: string;

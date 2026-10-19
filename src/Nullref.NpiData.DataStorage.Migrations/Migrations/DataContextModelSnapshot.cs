@@ -1566,6 +1566,251 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.HasAnnotation("PrimaryKeyClustered", false);
                 });
 
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.MedicareAdditionalNpi", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<string>("EnrollmentId")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)")
+                        .HasColumnName("enrollment_id")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<string>("Npi")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("npi")
+                        .UseCollation("ci_collation");
+
+                    b.HasKey("Id")
+                        .HasName("pk_medicare_additional_npi");
+
+                    b.HasIndex("EnrollmentId")
+                        .HasDatabaseName("ix_medicare_additional_npi_enrollment_id");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_MedicareAdditionalNpi_Id");
+
+                    b.HasIndex("Npi")
+                        .HasDatabaseName("ix_medicare_additional_npi_npi");
+
+                    b.ToTable("medicare_additional_npi", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.MedicareEnrollmentLocation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("City")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("city")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<string>("EnrollmentId")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)")
+                        .HasColumnName("enrollment_id")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<string>("State")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("state")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("Zip5")
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("zip5")
+                        .UseCollation("ci_collation");
+
+                    b.HasKey("Id")
+                        .HasName("pk_medicare_enrollment_location");
+
+                    b.HasIndex("EnrollmentId")
+                        .HasDatabaseName("ix_medicare_enrollment_location_enrollment_id");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_MedicareEnrollmentLocation_Id");
+
+                    b.HasIndex("Zip5")
+                        .HasDatabaseName("ix_medicare_enrollment_location_zip5");
+
+                    b.ToTable("medicare_enrollment_location", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.MedicareEnrollmentSpecialty", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<string>("EnrollmentId")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)")
+                        .HasColumnName("enrollment_id")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<string>("ProviderTypeCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("provider_type_code")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("ProviderTypeDescription")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("provider_type_description")
+                        .UseCollation("ci_collation");
+
+                    b.HasKey("Id")
+                        .HasName("pk_medicare_enrollment_specialty");
+
+                    b.HasIndex("EnrollmentId")
+                        .HasDatabaseName("ix_medicare_enrollment_specialty_enrollment_id");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_MedicareEnrollmentSpecialty_Id");
+
+                    b.HasIndex("ProviderTypeCode")
+                        .HasDatabaseName("ix_medicare_enrollment_specialty_provider_type_code");
+
+                    b.ToTable("medicare_enrollment_specialty", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.MedicareReassignment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<string>("IndividualEnrollmentId")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)")
+                        .HasColumnName("individual_enrollment_id")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<string>("ReceivingEnrollmentId")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)")
+                        .HasColumnName("receiving_enrollment_id")
+                        .UseCollation("ci_collation");
+
+                    b.HasKey("Id")
+                        .HasName("pk_medicare_reassignment");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_MedicareReassignment_Id");
+
+                    b.HasIndex("IndividualEnrollmentId")
+                        .HasDatabaseName("ix_medicare_reassignment_individual_enrollment_id");
+
+                    b.HasIndex("ReceivingEnrollmentId")
+                        .HasDatabaseName("ix_medicare_reassignment_receiving_enrollment_id");
+
+                    b.ToTable("medicare_reassignment", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.MedicareSpecialtyTaxonomy", b =>
                 {
                     b.Property<Guid>("Id")

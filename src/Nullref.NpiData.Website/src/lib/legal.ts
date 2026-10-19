@@ -217,6 +217,11 @@ export const SOURCE_LEGAL_NOTES: Record<string, SourceLegalNote> = {
     correct: 'With the Washington State Department of Health.',
     correctUrl: 'https://doh.wa.gov/licenses-permits-and-certificates',
   },
+  StateBoardDe: {
+    match: 'Exact license number and state: the license a provider lists in NPPES is looked up in the Division’s file. Never by name.',
+    correct: 'With the Delaware Division of Professional Regulation.',
+    correctUrl: 'https://dpr.delaware.gov/',
+  },
 }
 
 const FALLBACK: SourceLegalNote = {

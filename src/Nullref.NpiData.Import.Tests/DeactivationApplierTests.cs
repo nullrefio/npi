@@ -76,6 +76,32 @@ public class DeactivationApplierTests : IDisposable
     }
 
     [PostgresFact]
+    public async Task Run_ReportThatDeactivatesTooManyProviders_StopsWithTheMassChangeGuard()
+    {
+        await LoadSample();
+        var path = Report(("1000000001", "09/01/2026"));
+
+        // 1 deactivation is above the (lowered) floor and above 2% of the 14 providers
+        var ex = await Assert.ThrowsAsync<MassChangeException>(() => new DeactivationApplier(PostgresFactAttribute.ConnectionString!, NullLoggerFactory.Instance, TimeProvider.System) { MassDeactivationFloor = 0 }
+            .Run(path, new DateOnly(2026, 9, 14)));
+
+        Assert.Contains("--AcceptMassChange=true", ex.Message, StringComparison.Ordinal);
+        Assert.Equal(1, await Scalar("SELECT count(*) FROM public.import_run WHERE file_name = 'NPPES Deactivated NPI Report 20260914.xlsx' AND status = 3 AND (message COLLATE \"C\") LIKE '%AcceptMassChange%'"));
+    }
+
+    [PostgresFact]
+    public async Task Run_ReportThatDeactivatesTooManyProviders_PassesWithAcceptMassChange()
+    {
+        await LoadSample();
+        var path = Report(("1000000001", "09/01/2026"));
+
+        var result = await new DeactivationApplier(PostgresFactAttribute.ConnectionString!, NullLoggerFactory.Instance, TimeProvider.System) { MassDeactivationFloor = 0 }
+            .Run(path, new DateOnly(2026, 9, 14), default, acceptMassChange: true);
+
+        Assert.Equal(1, result.Updated);
+    }
+
+    [PostgresFact]
     public async Task Run_SameReportTwice_SecondRunChangesNothing()
     {
         await LoadSample();

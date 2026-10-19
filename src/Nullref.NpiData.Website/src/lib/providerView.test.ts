@@ -520,6 +520,21 @@ describe('providerView', () => {
       expect(t[0].board?.kind).toBe('StateBoardWa')
       expect(t[0].board?.hasDiscipline).toBe(false)
     })
+    it('a Delaware license links to the Division with the Division\'s own words', () => {
+      const t = providerView(
+        {
+          ...person,
+          taxonomies: [{ slot: 1, taxonomyCode: '207Q00000X', isPrimary: true, licenseStateCode: 'DE', licenseNumber: 'C5-0011425' }],
+          stateLicenses: [
+            { licenseStateCode: 'DE', licenseNumber: 'C5-0011425', found: true, board: 'Medical Practice', licenseType: 'Physician M.D.', status: 'Active', expirationDate: '2027-03-31', hasPublicDiscipline: null },
+          ],
+        } as unknown as Provider,
+        now,
+      ).taxonomies
+      expect(t[0].board?.kind).toBe('StateBoardDe')
+      expect(t[0].board?.hasDiscipline).toBe(false)
+      expect(t[0].board?.summary).toBe('Medical Practice: Physician M.D., Active, expires Mar 31, 2027')
+    })
     it('a null discipline flag is not a clean record: it shows no discipline line at all', () => {
       const t = withBoard([
         { licenseStateCode: 'TX', licenseNumber: '50505', found: true, licenseType: 'Physician and Surgeon', status: 'Active', hasPublicDiscipline: null },

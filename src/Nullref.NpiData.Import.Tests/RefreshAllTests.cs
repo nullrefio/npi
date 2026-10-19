@@ -27,6 +27,25 @@ public class RefreshAllTests
     }
 
     [Fact]
+    public void Plan_Only_PlansJustTheNamedSources()
+    {
+        var only = new HashSet<string> { "OigLeie" };
+        var plan = RefreshPlanner.Plan([("OigLeie.csv", 100), ("CmsClinicians.csv", 200)], None, null, only);
+
+        Assert.Equal("OigLeie", plan.Single().Source);
+        Assert.True(plan.Single().Import);
+    }
+
+    [Fact]
+    public void Plan_Force_ReloadsAFileThatWasAlreadyLoaded()
+    {
+        IReadOnlySet<(ImportFileKindConstants, string, long)> loaded = new HashSet<(ImportFileKindConstants, string, long)> { (ImportFileKindConstants.OigLeie, "OigLeie.csv", 100) };
+
+        Assert.False(RefreshPlanner.Plan([("OigLeie.csv", 100)], loaded, null).Single(x => x.Source == "OigLeie").Import);
+        Assert.True(RefreshPlanner.Plan([("OigLeie.csv", 100)], loaded, null, force: true).Single(x => x.Source == "OigLeie").Import);
+    }
+
+    [Fact]
     public void Plan_AFileAlreadyLoadedWithTheSameNameAndSize_IsSkipped_ButAChangedOneIsNot()
     {
         IReadOnlySet<(ImportFileKindConstants, string, long)> loaded = new HashSet<(ImportFileKindConstants, string, long)> { (ImportFileKindConstants.OigLeie, "OigLeie.csv", 100) };

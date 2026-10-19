@@ -58,7 +58,7 @@ public class ProviderBulkService : ServiceBase, IProviderBulkService
     private static readonly ImportFileKindConstants[] SourceKinds =
     [
         ImportFileKindConstants.NppesFull, ImportFileKindConstants.NppesWeekly, ImportFileKindConstants.OigLeie, ImportFileKindConstants.GsaSamExclusions, ImportFileKindConstants.CmsPublicEnrollment,
-        ImportFileKindConstants.CmsOptOut, ImportFileKindConstants.CmsRevoked, ImportFileKindConstants.StateBoardTx, ImportFileKindConstants.StateBoardCa, ImportFileKindConstants.StateBoardWa,
+        ImportFileKindConstants.CmsOptOut, ImportFileKindConstants.CmsRevoked, ImportFileKindConstants.StateBoardTx, ImportFileKindConstants.StateBoardCa, ImportFileKindConstants.StateBoardWa, ImportFileKindConstants.StateBoardDe,
     ];
 
     private readonly IProviderService _providers;
@@ -376,11 +376,11 @@ public class ProviderBulkService : ServiceBase, IProviderBulkService
         LocalDate? Of(ImportFileKindConstants kind) => byKind.TryGetValue(kind, out var date) ? date : null;
         var nppes = NppesKinds.Select(Of).Where(x => x != null).DefaultIfEmpty(null).Max();
         return new AsOfDates(nppes, Of(ImportFileKindConstants.OigLeie), Of(ImportFileKindConstants.CmsPublicEnrollment), Of(ImportFileKindConstants.CmsOptOut),
-            Of(ImportFileKindConstants.CmsRevoked), Of(ImportFileKindConstants.StateBoardTx), Of(ImportFileKindConstants.StateBoardCa), Of(ImportFileKindConstants.GsaSamExclusions), Of(ImportFileKindConstants.StateBoardWa));
+            Of(ImportFileKindConstants.CmsRevoked), Of(ImportFileKindConstants.StateBoardTx), Of(ImportFileKindConstants.StateBoardCa), Of(ImportFileKindConstants.GsaSamExclusions), Of(ImportFileKindConstants.StateBoardWa), Of(ImportFileKindConstants.StateBoardDe));
     }
 
-    private sealed record AsOfDates(LocalDate? Nppes, LocalDate? OigLeie, LocalDate? CmsEnrollment, LocalDate? CmsOptOut, LocalDate? CmsRevoked, LocalDate? BoardTx, LocalDate? BoardCa, LocalDate? Sam, LocalDate? BoardWa)
+    private sealed record AsOfDates(LocalDate? Nppes, LocalDate? OigLeie, LocalDate? CmsEnrollment, LocalDate? CmsOptOut, LocalDate? CmsRevoked, LocalDate? BoardTx, LocalDate? BoardCa, LocalDate? Sam, LocalDate? BoardWa, LocalDate? BoardDe)
     {
-        public LocalDate? Board(string state) => state switch { "TX" => BoardTx, "CA" => BoardCa, "WA" => BoardWa, _ => null };
+        public LocalDate? Board(string state) => state switch { "TX" => BoardTx, "CA" => BoardCa, "WA" => BoardWa, "DE" => BoardDe, _ => null };
     }
 }

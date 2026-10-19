@@ -17,6 +17,8 @@ export type Health = Schemas['HealthModel']
 export type HealthSource = Schemas['HealthSourceModel']
 export type Features = Schemas['FeatureFlagsModel']
 export type SourceRun = Schemas['ImportRunModel']
+export type SourceCatalog = Schemas['SourceCatalogModel']
+export type SourceEntry = Schemas['SourceModel']
 export type ProviderTraining = Schemas['ProviderTrainingModel']
 export type ProviderGroup = Schemas['ProviderGroupModel']
 export type ProviderFacility = Schemas['ProviderFacilityModel']
@@ -162,6 +164,9 @@ export const searchTaxonomies = (search: string) => {
   const q = new URLSearchParams({ search, pageNumber: '1', pageSize: '10' })
   return request<TaxonomyPage>(`/taxonomy?${q.toString()}`)
 }
+
+/** The catalog of every data source with its publisher, coverage, freshness and match rate. */
+export const fetchSourceCatalog = () => request<SourceCatalog>('/source')
 
 export const fetchLatestImportRun = () => request<ImportRun>('/import-run/latest')
 

@@ -41,7 +41,7 @@ public class SitemapService : ServiceBase, ISitemapService
     /// <summary>The pages worth indexing that are not data: the hubs, the tools and the legal pages. <c>/search</c> is left out on purpose (it is <c>noindex</c>).</summary>
     internal static readonly string[] StaticPaths =
     [
-        "/", "/specialty", "/location", "/equipment-suppliers", "/shortage-areas", "/price", "/va-facility", "/changes", "/about", "/documentation",
+        "/", "/specialty", "/location", "/equipment-suppliers", "/shortage-areas", "/price", "/va-facility", "/changes", "/sources", "/about", "/documentation",
         "/terms", "/privacy", "/data-disclaimer",
     ];
 

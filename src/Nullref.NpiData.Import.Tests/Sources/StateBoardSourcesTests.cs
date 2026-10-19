@@ -19,7 +19,7 @@ public class StateBoardSourcesTests
     }
 
     private static Task Arrange() =>
-        Scalar("WITH a AS (DELETE FROM public.state_license RETURNING 1), b AS (DELETE FROM public.import_run_error WHERE import_run_id IN (SELECT id FROM public.import_run WHERE file_kind IN (18, 19, 28)) RETURNING 1), c AS (DELETE FROM public.import_run WHERE file_kind IN (18, 19, 28) RETURNING 1) SELECT 0");
+        Scalar("WITH a AS (DELETE FROM public.state_license RETURNING 1), b AS (DELETE FROM public.import_run_error WHERE import_run_id IN (SELECT id FROM public.import_run WHERE file_kind IN (18, 19, 28, 54)) RETURNING 1), c AS (DELETE FROM public.import_run WHERE file_kind IN (18, 19, 28, 54) RETURNING 1) SELECT 0");
 
     private static Task<SnapshotImportResult> Import(ISnapshotImportSource source, string sample) =>
         new SnapshotImporter(PostgresFactAttribute.ConnectionString!, NullLoggerFactory.Instance, TimeProvider.System).Run(source, new SnapshotImportOptions { File = SamplePath(sample) });
@@ -28,6 +28,7 @@ public class StateBoardSourcesTests
     [InlineData("state-board-tx-sample.csv", typeof(StateBoardTxSource))]
     [InlineData("state-board-ca-sample.csv", typeof(StateBoardCaSource))]
     [InlineData("state-board-wa-sample.csv", typeof(StateBoardWaSource))]
+    [InlineData("state-board-de-sample.csv", typeof(StateBoardDeSource))]
     public void Header_OfTheSample_Resolves(string sample, Type sourceType)
     {
         var source = (ISnapshotImportSource)sourceType.GetField("Instance")!.GetValue(null)!;
@@ -38,6 +39,8 @@ public class StateBoardSourcesTests
         Assert.DoesNotContain("Licensee Name", source.Columns.Mapped);
         Assert.DoesNotContain("LastName", source.Columns.Mapped);
         Assert.DoesNotContain("BirthYear", source.Columns.Mapped);
+        Assert.DoesNotContain("combined_name", source.Columns.Mapped);
+        Assert.DoesNotContain("last_name", source.Columns.Mapped);
     }
 
     [Fact]
@@ -131,5 +134,25 @@ public class StateBoardSourcesTests
         Assert.Equal(1, await Scalar("SELECT count(*) FROM public.state_license WHERE license_number = 'MD.MD.70070534' AND has_public_discipline IS NULL AND status = 'Suspended'"));
         Assert.Equal(1, await Scalar("SELECT count(*) FROM public.state_license WHERE license_number = 'MHC.LH.70181646' AND issue_date IS NULL AND expiration_date IS NULL"));
         Assert.Equal(1, await Scalar("SELECT count(*) FROM public.state_license WHERE license_number = 'ARNP.AP.70146522-NP' AND license_number_normalized = 'AP70146522'"));
+    }
+
+    [PostgresFact]
+    public async Task De_KeepsEveryProfession_ReadsNoDisciplineFlag_AndTheLaterExpiryWins()
+    {
+        await Arrange();
+
+        var result = await Import(StateBoardDeSource.Instance, "state-board-de-sample.csv");
+
+        Assert.True(result.Finished);
+        Assert.Equal(8, result.RowsRead);
+        Assert.Equal(2, result.Rejected); // an unreadable issue date, and an empty license number
+        Assert.Equal(5, await Scalar("SELECT count(*) FROM public.state_license WHERE state_code = 'DE'"));
+        // same number and type twice: the later expiry (and its status) is kept; the same number under another type is its own row
+        Assert.Equal(1, await Scalar("SELECT count(*) FROM public.state_license WHERE license_number = 'C1-0024514' AND license_type = 'Physician M.D.' AND license_number_normalized = 'C10024514' AND status = 'Active' AND expiration_date = '2027-03-31' AND board = 'Medical Practice'"));
+        Assert.Equal(1, await Scalar("SELECT count(*) FROM public.state_license WHERE license_number = 'C1-0024514' AND license_type = 'Physician Assistant'"));
+        // the file's disciplinary_action column is N even on suspended and revoked licenses, so it is not read: the flag stays null and the status carries the fact
+        Assert.Equal(0, await Scalar("SELECT count(*) FROM public.state_license WHERE state_code = 'DE' AND has_public_discipline IS NOT NULL"));
+        Assert.Equal(1, await Scalar("SELECT count(*) FROM public.state_license WHERE license_number = 'L1-0044333' AND status = 'Suspended' AND expiration_date IS NULL AND board = 'Nursing'"));
+        Assert.Equal(1, await Scalar("SELECT count(*) FROM public.state_license WHERE license_number = 'CS-0000648' AND license_number_normalized = 'CS648' AND status = 'Revoked' AND issue_date IS NULL"));
     }
 }

@@ -224,4 +224,29 @@ public enum ImportFileKindConstants
     [Display(Name = "VA facilities")]
     [Description("Department of Veterans Affairs health facilities from the VA Lighthouse Facilities API.")]
     VaFacilities = 49,
+
+    /// <summary>The Delaware Division of Professional Regulation "Professional and Occupational Licensing" file (data.delaware.gov, public domain). 27 is still held for Florida.</summary>
+    [Display(Name = "Delaware professional licenses")]
+    [Description("The Delaware Division of Professional Regulation Professional and Occupational Licensing file.")]
+    StateBoardDe = 54,
+
+    /// <summary>The Medicare PPEF Reassignment file: which enrollments reassign their benefits to which (plan X2). Read together with <see cref="CmsPublicEnrollment"/>.</summary>
+    [Display(Name = "Medicare PPEF reassignments")]
+    [Description("The Medicare PPEF Reassignment file: individual enrollments and the organizations they reassign benefits to.")]
+    CmsPpefReassignment = 55,
+
+    /// <summary>The Medicare PPEF Practice Location (Address Sub-File) file: city, state and ZIP per enrollment.</summary>
+    [Display(Name = "Medicare PPEF practice locations")]
+    [Description("The Medicare PPEF Practice Location file: city, state and ZIP of each enrollment.")]
+    CmsPpefPracticeLocation = 56,
+
+    /// <summary>The Medicare PPEF Secondary Specialty file.</summary>
+    [Display(Name = "Medicare PPEF secondary specialties")]
+    [Description("The Medicare PPEF Secondary Specialty file: further provider types of each enrollment.")]
+    CmsPpefSecondarySpecialty = 57,
+
+    /// <summary>The Medicare PPEF Additional NPIs file.</summary>
+    [Display(Name = "Medicare PPEF additional NPIs")]
+    [Description("The Medicare PPEF Additional NPIs file: further NPIs an enrollment bills under.")]
+    CmsPpefAdditionalNpi = 58,
 }

@@ -63,6 +63,9 @@ Master rules: [`../AGENTS.md`](../AGENTS.md). The coding standard is `C:\code\st
 - `ProviderListModel.IsExcluded` is filled for the page after paging, with one query on the page's NPIs. `ProviderListQueryModel.ExclusionStatus` (`ExclusionFilterConstants`, default Any) is an `EXISTS` on `provider_exclusion` (current entries only). `ProviderVerifyResultModel.IsExcluded` is true only when `IsMatch` is true, so a wrong NPI or name reveals nothing.
 - Detail loading is a split query over taxonomy, profile, groups, facility affiliations and exclusions, then one lookup query for the facility names (`FindMany` does it once for the whole batch).
 
+## Source catalog (`Features/Source/`)
+`SourceCatalog` (static, `Utilities/`) holds one entry per `ImportFileKindConstants` source: display name, publisher, group, `SourceKeyConstants` (what it is matched by), refresh schedule text, coverage, official URL. `SourceService` joins it with the newest Succeeded `import_run` per kind (as-of date, rows read, rejected, unmatched, match share) and `SourceCadenceSettings` (Fresh / Stale / Missing, due-by). Failed and Running runs are not loads. `SourceCatalogTests` fails when a kind has no entry or an entry has no text, so a new source cannot be added without it. The mock data seeds three import runs; tests that count loads clear them first. Website texts in `lib/sources.ts` duplicate these on purpose (see `src/AGENTS.md`).
+
 ## Conventions
 
 Standard sections 8 to 12 apply. There is no caller identity: the API is open and `UserContextService` is always anonymous (it only carries `TrackingId`).

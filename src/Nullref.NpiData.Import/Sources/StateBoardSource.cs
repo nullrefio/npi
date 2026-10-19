@@ -145,3 +145,20 @@ public sealed class StateBoardWaSource() : StateBoardSource(
 {
     public static readonly StateBoardWaSource Instance = new();
 }
+
+/// <summary>
+/// Delaware Division of Professional Regulation "Professional and Occupational Licensing" (data.delaware.gov, dataset <c>pjnv-eaih</c>, public domain,
+/// updated daily; plan X5). Export it with <c>rows.csv?accessType=DOWNLOAD</c> (dates come as <c>MM/dd/yyyy</c>; the SODA <c>.csv</c> endpoint writes ISO
+/// timestamps and is refused). Every profession the Division licenses is in the file, health or not (real estate, cosmetology and so on); non-health rows are
+/// stored and simply never match an NPPES license. The board column is the file's <c>profession_id</c> ("Medical Practice", "Nursing"). The file has no NPI and no
+/// discipline text. Its <c>disciplinary_action</c> column is <b>deliberately not mapped</b>: on the real file (354,952 rows) it is <c>N</c> on every row, including the 600
+/// Suspended and 427 Revoked licenses, so reading it would store "no public discipline" for licenses the Division itself has suspended or revoked. The status is
+/// shown as the Division writes it, and the discipline flag stays null. <b>Never mapped, so unreadable:</b> last, first and combined name, city, state, ZIP and country.
+/// Numbers look like <c>C1-0024514</c> and NPPES writes them the same way, so the general normalization rule applies.
+/// </summary>
+public sealed class StateBoardDeSource() : StateBoardSource(
+    "StateBoardDe", ImportFileKindConstants.StateBoardDe, "DE", "Delaware Division of Professional Regulation", "https://data.delaware.gov/d/pjnv-eaih",
+    "license_no", "license_type", "license_status", "issue_date", "expiration_date", "profession_id", "discipline_flag", "discipline_summary")
+{
+    public static readonly StateBoardDeSource Instance = new();
+}

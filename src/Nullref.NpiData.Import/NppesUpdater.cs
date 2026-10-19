@@ -35,6 +35,9 @@ public sealed record UpdateOptions
     public bool KeepFiles { get; init; }
 
     public int BatchSize { get; init; } = 50_000;
+
+    /// <summary>Skip the NPPES mass-change guard for this run (<c>--AcceptMassChange=true</c>), see <see cref="NppesMassChangeGuard"/>.</summary>
+    public bool AcceptMassChange { get; init; }
 }
 
 /// <summary>What an <c>update</c> run did.</summary>
@@ -287,7 +290,7 @@ public sealed partial class NppesUpdater(string connectionString, ILoggerFactory
             var csv = await DownloadAndExtract(file.Url, file.ZipName, folder, IsDataFile, cancellationToken);
             _logger.LogInformation("Applying weekly file {Csv}", Path.GetFileName(csv));
             var result = await new NppesImporter(connectionString, loggerFactory, timeProvider).Run(
-                new ImportOptions { File = csv, FileKind = ImportFileKindConstants.NppesWeekly, BatchSize = options.BatchSize },
+                new ImportOptions { File = csv, FileKind = ImportFileKindConstants.NppesWeekly, BatchSize = options.BatchSize, AcceptMassChange = options.AcceptMassChange },
                 cancellationToken);
             _logger.LogInformation(
                 "{Zip}: rows {Rows:N0}, inserted {Inserted:N0}, updated {Updated:N0}, unchanged {Unchanged:N0}, rejected {Rejected:N0}",
@@ -309,7 +312,7 @@ public sealed partial class NppesUpdater(string connectionString, ILoggerFactory
             var csv = await DownloadAndExtract(file.Url, file.ZipName, folder, IsDataFile, cancellationToken);
             _logger.LogInformation("Importing the full file {Csv}; this takes a while", Path.GetFileName(csv));
             var result = await new NppesImporter(connectionString, loggerFactory, timeProvider).Run(
-                new ImportOptions { File = csv, FileKind = ImportFileKindConstants.NppesFull, BatchSize = options.BatchSize },
+                new ImportOptions { File = csv, FileKind = ImportFileKindConstants.NppesFull, BatchSize = options.BatchSize, AcceptMassChange = options.AcceptMassChange },
                 cancellationToken);
             _logger.LogInformation(
                 "{Zip}: rows {Rows:N0}, inserted {Inserted:N0}, updated {Updated:N0}, unchanged {Unchanged:N0}, rejected {Rejected:N0}",
@@ -389,7 +392,7 @@ public sealed partial class NppesUpdater(string connectionString, ILoggerFactory
                 name => name.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase),
                 cancellationToken);
             _logger.LogInformation("Applying deactivation report {File}", Path.GetFileName(xlsx));
-            var result = await new DeactivationApplier(connectionString, loggerFactory, timeProvider).Run(xlsx, report.AsOf, cancellationToken);
+            var result = await new DeactivationApplier(connectionString, loggerFactory, timeProvider).Run(xlsx, report.AsOf, cancellationToken, options.AcceptMassChange);
             _logger.LogInformation(
                 "{Zip}: rows {Rows:N0}, deactivation set on {Updated:N0}, already current {Unchanged:N0}, inserted {Inserted:N0}, rejected {Rejected:N0}",
                 report.ZipName, result.RowsRead, result.Updated, result.Unchanged, result.Inserted, result.Rejected);

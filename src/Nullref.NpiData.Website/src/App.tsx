@@ -15,6 +15,7 @@ const ShortageMapPage = lazy(() => import('./pages/ShortageMapPage'))
 const PricePage = lazy(() => import('./pages/PricePage'))
 const VaFacilityPage = lazy(() => import('./pages/VaFacilityPage'))
 const ChangesPage = lazy(() => import('./pages/ChangesPage'))
+const SourcesPage = lazy(() => import('./pages/SourcesPage'))
 const VerifyPage = lazy(() => import('./pages/VerifyPage'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
 const DocumentationPage = lazy(() => import('./pages/DocumentationPage'))
@@ -54,6 +55,7 @@ export function App() {
             <Route path="/price/:hcpcsCode?" element={<PricePage />} />
             <Route path="/va-facility/:id?" element={<VaFacilityPage />} />
             <Route path="/changes" element={<ChangesPage />} />
+            <Route path="/sources" element={<SourcesPage />} />
             <Route path="/verify" element={<VerifyPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/documentation" element={<DocumentationPage />} />

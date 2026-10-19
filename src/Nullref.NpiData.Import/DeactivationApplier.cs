@@ -26,12 +26,16 @@ public sealed record DeactivationResult(long RowsRead, int Updated, int Unchange
 public sealed class DeactivationApplier(string connectionString, ILoggerFactory loggerFactory, TimeProvider timeProvider)
 {
     private const int BatchSize = 50_000;
+
+    /// <summary>The number of deactivations below which the mass-change guard never stops a report (tests lower it).</summary>
+    internal long MassDeactivationFloor { get; init; } = NppesMassChangeGuard.DeactivationFloor;
+
     private readonly ILogger _logger = loggerFactory.CreateLogger<DeactivationApplier>();
 
     /// <summary>The name stored in <c>import_run.file_name</c>; the updater reads it back to know which report was applied last.</summary>
     public static string RunFileName(DateOnly asOf) => $"NPPES Deactivated NPI Report {asOf:yyyyMMdd}.xlsx";
 
-    public async Task<DeactivationResult> Run(string xlsxPath, DateOnly asOf, CancellationToken cancellationToken = default)
+    public async Task<DeactivationResult> Run(string xlsxPath, DateOnly asOf, CancellationToken cancellationToken = default, bool acceptMassChange = false)
     {
         var stopwatch = Stopwatch.StartNew();
         var contextOptions = new DbContextOptionsBuilder<DataContext>().UseNpiDataNpgsql(connectionString, loggerFactory).Options;
@@ -62,6 +66,9 @@ public sealed class DeactivationApplier(string connectionString, ILoggerFactory 
         _logger.LogInformation("Deactivation run {RunId} started for {File}", run.Id, run.FileName);
 
         var writeChanges = await ChangeBaseline.HasFinishedFullLoad(connection, run.Id, cancellationToken);
+
+        // The guard needs a baseline, like the change feed: the first load of a database has nothing to compare with.
+        var guardProviders = !acceptMassChange && writeChanges ? (await BatchMerger.CountProviders(connection, cancellationToken)).Total : 0L;
 
         long rowsRead = 0;
         int updated = 0, unchanged = 0, inserted = 0, rejected = 0, errorsKept = 0;
@@ -95,6 +102,13 @@ public sealed class DeactivationApplier(string connectionString, ILoggerFactory 
             errors.Clear();
             await context.SaveChangesAsync(cancellationToken);
             batch.Clear();
+            if (guardProviders > 0 && NppesMassChangeGuard.IsMassDeactivation(updated, guardProviders, MassDeactivationFloor))
+            {
+                throw new MassChangeException(
+                    $"This report would set {updated:N0} or more deactivations, more than {NppesMassChangeGuard.MaxDeactivationShare:P0} of the {guardProviders:N0} providers, which looks like a broken report. "
+                    + $"The run stopped after {rowsRead:N0} rows; the batches already applied stay applied (each is its own transaction), and the rest was not read. If the report is right, run again with --AcceptMassChange=true.");
+            }
+
             _logger.LogInformation("Rows {Rows:N0}: deactivation set on {Updated:N0}, already current {Unchanged:N0}, inserted {Inserted:N0}, rejected {Rejected:N0} ({Seconds:N0}s)", rowsRead, updated, unchanged, inserted, rejected, stopwatch.Elapsed.TotalSeconds);
         }
 

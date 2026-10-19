@@ -97,18 +97,18 @@ const QUESTIONS = [
   ],
   [
     'Are they excluded from federal health programs?',
-    'A clear notice with the exclusion date and type, an Excluded badge in results, and a search filter.',
-    'HHS-OIG LEIE',
+    'A clear notice with the exclusion date and type, an Excluded badge in results, and a search filter. Federal debarments and state Medicaid exclusion lists are checked too.',
+    'HHS-OIG LEIE, SAM.gov exclusions, state Medicaid exclusion lists',
   ],
   [
     'Is their license current?',
-    'License numbers by state from the registry; for Texas, California and Washington, the board’s own status, expiry and any public disciplinary flag.',
-    'NPPES, Texas Medical Board, California DCA, Washington DOH',
+    'License numbers by state from the registry; for Texas, California, Washington and Delaware, the board’s own status, expiry and any public disciplinary flag.',
+    'NPPES, Texas Medical Board, California DCA, Washington DOH, Delaware DPR',
   ],
   [
     'Can they bill Medicare?',
-    'Enrollment by state, pending applications, ordering and referring eligibility, opt-out periods, revocations and revalidation due dates.',
-    'CMS enrollment, pending, order and referring, opt-out, revoked and revalidation files',
+    'Enrollment by state, pending applications, ordering and referring eligibility, opt-out periods, revocations, revalidation due dates, opioid treatment program enrollment and MIPS quality scores.',
+    'CMS enrollment, pending, order and referring, opt-out, revoked, revalidation, opioid treatment program and MIPS files',
   ],
   [
     'Where did they train, and where do they practice?',
@@ -119,6 +119,16 @@ const QUESTIONS = [
     'What do they actually do?',
     'Medicare totals, the ten services billed most often, and Part D prescribing totals; search by service code.',
     'CMS Medicare utilization and Part D',
+  ],
+  [
+    'Which facilities are they connected to?',
+    'Hospital pages with their affiliated clinicians, Medicare-enrolled hospitals, nursing homes, home health agencies, hospices, rural health clinics and health centers with their owners and managers, 340B covered entities and VA facilities.',
+    'CMS Facility Affiliation, facility enrollment and All Owners files, HRSA 340B and health centers, VA Lighthouse',
+  ],
+  [
+    'What is the area like?',
+    'Population, income and age by county, metropolitan area wages and providers per 100,000 people next to the shortage designations.',
+    'US Census ACS and CBSA delineation, BLS wages, HRSA',
   ],
   [
     'Where is the need?',
@@ -171,13 +181,12 @@ const CAPABILITIES = [
   ],
   [
     'Open REST API',
-    'Search, single and batch lookup (100 NPIs per call), NPI and name verification, facilities, shortage areas by county, Medicare fee schedule amounts and data freshness.',
+    'Search, single and batch lookup (100 NPIs per call), NPI and name verification, facilities, shortage areas by county, Medicare fee schedule amounts, the data source catalog and data freshness.',
   ],
 ] as const
 
 const NOT_COVERED = [
   'DEA registrations, board certifications, malpractice history and the NPDB, which are not public datasets.',
-  'SAM.gov and state Medicaid exclusion lists.',
   'Work history, references and education verification.',
   'Insurance network participation and negotiated rates (planned, see below).',
 ]
@@ -186,7 +195,10 @@ const LIMITS = [
   'NPPES details are self-reported by providers and can be out of date.',
   'Other practice locations, additional organization names and electronic endpoints come from NPPES side files and are shown as published. Many providers list none, and endpoints are never tested.',
   'Exclusions are matched by exact NPI only, so “not flagged” is not proof of absence.',
-  'Board license status covers Texas, California and Washington today; other states show the NPPES license number.',
+  'Board license status covers Texas, California, Washington and Delaware today; other states show the NPPES license number.',
+  'State Medicaid exclusion lists cover only the states named on the sources page; a state not listed there is not checked.',
+  'Facility owners are the owners, officers and managers CMS lists for an enrollment. A role is not always an ownership stake, and owner addresses are not shown.',
+  'Medicare reassignment, enrollment practice location, secondary specialty and additional NPI files are loaded from CMS but not shown on profiles yet.',
   'Medicare files cover Medicare only. Not being listed does not mean not enrolled.',
   'Shortage designations are matched at county level and are approximate.',
 ]
@@ -212,11 +224,11 @@ const ROADMAP = [
     false,
     'Identifies research-active, academic clinicians: a distinct recruiting segment.',
   ],
-  ['More state license boards', false, 'Board-level license status beyond Texas, California and Washington.'],
+  ['More state license boards', false, 'Board-level license status beyond Texas, California, Washington and Delaware.'],
   [
-    'Secondary practice locations',
+    'Billing relationships',
     false,
-    'Every location a clinician practices at, not only the primary address.',
+    'Which organization a clinician bills through, from the Medicare reassignment file (loaded, not yet shown).',
   ],
 ] as const
 

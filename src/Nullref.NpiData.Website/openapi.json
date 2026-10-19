@@ -3824,6 +3824,140 @@
         }
       }
     },
+    "/api/v1/source": {
+      "get": {
+        "tags": [
+          "Source"
+        ],
+        "summary": "Lists every data source, grouped, with the state of its last load, its freshness against the monitored cadence and its match rate",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceCatalogModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/source/{kind}": {
+      "get": {
+        "tags": [
+          "Source"
+        ],
+        "summary": "Gets one data source by name (for example OigLeie); a name that is not a source is rejected with 422",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ImportFileKindConstants"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/taxonomy": {
       "get": {
         "tags": [
@@ -5822,7 +5956,12 @@
           "BlsOews",
           "Hrsa340B",
           "VaFacilities",
-          "CmsPhysicianFeeSchedule"
+          "CmsPhysicianFeeSchedule",
+          "StateBoardDe",
+          "CmsPpefReassignment",
+          "CmsPpefPracticeLocation",
+          "CmsPpefSecondarySpecialty",
+          "CmsPpefAdditionalNpi"
         ],
         "type": "string"
       },
@@ -10635,6 +10774,71 @@
         ],
         "type": "string"
       },
+      "SourceCatalogModel": {
+        "required": [
+          "checkedTimestamp",
+          "freshCount",
+          "groups",
+          "loadedCount",
+          "sourceCount",
+          "staleCount"
+        ],
+        "type": "object",
+        "properties": {
+          "checkedTimestamp": {
+            "type": "string",
+            "readOnly": true,
+            "example": "2018-01-09T14:04:06Z",
+            "displayName": "Checked Timestamp",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDateTime"
+          },
+          "sourceCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Source Count",
+            "description": "",
+            "allowSort": false
+          },
+          "loadedCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Loaded Count",
+            "description": "",
+            "allowSort": false
+          },
+          "freshCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Fresh Count",
+            "description": "",
+            "allowSort": false
+          },
+          "staleCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Stale Count",
+            "description": "",
+            "allowSort": false
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceGroupModel"
+            },
+            "readOnly": true,
+            "displayName": "Groups",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
       "SourceFreshnessConstants": {
         "enum": [
           "Unknown",
@@ -10643,6 +10847,246 @@
           "Missing"
         ],
         "type": "string"
+      },
+      "SourceGroupModel": {
+        "required": [
+          "sources",
+          "title",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Title",
+            "description": "",
+            "allowSort": false
+          },
+          "value": {
+            "maxLength": 400,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Value",
+            "description": "",
+            "allowSort": false
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceModel"
+            },
+            "readOnly": true,
+            "displayName": "Sources",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "SourceKeyConstants": {
+        "enum": [
+          "Unknown",
+          "Npi",
+          "LicenseNumber",
+          "Facility",
+          "Geography",
+          "Standalone"
+        ],
+        "type": "string"
+      },
+      "SourceModel": {
+        "required": [
+          "coverage",
+          "group",
+          "keyedBy",
+          "kind",
+          "name",
+          "publisher",
+          "state",
+          "updateSchedule"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ImportFileKindConstants"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "Kind",
+            "description": "",
+            "allowSort": false
+          },
+          "name": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Name",
+            "description": "",
+            "allowSort": false
+          },
+          "publisher": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Publisher",
+            "description": "",
+            "allowSort": false
+          },
+          "group": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Group",
+            "description": "",
+            "allowSort": false
+          },
+          "keyedBy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SourceKeyConstants"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "Keyed By",
+            "description": "",
+            "allowSort": false
+          },
+          "updateSchedule": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Update Schedule",
+            "description": "",
+            "allowSort": false
+          },
+          "coverage": {
+            "maxLength": 600,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Coverage",
+            "description": "",
+            "allowSort": false
+          },
+          "officialUrl": {
+            "maxLength": 300,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Official Url",
+            "description": "",
+            "allowSort": false
+          },
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SourceFreshnessConstants"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "State",
+            "description": "",
+            "allowSort": false
+          },
+          "cadenceHours": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Cadence Hours",
+            "description": "",
+            "allowSort": false
+          },
+          "lastLoadedTimestamp": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09T14:04:06Z",
+            "displayName": "Last Loaded Timestamp",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDateTime"
+          },
+          "dueByTimestamp": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09T14:04:06Z",
+            "displayName": "Due By Timestamp",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDateTime"
+          },
+          "sourceAsOfDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Source As Of Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "sourceDataYear": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Source Data Year",
+            "description": "",
+            "allowSort": false
+          },
+          "rowsRead": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Rows Read",
+            "description": "",
+            "allowSort": false
+          },
+          "rejected": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Rejected",
+            "description": "",
+            "allowSort": false
+          },
+          "unmatched": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Unmatched",
+            "description": "",
+            "allowSort": false
+          },
+          "matchedShare": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Matched Share",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
       },
       "StateExclusionCoverageModel": {
         "required": [
@@ -11314,4 +11758,4 @@
       }
     }
   }
-}
+}

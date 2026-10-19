@@ -105,6 +105,7 @@ export default function AboutPage() {
         tell you. A source that has not been loaded yet shows no date, and its section does not
         appear. A <strong>Stale</strong> marker means we have not refreshed the source as often as
         its publisher releases it, so its date may be older than the publisher&rsquo;s latest file.
+        A searchable version, with match rates, is on the <Link to="/sources">data sources</Link> page.
       </p>
       <div className="table-scroll">
         <table>
@@ -238,14 +239,14 @@ export default function AboutPage() {
 
       <h2>State license boards</h2>
       <p>
-        For licenses in Texas, California and Washington, a provider page can show what the state board&rsquo;s
+        For licenses in Texas, California, Washington and Delaware, a provider page can show what the state board&rsquo;s
         own public file says about the license number NPPES lists: the license type, the status as
         the board writes it, the expiry date and, when the board publishes one, whether it records
         a public disciplinary action, in the board&rsquo;s own words. Boards do not collect NPIs,
         so the match is by state and license number only. NPPES numbers are self-reported and
         boards format numbers differently, so a number the board file does not contain is shown as
         &ldquo;not found&rdquo;, which does not mean the license is invalid. This is not a
-        credential verification; the board&rsquo;s own site is the authority. Washington changed its number format in 2026 and NPPES holds both the old and new forms, so a Washington license is matched by its two-character profession code and 8 digits; a number listed without the code is not matched. The Washington file&rsquo;s names and birth years are never loaded.
+        credential verification; the board&rsquo;s own site is the authority. Washington changed its number format in 2026 and NPPES holds both the old and new forms, so a Washington license is matched by its two-character profession code and 8 digits; a number listed without the code is not matched. The Washington file&rsquo;s names and birth years are never loaded, and neither are the names and addresses in the Delaware file.
       </p>
 
       <h2>Industry payments</h2>

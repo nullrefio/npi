@@ -13,6 +13,7 @@ import ProviderPage from '../src/pages/ProviderPage'
 import FacilityPage from '../src/pages/FacilityPage'
 import AboutPage from '../src/pages/AboutPage'
 import ChangesPage from '../src/pages/ChangesPage'
+import SourcesPage from '../src/pages/SourcesPage'
 import VerifyPage from '../src/pages/VerifyPage'
 import EquipmentSuppliersPage from '../src/pages/EquipmentSuppliersPage'
 import EquipmentSupplierPage from '../src/pages/EquipmentSupplierPage'
@@ -122,6 +123,7 @@ function render(url: string, seed?: (c: QueryClient) => void): string {
           <Route path="/specialty/:slug?/:state?/:city?" element={<SpecialtyLandingPage />} />
           <Route path="/location/:state?/:city?" element={<LocationLandingPage />} />
           <Route path="/changes" element={<ChangesPage />} />
+          <Route path="/sources" element={<SourcesPage />} />
           <Route path="/equipment-suppliers" element={<EquipmentSuppliersPage />} />
           <Route path="/equipment-suppliers/:id" element={<EquipmentSupplierPage />} />
           <Route path="/verify" element={<VerifyPage />} />
@@ -227,6 +229,14 @@ const feedItems = [
 ]
 const feedKey = (before: number | null, states: string[] = [], types: string[] = []) =>
   queryKeys.changeFeed({ changeTypes: types as never, states, before, limit: 50 })
+check('/sources (loading)', render('/sources'))
+check('/sources', render('/sources', (c) => c.setQueryData(['source'], {
+  checkedTimestamp: '2026-10-19T00:00:00', sourceCount: 2, loadedCount: 1, freshCount: 1, staleCount: 0,
+  groups: [{ title: 'Registry', value: 'registry', sources: [
+    { kind: 'NppesFull', name: 'NPPES registry', publisher: 'CMS', group: 'registry', keyedBy: 'Npi', updateSchedule: 'Monthly', coverage: 'Every NPI issued.', officialUrl: 'https://download.cms.gov/nppes/', state: 'Fresh', lastLoadedTimestamp: '2026-10-10T00:00:00', matchedShare: 1 },
+    { kind: 'OigLeie', name: 'OIG exclusions', publisher: 'HHS OIG', group: 'registry', keyedBy: 'Npi', updateSchedule: 'Monthly', coverage: 'Excluded people.', state: 'Missing' },
+  ] }],
+})), 600)
 check('/changes (loading)', render('/changes'))
 check('/changes', render('/changes', (c) => c.setQueryData(feedKey(null), { items: feedItems, nextAfterSequence: 0, hasMore: true, nextBeforeSequence: 11 })), 600)
 check('/changes (empty)', render('/changes', (c) => c.setQueryData(feedKey(null), { items: [], nextAfterSequence: 0, hasMore: false, nextBeforeSequence: null })), 400)

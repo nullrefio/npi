@@ -38,6 +38,10 @@ public static class RefreshPlanner
         "StateMedicaidMa",
         "StateMedicaidMd",
         nameof(ImportFileKindConstants.CmsPublicEnrollment),
+        nameof(ImportFileKindConstants.CmsPpefReassignment),
+        nameof(ImportFileKindConstants.CmsPpefPracticeLocation),
+        nameof(ImportFileKindConstants.CmsPpefSecondarySpecialty),
+        nameof(ImportFileKindConstants.CmsPpefAdditionalNpi),
         nameof(ImportFileKindConstants.CmsOrderReferring),
         nameof(ImportFileKindConstants.CmsOptOut),
         nameof(ImportFileKindConstants.CmsOtpProviders),
@@ -62,17 +66,35 @@ public static class RefreshPlanner
         nameof(ImportFileKindConstants.StateBoardTx),
         nameof(ImportFileKindConstants.StateBoardCa),
         nameof(ImportFileKindConstants.StateBoardWa),
+        nameof(ImportFileKindConstants.StateBoardDe),
     ];
 
     private static readonly Regex YearSuffix = new(@"_(?<y>(19|20)\d\d)(?=\.|_|$)", RegexOptions.Compiled);
 
     /// <param name="files">File names (not paths) in the drop folder with their sizes.</param>
     /// <param name="loaded">Succeeded runs as (kind, file name, size).</param>
-    public static IReadOnlyList<RefreshStep> Plan(IReadOnlyCollection<(string Name, long Size)> files, IReadOnlySet<(ImportFileKindConstants Kind, string File, long Size)> loaded, int? dataYear)
+    /// <param name="only">When set, plan just these sources (<c>--Only</c>); the rest are left out of the plan altogether.</param>
+    /// <param name="force">Load the file even when the same file was already loaded (<c>--Force</c>).</param>
+    public static IReadOnlyList<RefreshStep> Plan(
+        IReadOnlyCollection<(string Name, long Size)> files,
+        IReadOnlySet<(ImportFileKindConstants Kind, string File, long Size)> loaded,
+        int? dataYear,
+        IReadOnlySet<string>? only = null,
+        bool force = false)
     {
+        if (force)
+        {
+            loaded = new HashSet<(ImportFileKindConstants, string, long)>();
+        }
+
         var steps = new List<RefreshStep>();
         foreach (var name in Order)
         {
+            if (only is not null && !only.Contains(name))
+            {
+                continue;
+            }
+
             var source = SourceRegistry.Find(name) as ISnapshotImportSource;
             if (source is null)
             {
@@ -135,10 +157,10 @@ public static class RefreshPlanner
 /// <summary>Runs <see cref="RefreshPlanner"/>'s plan, one source after another; a failed source is reported and the rest still run.</summary>
 public sealed class RefreshAllRunner(string connectionString, ILoggerFactory loggerFactory, IOpsNotifier? notifier = null)
 {
-    public async Task<IReadOnlyList<RefreshStep>> Plan(string directory, int? dataYear, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<RefreshStep>> Plan(string directory, int? dataYear, IReadOnlySet<string>? only = null, bool force = false, CancellationToken cancellationToken = default)
     {
         var files = new DirectoryInfo(directory).EnumerateFiles().Select(f => (f.Name, f.Length)).ToList();
-        return RefreshPlanner.Plan(files, await Loaded(cancellationToken), dataYear);
+        return RefreshPlanner.Plan(files, await Loaded(cancellationToken), dataYear, only, force);
     }
 
     private async Task<IReadOnlySet<(ImportFileKindConstants, string, long)>> Loaded(CancellationToken cancellationToken)

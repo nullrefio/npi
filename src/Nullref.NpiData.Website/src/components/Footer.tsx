@@ -43,6 +43,9 @@ export function Footer() {
               <li>
                 <Link to="/changes">Recent changes</Link>
               </li>
+              <li>
+                <Link to="/sources">Data sources</Link>
+              </li>
               {features.data?.bulkVerify ? (
                 <li>
                   <Link to="/verify">Check a list of NPIs</Link>

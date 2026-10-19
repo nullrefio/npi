@@ -25,6 +25,7 @@ import {
   fetchImportSources,
   fetchStateExclusionCoverage,
   fetchLatestImportRun,
+  fetchSourceCatalog,
   fetchProvider,
   fetchProviderHistory,
   fetchSourceRun,
@@ -45,6 +46,7 @@ export const queryKeys = {
   provider: (npi: string) => ['provider', npi] as const,
   taxonomies: (search: string) => ['taxonomy', search] as const,
   latestImport: () => ['import-run', 'latest'] as const,
+  sourceCatalog: () => ['source'] as const,
   importSources: () => ['import-run', 'sources'] as const,
   stateExclusionCoverage: () => ['import-run', 'state-exclusion-coverage'] as const,
   health: () => ['health'] as const,
@@ -89,6 +91,9 @@ export const useTaxonomySearch = (search: string) =>
 
 export const useLatestImport = () =>
   useQuery({ queryKey: queryKeys.latestImport(), queryFn: fetchLatestImportRun, retry: false })
+
+export const useSourceCatalog = () =>
+  useQuery({ queryKey: queryKeys.sourceCatalog(), queryFn: fetchSourceCatalog, retry: false })
 
 export const useImportSources = () =>
   useQuery({ queryKey: queryKeys.importSources(), queryFn: fetchImportSources, retry: false })

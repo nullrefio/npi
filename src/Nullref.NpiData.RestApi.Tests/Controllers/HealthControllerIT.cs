@@ -16,8 +16,10 @@ public class HealthControllerIT(CustomWebApplicationFactory factory, ITestOutput
 
         Assert.True(health.DatabaseReachable);
         Assert.Contains(health.Status, new[] { "Healthy", "Degraded" });
-        // appsettings.json monitors these four; the fixture has no OIG or HRSA load, so those two are reported missing.
-        Assert.Equal(new[] { "NppesFull", "NppesWeekly", "OigLeie", "HrsaHpsa" }.Order(), health.Sources.Select(x => x.FileKind).Order());
+        // appsettings.json monitors every source; the fixture has no OIG or HRSA load, so those are reported missing.
+        var monitored = health.Sources.Select(x => x.FileKind).ToList();
+        Assert.True(monitored.Count >= 40);
+        Assert.All(new[] { "NppesFull", "NppesWeekly", "OigLeie", "HrsaHpsa" }, kind => Assert.Contains(kind, monitored));
         Assert.Equal("Missing", health.Sources.Single(x => x.FileKind == "OigLeie").State);
         Assert.Equal("Degraded", health.Status);
     }
@@ -35,7 +37,9 @@ public class HealthControllerIT(CustomWebApplicationFactory factory, ITestOutput
     {
         var body = await (await _client.GetAsync(HealthUrl)).Content.ReadAsStringAsync();
 
-        Assert.DoesNotContain("npi", body, StringComparison.OrdinalIgnoreCase);
+        // a source may have "Npi" in its name (CmsPpefAdditionalNpi), so look for the field and for an NPI value, not the substring
+        Assert.DoesNotContain("\"npi\"", body, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotMatch(@"\b\d{10}\b", body);
         Assert.DoesNotContain("lastName", body, StringComparison.OrdinalIgnoreCase);
     }
 }

@@ -67,7 +67,8 @@ fi
 
 # Rotation: newest N kept in each folder (a dump and its .counts file go together).
 prune() { # dir keep
-  ls -1t "$1"/npidata-*.dump 2>/dev/null | tail -n "+$(($2 + 1))" | while read -r old; do rm -f "$old" "$old.counts"; done
+  # `ls` fails when the folder has no dump yet (the weekly folder, on every day but Sunday); pipefail would turn that into a failed backup.
+  { ls -1t "$1"/npidata-*.dump 2>/dev/null || true; } | tail -n "+$(($2 + 1))" | while read -r old; do rm -f "$old" "$old.counts"; done
 }
 prune "$BACKUP_DIR/daily" "$KEEP_DAILY"
 prune "$BACKUP_DIR/weekly" "$KEEP_WEEKLY"

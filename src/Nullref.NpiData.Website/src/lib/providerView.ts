@@ -59,6 +59,11 @@ const BOARDS: Record<string, { kind: string; label: string; url: string }> = {
     label: 'Washington State Department of Health',
     url: 'https://wahelms.my.site.com/s/license-search',
   },
+  DE: {
+    kind: 'StateBoardDe',
+    label: 'Delaware Division of Professional Regulation',
+    url: 'https://delpros.delaware.gov/',
+  },
 }
 
 export interface TimelineEvent {

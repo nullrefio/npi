@@ -1,4 +1,5 @@
 using Nullref.NpiData.DataStorage.Services.Core.Features.Area.Services;
+using Nullref.NpiData.DataStorage.Services.Core.Features.FeeSchedule.Services;
 namespace Nullref.NpiData.DataStorage.Services.Core.Tests;
 
 /// <summary>
@@ -41,7 +42,7 @@ public abstract class TestBase : IDisposable
         => (T)Activator.CreateInstance(typeof(T), new object[] { serviceConfiguration }.Concat(ctorArgs).ToArray())!;
 
     /// <summary>The provider service with its real taxonomy service.</summary>
-    protected ProviderService ProviderService() => GetService<ProviderService>(GetService<TaxonomyService>(), Geolocation, GetService<AreaService>());
+    protected ProviderService ProviderService() => GetService<ProviderService>(GetService<TaxonomyService>(), Geolocation, GetService<AreaService>(), GetService<FeeScheduleService>());
 
     /// <summary>The fake gateway the provider service resolves ZIP codes through; tests set what it answers.</summary>
     protected FakeZipGeolocation Geolocation { get; } = new();

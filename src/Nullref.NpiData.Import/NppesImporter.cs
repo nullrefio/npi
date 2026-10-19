@@ -104,6 +104,13 @@ public sealed class NppesImporter(string connectionString, ILoggerFactory logger
 
         try
         {
+            if (!options.AcceptMassChange && writeChanges && connection is not null && run is not null
+                && await NppesMassChangeGuard.Preflight(connection, options, mapper, run.Id, _logger, cancellationToken) is { } refusal)
+            {
+                // Nothing has been written yet: the run is recorded as failed with the reason, and the alert fires from the command.
+                throw new MassChangeException($"{refusal} Nothing was changed. If the file is right, run again with --AcceptMassChange=true.");
+            }
+
             foreach (var record in NppesFileReader.Read(options.File, options.StartOffset, options.StartRow))
             {
                 cancellationToken.ThrowIfCancellationRequested();

@@ -287,6 +287,13 @@ export const SOURCES: SourceInfo[] = [
     coverage: 'Matched by license number, not NPI. Washington licenses only: nurses, therapists, counselors and other health professions. Names and birth years in the file are never loaded.',
   },
   {
+    kind: 'StateBoardDe',
+    name: 'Delaware Professional and Occupational Licensing',
+    publisher: 'Delaware Division of Professional Regulation',
+    cadence: 'Daily at the Division, loaded monthly',
+    coverage: 'Matched by license number, not NPI. Delaware licenses only: physicians, nurses and other health professions. Names and addresses in the file are never loaded.',
+  },
+  {
     kind: 'CmsOpenPayments',
     name: 'Open Payments',
     publisher: 'CMS',
@@ -327,7 +334,7 @@ export const DATA_GROUPS: DataGroup[] = [
     value: 'A clear notice when a provider is on the federal exclusion lists (HHS-OIG and SAM.gov), plus the state board\u2019s own license status and expiry for Texas, California and Washington.',
     from: 'HHS Office of Inspector General, SAM.gov, Texas Medical Board, California DCA, Washington DOH',
     updated: 'Monthly',
-    kinds: ['OigLeie', 'GsaSamExclusions', 'StateMedicaidExclusion', 'StateBoardTx', 'StateBoardCa', 'StateBoardWa'],
+    kinds: ['OigLeie', 'GsaSamExclusions', 'StateMedicaidExclusion', 'StateBoardTx', 'StateBoardCa', 'StateBoardWa', 'StateBoardDe'],
   },
   {
     title: 'Medicare status and activity',
