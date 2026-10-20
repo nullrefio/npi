@@ -1,15 +1,14 @@
 using System.Globalization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Nullref.EFCore.Extensions;
 using Nullref.NpiData.DataStorage;
+using Nullref.NpiData.Import.Sources;
 using Nullref.NpiData.Infrastructure.Geolocation;
 using Nullref.NpiData.Infrastructure.Ops;
 using Serilog;
 using Serilog.Extensions.Logging;
-using Nullref.NpiData.Import.Sources;
 
 namespace Nullref.NpiData.Import;
 
@@ -29,7 +28,7 @@ public class Program
         string? command = null;
         try
         {
-            configuration = new ConfigurationBuilder().StandardConfig(args).Build();
+            configuration = ImportDb.WithCommandTimeout(new ConfigurationBuilder().StandardConfig(args).Build());
             Log.Logger = new LoggerConfiguration()
                 .ReadFrom.Configuration(configuration)
                 .Enrich.FromLogContext()
@@ -149,6 +148,7 @@ public class Program
                       import           import a file: an NPPES file by default, any other source with --Source=<name>
                                        --Limit=N --DryRun=true --BatchSize=50000
                                        --StartOffset=N --StartRow=N --MaxSeconds=N   (NPPES: resume / time-boxed slices)
+                                       --Skip=N   (NPPES: read past the first N records without loading them; by record count, no byte offset needed)
                                        --AsOf=yyyy-MM-dd --DataYear=yyyy --SourceUrl=<url>   (other sources: recorded on the run)
                                        --AcceptMassChange=true   (let a snapshot, an NPPES file or a deactivation report that changes very many rows through)
                                        NullrefGeolocation needs no file: it resolves new practice ZIPs (--RefreshAll=true, --Limit=N, --DryRun=true)
@@ -280,8 +280,10 @@ public class Program
             DryRun = configuration.GetValue<bool>("DryRun"),
             StartOffset = configuration.GetValue<long>("StartOffset"),
             StartRow = configuration.GetValue<long>("StartRow"),
+            Skip = configuration.GetValue<long>("Skip"),
             MaxSeconds = configuration.GetValue<int?>("MaxSeconds"),
-            BatchSize = configuration.GetValue<int?>("BatchSize") ?? 50_000,
+            BatchSize = configuration.GetValue<int?>("BatchSize") ?? 10_000,
+            SkipUnchangedBeforeSending = configuration.GetValue<bool?>("SkipUnchanged") ?? true,
             FileKind = source.Kind,
             AcceptMassChange = configuration.GetValue<bool>("AcceptMassChange"),
         };

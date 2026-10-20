@@ -48,6 +48,10 @@ public sealed class NppesImporter(string connectionString, ILoggerFactory logger
             context.ImportRun.Add(run);
             await context.SaveChangesAsync(cancellationToken);
             _logger.LogInformation("Import run {RunId} started for {File} from offset {Offset}", run.Id, run.FileName, options.StartOffset);
+            if (options.Skip > 0)
+            {
+                _logger.LogInformation("Skipping the first {Skip:N0} records of the file before loading (they are read, not loaded)", options.Skip);
+            }
         }
 
         // The first full load is the baseline and writes no change events (plan W3.1).
@@ -71,23 +75,42 @@ public sealed class NppesImporter(string connectionString, ILoggerFactory logger
             }
         }
 
+        var skipUnchanged = options.SkipUnchangedBeforeSending;
         async Task Flush()
         {
             if (run is not null && context is not null && connection is not null)
             {
+                var providers = batch.Values.Select(x => x.Provider).ToList();
+                var skipped = 0;
+                if (skipUnchanged)
+                {
+                    try
+                    {
+                        (providers, skipped) = await BatchMerger.FilterUnchanged(connection, providers, cancellationToken);
+                    }
+                    catch (NpgsqlException ex)
+                    {
+                        // The check is only an optimization: if it cannot run, send everything (the merge compares hashes anyway).
+                        _logger.LogWarning(ex, "The unchanged-row check failed; sending whole batches from now on");
+                        skipUnchanged = false;
+                        providers = batch.Values.Select(x => x.Provider).ToList();
+                        skipped = 0;
+                    }
+                }
+
                 var result = await BatchMerger.Merge(
                     connection,
-                    batch.Values.Select(x => x.Provider).ToList(),
+                    providers,
                     new BatchContext(run.Id, timeProvider.GetUtcNow().UtcDateTime, AuditUser, writeChanges),
                     cancellationToken);
                 inserted += result.Inserted;
                 updated += result.Updated;
-                unchanged += result.Unchanged;
+                unchanged += result.Unchanged + skipped;
 
                 run.RowsRead = (int)Math.Min(rowsRead, int.MaxValue);
                 run.Inserted += result.Inserted;
                 run.Updated += result.Updated;
-                run.Unchanged += result.Unchanged;
+                run.Unchanged += result.Unchanged + skipped;
                 run.Rejected = rejected;
                 context.ImportRunError.AddRange(errors);
                 errors.Clear();
@@ -111,7 +134,7 @@ public sealed class NppesImporter(string connectionString, ILoggerFactory logger
                 throw new MassChangeException($"{refusal} Nothing was changed. If the file is right, run again with --AcceptMassChange=true.");
             }
 
-            foreach (var record in NppesFileReader.Read(options.File, options.StartOffset, options.StartRow))
+            foreach (var record in NppesFileReader.Read(options.File, options.StartOffset, options.StartRow, options.Skip))
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 rowsRead++;
@@ -159,6 +182,12 @@ public sealed class NppesImporter(string connectionString, ILoggerFactory logger
 
             if (finished && connection is not null)
             {
+                if (!options.DryRun)
+                {
+                    // Built after the load, not before: see ProviderIndexes. Before ANALYZE so the expression statistics are gathered too.
+                    await ProviderIndexes.Ensure(connection, _logger, cancellationToken);
+                }
+
                 await BatchMerger.AnalyzeTables(connection, cancellationToken);
                 var pruned = await ChangePruning.Prune(connection, timeProvider.GetUtcNow().UtcDateTime, cancellationToken);
                 if (pruned > 0)

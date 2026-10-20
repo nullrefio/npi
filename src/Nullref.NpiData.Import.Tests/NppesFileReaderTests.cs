@@ -28,6 +28,22 @@ public class NppesFileReaderTests
         }
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(7)]
+    [InlineData(20)]
+    [InlineData(500)]
+    public void Read_Skip_DropsTheFirstRecordsAndKeepsAbsoluteRowNumbers(int skip)
+    {
+        var all = NppesFileReader.Read(Sample.Path).ToList();
+
+        var rest = NppesFileReader.Read(Sample.Path, skip: skip).ToList();
+
+        Assert.Equal(all.Skip(skip).Select(x => x.Row), rest.Select(x => x.Row));
+        Assert.Equal(all.Skip(skip).Select(x => x.NextOffset), rest.Select(x => x.NextOffset));
+    }
+
     [Fact]
     public void Read_LastRecord_EndsAtFileLength()
     {

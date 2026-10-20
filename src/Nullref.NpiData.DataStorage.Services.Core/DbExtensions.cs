@@ -52,9 +52,10 @@ public static class DbExtensions
         => source.WhereLikeCi(database, term, LikePattern.Contains, selectors);
 
     /// <summary>
-    /// Case-insensitive "starts with" (<c>term%</c>), OR'd across one or more string columns. Same translation
-    /// and in-memory fallback as <see cref="WhereContainsCi{T}"/>. A prefix pattern needs far fewer trigram
-    /// lookups than <c>%term%</c>, so name searches use this wherever "starts with" is what the user means.
+    /// Case-insensitive "starts with" (<c>term%</c>), OR'd across one or more string columns. Same in-memory fallback
+    /// as <see cref="WhereContainsCi{T}"/>. On a relational provider it is
+    /// <c>lower(col COLLATE "C") LIKE 'term%'</c>, which a btree with <c>text_pattern_ops</c> over the same expression serves
+    /// (see <c>020_trigram_indexes.sql</c>). Provider name searches use this; there is no trigram index on those columns.
     /// </summary>
     public static IQueryable<T> WhereStartsWithCi<T>(this IQueryable<T> source, DatabaseFacade database, string? term, params Expression<Func<T, string?>>[] selectors)
         => source.WhereLikeCi(database, term, LikePattern.StartsWith, selectors);
@@ -178,13 +179,23 @@ public static class DbExtensions
                 Expression.Constant(EF.Functions),
                 member,
                 Expression.Constant("C"));
-            var ilike = Expression.Call(
-                typeof(NpgsqlDbFunctionsExtensions),
-                nameof(NpgsqlDbFunctionsExtensions.ILike),
-                Type.EmptyTypes,
-                Expression.Constant(EF.Functions),
-                collated,
-                termConstant);
+            // A prefix match is lower(col COLLATE "C") LIKE 'term%' so a btree with text_pattern_ops can serve it;
+            // contains stays ILIKE (no btree can serve it).
+            Expression ilike = pattern == LikePattern.StartsWith
+                ? Expression.Call(
+                    typeof(DbFunctionsExtensions),
+                    nameof(DbFunctionsExtensions.Like),
+                    Type.EmptyTypes,
+                    Expression.Constant(EF.Functions),
+                    Expression.Call(collated, typeof(string).GetMethod(nameof(string.ToLower), Type.EmptyTypes)!),
+                    Expression.Constant($"{escaped.ToLowerInvariant()}%"))
+                : Expression.Call(
+                    typeof(NpgsqlDbFunctionsExtensions),
+                    nameof(NpgsqlDbFunctionsExtensions.ILike),
+                    Type.EmptyTypes,
+                    Expression.Constant(EF.Functions),
+                    collated,
+                    termConstant);
             var notNull = Expression.NotEqual(member, Expression.Constant(null, typeof(string)));
             var clause = Expression.AndAlso(notNull, ilike);
 

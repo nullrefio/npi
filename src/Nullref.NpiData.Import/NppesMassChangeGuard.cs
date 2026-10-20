@@ -122,7 +122,7 @@ public static class NppesMassChangeGuard
             return CheckWeeklyFileSize(fileBytes, largestFull);
         }
 
-        if (options.FileKind != ImportFileKindConstants.NppesFull || options.StartOffset > 0)
+        if (options.FileKind != ImportFileKindConstants.NppesFull || options.StartOffset > 0 || options.Skip > 0)
         {
             return null; // a resumed slice was checked when it started
         }

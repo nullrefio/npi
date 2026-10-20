@@ -34,8 +34,9 @@ internal static class NppesFileReader
     /// <summary>
     /// The data records from <paramref name="startOffset"/> (0 = the start of the file, header skipped).
     /// <paramref name="startRow"/> is the number of data rows before that offset, so row numbers stay absolute.
+    /// <paramref name="skip"/> records after the start are parsed (to find the record boundaries) but not returned.
     /// </summary>
-    public static IEnumerable<RawRecord> Read(string path, long startOffset = 0, long startRow = 0)
+    public static IEnumerable<RawRecord> Read(string path, long startOffset = 0, long startRow = 0, long skip = 0)
     {
         using var stream = Open(path);
         var begin = startOffset > 0 ? startOffset : BomLength(stream);
@@ -50,6 +51,7 @@ internal static class NppesFileReader
         }
 
         var row = startRow;
+        long skipped = 0;
         while (parser.Read())
         {
             var record = parser.Record;
@@ -59,6 +61,12 @@ internal static class NppesFileReader
             }
 
             row++;
+            if (skipped < skip)
+            {
+                skipped++;
+                continue;
+            }
+
             yield return new RawRecord(row, begin + parser.ByteCount, record);
         }
     }

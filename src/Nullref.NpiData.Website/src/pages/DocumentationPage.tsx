@@ -149,7 +149,7 @@ const CAPABILITIES = [
   ],
   [
     'Distance and shortage filters',
-    'Providers within 5 to 100 miles of any ZIP, in a county with a shortage designation, or performing a given service. State, city, ZIP and distance also match the other practice locations a provider lists in NPPES, and a distance search measures to the nearest one.',
+    'Providers within 5 to 100 miles of any ZIP, in a county with a shortage designation, or performing a given service. Turn on "Include other practice locations" and state, city, ZIP and distance also match the other practice locations a provider lists in NPPES, and a distance search measures to the nearest one. It is off by default because it makes broad searches slower.',
   ],
   [
     'One page per provider',

@@ -74,6 +74,9 @@ public class ProviderService : ServiceBase, IProviderService
         _feeScheduleService = feeScheduleService;
     }
 
+    /// <summary>The largest exact total a search reports. A search with more matches reports <c>CountCap + 1</c>, meaning "more than <c>CountCap</c>".</summary>
+    public const int CountCap = 10_000;
+
     public async Task<PaginatedResponseModel<ProviderListModel>> Get(ProviderListQueryModel query)
     {
         query.Validate();
@@ -84,7 +87,10 @@ public class ProviderService : ServiceBase, IProviderService
             lambda = lambda.Where(NearPredicate(near.Zips.Keys.ToList(), query.IncludeSecondaryLocations));
         }
 
-        var cacher = lambda.GetQueryCountCache(_serviceConfiguration);
+        // The total is capped: counting every match of a broad specialty or ZIP list over 9.5M providers timed out. The count stops at
+        // CountCap + 1 rows, so a total above CountCap means "more than CountCap" (the screen shows "10,000+"). Deep paging is bounded to the same size.
+        var cappedCount = await lambda.Take(CountCap + 1).CountAsync();
+        var cacher = new CountCacheHandler { TryGetCount = _ => cappedCount, SetCount = (_, _) => { } };
         var names = await _taxonomyService.GetDisplayNames();
 
         var mapper = lambda
@@ -141,7 +147,7 @@ public class ProviderService : ServiceBase, IProviderService
 
         await MarkExcluded(items);
         await ApplySuppressions(items, x => x.Npi, (x, flags) => x.ApplySuppression(flags));
-        return new ProviderExportRows(items, hasMore ? await lambda.LongCountAsync() : items.Count);
+        return new ProviderExportRows(items, hasMore ? await lambda.Take(CountCap + 1).CountAsync() : items.Count);
     }
 
     // ---- distance search (plan E6.2) ----
@@ -699,9 +705,9 @@ public class ProviderService : ServiceBase, IProviderService
             foreach (var token in Tokens(search))
             {
                 source = query.IncludeOtherNames
-                    ? source.WhereOrSkip(DbExtensions.ContainsCiPredicate<DbEntity.Provider>(db, token, x => x.LastName, x => x.FirstName, x => x.OrganizationName, x => x.OtherLastName, x => x.OtherFirstName)
+                    ? source.WhereOrSkip(DbExtensions.StartsWithCiPredicate<DbEntity.Provider>(db, token, x => x.LastName, x => x.FirstName, x => x.OrganizationName, x => x.OtherLastName, x => x.OtherFirstName)
                         .OrElse(DbExtensions.AnyChildPredicate<DbEntity.Provider, DbEntity.ProviderOtherName>(x => x.OtherNameList, DbExtensions.ContainsCiPredicate<DbEntity.ProviderOtherName>(db, token, o => o.Name))))
-                    : source.WhereContainsCi(db, token, x => x.LastName, x => x.FirstName, x => x.OrganizationName);
+                    : source.WhereStartsWithCi(db, token, x => x.LastName, x => x.FirstName, x => x.OrganizationName);
             }
         }
 
@@ -714,9 +720,9 @@ public class ProviderService : ServiceBase, IProviderService
                 .WhereStartsWithCi(db, query.FirstName, x => x.FirstName);
 
         source = query.IncludeOtherNames
-            ? source.WhereOrSkip(DbExtensions.ContainsCiPredicate<DbEntity.Provider>(db, query.OrganizationName, x => x.OrganizationName)
+            ? source.WhereOrSkip(DbExtensions.StartsWithCiPredicate<DbEntity.Provider>(db, query.OrganizationName, x => x.OrganizationName)
                 .OrElse(DbExtensions.AnyChildPredicate<DbEntity.Provider, DbEntity.ProviderOtherName>(x => x.OtherNameList, DbExtensions.ContainsCiPredicate<DbEntity.ProviderOtherName>(db, query.OrganizationName, o => o.Name))))
-            : source.WhereContainsCi(db, query.OrganizationName, x => x.OrganizationName);
+            : source.WhereStartsWithCi(db, query.OrganizationName, x => x.OrganizationName);
 
         source = source
             .WhereStartsWithCi(db, query.AuthorizedOfficialLastName, x => x.AuthorizedOfficialLastName)

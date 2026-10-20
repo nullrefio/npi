@@ -166,7 +166,7 @@ internal static class ChangeDetection
     /// <summary>Runs <paramref name="sql"/> in the open transaction with the run parameters. Returns the rows written.</summary>
     internal static async Task<int> Run(NpgsqlConnection connection, NpgsqlTransaction transaction, string sql, Guid runId, DateTime now, string by, CancellationToken cancellationToken)
     {
-        await using var command = new NpgsqlCommand(sql, connection, transaction) { CommandTimeout = 0 };
+        await using var command = new NpgsqlCommand(sql, connection, transaction) { CommandTimeout = ImportDb.CommandTimeoutSeconds };
         command.Parameters.AddWithValue("run_id", NpgsqlDbType.Uuid, runId);
         command.Parameters.AddWithValue("now", NpgsqlDbType.TimestampTz, now);
         command.Parameters.AddWithValue("by", NpgsqlDbType.Varchar, by);
@@ -215,7 +215,7 @@ internal static class ChangePruning
         while (true)
         {
             await using var command = new NpgsqlCommand(
-                "DELETE FROM public.provider_change WHERE sequence IN (SELECT sequence FROM public.provider_change WHERE detected_timestamp < @cutoff ORDER BY sequence LIMIT @batch)", connection) { CommandTimeout = 0 };
+                "DELETE FROM public.provider_change WHERE sequence IN (SELECT sequence FROM public.provider_change WHERE detected_timestamp < @cutoff ORDER BY sequence LIMIT @batch)", connection) { CommandTimeout = ImportDb.CommandTimeoutSeconds };
             command.Parameters.AddWithValue("cutoff", NpgsqlDbType.TimestampTz, DateTime.SpecifyKind(now.AddMonths(-RetentionMonths), DateTimeKind.Utc));
             command.Parameters.AddWithValue("batch", NpgsqlDbType.Integer, BatchSize);
             var deleted = await command.ExecuteNonQueryAsync(cancellationToken);

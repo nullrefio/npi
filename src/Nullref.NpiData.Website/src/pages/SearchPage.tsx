@@ -121,23 +121,28 @@ export default function SearchPage() {
           </div>
         ) : data && data.items && data.items.length > 0 ? (
           <div className={refreshing ? 'results-body is-refreshing' : 'results-body'} aria-busy={refreshing}>
-            <p aria-live="polite" className="results-count">
-              {(data.totalItems ?? data.items.length).toLocaleString()} result
-              {data.totalItems === 1 ? '' : 's'}
-              {filtered ? (
-                <>
-                  {' · '}
-                  <button
-                    type="button"
-                    className="link-button"
-                    onClick={() => go(clearedFilters(state))}
-                  >
-                    Clear all filters
-                  </button>
-                </>
-              ) : null}
-            </p>
-            <ExportButton state={state} total={data.totalItems ?? data.items.length} />
+            <div className="results-toolbar">
+              <p aria-live="polite" className="results-count">
+                {(data.totalItems ?? data.items.length) > 10000
+                  ? '10,000+'
+                  : (data.totalItems ?? data.items.length).toLocaleString()}{' '}
+                result
+                {data.totalItems === 1 ? '' : 's'}
+                {filtered ? (
+                  <>
+                    {' · '}
+                    <button
+                      type="button"
+                      className="link-button"
+                      onClick={() => go(clearedFilters(state))}
+                    >
+                      Clear all filters
+                    </button>
+                  </>
+                ) : null}
+              </p>
+              <ExportButton state={state} total={data.totalItems ?? data.items.length} />
+            </div>
             <ResultsList
               items={data.items}
               state={state}

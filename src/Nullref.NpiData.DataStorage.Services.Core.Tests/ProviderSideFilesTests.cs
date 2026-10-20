@@ -32,7 +32,7 @@ public class ProviderSideFilesTests(ITestOutputHelper outputHelper) : TestBase(o
     [Fact]
     public async Task Search_StateOfASecondaryLocation_FindsTheProviderAndNamesTheMatchedLocation()
     {
-        var page = await ProviderService().Get(Query(q => { q.StateFilter = ["WA"]; q.LastName = "SMITH"; }));
+        var page = await ProviderService().Get(Query(q => { q.StateFilter = ["WA"]; q.LastName = "SMITH"; q.IncludeSecondaryLocations = true; }));
 
         var jane = Assert.Single(page.Items, x => x.Npi == MockNpis.SmithJane);
         Assert.Equal(2, jane.SecondaryLocationCount);
@@ -53,17 +53,17 @@ public class ProviderSideFilesTests(ITestOutputHelper outputHelper) : TestBase(o
     [Fact]
     public async Task Search_StateAndCityMustHoldOnTheSameSecondaryLocation()
     {
-        var wrong = await ProviderService().Get(Query(q => { q.StateFilter = ["WA"]; q.City = "AUSTIN"; q.LastName = "SMITH"; }));
+        var wrong = await ProviderService().Get(Query(q => { q.StateFilter = ["WA"]; q.City = "AUSTIN"; q.LastName = "SMITH"; q.IncludeSecondaryLocations = true; }));
         Assert.DoesNotContain(wrong.Items, x => x.Npi == MockNpis.SmithJane);
 
-        var right = await ProviderService().Get(Query(q => { q.StateFilter = ["TX"]; q.City = "austin"; q.LastName = "SMITH"; }));
+        var right = await ProviderService().Get(Query(q => { q.StateFilter = ["TX"]; q.City = "austin"; q.LastName = "SMITH"; q.IncludeSecondaryLocations = true; }));
         Assert.Contains(right.Items, x => x.Npi == MockNpis.SmithJane);
     }
 
     [Fact]
     public async Task Search_PostalCodeOfASecondaryLocation_Matches()
     {
-        var page = await ProviderService().Get(Query(q => q.PostalCode = "98101"));
+        var page = await ProviderService().Get(Query(q => { q.PostalCode = "98101"; q.IncludeSecondaryLocations = true; }));
 
         Assert.Contains(page.Items, x => x.Npi == MockNpis.SmithJane && x.MatchedLocation!.State == "WA");
     }
@@ -71,7 +71,7 @@ public class ProviderSideFilesTests(ITestOutputHelper outputHelper) : TestBase(o
     [Fact]
     public async Task Search_SecondaryLocationsOff_OrMailingAddress_IgnoresThem()
     {
-        var off = await ProviderService().Get(Query(q => { q.StateFilter = ["WA"]; q.IncludeSecondaryLocations = false; }));
+        var off = await ProviderService().Get(Query(q => { q.StateFilter = ["WA"]; }));
         Assert.DoesNotContain(off.Items, x => x.Npi == MockNpis.SmithJane);
 
         var mailing = await ProviderService().Get(Query(q => { q.StateFilter = ["WA"]; q.AddressType = ProviderSearchAddressConstants.Mailing; }));
@@ -123,13 +123,13 @@ public class ProviderSideFilesTests(ITestOutputHelper outputHelper) : TestBase(o
     {
         // Seattle 98101 is Jane's second secondary location; searching there finds her though her main address is in Atlanta
         var service = ProviderService();
-        var page = await service.Get(Query(q => { q.NearPostalCode = "98101"; q.RadiusMiles = 25; }));
+        var page = await service.Get(Query(q => { q.NearPostalCode = "98101"; q.RadiusMiles = 25; q.IncludeSecondaryLocations = true; }));
 
         var jane = Assert.Single(page.Items, x => x.Npi == MockNpis.SmithJane);
         Assert.Equal(0, jane.DistanceMiles);
         Assert.Equal("SEATTLE", jane.MatchedLocation!.City);
 
-        var off = await service.Get(Query(q => { q.NearPostalCode = "98101"; q.RadiusMiles = 25; q.IncludeSecondaryLocations = false; }));
+        var off = await service.Get(Query(q => { q.NearPostalCode = "98101"; q.RadiusMiles = 25; }));
         Assert.DoesNotContain(off.Items, x => x.Npi == MockNpis.SmithJane);
     }
 
@@ -152,7 +152,7 @@ public class ProviderSideFilesTests(ITestOutputHelper outputHelper) : TestBase(o
             Assert.Equal(5, x.PostalCode!.Length);
         });
 
-        var page = await ProviderService().Get(Query(q => q.StateFilter = ["WA"]));
+        var page = await ProviderService().Get(Query(q => { q.StateFilter = ["WA"]; q.IncludeSecondaryLocations = true; }));
         var jane = Assert.Single(page.Items, x => x.Npi == MockNpis.SmithJane);
         Assert.Null(jane.MatchedLocation!.AddressLine1);
         Assert.Equal("SEATTLE", jane.MatchedLocation.City);

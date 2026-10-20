@@ -113,4 +113,56 @@ public class ChangeEventTests
         Assert.Equal(1, await Scalar("SELECT count(*) FROM public.provider_change"));
         Assert.Equal(1, await Scalar("SELECT count(*) FROM public.provider_change WHERE summary = 'recent'"));
     }
+
+    private static Task ClearStage() => Scalar("WITH s AS (DELETE FROM stage.provider RETURNING 1), t AS (DELETE FROM stage.provider_taxonomy RETURNING 1) SELECT 0");
+
+    [PostgresFact]
+    public async Task Reload_OfUnchangedFile_SendsNoRowsButCountsThemUnchanged()
+    {
+        await Reset();
+        await NewImporter().Run(new ImportOptions { File = Sample.Path });
+        await ClearStage();
+
+        var result = await NewImporter().Run(new ImportOptions { File = Sample.Path });
+
+        Assert.Equal(14, result.Unchanged);
+        Assert.Equal(0, result.Inserted + result.Updated);
+        Assert.Equal(0, await Scalar("SELECT count(*) FROM stage.provider"));
+        Assert.Equal(14, await Scalar("SELECT count(*) FROM public.provider"));
+    }
+
+    [PostgresFact]
+    public async Task Reload_WithOneChangedRow_SendsAndUpdatesOnlyThatRow()
+    {
+        await Reset();
+        await NewImporter().Run(new ImportOptions { File = Sample.Path });
+        await ClearStage();
+        var changed = Variant(x => { var i = x.IndexOf("\"Smith\"", StringComparison.Ordinal); return x[..i] + "\"Smythe\"" + x[(i + 7)..]; });
+        try
+        {
+            var result = await NewImporter().Run(new ImportOptions { File = changed });
+
+            Assert.Equal(1, result.Updated);
+            Assert.Equal(13, result.Unchanged);
+            Assert.Equal(1, await Scalar("SELECT count(*) FROM stage.provider"));
+            Assert.Equal(1, await Scalar("SELECT count(*) FROM public.provider WHERE last_name = 'Smythe'"));
+        }
+        finally
+        {
+            File.Delete(changed);
+        }
+    }
+
+    [PostgresFact]
+    public async Task Reload_WithSkipUnchangedOff_SendsEveryRowAsBefore()
+    {
+        await Reset();
+        await NewImporter().Run(new ImportOptions { File = Sample.Path });
+        await ClearStage();
+
+        var result = await NewImporter().Run(new ImportOptions { File = Sample.Path, SkipUnchangedBeforeSending = false });
+
+        Assert.Equal(14, result.Unchanged);
+        Assert.Equal(14, await Scalar("SELECT count(*) FROM stage.provider"));
+    }
 }

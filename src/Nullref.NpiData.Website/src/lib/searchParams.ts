@@ -26,7 +26,7 @@ export interface SearchState {
   firstName: string
   organizationName: string
   includeOtherNames: boolean
-  /** Let the state, city, ZIP and distance filters also match the secondary practice locations NPPES lists (the API default is true). */
+  /** Let the state, city, ZIP and distance filters also match the secondary practice locations NPPES lists (off by default: it makes ZIP and state searches much slower on the full database). */
   includeSecondaryLocations: boolean
   entityTypeFilter: EntityType[]
   credentialFilter: string[]
@@ -84,7 +84,7 @@ export const EMPTY_SEARCH: SearchState = {
   firstName: '',
   organizationName: '',
   includeOtherNames: false,
-  includeSecondaryLocations: true,
+  includeSecondaryLocations: false,
   entityTypeFilter: [],
   credentialFilter: [],
   sexFilter: [],
@@ -227,7 +227,7 @@ export function parseSearchParams(params: URLSearchParams): SearchState {
   }
   for (const key of BOOL_KEYS) mutable[key] = params.get(key) === 'true'
   for (const key of FLAG_KEYS) mutable[key] = params.get(key) === 'true'
-  state.includeSecondaryLocations = params.get('includeSecondaryLocations') !== 'false'
+  state.includeSecondaryLocations = params.get('includeSecondaryLocations') === 'true'
   state.endpointTypeFilter = onlyAllowed(
     state.endpointTypeFilter.map((t) => t.toUpperCase()),
     ENDPOINT_TYPES,
@@ -263,7 +263,7 @@ export function serializeSearchParams(state: SearchState): URLSearchParams {
   for (const key of LIST_KEYS) for (const v of state[key]) out.append(key, v)
   for (const key of BOOL_KEYS) if (state[key]) out.set(key, 'true')
   for (const key of FLAG_KEYS) if (state[key]) out.set(key, 'true')
-  if (!state.includeSecondaryLocations) out.set('includeSecondaryLocations', 'false')
+  if (state.includeSecondaryLocations) out.set('includeSecondaryLocations', 'true')
   if (state.addressType !== EMPTY_SEARCH.addressType) out.set('addressType', state.addressType)
   if (state.status !== EMPTY_SEARCH.status) out.set('status', state.status)
   if (state.exclusionStatus !== EMPTY_SEARCH.exclusionStatus)
@@ -313,7 +313,7 @@ export function hasAnyFilter(state: SearchState): boolean {
     state.exclusionStatus !== EMPTY_SEARCH.exclusionStatus ||
     state.addressType !== EMPTY_SEARCH.addressType ||
     state.includeOtherNames ||
-    !state.includeSecondaryLocations ||
+    state.includeSecondaryLocations ||
     state.primaryTaxonomyOnly
   )
 }

@@ -17,10 +17,22 @@ public sealed record ImportOptions
     /// <summary>Data rows before <see cref="StartOffset"/> (the <c>NEXT_ROW</c> a previous slice printed), so row numbers stay absolute.</summary>
     public long StartRow { get; init; }
 
+    /// <summary>
+    /// Skip this many data records after the start position (<c>--Skip=N</c>) without mapping or loading them, for continuing a
+    /// load that stopped part way when the byte offset is not known. Row numbers stay absolute. The skipped records are still parsed.
+    /// </summary>
+    public long Skip { get; init; }
+
     /// <summary>Finish the current batch and stop once this many seconds have passed. For environments with a time limit per command.</summary>
     public int? MaxSeconds { get; init; }
 
     public int BatchSize { get; init; } = 50_000;
+
+    /// <summary>
+    /// Ask the database which rows of a batch are already stored with the same hash and send only the others
+    /// (<see cref="BatchMerger.FilterUnchanged"/>). On by default; <c>--SkipUnchanged=false</c> sends every row as before.
+    /// </summary>
+    public bool SkipUnchangedBeforeSending { get; init; } = true;
 
     /// <summary>Skip the mass-change guard (<see cref="NppesMassChangeGuard"/>) for this run: <c>--AcceptMassChange=true</c>.</summary>
     public bool AcceptMassChange { get; init; }

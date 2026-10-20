@@ -411,7 +411,8 @@ Created by the migration runner from `Scripts/Always/*.sql` (embedded, run in fi
 | Script | Creates |
 |---|---|
 | `010_extensions.sql` | the `pg_trgm` extension |
-| `020_trigram_indexes.sql` | GIN trigram indexes `ix_provider_last_name_trgm`, `ix_provider_first_name_trgm`, `ix_provider_organization_name_trgm`, `ix_provider_other_last_name_trgm`, and (enrichment) `ix_facility_name_trgm`, `ix_provider_clinician_profile_medical_school_trgm`, each over `(column COLLATE "C") gin_trgm_ops` |
+| `020_trigram_indexes.sql` | GIN trigram indexes `ix_facility_name_trgm`, `ix_va_facility_name_trgm`, `ix_provider_clinician_profile_medical_school_trgm`, `ix_provider_other_name_name_trgm`, each over `(column COLLATE "C") gin_trgm_ops`; drops the former trigram indexes on `provider` |
+| `025_provider_prefix_indexes.sql` | btree prefix indexes `ix_provider_{last_name,first_name,organization_name,other_last_name,other_first_name}_prefix` over `lower(column COLLATE "C") text_pattern_ops`. **Created only once a full NPPES load has finished** (they make the first load slow down as `provider` grows); the importer creates them at the end of that load (`ProviderIndexes`) |
 | `030_stage_tables.sql` | schema `stage` with unlogged `stage.provider` (`LIKE public.provider`) and `stage.provider_taxonomy`, dropped and recreated on every run |
 
 The trigram indexes are over `COLLATE "C"` because the columns carry the non-deterministic `ci_collation`, which

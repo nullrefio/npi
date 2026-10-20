@@ -21,6 +21,14 @@ REM  Add skip-nppes to any command to leave out the NPPES load, e.g.
 REM    import-all.bat skip-nppes        (everything except NPPES)
 REM    import-all.bat taxonomy skip-nppes
 REM
+REM  Add --skip:N to read past the first N records of the NPPES file without
+REM  loading them (continue a stopped load; N is a record count, about 9.5 million
+REM  in total), e.g.
+REM    import-all.bat nppes --skip:1000000
+REM    import-all.bat --skip:1000000        (all steps, NPPES starting after record 1,000,000)
+REM  The skipped records are still read, so a big N takes a minute or so before
+REM  the first row loads. Only the NPPES step uses it. --skip=N works too.
+REM
 REM  Safe to re-run: unchanged rows are skipped, a source already loaded
 REM  from the same file name and size is skipped, snapshots are replaced whole.
 REM  Needs the server's Postgres port 5440 open for your IP (Lightsail firewall).
@@ -53,10 +61,29 @@ for /f "tokens=1,2 delims=;" %%A in ("%ConnectionStrings__Default%") do echo Tar
 
 set STEP=all
 set SKIP_NPPES=
-for %%A in (%*) do (
-  if /I "%%~A"=="skip-nppes" (set SKIP_NPPES=1) else if /I "%%~A"=="--skip-nppes" (set SKIP_NPPES=1) else (set STEP=%%~A)
+set SKIP_ROWS=
+set SKIP_WAIT=
+for %%A in (%*) do call :parseArg "%%~A"
+if defined SKIP_WAIT (
+  echo --skip needs a record count, e.g. --skip:1000000
+  exit /b 2
+)
+if defined SKIP_ROWS (
+  echo %SKIP_ROWS%| findstr /R /X "[0-9][0-9]*" >nul
+  if errorlevel 1 (
+    echo --skip needs a whole number of records, got "%SKIP_ROWS%"
+    exit /b 2
+  )
 )
 if defined SKIP_NPPES echo NPPES step skipped (skip-nppes).
+set NPPES_SKIP=
+if defined SKIP_ROWS (
+  if defined SKIP_NPPES (
+    echo Ignoring --skip:%SKIP_ROWS%, the NPPES step is skipped.
+  ) else (
+    set NPPES_SKIP=--Skip=%SKIP_ROWS%
+  )
+)
 
 if /I "%STEP%"=="dryrun" goto confirmed
 echo.
@@ -82,7 +109,8 @@ exit /b 2
 :nppes
 echo.
 echo === 1. NPPES full file (about 9.5 million providers, takes hours over the internet) ===
-dotnet run -c Release --project "%IMPORT_PROJ%" -- import --File="%NPPES_FILE%"
+if defined NPPES_SKIP echo Skipping the first %SKIP_ROWS% records of the file.
+dotnet run -c Release --project "%IMPORT_PROJ%" -- import --File="%NPPES_FILE%" %NPPES_SKIP%
 if errorlevel 1 ( echo *** NPPES import failed ***& exit /b 1 )
 if /I not "%STEP%"=="all" exit /b 0
 
@@ -121,3 +149,30 @@ echo.
 echo === 4. ZIP locations via %Geolocation__BaseUrl% ===
 dotnet run -c Release --project "%IMPORT_PROJ%" -- import --Source=NullrefGeolocation
 exit /b %errorlevel%
+
+REM One command line word: skip-nppes, --skip:N (or --skip N / --skip=N), otherwise the step name.
+:parseArg
+set "ARG=%~1"
+if defined SKIP_WAIT (
+  set "SKIP_ROWS=%ARG%"
+  set "SKIP_WAIT="
+  exit /b 0
+)
+if /I "%ARG%"=="skip-nppes" (
+  set SKIP_NPPES=1
+  exit /b 0
+)
+if /I "%ARG%"=="--skip-nppes" (
+  set SKIP_NPPES=1
+  exit /b 0
+)
+if /I "%ARG%"=="--skip" (
+  set SKIP_WAIT=1
+  exit /b 0
+)
+if /I "%ARG:~0,7%"=="--skip:" (
+  set "SKIP_ROWS=%ARG:~7%"
+  exit /b 0
+)
+set "STEP=%ARG%"
+exit /b 0

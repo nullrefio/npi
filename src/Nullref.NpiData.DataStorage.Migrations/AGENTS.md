@@ -15,7 +15,7 @@ SqlScripts.cs                 runs the embedded Scripts/Always/*.sql in file-nam
 DatabaseRecreator.cs          --Recreate=true: DROP DATABASE ... WITH (FORCE) then CREATE DATABASE (local host only)
 DesignTimeDbContextFactory.cs reads POSTGRES_CONNECTION_STRING for `dotnet ef`
 Migrations/                   InitialCreate, AddImportRunProviderCounts, AddImportRunSourceFields + DataContextModelSnapshot (generated; never hand-edit the snapshot)
-Scripts/Always/               010_extensions.sql, 020_trigram_indexes.sql, 030_stage_tables.sql, 040_import_run_counts.sql (back-fills provider counts on the latest succeeded NPPES run; never run the runner while an import is running, 030 drops the staging tables)
+Scripts/Always/               010_extensions.sql, 020_trigram_indexes.sql (GIN trigram indexes on facility, VA facility, medical school and other-name tables; none on provider), 025_provider_prefix_indexes.sql (provider name btrees, created only after a finished full NPPES load; the importer creates them at the end of the first load), 030_stage_tables.sql, 040_import_run_counts.sql (back-fills provider counts on the latest succeeded NPPES run; never run the runner while an import is running, 030 drops the staging tables)
 appsettings.json              Serilog config and an EMPTY ConnectionStrings:Default
 ```
 

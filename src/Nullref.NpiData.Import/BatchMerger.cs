@@ -66,6 +66,34 @@ internal static class BatchMerger
         JOIN public.provider p ON p.npi = c.npi
         """;
 
+    /// <summary>
+    /// Asks the database which providers of the batch it already holds with the same <c>source_hash</c> and returns only
+    /// the rest (new NPIs and changed rows). Only the NPIs go up and only NPI + hash come back, so an unchanged batch costs
+    /// a few hundred KB instead of the full rows going through <c>COPY</c>. The hash is computed here by
+    /// <see cref="SourceHasher"/>, the same value the merge compares, so the outcome equals the server-side comparison.
+    /// </summary>
+    public static async Task<(List<NppesProvider> ToSend, int Skipped)> FilterUnchanged(NpgsqlConnection connection, IReadOnlyCollection<NppesProvider> batch, CancellationToken cancellationToken)
+    {
+        if (batch.Count == 0)
+        {
+            return ([], 0);
+        }
+
+        var stored = new Dictionary<string, string>(batch.Count, StringComparer.Ordinal);
+        await using (var command = new NpgsqlCommand("SELECT npi, source_hash FROM public.provider WHERE npi = ANY(@npis)", connection) { CommandTimeout = ImportDb.CommandTimeoutSeconds })
+        {
+            command.Parameters.AddWithValue("npis", batch.Select(x => x.Npi).ToArray());
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                stored[reader.GetString(0)] = reader.GetString(1);
+            }
+        }
+
+        var toSend = batch.Where(x => !stored.TryGetValue(x.Npi, out var hash) || !string.Equals(hash, x.SourceHash, StringComparison.Ordinal)).ToList();
+        return (toSend, batch.Count - toSend.Count);
+    }
+
     public static async Task<MergeResult> Merge(NpgsqlConnection connection, IReadOnlyCollection<NppesProvider> batch, BatchContext context, CancellationToken cancellationToken)
     {
         if (batch.Count == 0)
@@ -106,6 +134,7 @@ internal static class BatchMerger
 
         await using (var command = new NpgsqlCommand(InsertTaxonomiesSql, connection, transaction))
         {
+            command.CommandTimeout = ImportDb.CommandTimeoutSeconds;
             command.Parameters.AddWithValue("by", NpgsqlDbType.Varchar, context.User);
             command.Parameters.AddWithValue("now", NpgsqlDbType.TimestampTz, context.Now);
             await command.ExecuteNonQueryAsync(cancellationToken);
@@ -134,7 +163,7 @@ internal static class BatchMerger
                    count(*) FILTER (WHERE entity_type = 2)
             FROM public.provider
             """;
-        await using var command = new NpgsqlCommand(sql, connection) { CommandTimeout = 0 };
+        await using var command = new NpgsqlCommand(sql, connection) { CommandTimeout = ImportDb.CommandTimeoutSeconds };
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         await reader.ReadAsync(cancellationToken);
         return new ProviderCounts(
@@ -146,7 +175,7 @@ internal static class BatchMerger
     private static async Task<int> Execute(NpgsqlConnection connection, string sql, CancellationToken cancellationToken)
     {
         await using var command = new NpgsqlCommand(sql, connection);
-        command.CommandTimeout = 0;
+        command.CommandTimeout = ImportDb.CommandTimeoutSeconds;
         return await command.ExecuteNonQueryAsync(cancellationToken);
     }
 

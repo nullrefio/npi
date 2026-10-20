@@ -86,7 +86,7 @@ internal static class LandingPlaces
 
         async Task Run(string sql, Action<NpgsqlParameterCollection>? parameters = null)
         {
-            await using var command = new NpgsqlCommand(sql, connection, transaction) { CommandTimeout = 0 };
+            await using var command = new NpgsqlCommand(sql, connection, transaction) { CommandTimeout = ImportDb.CommandTimeoutSeconds };
             parameters?.Invoke(command.Parameters);
             await command.ExecuteNonQueryAsync(cancellationToken);
         }
@@ -149,7 +149,7 @@ internal static class LandingPlaces
         // Cities.
         var counted = new List<CityCounty>();
         await using (var read = new NpgsqlCommand(
-            "SELECT st, city, county_fips, count(*)::int FROM prov WHERE city IS NOT NULL AND city <> '' GROUP BY st, city, county_fips", connection, transaction) { CommandTimeout = 0 })
+            "SELECT st, city, county_fips, count(*)::int FROM prov WHERE city IS NOT NULL AND city <> '' GROUP BY st, city, county_fips", connection, transaction) { CommandTimeout = ImportDb.CommandTimeoutSeconds })
         await using (var reader = await read.ExecuteReaderAsync(cancellationToken))
         {
             while (await reader.ReadAsync(cancellationToken))

@@ -46,7 +46,7 @@ internal static class AreaSupply
             await fill.ExecuteNonQueryAsync(cancellationToken);
         }
 
-        await using (var delete = new NpgsqlCommand("DELETE FROM public.area_provider_supply", connection, transaction) { CommandTimeout = 0 })
+        await using (var delete = new NpgsqlCommand("DELETE FROM public.area_provider_supply", connection, transaction) { CommandTimeout = ImportDb.CommandTimeoutSeconds })
         {
             await delete.ExecuteNonQueryAsync(cancellationToken);
         }
@@ -74,7 +74,7 @@ internal static class AreaSupply
                    ON d.geography_type = @county AND d.geography_code COLLATE "C" = c.county_fips COLLATE "C"
             """,
             connection,
-            transaction) { CommandTimeout = 0 };
+            transaction) { CommandTimeout = ImportDb.CommandTimeoutSeconds };
         insert.Parameters.AddWithValue("run", NpgsqlDbType.Uuid, (object?)triggeredByRunId ?? DBNull.Value);
         insert.Parameters.AddWithValue("now", NpgsqlDbType.TimestampTz, DateTime.SpecifyKind(now, DateTimeKind.Utc));
         insert.Parameters.AddWithValue("by", NpgsqlDbType.Varchar, "import");

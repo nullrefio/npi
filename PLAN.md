@@ -421,7 +421,8 @@ public async Task<PaginatedResponseModel<ProviderListModel>> Get(ProviderListQue
   - `[Sortable]` on `FirstName`, `OrganizationName`, `PracticeState`, `PracticeCity`, `EnumerationDate` and `LastUpdateDate`
   - `[Sortable(AppendLast = true, MappedField = nameof(DbEntity.Provider.Npi))]` on `Npi`, as a stable tie-break
 - **Deep paging is bounded.** `Validate()` rejects `PageNumber * PageSize > 10,000` with a 422 that tells the user to narrow the search. An `OFFSET` into millions of rows is slow, and nobody pages that far.
-- **Count cost.** Paging is always `ToPagedModel(cacher)`: an exact count, cached for 3 minutes, as in jacksontherapy. There is no estimated count (`ToPagedEstimateModel` is not in the pinned Nullref packages, and totals are always exact). The empty search is the broadest one (every active provider). Step 11 measures its count on the full database; if it is too slow, speed the count up (an index, a cheaper predicate) rather than switching to an estimate.
+- **Count cost (changed after timeouts on the full database).** The provider search no longer counts exactly: the count stops at 10,001 (`ProviderService.CountCap`) and the screen shows "10,000+". Other lists still use the text below.
+- **Count cost (original).** Paging is always `ToPagedModel(cacher)`: an exact count, cached for 3 minutes, as in jacksontherapy. There is no estimated count (`ToPagedEstimateModel` is not in the pinned Nullref packages, and totals are always exact). The empty search is the broadest one (every active provider). Step 11 measures its count on the full database; if it is too slow, speed the count up (an index, a cheaper predicate) rather than switching to an estimate.
 
 #### 8.2 Multi-dimensional search: `ProviderListQueryModel`
 

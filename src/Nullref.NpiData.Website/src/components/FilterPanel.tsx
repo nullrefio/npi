@@ -60,7 +60,7 @@ function sectionCounts(d: SearchState): Record<SectionKey, number> {
       d.countyFipsFilter.length > 0,
       !!d.phone,
       d.addressType !== 'PracticeLocation',
-      !d.includeSecondaryLocations,
+      d.includeSecondaryLocations,
     ),
     clinician: n(
       !!d.graduationYearFrom,

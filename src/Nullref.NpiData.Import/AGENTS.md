@@ -146,7 +146,7 @@ All three are yearly datasets whose files do not state their year: `RequiresData
 dotnet run -c Release --project Nullref.NpiData.Import -- profile --File=<csv> [--Limit=N]
 dotnet run -c Release --project Nullref.NpiData.Import -- import  --File=<csv> [--Limit=N] [--DryRun=true]
                                                                 [--BatchSize=50000]
-                                                                [--StartOffset=N --StartRow=N --MaxSeconds=N]
+                                                                [--StartOffset=N --StartRow=N --MaxSeconds=N] [--Skip=N]
 ```
 
 `File` (the NPPES CSV) and `TaxonomyFile` (the NUCC CSV) are normal settings: `appsettings.json` leaves them empty,
@@ -157,7 +157,9 @@ the gitignored `appsettings.development.json` holds the local paths (Debug build
 The connection string is `ConnectionStrings__Default`. The database must already be migrated (`rebuild-db.bat`
 for a local one). `import` prints `ROWS=... INSERTED=... UPDATED=... UNCHANGED=... REJECTED=...` and then either `DONE`
 or `NEXT_OFFSET=<n> NEXT_ROW=<n>`; pass those as `--StartOffset` and `--StartRow` to resume. Offsets are always at a
-record boundary. `--MaxSeconds` ends the run after the batch in progress, for hosts that limit one command's run time.
+record boundary. `--Skip=N` instead skips the first N data records by count (they are still parsed to find the record
+boundaries, so 1,000,000 records take a minute or so, but nothing is mapped or written; row numbers stay absolute, the mass-change
+guard is not re-run). The batch files take it as `import-all.bat nppes --skip:1000000`. `--MaxSeconds` ends the run after the batch in progress, for hosts that limit one command's run time.
 Exit codes: 0 ok, 1 failure, 2 usage, 3 the file is not an NPPES file (header mismatch).
 
 ## Weekly update (`update`)
@@ -287,6 +289,10 @@ When a run succeeds, `NppesImporter` stores `TotalProviders`, `IndividualCount` 
 - **Baseline.** The first finished full NPPES load writes no events (`ChangeBaseline.HasFinishedFullLoad`: a succeeded `NppesFull` run with no message exists besides this one). A first load done in `--Limit` / `--MaxSeconds` slices writes none in any slice (a slice carries a message); the first load after the last slice does. A snapshot source writes none on its first load (`HasPreviousLoad`) and none on a `--Limit` run.
 - **NPPES.** In `BatchMerger.Merge`, after `batch_changed` is built and before the update, `NppesDiffSql` builds `batch_diff` for the changed providers and one statement per field group writes its event; `NppesNewProviderSql` runs after the insert. NPPES runs in per-batch transactions, so a whole run cannot be rolled back; an event can still never exist without its change. The deactivation report writes `Deactivated` for providers it deactivates and for the deactivated-only rows it inserts.
 - **Mass-change guard.** A snapshot run that would write more than 5% of its matched providers' worth of events (and more than `MassChangeFloor`, 100 by default so a tiny source is not refused over one change) **fails before commit**: the events and the snapshot roll back and the run is marked Failed. Pass `--AcceptMassChange=true` when the change is real. (The plan's flag is `--accept-mass-change`; the importer's syntax is `--Name=value`, so the name follows it.) NPPES has its own guard, below, because its chunks commit one by one.
+
+## Unchanged rows are not sent (`BatchMerger.FilterUnchanged`)
+
+Before a batch is staged, `NppesImporter` asks the database for `npi, source_hash` of the batch's NPIs (`WHERE npi = ANY(@npis)`, the query the mass-change guard already uses) and sends through `COPY` only the rows that are new or whose hash differs. The hash is computed in the importer by `SourceHasher`, the value the merge compares, so the result equals the server-side comparison; skipped rows are counted as `Unchanged`. A batch with nothing to send skips the merge completely. If the check fails with a database error it logs a warning and sends whole batches for the rest of the run. `--SkipUnchanged=false` turns it off. All import commands share one 5-minute command timeout (`ImportDb.CommandTimeoutSeconds`, also written into the connection string at startup). Tests: `ChangeEventTests.Reload_*`. Not measured at 9.5 M rows.
 
 ## NPPES mass-change guard (`NppesMassChangeGuard`)
 NPPES commits 50,000-row batches, each its own transaction, so a rollback is not possible; the guard therefore acts **before the first batch is written**, and only when a finished full load exists as a baseline (the first load checks nothing). A refusal throws `MassChangeException`, the run is recorded Failed with the reason and `Nothing was changed`, and `--AcceptMassChange=true` lets one run through. `update` passes the flag on to the weekly file, the full file and the deactivation report.

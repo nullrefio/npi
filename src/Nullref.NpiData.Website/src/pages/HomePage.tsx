@@ -9,6 +9,8 @@ import { useImportSources, useLatestImport } from '../lib/queries'
 import { useCountUp } from '../lib/useCountUp'
 import { useDocumentMeta } from '../lib/useDocumentMeta'
 
+const DEMO_VIDEO_URL = 'https://npidata.cc/demo/demo.mp4'
+
 function Stat({ label, value }: { label: string; value: number }) {
   const shown = useCountUp(value)
   return (
@@ -273,6 +275,20 @@ export default function HomePage() {
               ))}
             </ol>
             <RecordDiagram />
+          </div>
+        </section>
+
+        <section className="home-section" aria-labelledby="home-demo">
+          <h2 id="home-demo" className="section-title">
+            See it in action
+          </h2>
+          <p className="section-lead">A one-minute tour of searching a provider and reading the record.</p>
+          <div className="demo-video">
+            {/* Hard-coded production URL so the video also plays from a local dev server. */}
+            <video controls preload="none" playsInline poster="/demo-poster.jpg" src={DEMO_VIDEO_URL}>
+              Your browser can&apos;t play this video.{' '}
+              <a href={DEMO_VIDEO_URL}>Download the demo video</a>.
+            </video>
           </div>
         </section>
 

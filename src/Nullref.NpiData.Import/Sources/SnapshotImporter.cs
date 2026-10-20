@@ -183,7 +183,7 @@ public sealed class SnapshotImporter(string connectionString, ILoggerFactory log
             {
                 foreach (var (name, sql) in source.CounterQueries)
                 {
-                    await using var counter = new NpgsqlCommand(sql, connection) { CommandTimeout = 0 };
+                    await using var counter = new NpgsqlCommand(sql, connection) { CommandTimeout = ImportDb.CommandTimeoutSeconds };
                     stats.Count(name, Convert.ToInt64(await counter.ExecuteScalarAsync(cancellationToken)));
                 }
 
@@ -287,7 +287,7 @@ public sealed class SnapshotImporter(string connectionString, ILoggerFactory log
                 """, null, cancellationToken);
             await Execute(connection, "CREATE UNIQUE INDEX ix_npi_map_npi ON npi_map (npi)", null, cancellationToken);
             await Execute(connection, "ANALYZE npi_map", null, cancellationToken);
-            await using var count = new NpgsqlCommand($"SELECT count(*) FROM stage.{matchTable} s WHERE NOT EXISTS (SELECT 1 FROM npi_map m WHERE m.npi = s.npi)", connection, transaction) { CommandTimeout = 0 };
+            await using var count = new NpgsqlCommand($"SELECT count(*) FROM stage.{matchTable} s WHERE NOT EXISTS (SELECT 1 FROM npi_map m WHERE m.npi = s.npi)", connection, transaction) { CommandTimeout = ImportDb.CommandTimeoutSeconds };
             unmatched = (int)Math.Min(Convert.ToInt64(await count.ExecuteScalarAsync(cancellationToken)), int.MaxValue);
         }
 
@@ -296,7 +296,7 @@ public sealed class SnapshotImporter(string connectionString, ILoggerFactory log
             var events = 0;
             foreach (var statement in eventStatements)
             {
-                await using var command = new NpgsqlCommand(statement, connection, transaction) { CommandTimeout = 0 };
+                await using var command = new NpgsqlCommand(statement, connection, transaction) { CommandTimeout = ImportDb.CommandTimeoutSeconds };
                 Parameters(command);
                 events += await command.ExecuteNonQueryAsync(cancellationToken);
             }
@@ -318,7 +318,7 @@ public sealed class SnapshotImporter(string connectionString, ILoggerFactory log
         var inserted = 0;
         foreach (var statement in source.MergeStatements)
         {
-            await using var command = new NpgsqlCommand(statement, connection, transaction) { CommandTimeout = 0 };
+            await using var command = new NpgsqlCommand(statement, connection, transaction) { CommandTimeout = ImportDb.CommandTimeoutSeconds };
             Parameters(command);
             var rows = await command.ExecuteNonQueryAsync(cancellationToken);
             if (statement.TrimStart().StartsWith("INSERT", StringComparison.OrdinalIgnoreCase))
@@ -333,7 +333,7 @@ public sealed class SnapshotImporter(string connectionString, ILoggerFactory log
 
     private static async Task Execute(NpgsqlConnection connection, string sql, Action<NpgsqlCommand>? parameters, CancellationToken cancellationToken)
     {
-        await using var command = new NpgsqlCommand(sql, connection) { CommandTimeout = 0 };
+        await using var command = new NpgsqlCommand(sql, connection) { CommandTimeout = ImportDb.CommandTimeoutSeconds };
         parameters?.Invoke(command);
         await command.ExecuteNonQueryAsync(cancellationToken);
     }

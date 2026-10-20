@@ -245,7 +245,7 @@ public sealed class DeactivationApplier(string connectionString, ILoggerFactory 
                   AND (p.reactivation_date IS NULL OR p.reactivation_date < d.deactivation_date)
                 """, connection, transaction))
             {
-                update.CommandTimeout = 0;
+                update.CommandTimeout = ImportDb.CommandTimeoutSeconds;
                 update.Parameters.AddWithValue("run", NpgsqlDbType.Uuid, runId);
                 update.Parameters.AddWithValue("by", NpgsqlDbType.Varchar, NppesImporter.AuditUser);
                 update.Parameters.AddWithValue("now", NpgsqlDbType.TimestampTz, now);
@@ -258,7 +258,7 @@ public sealed class DeactivationApplier(string connectionString, ILoggerFactory 
                 WHERE NOT EXISTS (SELECT 1 FROM public.provider p WHERE p.npi = d.npi)
                 """, connection, transaction))
             {
-                find.CommandTimeout = 0;
+                find.CommandTimeout = ImportDb.CommandTimeoutSeconds;
                 await using var reader = await find.ExecuteReaderAsync(cancellationToken);
                 while (await reader.ReadAsync(cancellationToken))
                 {
@@ -294,7 +294,7 @@ public sealed class DeactivationApplier(string connectionString, ILoggerFactory 
     private static async Task<int> Execute(NpgsqlConnection connection, string sql, CancellationToken cancellationToken)
     {
         await using var command = new NpgsqlCommand(sql, connection);
-        command.CommandTimeout = 0;
+        command.CommandTimeout = ImportDb.CommandTimeoutSeconds;
         return await command.ExecuteNonQueryAsync(cancellationToken);
     }
 

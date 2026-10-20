@@ -38,7 +38,7 @@ public static class SqlScripts
             await using var transaction = await connection.BeginTransactionAsync();
             try
             {
-                await using var command = new NpgsqlCommand(sql, connection, transaction);
+                await using var command = new NpgsqlCommand(sql, connection, transaction) { CommandTimeout = 0 }; // a script may build an index on millions of rows
                 await command.ExecuteNonQueryAsync();
                 await transaction.CommitAsync();
                 Log.Information("Ran script {Script}", name[(name.IndexOf(AlwaysMarker, StringComparison.Ordinal) + AlwaysMarker.Length)..]);

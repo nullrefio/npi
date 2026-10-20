@@ -50,6 +50,12 @@ See `RestApi.Tests` and `RestApi.ValidatorTests`.
 | State = TX, page 1 sorted | presorted index scan | 0.6 ms |
 | Last name or other last name `SMIT%`, page 1 | presorted index scan | 96 ms |
 
+**Search performance changes (full-database timeouts on specialty and ZIP searches, not yet measured with `EXPLAIN` on 9.5M rows):**
+- `includeSecondaryLocations` now defaults to **false** (API and website). `practice ZIP = x OR EXISTS (secondary location)` keeps the planner off the ZIP index; turn it on only for searches that need it.
+- The total is capped: `ProviderService.CountCap` (10,000). The count stops at 10,001 rows; a total above 10,000 means "more than 10,000" and the screen shows "10,000+". Paging was already bounded to 10,000 rows. The export header `X-Export-Total` is capped the same way.
+- `Scripts/Always/050_search_performance.sql` adds `ix_provider_taxonomy_taxonomy_code_provider_id (taxonomy_code, provider_id)` for the any-slot specialty `EXISTS`, and analyzes `provider_practice_location` and `provider_taxonomy`.
+- To do on the full database: `EXPLAIN (ANALYZE, BUFFERS)` a ZIP search and a specialty search, with and without `includeSecondaryLocations=true`.
+
 **Open problem, not fixed:** for a common prefix late in the alphabet, the planner prefers the presorted `(last_name, first_name)` index and filters `ILIKE` row by row, because it assumes matches are spread evenly. `SMIT%` has to walk most of the index (222 ms at 300k). With the ordering scan disabled the trigram plan answers the same query in 13 ms. The cost grows linearly, so at 9.55M this could be several seconds. Options to try on the full database, in order: (1) check whether the planner still chooses this plan at full scale; (2) extended statistics or a lower `random_page_cost`; (3) make the ordering index `COLLATE "C"`-agnostic so it can no longer presort (costs the fast "state only, sorted by name" case); (4) sort prefix searches in a way the index cannot presort. Estimated-count paging (`ToPagedEstimateModel`) was not needed: the broadest count was 22 ms.
 
 ### Enrichment filters: performance notes (plan E9, not measured at full scale)

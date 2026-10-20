@@ -45,7 +45,7 @@ if not "%CONFIRM%"=="YES" (
   exit /b 1
 )
 
-set ConnectionStrings__Default=Host=%NPI_SERVER_HOST%;Port=%NPI_SERVER_PORT%;Database=npidata;Username=npidata;Password=%NPI_SERVER_PASSWORD%;Timeout=30;Command Timeout=0
+set ConnectionStrings__Default=Host=%NPI_SERVER_HOST%;Port=%NPI_SERVER_PORT%;Database=npidata;Username=npidata;Password=%NPI_SERVER_PASSWORD%;Timeout=30;Command Timeout=300
 
 dotnet run -c Release --project "%IMPORT_PROJ%" -- %*
 exit /b %errorlevel%

@@ -7,7 +7,7 @@ import type { SearchState } from './searchParams'
 
 const full: SearchState = {
   search: 'smith', lastName: 'SMITH', firstName: 'JANE', organizationName: 'Clinic',
-  includeOtherNames: true, includeSecondaryLocations: false, endpointTypeFilter: ['DIRECT', 'FHIR'], entityTypeFilter: ['Individual'], credentialFilter: ['MD', 'DO'],
+  includeOtherNames: true, includeSecondaryLocations: true, endpointTypeFilter: ['DIRECT', 'FHIR'], entityTypeFilter: ['Individual'], credentialFilter: ['MD', 'DO'],
   sexFilter: ['Female'], stateFilter: ['GA', 'FL'], city: 'Atlanta', postalCode: '30301', nearPostalCode: '30303', radiusMiles: '50',
   addressType: 'Any', phone: '4045551212', taxonomyFilter: ['207Q00000X'], primaryTaxonomyOnly: true,
   licenseStateCode: 'GA', licenseNumber: 'A1', authorizedOfficialLastName: 'Jones',
@@ -67,12 +67,12 @@ describe('searchParams', () => {
     expect(q.get('includeOtherNames')).toBe('false')
   })
 
-  it('includeSecondaryLocations defaults to true, is written only when false, and is always sent to the API', () => {
-    expect(EMPTY_SEARCH.includeSecondaryLocations).toBe(true)
+  it('includeSecondaryLocations defaults to false, is written only when true, and is always sent to the API', () => {
+    expect(EMPTY_SEARCH.includeSecondaryLocations).toBe(false)
     expect(serializeSearchParams(EMPTY_SEARCH).has('includeSecondaryLocations')).toBe(false)
-    expect(serializeSearchParams({ ...EMPTY_SEARCH, includeSecondaryLocations: false }).get('includeSecondaryLocations')).toBe('false')
-    expect(hasAnyFilter({ ...EMPTY_SEARCH, includeSecondaryLocations: false })).toBe(true)
-    expect(toApiQuery(EMPTY_SEARCH).get('includeSecondaryLocations')).toBe('true')
+    expect(serializeSearchParams({ ...EMPTY_SEARCH, includeSecondaryLocations: true }).get('includeSecondaryLocations')).toBe('true')
+    expect(hasAnyFilter({ ...EMPTY_SEARCH, includeSecondaryLocations: true })).toBe(true)
+    expect(toApiQuery(EMPTY_SEARCH).get('includeSecondaryLocations')).toBe('false')
   })
 
   it('endpointTypeFilter keeps only the known types, upper-cased', () => {

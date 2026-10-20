@@ -16,7 +16,7 @@ export function ExportButton({ state, total }: { state: SearchState; total: numb
     if (total > EXPORT_MAX_ROWS) {
       setMessage({
         kind: 'cap',
-        text: `Exports hold at most ${EXPORT_MAX_ROWS.toLocaleString()} providers and this search has ${total.toLocaleString()}. Add filters such as a state, specialty or ZIP code to narrow it, then export again.`,
+        text: `Exports hold at most ${EXPORT_MAX_ROWS.toLocaleString()} providers and this search has more than ${EXPORT_MAX_ROWS.toLocaleString()}. Add filters such as a state, specialty or ZIP code to narrow it, then export again.`,
       })
       return
     }

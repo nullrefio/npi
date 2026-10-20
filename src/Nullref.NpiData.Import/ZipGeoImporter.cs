@@ -182,7 +182,7 @@ public sealed class ZipGeoImporter(string connectionString, ILoggerFactory logge
             : "SELECT d.zip5 FROM (SELECT DISTINCT p.practice_postal_code5 AS zip5 FROM public.provider p WHERE p.practice_postal_code5 IS NOT NULL AND length(p.practice_postal_code5) = 5) d "
               + "LEFT JOIN public.zip_geo z ON z.zip5 = d.zip5 WHERE z.id IS NULL OR (NOT z.is_resolved AND z.resolved_timestamp < @cutoff) ORDER BY 1";
         await using var command = dataSource.CreateCommand(sql);
-        command.CommandTimeout = 0;
+        command.CommandTimeout = ImportDb.CommandTimeoutSeconds;
         if (!options.RefreshAll)
         {
             command.Parameters.AddWithValue("cutoff", NpgsqlTypes.NpgsqlDbType.TimestampTz, now.AddDays(-options.RetryUnresolvedAfterDays));

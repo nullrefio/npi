@@ -190,10 +190,10 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
 
     /// <summary>
     /// Let the state, city, ZIP and distance filters also match the secondary practice locations NPPES lists, not only the main practice address (default
-    /// true). A distance search then measures to the nearest of the provider's locations. <see cref="AddressType"/> <c>Mailing</c> ignores secondary locations.
+    /// false: the extra <c>OR EXISTS</c> on <c>provider_practice_location</c> keeps PostgreSQL from using the ZIP and state indexes alone, which timed out on the full database). A distance search then measures to the nearest of the provider's locations. <see cref="AddressType"/> <c>Mailing</c> ignores secondary locations.
     /// </summary>
     [Required]
-    public bool IncludeSecondaryLocations { get; set; } = true;
+    public bool IncludeSecondaryLocations { get; set; }
 
     /// <summary>NPPES endpoint types (DIRECT, CONNECT, SOAP, FHIR, REST, OTHERS): providers with an endpoint of any of them.</summary>
     public List<string>? EndpointTypeFilter { get; set; }
