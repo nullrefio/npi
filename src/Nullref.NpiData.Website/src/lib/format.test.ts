@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatAddress, formatCredential, formatDate, formatMiles, formatName, formatPhone, formatPostalCode, mapLink } from './format'
+import { formatAddress, formatCredential, formatDate, formatMiles, formatName, formatPhone, formatPostalCode, mapLink, realDate } from './format'
 
 describe('format', () => {
   it('formats phones', () => {
@@ -41,5 +41,13 @@ describe('format', () => {
   })
   it('encodes map links', () => {
     expect(mapLink(['1 Main St', 'Atlanta, GA'])).toContain('1%20Main%20St%2C%20Atlanta%2C%20GA')
+  })
+})
+
+describe('realDate', () => {
+  it('drops a missing or placeholder date so the load date can take over', () => {
+    expect(realDate('0001-01-01')).toBeNull()
+    expect(realDate(null)).toBeNull()
+    expect(realDate('2026-10-04')).toBe('2026-10-04')
   })
 })

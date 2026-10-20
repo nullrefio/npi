@@ -109,7 +109,7 @@ public class SourceService : ServiceBase, ISourceService
                 CadenceHours = monitored is null ? null : (int)monitored.Cadence.TotalHours,
                 LastLoadedTimestamp = run?.Finished?.ToLocalDateTime(),
                 DueByTimestamp = monitored?.DueBy?.ToLocalDateTime(),
-                SourceAsOfDate = run?.AsOf.ToLocalDate(),
+                SourceAsOfDate = run?.AsOf?.ToLocalDate(),
                 SourceDataYear = run?.DataYear,
                 RowsRead = run?.RowsRead,
                 Rejected = run?.Rejected,

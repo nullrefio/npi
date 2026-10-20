@@ -1,4 +1,5 @@
 import type { HealthSource, ImportRun } from './api'
+import { realDate } from './format'
 
 /** What the About page's sources table says about one data source. Cadence is how often the publisher refreshes it, and how often we plan to load it. */
 export interface SourceInfo {
@@ -410,7 +411,7 @@ export interface SourceRow extends SourceInfo {
 export function sourceRows(runs: readonly ImportRun[] | undefined, health?: readonly HealthSource[]): SourceRow[] {
   return SOURCES.map((info) => {
     const run = runs?.find((r) => r.fileKind === info.kind)
-    const asOf = run?.sourceAsOfDate ?? run?.finishedTimestamp ?? run?.startedTimestamp ?? ''
+    const asOf = realDate(run?.sourceAsOfDate) ?? realDate(run?.finishedTimestamp) ?? realDate(run?.startedTimestamp) ?? ''
     const stale = health?.some((h) => h.fileKind === info.kind && h.state === 'Stale') ?? false
     return { ...info, asOf, loaded: !!run, stale }
   })

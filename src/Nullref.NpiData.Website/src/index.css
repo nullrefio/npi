@@ -1261,6 +1261,13 @@ label,
   padding: 0.42rem 0;
   border-bottom: 1px dotted var(--color-border);
 }
+/* Short label, value on the same line (phone numbers must not wrap). */
+.panel .kv.kv-inline {
+  grid-template-columns: auto 1fr;
+}
+.panel .kv.kv-inline dd {
+  white-space: nowrap;
+}
 .panel .kv:last-child {
   border-bottom: 0;
 }
@@ -2324,6 +2331,13 @@ details > .top-services {
 /* Grid children default to their min-content width; the wide tables would otherwise widen the page on phones. */
 .documentation > * {
   min-width: 0;
+}
+/* Sections after the hero were crushing into the block above; match the home page rhythm. */
+.documentation > section:not(.hero):not(.callout) {
+  padding-top: 4rem;
+}
+.documentation > .callout {
+  margin-top: 4rem;
 }
 .documentation .doc-step {
   font-family: var(--font-display);

@@ -71,7 +71,7 @@ function Location({ view, empty }: { view: AddressView; empty: string }) {
       ) : null}
       {view.phone ? (
         <dl style={{ marginTop: '0.6rem' }}>
-          <div className="kv">
+          <div className="kv kv-inline">
             <dt>Phone</dt>
             <dd>
               <a href={`tel:${view.phone.replace(/\D/g, '')}`}>{view.phone}</a>
@@ -85,7 +85,7 @@ function Location({ view, empty }: { view: AddressView; empty: string }) {
         </p>
       ) : null}
       {view.lines.length > 0 && !view.withheld ? (
-        <p style={{ margin: '0.7rem 0 0' }}>
+        <p style={{ margin: '0.7rem 0 0', textAlign: 'right' }}>
           <a href={mapLink(view.lines)} target="_blank" rel="noreferrer">
             View on map
           </a>

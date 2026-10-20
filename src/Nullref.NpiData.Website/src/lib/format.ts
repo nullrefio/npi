@@ -25,6 +25,13 @@ export function formatCredential(value: string | null | undefined): string {
   return (value ?? '').trim()
 }
 
+/** An as-of date from the API, or null when it is missing or a placeholder (a year before 1900, such as 0001-01-01), so a fallback can take over. */
+export function realDate(value: string | null | undefined): string | null {
+  if (!value) return null
+  const year = Number(/^(\d{4})/.exec(value)?.[1])
+  return year >= 1900 ? value : null
+}
+
 export function formatDate(value: string | null | undefined): string {
   if (!value) return ''
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(value)

@@ -1,4 +1,4 @@
-import { formatDate } from '../lib/format'
+import { formatDate, realDate } from '../lib/format'
 import { useSourceRun } from '../lib/queries'
 
 interface Props {
@@ -16,7 +16,7 @@ interface Props {
 export function SourceNote({ kind, label }: Props) {
   const run = useSourceRun(kind)
   const date = formatDate(
-    run.data?.sourceAsOfDate ?? run.data?.finishedTimestamp ?? run.data?.startedTimestamp,
+    realDate(run.data?.sourceAsOfDate) ?? realDate(run.data?.finishedTimestamp) ?? realDate(run.data?.startedTimestamp),
   )
   const year = run.data?.sourceDataYear
   const url = run.data?.sourceUrl
