@@ -1,0 +1,113 @@
+{
+  "_comment": "Single source of truth for the demo video. Records are fixed here so a re-capture is identical (PLAN-demo-video.md V-D5). Override the site with DEMO_BASE_URL.",
+  "baseUrl": "https://npidata.cc",
+  "publicUrl": "https://npidata.cc",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "organization": {
+    "npi": "1134283005",
+    "note": "Kaiser Foundation Hospitals, Salem OR: Medicare, practice activity and shortage panels filled, all with dated sources. An organization, so no individual is in the spotlight."
+  },
+  "search": {
+    "chip": "Hospitals in New York",
+    "note": "Organization names only. Specialty and ZIP searches time out on the live database (30 s count query), so the demo uses the fast name search."
+  },
+  "verify": {
+    "npis": [
+      "1134283005",
+      "1073511762",
+      "1124182902",
+      "1154302214",
+      "1124184494"
+    ],
+    "note": "Organizations only, so no individual's name appears (V-D6)."
+  },
+  "map": {
+    "state": "Oregon",
+    "note": "Only the primary care layer has data on the live site (mental health, dental, underserved and supply show 0 counties), so the map scene zooms to a state instead of toggling layers."
+  },
+  "cuts": {
+    "Main60": {
+      "scenes": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5",
+        "s6",
+        "s7",
+        "s8",
+        "s9"
+      ],
+      "durations": {
+        "s1": 4,
+        "s2": 9,
+        "s3": 11,
+        "s4": 4,
+        "s5": 8,
+        "s6": 7,
+        "s7": 8,
+        "s8": 6,
+        "s9": 3
+      }
+    },
+    "Short30": {
+      "scenes": [
+        "s1",
+        "s2",
+        "s3",
+        "s5",
+        "s7",
+        "s9"
+      ],
+      "durations": {
+        "s1": 3,
+        "s2": 5,
+        "s3": 7,
+        "s5": 6,
+        "s7": 6,
+        "s9": 3
+      }
+    },
+    "Teaser15": {
+      "scenes": [
+        "s1",
+        "s3",
+        "s5",
+        "s9"
+      ],
+      "durations": {
+        "s1": 2.5,
+        "s3": 5,
+        "s5": 4,
+        "s9": 3.5
+      }
+    },
+    "Square30": {
+      "scenes": [
+        "s1",
+        "s2",
+        "s3",
+        "s5",
+        "s7",
+        "s9"
+      ],
+      "durations": {
+        "s1": 3,
+        "s2": 5,
+        "s3": 7,
+        "s5": 6,
+        "s7": 6,
+        "s9": 3
+      },
+      "square": true
+    }
+  },
+  "api": {
+    "endpoint": "/api/v1/facility/{ccn}",
+    "ccn": "330024"
+  }
+}

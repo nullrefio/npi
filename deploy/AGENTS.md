@@ -18,6 +18,7 @@ Master rules: [`../AGENTS.md`](../AGENTS.md).
 - `.env.example`: the server's `~/npi/.env` (`POSTGRES_PASSWORD`, and optionally `OPS_WEBHOOK_URL`; no JWT, the API is open).
 - `backup.sh`, `restore-test.sh`, `check-disk.sh`: server cron jobs, see Operations below.
 - `../deploy.bat`, `../reset-db.bat`, `../server-import.bat`: deploy, wipe the server database, run the importer against the server database from this machine.
+- `../push-db-to-server.bat` + `restore-dump.sh`: dump the local `npi` database (`pg_dump -Fc`, no `stage` schema, no owners), upload it, and on the server restore it as the production user into `npidata_new`, compare counts, then swap it in as `npidata` (old one kept as `npidata_old_<stamp>`, never dropped by the script). Refuses while an import is running. Not run end to end yet.
 
 ## Operations (plan W1)
 

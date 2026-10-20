@@ -1,0 +1,38 @@
+{
+  "_comment": "Voice-over lines per cut and scene. Scene start times and maximum lengths come from scenes.json. Keep lines to about 2.3 words per second or less. US spelling. Say 'check' and 'look up', never 'verify' or 'credential'.",
+  "voice": {
+    "languageCode": "en-US",
+    "name": "Kore",
+    "modelName": "gemini-3.1-flash-tts-preview",
+    "stylePrompt": "Read for a professional business video."
+  },
+  "cuts": {
+    "Main60": {
+      "s1": "Every U.S. provider, one search.",
+      "s2": "Search more than nine million providers by name, N P I, specialty or location, and see the exact count.",
+      "s3": "Open any record, and the N P I registry sits beside public Medicare and shortage-area data.",
+      "s4": "Every source is named, and dated.",
+      "s5": "Need to share it? A professional P D F, in one click.",
+      "s6": "Have a list? Check a whole list of N P Is at once, against public lists.",
+      "s7": "See where shortages are, and who practices there.",
+      "s8": "And it's all a free, open A P I. No key.",
+      "s9": "<sub alias=\"N. P. I. Data\">npidata.cc</sub>. Open to everyone."
+    },
+    "Short30": {
+      "s1": "Every U.S. provider, one search.",
+      "s2": "Search nine million providers by name, N P I or location.",
+      "s3": "Open any record: registry data beside public Medicare and shortage-area data.",
+      "s5": "A professional P D F, in one click.",
+      "s7": "See where shortages are, and who practices there.",
+      "s9": "<sub alias=\"N. P. I. Data\">npidata.cc</sub>. Open to everyone."
+    },
+    "Teaser15": {
+      "s1": "Every provider, one search.",
+      "s3": "Every record, with public Medicare and shortage-area data beside it.",
+      "s5": "A professional P D F, in one click.",
+      "s9": "<sub alias=\"N. P. I. Data\">npidata.cc</sub>. Open to everyone."
+    }
+  },
+  "_notes": "Square30 reuses the Short30 audio.",
+  "project": "cosmic-dialect-512206-p1"
+}
