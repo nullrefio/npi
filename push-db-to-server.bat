@@ -51,9 +51,12 @@ if not defined PGBIN (
 if not defined PGBIN (
   where pg_dump >nul 2>&1 || ( echo pg_dump.exe not found. Add the PostgreSQL bin folder to PATH. & exit /b 2 )
 )
-set PG_DUMP="%PGBIN%pg_dump.exe"
-set PG_RESTORE="%PGBIN%pg_restore.exe"
-set PSQL="%PGBIN%psql.exe"
+REM Put the PostgreSQL folder on PATH and call the tools by plain name: a quoted path with spaces breaks inside for /f.
+REM (One line, no parentheses block: PATH itself can contain parentheses.)
+if defined PGBIN set "PATH=%PGBIN%;%PATH%"
+set PG_DUMP=pg_dump
+set PG_RESTORE=pg_restore
+set PSQL=psql
 
 for /f "tokens=3" %%V in ('%PG_DUMP% --version') do set PGVER=%%V
 for /f "delims=." %%M in ("%PGVER%") do set PGMAJOR=%%M

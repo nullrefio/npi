@@ -4,7 +4,7 @@
 
 Deployment of npidata.cc to the shared Lightsail server, modeled on jacksontherapy's: the
 projects are published locally by `../deploy.bat`, uploaded as one archive, and run as
-PostgreSQL 16 (`postgres`), the migration runner (`migrate`) and the API (`np-api`).
+PostgreSQL 17 (`postgres`, image `postgres:17-alpine`, matching the local database; a major-version change needs a fresh volume, see `reset-db.bat`), the migration runner (`migrate`) and the API (`np-api`).
 **There is no web or certbot service here**: jackson-coker's nginx serves the website's static
 files from `~/npi/dist` and proxies `/api/` (API and Swagger UI) to `np-api` over the external
 `shared-web` network. The matching `npidata.cc` blocks live in `C:\code\jackson-coker\deploy\nginx.conf`.

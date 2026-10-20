@@ -26,7 +26,7 @@ OLD="npidata_old_$STAMP"
 [ -f "$COMPOSE_DIR/.env" ] || { echo "No $COMPOSE_DIR/.env"; exit 1; }
 set -a; . "$COMPOSE_DIR/.env"; set +a
 [ -f "$DUMP" ] || { echo "Dump not found: $DUMP"; exit 1; }
-[ "$CLIENT_MAJOR" -ge 16 ] || CLIENT_MAJOR=16   # never an older client than the server (postgres:16)
+[ "$CLIENT_MAJOR" -ge 17 ] || CLIENT_MAJOR=17   # never an older client than the server (postgres:17)
 
 psql_pg() { "${DC[@]}" exec -T postgres psql -U npidata -d "$1" -At -c "$2"; }
 

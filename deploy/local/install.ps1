@@ -60,7 +60,7 @@ if (-not (Test-Path $nuget)) { Fail "NuGet feed folder not found: '$nuget'. Set 
 
 # Can a container reach the Postgres on this machine? Postgres must listen beyond localhost and allow Docker's network.
 Step "Checking that containers can reach PostgreSQL at ${dbHost}:${dbPort}"
-Dk run --rm --add-host=host.docker.internal:host-gateway postgres:16-alpine pg_isready -h $dbHost -p $dbPort -t 10 *> $null
+Dk run --rm --add-host=host.docker.internal:host-gateway postgres:17-alpine pg_isready -h $dbHost -p $dbPort -t 10 *> $null
 if ($LASTEXITCODE -ne 0) {
     Write-Host @"
 

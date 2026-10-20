@@ -32,6 +32,11 @@ icacls "%SSH_KEY%" /grant:r "%USERNAME%:R" >nul
 
 set SSHFLAGS=-i "%SSH_KEY%" -o BatchMode=yes -o ConnectTimeout=20 -o StrictHostKeyChecking=accept-new
 
+REM Upload the repo's docker-compose.yml first: the containers are recreated from the file on the server,
+REM so without this a changed image tag (for example a PostgreSQL major version) would not take effect.
+scp %SSHFLAGS% "%~dp0deploy\docker-compose.yml" %LIGHTSAIL_HOST%:%REMOTE_DIR%/docker-compose.yml
+if errorlevel 1 goto :error
+
 echo.
 echo === [1/3] Stopping the stack and deleting the postgres data volume ===
 set ATTEMPTS=5

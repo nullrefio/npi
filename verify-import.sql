@@ -43,11 +43,11 @@ WHERE table_schema = 'public' AND table_type = 'BASE TABLE' AND table_name <> '_
 ORDER BY 1;
 
 \echo
-\echo ===== 6. NPPES spine: provider (expected about 9,551,447 for the full file) =====
+\echo ===== 6. NPPES spine: provider (expected = rows_read minus rejected of the latest NppesFull run) =====
 SELECT count(*) AS providers,
        count(*) FILTER (WHERE entity_type = 1) AS individuals,
        count(*) FILTER (WHERE entity_type = 2) AS organizations,
-       count(*) FILTER (WHERE npi !~ '^\d{10}$') AS bad_npi_format,
+       count(*) FILTER (WHERE npi COLLATE "C" !~ '^[0-9]{10}$') AS bad_npi_format,
        count(*) - count(DISTINCT npi) AS duplicate_npi,
        count(*) FILTER (WHERE entity_type = 1 AND last_name IS NULL) AS person_without_last_name,
        count(*) FILTER (WHERE entity_type = 2 AND organization_name IS NULL) AS org_without_name,
@@ -79,8 +79,9 @@ SELECT (SELECT count(*) FROM provider_taxonomy) AS taxonomy_rows,
 
 \echo
 \echo ===== 9. Name cleanliness (importer strips special characters from person names; both should be 0) =====
-SELECT count(*) FILTER (WHERE first_name  ~ '[^[:alpha:] ''-]' OR last_name  ~ '[^[:alpha:] ''-]' OR middle_name ~ '[^[:alpha:] ''-]') AS names_with_bad_chars,
-       count(*) FILTER (WHERE first_name ~ '(^|\s)-|-(\s|$)|/' OR last_name ~ '(^|\s)-|-(\s|$)|/') AS names_with_dangling_hyphen_or_slash
+-- COLLATE "C": the name columns use a case-insensitive (nondeterministic) collation, which Postgres cannot use with regexes.
+SELECT count(*) FILTER (WHERE first_name COLLATE "C" ~ '[0-9!"#$%&()*+,./:;<=>?@\[\\\]^_`{|}~]' OR last_name COLLATE "C" ~ '[0-9!"#$%&()*+,./:;<=>?@\[\\\]^_`{|}~]' OR middle_name COLLATE "C" ~ '[0-9!"#$%&()*+,./:;<=>?@\[\\\]^_`{|}~]') AS names_with_bad_chars,
+       count(*) FILTER (WHERE first_name COLLATE "C" ~ '(^|[[:space:]])-|-([[:space:]]|$)|/' OR last_name COLLATE "C" ~ '(^|[[:space:]])-|-([[:space:]]|$)|/') AS names_with_dangling_hyphen_or_slash
 FROM provider WHERE entity_type = 1;
 
 \echo

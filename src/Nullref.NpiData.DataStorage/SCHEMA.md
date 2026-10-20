@@ -2,7 +2,7 @@
 
 Authoritative EF Core schema for **Nullref.NpiData**, the NPI provider registry loaded from the public
 CMS NPPES file. Every table below is defined by an entity in `Entity/` and mapped in `Configuration/`;
-`DataContext.cs` exposes each `DbSet`. Target engine is **PostgreSQL 16** (via Npgsql).
+`DataContext.cs` exposes each `DbSet`. Target engine is **PostgreSQL 17** (via Npgsql; the schema was first verified on 16.15, the local and server databases run 17).
 
 > **Names below are CLR / model names.** `DataContext.OnConfiguring` calls
 > `UseSnakeCaseNamingConvention()`, so every physical table and column name is snake_case

@@ -12,7 +12,7 @@
     <Product>Client library for the NPI registry lookup API</Product>
     <Description>Generated .NET client for the open Nullref.NpiData REST API (NPI provider lookup and search).</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <NoWarn>$(NoWarn);CS1591;CS8981</NoWarn>
+    <NoWarn>$(NoWarn);CS1591;CS8981;NU1902;NU1903</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
