@@ -11,6 +11,7 @@
 #   5. only then swap: rename npidata -> npidata_old_<stamp>, npidata_new -> npidata
 #   6. apply EF migrations (the code on the server may be newer than the dump) and start the API
 # Any failure before step 5 leaves the live npidata untouched and restarts the API.
+# SKIP_RESTORE=1 reuses an already restored npidata_new (after a failure in step 4) instead of restoring again.
 # The old database is KEPT as npidata_old_<stamp> so the swap can be undone; drop it yourself once happy.
 # The password is POSTGRES_PASSWORD from ~/npi/.env. It never leaves the server.
 set -euo pipefail
@@ -28,7 +29,8 @@ set -a; . "$COMPOSE_DIR/.env"; set +a
 [ -f "$DUMP" ] || { echo "Dump not found: $DUMP"; exit 1; }
 [ "$CLIENT_MAJOR" -ge 17 ] || CLIENT_MAJOR=17   # never an older client than the server (postgres:17)
 
-psql_pg() { "${DC[@]}" exec -T postgres psql -U npidata -d "$1" -At -c "$2"; }
+# </dev/null: "exec -T" would otherwise swallow the stdin of the counts loop below, so only the first table was ever checked.
+psql_pg() { "${DC[@]}" exec -T postgres psql -U npidata -d "$1" -At -c "$2" </dev/null; }
 
 API_STOPPED=0
 cleanup() {
@@ -64,12 +66,18 @@ echo "=== [2/6] Stopping the API ==="
 "${DC[@]}" stop api
 API_STOPPED=1
 
-echo "=== [3/6] Restoring into $SCRATCH (client postgres:$CLIENT_MAJOR-alpine on network $NET) ==="
-psql_pg postgres "DROP DATABASE IF EXISTS $SCRATCH WITH (FORCE)"
-psql_pg postgres "CREATE DATABASE $SCRATCH OWNER npidata"
-docker run --rm --network "$NET" -e PGPASSWORD="$POSTGRES_PASSWORD" \
-  -v "$DUMP":/restore/dump:ro "postgres:${CLIENT_MAJOR}-alpine" \
-  pg_restore -h postgres -U npidata -d "$SCRATCH" --no-owner --no-acl --exit-on-error -j 2 /restore/dump
+if [ "${SKIP_RESTORE:-0}" = "1" ]; then
+  echo "=== [3/6] SKIP_RESTORE=1: reusing the existing $SCRATCH database ==="
+  EXISTS="$(psql_pg postgres "SELECT count(*) FROM pg_database WHERE datname = '$SCRATCH'")"
+  [ "$EXISTS" = "1" ] || { echo "$SCRATCH does not exist; run without SKIP_RESTORE."; exit 1; }
+else
+  echo "=== [3/6] Restoring into $SCRATCH (client postgres:$CLIENT_MAJOR-alpine on network $NET) ==="
+  psql_pg postgres "DROP DATABASE IF EXISTS $SCRATCH WITH (FORCE)"
+  psql_pg postgres "CREATE DATABASE $SCRATCH OWNER npidata"
+  docker run --rm --network "$NET" -e PGPASSWORD="$POSTGRES_PASSWORD" \
+    -v "$DUMP":/restore/dump:ro "postgres:${CLIENT_MAJOR}-alpine" \
+    pg_restore -h postgres -U npidata -d "$SCRATCH" --no-owner --no-acl --exit-on-error -j 2 /restore/dump
+fi
 
 echo "=== [4/6] Comparing row counts with the source ==="
 COUNTS="$DUMP.counts"
@@ -82,7 +90,7 @@ if [ -f "$COUNTS" ]; then
       echo "Count mismatch on $table. The live database was NOT changed."
       exit 1
     fi
-  done < "$COUNTS"
+  done < <(tr -d '\r' < "$COUNTS")   # the file is written by a Windows batch file: CRLF
 else
   echo "No $COUNTS file: skipping the count check (not recommended)."
 fi
