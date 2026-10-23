@@ -146,10 +146,13 @@ export function FilterPanel({ value, errors = {}, onSubmit, onReset }: Props) {
     setOpenSections((o) => (o[id] === open ? o : { ...o, [id]: open }))
   const counts = sectionCounts(draft)
   const set = <K extends keyof SearchState>(key: K, v: SearchState[K]) =>
-    setDraft((d) => ({ ...d, [key]: v }))
+    // Emptying the last name disables the first name box, so it is cleared with it.
+    setDraft((d) => ({ ...d, [key]: v, ...(key === 'lastName' && !String(v).trim() ? { firstName: '' } : {}) }))
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    onSubmit(draft.nearPostalCode ? draft : { ...draft, radiusMiles: '' })
+    // A first name only refines a last name search, so one left over from a cleared last name is dropped.
+    const next = draft.lastName.trim() ? draft : { ...draft, firstName: '' }
+    onSubmit(next.nearPostalCode ? next : { ...next, radiusMiles: '' })
   }
   // Resets the form too, because the URL may not change (already everyone) and the panel is only re-keyed on a URL change.
   const clearAll = () => {
@@ -166,7 +169,7 @@ export function FilterPanel({ value, errors = {}, onSubmit, onReset }: Props) {
   const text = (
     key: keyof SearchState & string,
     label: string,
-    extra?: { placeholder?: string; type?: string },
+    extra?: { placeholder?: string; type?: string; disabled?: boolean },
   ) => (
     <div className="field">
       <label htmlFor={`f-${key}`}>{label}</label>
@@ -174,6 +177,7 @@ export function FilterPanel({ value, errors = {}, onSubmit, onReset }: Props) {
         id={`f-${key}`}
         type={extra?.type ?? 'text'}
         placeholder={extra?.placeholder}
+        disabled={extra?.disabled}
         value={draft[key] as string}
         onChange={(e) => set(key, e.target.value as never)}
         aria-invalid={errors[key.toLowerCase()] ? true : undefined}
@@ -206,7 +210,10 @@ export function FilterPanel({ value, errors = {}, onSubmit, onReset }: Props) {
         >
           {text('search', 'NPI or name')}
           {text('lastName', 'Last name (starts with)')}
-          {text('firstName', 'First name (starts with)')}
+          {text('firstName', 'First name (starts with)', {
+            disabled: !draft.lastName.trim(),
+            placeholder: draft.lastName.trim() ? undefined : 'Enter a last name first',
+          })}
           {text('organizationName', 'Organization name')}
           <label className="check">
             <input

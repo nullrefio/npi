@@ -286,6 +286,10 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
         if (!string.IsNullOrWhiteSpace(LicenseStateCode) && !IsTwoLetters(LicenseStateCode))
             yield return new ValidationResult("The license state must be a 2-letter state code.", [nameof(LicenseStateCode)]);
 
+        // A first name alone matches millions of rows and has no index to read them from; it only refines a last name search.
+        if (!string.IsNullOrWhiteSpace(FirstName) && string.IsNullOrWhiteSpace(LastName))
+            yield return new ValidationResult("A first name needs the last name; it only narrows a last name search.", [nameof(FirstName)]);
+
         if (!string.IsNullOrWhiteSpace(LicenseNumber) && string.IsNullOrWhiteSpace(LicenseStateCode))
             yield return new ValidationResult("A license number needs the license state.", [nameof(LicenseNumber)]);
 

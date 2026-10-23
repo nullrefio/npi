@@ -15,6 +15,7 @@ internal static class ProviderIndexes
     private static readonly string[] CreateSql =
     [
         """CREATE INDEX IF NOT EXISTS ix_provider_last_name_prefix ON public.provider (lower(last_name COLLATE "C") text_pattern_ops)""",
+        """CREATE INDEX IF NOT EXISTS ix_provider_last_name_lc_npi ON public.provider (lower(last_name COLLATE "C"), npi)""",
         """CREATE INDEX IF NOT EXISTS ix_provider_first_name_prefix ON public.provider (lower(first_name COLLATE "C") text_pattern_ops)""",
         """CREATE INDEX IF NOT EXISTS ix_provider_organization_name_prefix ON public.provider (lower(organization_name COLLATE "C") text_pattern_ops)""",
         """CREATE INDEX IF NOT EXISTS ix_provider_other_last_name_prefix ON public.provider (lower(other_last_name COLLATE "C") text_pattern_ops)""",

@@ -5,7 +5,7 @@ import { ExclusionBanner } from '../components/ExclusionBanner'
 import { RecordHistory } from '../components/RecordHistory'
 import { SourceNote } from '../components/SourceNote'
 import { StatusBadge } from '../components/StatusBadge'
-import { SkeletonRows } from '../components/Skeleton'
+import { ProviderSkeleton } from '../components/Skeleton'
 import { ApiError } from '../lib/api'
 import type { Provider } from '../lib/api'
 import { toneStyle } from '../lib/display'
@@ -793,7 +793,7 @@ export default function ProviderPage() {
       </section>
     )
   }
-  if (query.isPending) return <SkeletonRows rows={4} />
+  if (query.isPending) return <ProviderSkeleton />
   if (query.error) {
     const e = query.error instanceof ApiError ? query.error : null
     return (

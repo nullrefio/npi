@@ -2526,3 +2526,40 @@ details > .top-services {
   grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
   gap: 0.15rem 1rem;
 }
+
+/* provider detail skeleton: mirrors the real layout so the page keeps its height while loading */
+.sk-bar {
+  display: block;
+  max-width: 100%;
+  border-radius: 0.4rem;
+  background: var(--color-surface-raised);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+.sk-bar + .sk-bar {
+  margin-top: 0.7rem;
+}
+.profile-tags .sk-bar + .sk-bar {
+  margin-top: 0;
+}
+.profile-actions .sk-bar + .sk-bar {
+  margin-top: 0;
+}
+.sk-h1 {
+  margin: 0.5rem 0 0.7rem;
+}
+.sk-bar.sk-gap {
+  margin-top: 0.7rem;
+}
+.sk-avatar {
+  background: var(--color-surface-raised);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+.sk-panel .sk-title {
+  margin-bottom: 1.1rem;
+}
+.sk-panel.sk-tall {
+  min-height: 15rem;
+}
+.sk-provider .facts .fact .sk-bar + .sk-bar {
+  margin-top: 0.5rem;
+}

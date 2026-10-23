@@ -100,11 +100,17 @@ public class ProviderSearchTests(ITestOutputHelper outputHelper) : TestBase(outp
     }
 
     [Fact]
-    public async Task Get_FirstName_IsAPrefixMatch()
+    public async Task Get_FirstName_RefinesALastNameSearchAsAPrefixMatch()
     {
-        var found = await Search(new() { FirstName = "mar" });
+        var found = await Search(new() { LastName = "jones", FirstName = "mar" });
 
-        Assert.Equal(Expect(MockNpis.JonesMaria, MockNpis.RossiMarcoNeurology), found);
+        Assert.Equal(Expect(MockNpis.JonesMaria), found);
+    }
+
+    [Fact]
+    public async Task Get_FirstNameWithoutLastName_Throws422()
+    {
+        await Assert.ThrowsAsync<RequestValidationException>(() => ProviderService().Get(new ProviderListQueryModel { FirstName = "mar" }));
     }
 
     [Fact]

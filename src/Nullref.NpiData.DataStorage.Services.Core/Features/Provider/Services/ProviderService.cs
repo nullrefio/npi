@@ -102,6 +102,12 @@ public class ProviderService : ServiceBase, IProviderService
             mapper.HasAppliedSort = true;
             query.Order = "DistanceMiles," + (ascending ? "Asc" : "Desc");
         }
+        else if (UsesLastNamePrefixOrder(query, near))
+        {
+            mapper.ApplyQuery(OrderByLastNamePrefix(mapper.AsQueryable()));
+            mapper.HasAppliedSort = true;
+            query.Order = "LastName,Asc";
+        }
         else
         {
             mapper.ApplySort();
@@ -251,6 +257,34 @@ public class ProviderService : ServiceBase, IProviderService
 
         return (result.Latitude!.Value, result.Longitude!.Value);
     }
+
+    /// <summary>
+    /// True for a last-name prefix search in the default order. The default order (<c>last_name</c> in <c>ci_collation</c>, then NPI) cannot be read
+    /// from the prefix index, so with a LIMIT the planner walks the (last_name, first_name) index from "A" and filters, which took tens of seconds
+    /// for a common name late in the alphabet. <see cref="OrderByLastNamePrefix"/> orders by the expression the prefix filter and
+    /// <c>ix_provider_last_name_lc_npi</c> use, so one range scan returns the rows already sorted and stops after the page.
+    /// Not used with other-name matching (an OR over two columns), a distance search, an explicit other sort, or the in-memory test provider.
+    /// </summary>
+    private bool UsesLastNamePrefixOrder(ProviderListQueryModel query, NearArea? near)
+    {
+        if (near is not null || query.IncludeOtherNames || string.IsNullOrWhiteSpace(query.LastName) || !_context.Database.IsRelational())
+        {
+            return false;
+        }
+
+        if (string.IsNullOrWhiteSpace(query.Order))
+        {
+            return true;
+        }
+
+        var parts = query.Order.Split(',', StringSplitOptions.TrimEntries);
+        return parts[0].Equals("LastName", StringComparison.OrdinalIgnoreCase)
+            && (parts.Length < 2 || parts[1].Equals("asc", StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary><c>ORDER BY lower(last_name COLLATE "C"), npi</c>: the order of <c>ix_provider_last_name_lc_npi</c>. NPI keeps paging stable.</summary>
+    private static IQueryable<DbEntity.Provider> OrderByLastNamePrefix(IQueryable<DbEntity.Provider> source)
+        => source.OrderBy(x => EF.Functions.Collate(x.LastName!, "C").ToLower()).ThenBy(x => x.Npi);
 
     /// <summary>True when the list is to be ordered by distance: nothing asked for (the default of a distance search) or <c>DistanceMiles</c>.</summary>
     private static bool SortsByDistance(string? order, out bool ascending)

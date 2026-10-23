@@ -12,6 +12,12 @@ BEGIN
     IF EXISTS (SELECT 1 FROM import_run WHERE file_kind = 1 AND status = 2 AND message IS NULL) THEN
         CREATE INDEX IF NOT EXISTS ix_provider_last_name_prefix
             ON provider (lower(last_name COLLATE "C") text_pattern_ops);
+        -- Last-name search in the default order: the filter lower(last_name COLLATE "C") LIKE 'x%' and the order
+        -- lower(last_name COLLATE "C"), npi are both read from this one index (ProviderService.Get, OrderByLastNamePrefix),
+        -- so the planner no longer walks the (last_name, first_name) index from "A" filtering rows. Default operator class on
+        -- purpose: with COLLATE "C" it serves LIKE prefixes and ORDER BY, which text_pattern_ops cannot.
+        CREATE INDEX IF NOT EXISTS ix_provider_last_name_lc_npi
+            ON provider (lower(last_name COLLATE "C"), npi);
         CREATE INDEX IF NOT EXISTS ix_provider_first_name_prefix
             ON provider (lower(first_name COLLATE "C") text_pattern_ops);
         CREATE INDEX IF NOT EXISTS ix_provider_organization_name_prefix
