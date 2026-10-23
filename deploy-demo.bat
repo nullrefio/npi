@@ -15,7 +15,8 @@ set REMOTE_DEMO_DIR=npi/dist/demo
 REM =====================================================================
 
 set ROOT=%~dp0
-set VIDEO=%ROOT%demo\out\npidata-demo-60s-voiced.mp4
+REM The compressed web copy (1280 wide, ~7 MB; the 1080p master is ~31 MB).
+set VIDEO=%ROOT%demo\out\npidata-demo-60s-voiced-web.mp4
 
 if not exist "%VIDEO%" (
   echo *** Video not found: %VIDEO%
