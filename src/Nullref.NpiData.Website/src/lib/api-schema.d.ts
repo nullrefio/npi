@@ -1919,6 +1919,241 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organization/leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ranks organizations by the clinicians who bill Medicare through them, optionally for one specialty (a taxonomy code or a field) and one practice state */
+        get: {
+            parameters: {
+                query: {
+                    TaxonomyCode?: string;
+                    Group?: string;
+                    State?: string;
+                    PageNumber: number;
+                    PageSize: number;
+                    Order?: string;
+                    Search?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OrganizationListModelPaginatedResponseModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/{npi}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets one organization by NPI: the clinicians who bill Medicare through it by specialty, credential, state and ZIP, and the hospitals they are affiliated with. 404 for an individual NPI or an organization nobody bills through */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    npi: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OrganizationModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organization/{npi}/clinicians": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the clinicians who bill Medicare through the organization, optionally for one primary specialty and one practice state */
+        get: {
+            parameters: {
+                query: {
+                    TaxonomyCode?: string;
+                    State?: string;
+                    PageNumber: number;
+                    PageSize: number;
+                    Order?: string;
+                    Search?: string;
+                };
+                header?: never;
+                path: {
+                    npi: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProviderListModelPaginatedResponseModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/provider": {
         parameters: {
             query?: never;
@@ -4011,6 +4246,76 @@ export interface components {
         };
         /** @enum {string} */
         NpiEntityTypeConstants: "Unknown" | "Individual" | "Organization";
+        OrganizationCountModel: {
+            readonly code?: string | null;
+            readonly label: string;
+            /** Format: int32 */
+            readonly count: number;
+        };
+        OrganizationHospitalModel: {
+            readonly ccn: string;
+            readonly name: string;
+            readonly state?: string | null;
+            /** Format: int32 */
+            readonly clinicianCount: number;
+        };
+        OrganizationListModel: {
+            readonly npi: string;
+            readonly name: string;
+            readonly city?: string | null;
+            readonly state?: string | null;
+            /** Format: int32 */
+            readonly clinicianCount: number;
+        };
+        OrganizationListModelPaginatedResponseModel: {
+            items: components["schemas"]["OrganizationListModel"][];
+            search?: string | null;
+            order?: string | null;
+            /** Format: int32 */
+            totalItems: number;
+            /** Format: int32 */
+            pageNumber: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            readonly totalPages: number;
+            sortableFields: string[];
+            noCount: boolean;
+            /** Format: int32 */
+            noCountLookAhead: number;
+            isLastPage: boolean;
+        };
+        OrganizationModel: {
+            readonly npi: string;
+            readonly name: string;
+            readonly addressLine1?: string | null;
+            readonly city?: string | null;
+            readonly state?: string | null;
+            readonly postalCode?: string | null;
+            /** Format: int32 */
+            readonly clinicianCount: number;
+            /** Format: int32 */
+            readonly specialtyCount: number;
+            /** Format: int32 */
+            readonly stateCount: number;
+            readonly specialties: components["schemas"]["OrganizationCountModel"][];
+            readonly credentials: components["schemas"]["OrganizationCountModel"][];
+            readonly states: components["schemas"]["OrganizationCountModel"][];
+            readonly zips: components["schemas"]["OrganizationZipModel"][];
+            readonly hospitals: components["schemas"]["OrganizationHospitalModel"][];
+            readonly enrollment?: components["schemas"]["FacilityEnrollmentModel"] | null;
+            /** @example 2018-01-09T14:04:06Z */
+            readonly computedAt: string;
+        };
+        OrganizationZipModel: {
+            readonly zip5: string;
+            /** Format: double */
+            readonly latitude: number;
+            /** Format: double */
+            readonly longitude: number;
+            /** Format: int32 */
+            readonly count: number;
+        };
         /** @enum {string} */
         OwnerTypeConstants: "Unknown" | "Individual" | "Organization";
         /** @enum {string} */

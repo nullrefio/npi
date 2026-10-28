@@ -11,6 +11,8 @@ import HomePage from '../src/pages/HomePage'
 import SearchPage from '../src/pages/SearchPage'
 import ProviderPage from '../src/pages/ProviderPage'
 import FacilityPage from '../src/pages/FacilityPage'
+import OrganizationPage from '../src/pages/OrganizationPage'
+import OrganizationsPage from '../src/pages/OrganizationsPage'
 import AboutPage from '../src/pages/AboutPage'
 import ChangesPage from '../src/pages/ChangesPage'
 import SourcesPage from '../src/pages/SourcesPage'
@@ -117,6 +119,8 @@ function render(url: string, seed?: (c: QueryClient) => void): string {
           <Route path="/search" element={<SearchPage />} />
           <Route path="/provider/:npi" element={<ProviderPage />} />
           <Route path="/facility/:ccn" element={<FacilityPage />} />
+          <Route path="/organization/:npi" element={<OrganizationPage />} />
+          <Route path="/organizations" element={<OrganizationsPage />} />
           <Route path="/shortage-areas/:fips?" element={<ShortageMapPage />} />
           <Route path="/price/:hcpcsCode?" element={<PricePage />} />
           <Route path="/va-facility/:id?" element={<VaFacilityPage />} />
@@ -156,6 +160,28 @@ check('/terms', render('/terms'), 600)
 check('/privacy', render('/privacy'), 600)
 check('/data-disclaimer', render('/data-disclaimer'), 1500)
 check('/removal', render('/removal'), 600)
+const organization = {
+  npi: '1000000001', name: 'ACME PRIMARY CARE', addressLine1: '1 Main St', city: 'ATLANTA', state: 'GA', postalCode: '30301',
+  clinicianCount: 42, specialtyCount: 2, stateCount: 1,
+  specialties: [{ code: '207Q00000X', label: 'Family Medicine', count: 30 }, { code: '208D00000X', label: 'General Practice', count: 12 }],
+  credentials: [{ code: 'MD', label: 'MD', count: 40 }, { code: 'DO', label: 'DO', count: 2 }],
+  states: [{ code: 'GA', label: 'GA', count: 42 }],
+  zips: [{ zip5: '30301', latitude: 33.75, longitude: -84.39, count: 42 }],
+  hospitals: [{ ccn: '110001', name: 'PEACHTREE GENERAL', state: 'GA', clinicianCount: 20 }],
+  enrollment: null, computedAt: '2026-10-01T00:00:00Z',
+}
+const orgPage = { items: [{ npi: '1000000001', name: 'ACME PRIMARY CARE', city: 'ATLANTA', state: 'GA', clinicianCount: 42 }], totalItems: 1, pageNumber: 1, pageSize: 25, totalPages: 1, sortableFields: [], noCount: false, noCountLookAhead: 0, isLastPage: true }
+check('/organization/1000000001 (loading)', render('/organization/1000000001'), 20)
+check('/organization/bad', render('/organization/bad'), 20)
+{
+  const html = render('/organization/1000000001', (c) => c.setQueryData(queryKeys.organization('1000000001'), organization))
+  check('/organization/1000000001', html, 600)
+  for (const text of ['Acme Primary Care', 'Family Medicine', 'not who employs them', 'Peachtree General'])
+    if (!html.includes(text)) failures.push(`/organization/1000000001: missing "${text}"`)
+}
+check('/organizations (loading)', render('/organizations'), 200)
+check('/organizations', render('/organizations', (c) => c.setQueryData(queryKeys.organizationLeaderboard({ pageNumber: 1, pageSize: 25 }), orgPage)), 600)
+check('/organizations (bad parameters)', render('/organizations?state=zz9&taxonomyCode=x&page=-3'), 200)
 check('/shortage-areas (loading)', render('/shortage-areas'))
 check('/shortage-areas', render('/shortage-areas', seedShortage), 600)
 check('/shortage-areas (layers and view)', render('/shortage-areas?discipline=Dental&lng=-98.5&lat=39.8&zoom=3.5', seedShortage), 600)

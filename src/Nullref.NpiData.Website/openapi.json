@@ -1975,6 +1975,322 @@
         }
       }
     },
+    "/api/v1/organization/leaderboard": {
+      "get": {
+        "tags": [
+          "Organization"
+        ],
+        "summary": "Ranks organizations by the clinicians who bill Medicare through them, optionally for one specialty (a taxonomy code or a field) and one practice state",
+        "parameters": [
+          {
+            "name": "TaxonomyCode",
+            "in": "query",
+            "schema": {
+              "maxLength": 10,
+              "type": "string"
+            }
+          },
+          {
+            "name": "Group",
+            "in": "query",
+            "schema": {
+              "maxLength": 50,
+              "type": "string"
+            }
+          },
+          {
+            "name": "State",
+            "in": "query",
+            "schema": {
+              "maxLength": 40,
+              "type": "string"
+            }
+          },
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          },
+          {
+            "name": "Order",
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "Search",
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationListModelPaginatedResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organization/{npi}": {
+      "get": {
+        "tags": [
+          "Organization"
+        ],
+        "summary": "Gets one organization by NPI: the clinicians who bill Medicare through it by specialty, credential, state and ZIP, and the hospitals they are affiliated with. 404 for an individual NPI or an organization nobody bills through",
+        "parameters": [
+          {
+            "name": "npi",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{10}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organization/{npi}/clinicians": {
+      "get": {
+        "tags": [
+          "Organization"
+        ],
+        "summary": "Lists the clinicians who bill Medicare through the organization, optionally for one primary specialty and one practice state",
+        "parameters": [
+          {
+            "name": "npi",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{10}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "TaxonomyCode",
+            "in": "query",
+            "schema": {
+              "maxLength": 10,
+              "type": "string"
+            }
+          },
+          {
+            "name": "State",
+            "in": "query",
+            "schema": {
+              "maxLength": 40,
+              "type": "string"
+            }
+          },
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          },
+          {
+            "name": "Order",
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "Search",
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderListModelPaginatedResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/provider": {
       "get": {
         "tags": [
@@ -8255,6 +8571,422 @@
           "Organization"
         ],
         "type": "string"
+      },
+      "OrganizationCountModel": {
+        "required": [
+          "count",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "maxLength": 10,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Code",
+            "description": "",
+            "allowSort": false
+          },
+          "label": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Label",
+            "description": "",
+            "allowSort": false
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Count",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "OrganizationHospitalModel": {
+        "required": [
+          "ccn",
+          "clinicianCount",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "ccn": {
+            "maxLength": 6,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Ccn",
+            "description": "",
+            "allowSort": false
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Name",
+            "description": "",
+            "allowSort": false
+          },
+          "state": {
+            "maxLength": 40,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "State",
+            "description": "",
+            "allowSort": false
+          },
+          "clinicianCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Clinician Count",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "OrganizationListModel": {
+        "required": [
+          "clinicianCount",
+          "name",
+          "npi"
+        ],
+        "type": "object",
+        "properties": {
+          "npi": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Npi",
+            "description": "",
+            "allowSort": true
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Name",
+            "description": "",
+            "allowSort": true
+          },
+          "city": {
+            "maxLength": 40,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "City",
+            "description": "",
+            "allowSort": true
+          },
+          "state": {
+            "maxLength": 40,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "State",
+            "description": "",
+            "allowSort": true
+          },
+          "clinicianCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Clinician Count",
+            "description": "",
+            "allowSort": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "OrganizationListModelPaginatedResponseModel": {
+        "required": [
+          "isLastPage",
+          "items",
+          "noCount",
+          "noCountLookAhead",
+          "pageNumber",
+          "pageSize",
+          "sortableFields",
+          "totalItems",
+          "totalPages"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrganizationListModel"
+            }
+          },
+          "search": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "order": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          },
+          "sortableFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "noCount": {
+            "type": "boolean"
+          },
+          "noCountLookAhead": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isLastPage": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "OrganizationModel": {
+        "required": [
+          "clinicianCount",
+          "computedAt",
+          "credentials",
+          "hospitals",
+          "name",
+          "npi",
+          "specialties",
+          "specialtyCount",
+          "stateCount",
+          "states",
+          "zips"
+        ],
+        "type": "object",
+        "properties": {
+          "npi": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Npi",
+            "description": "",
+            "allowSort": false
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Name",
+            "description": "",
+            "allowSort": false
+          },
+          "addressLine1": {
+            "maxLength": 55,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Address Line1",
+            "description": "",
+            "allowSort": false
+          },
+          "city": {
+            "maxLength": 40,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "City",
+            "description": "",
+            "allowSort": false
+          },
+          "state": {
+            "maxLength": 40,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "State",
+            "description": "",
+            "allowSort": false
+          },
+          "postalCode": {
+            "maxLength": 20,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Postal Code",
+            "description": "",
+            "allowSort": false
+          },
+          "clinicianCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Clinician Count",
+            "description": "",
+            "allowSort": false
+          },
+          "specialtyCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Specialty Count",
+            "description": "",
+            "allowSort": false
+          },
+          "stateCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "State Count",
+            "description": "",
+            "allowSort": false
+          },
+          "specialties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrganizationCountModel"
+            },
+            "readOnly": true,
+            "displayName": "Specialties",
+            "description": "",
+            "allowSort": false
+          },
+          "credentials": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrganizationCountModel"
+            },
+            "readOnly": true,
+            "displayName": "Credentials",
+            "description": "",
+            "allowSort": false
+          },
+          "states": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrganizationCountModel"
+            },
+            "readOnly": true,
+            "displayName": "States",
+            "description": "",
+            "allowSort": false
+          },
+          "zips": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrganizationZipModel"
+            },
+            "readOnly": true,
+            "displayName": "Zips",
+            "description": "",
+            "allowSort": false
+          },
+          "hospitals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrganizationHospitalModel"
+            },
+            "readOnly": true,
+            "displayName": "Hospitals",
+            "description": "",
+            "allowSort": false
+          },
+          "enrollment": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FacilityEnrollmentModel"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Enrollment",
+            "description": "",
+            "allowSort": false
+          },
+          "computedAt": {
+            "type": "string",
+            "readOnly": true,
+            "example": "2018-01-09T14:04:06Z",
+            "displayName": "Computed At",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDateTime"
+          }
+        },
+        "additionalProperties": false
+      },
+      "OrganizationZipModel": {
+        "required": [
+          "count",
+          "latitude",
+          "longitude",
+          "zip5"
+        ],
+        "type": "object",
+        "properties": {
+          "zip5": {
+            "maxLength": 5,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Zip5",
+            "description": "",
+            "allowSort": false
+          },
+          "latitude": {
+            "type": "number",
+            "format": "double",
+            "readOnly": true,
+            "displayName": "Latitude",
+            "description": "",
+            "allowSort": false
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double",
+            "readOnly": true,
+            "displayName": "Longitude",
+            "description": "",
+            "allowSort": false
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Count",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
       },
       "OwnerTypeConstants": {
         "enum": [

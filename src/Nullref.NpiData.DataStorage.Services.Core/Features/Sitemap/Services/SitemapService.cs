@@ -2,6 +2,7 @@ using System.Globalization;
 using Nullref.Analyzers.CommandQueryGenerator;
 using Nullref.Common.ModelBases.Exceptions;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Landing.Services;
+using Nullref.NpiData.DataStorage.Services.Core.Features.Organization.Services;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Sitemap.Models;
 
 namespace Nullref.NpiData.DataStorage.Services.Core.Features.Sitemap.Services;
@@ -35,13 +36,14 @@ public class SitemapService : ServiceBase, ISitemapService
     public const string LocationSection = "location";
     public const string PriceSection = "price";
     public const string ShortageSection = "shortage";
+    public const string OrganizationSection = "organization";
 
     private static readonly TimeSpan CacheTime = TimeSpan.FromHours(1);
 
     /// <summary>The pages worth indexing that are not data: the hubs, the tools and the legal pages. <c>/search</c> is left out on purpose (it is <c>noindex</c>).</summary>
     internal static readonly string[] StaticPaths =
     [
-        "/", "/specialty", "/location", "/equipment-suppliers", "/shortage-areas", "/price", "/va-facility", "/changes", "/sources", "/about", "/documentation",
+        "/", "/specialty", "/location", "/equipment-suppliers", "/shortage-areas", "/price", "/va-facility", "/changes", "/organizations", "/sources", "/about", "/documentation",
         "/terms", "/privacy", "/data-disclaimer",
     ];
 
@@ -66,6 +68,7 @@ public class SitemapService : ServiceBase, ISitemapService
             (LocationSection, async () => (await LocationPaths()).Count),
             (PriceSection, async () => (await PricePaths()).Count),
             (ShortageSection, async () => (await ShortagePaths()).Count),
+            (OrganizationSection, async () => (await OrganizationPaths()).Count),
         };
         foreach (var (section, count) in counts)
         {
@@ -95,6 +98,7 @@ public class SitemapService : ServiceBase, ISitemapService
             LocationSection => Slice(await LocationPaths(), page),
             PriceSection => Slice(await PricePaths(), page),
             ShortageSection => Slice(await ShortagePaths(), page),
+            OrganizationSection => Slice(await OrganizationPaths(), page),
             _ => null,
         };
         if (urls is null || urls.Count == 0)
@@ -214,6 +218,17 @@ public class SitemapService : ServiceBase, ISitemapService
         var hpsa = await _context.ShortageArea.AsNoTracking().Select(x => x.CountyFips).Distinct().ToListAsync();
         var mua = await _context.UnderservedArea.AsNoTracking().Select(x => x.CountyFips).Distinct().ToListAsync();
         return hpsa.Concat(mua).Where(x => x.Length == 5).Distinct().OrderBy(x => x, StringComparer.Ordinal).Select(x => $"/shortage-areas/{x}").ToList();
+    });
+
+    /// <summary>Organization pages are listed only from <see cref="OrganizationService.SitemapMinClinicians"/> clinicians who bill Medicare through them.</summary>
+    private async Task<IReadOnlyList<string>> OrganizationPaths() => await Cached("sitemap-organization", async () =>
+    {
+        var ids = await _context.ProviderBillingOrganization.AsNoTracking()
+            .GroupBy(x => x.OrganizationProviderId)
+            .Where(g => g.Count() >= OrganizationService.SitemapMinClinicians)
+            .Select(g => g.Key).ToListAsync();
+        var npis = await _context.Provider.AsNoTracking().Where(x => ids.Contains(x.Id)).Select(x => x.Npi).ToListAsync();
+        return npis.OrderBy(x => x, StringComparer.Ordinal).Select(x => $"/organization/{x}").ToList();
     });
 
     private async Task<IReadOnlyList<string>> Cached(string key, Func<Task<List<string>>> build)

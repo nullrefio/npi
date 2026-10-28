@@ -259,6 +259,14 @@ export default function AboutPage() {
         that shows nothing here says nothing about payments.
       </p>
 
+      <h2 id="organizations">Organizations and the clinicians who bill through them</h2>
+      <p>
+        An <Link to="/organizations">organization page</Link> counts the clinicians who bill Medicare through the
+        organization, from the CMS Medicare enrollment reassignments. It is built from Medicare reassignments: where
+        clinicians bill Medicare, not who employs them. Clinicians who don&rsquo;t bill Medicare aren&rsquo;t counted,
+        and a clinician can bill through more than one organization.
+      </p>
+
       <h2>Corrections</h2>
       <p>
         This site only displays the registry. To correct a record, the provider updates it in NPPES

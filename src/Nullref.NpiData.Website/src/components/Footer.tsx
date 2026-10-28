@@ -38,6 +38,9 @@ export function Footer() {
                 <Link to="/price">Medicare prices by area</Link>
               </li>
               <li>
+                <Link to="/organizations">Organizations by Medicare billing</Link>
+              </li>
+              <li>
                 <Link to="/equipment-suppliers">Medicare equipment suppliers</Link>
               </li>
               <li>

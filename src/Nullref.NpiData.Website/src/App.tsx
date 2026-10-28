@@ -9,6 +9,8 @@ const SpecialtyLandingPage = lazy(() => import('./pages/SpecialtyLandingPage'))
 const LocationLandingPage = lazy(() => import('./pages/LocationLandingPage'))
 const ProviderPage = lazy(() => import('./pages/ProviderPage'))
 const FacilityPage = lazy(() => import('./pages/FacilityPage'))
+const OrganizationPage = lazy(() => import('./pages/OrganizationPage'))
+const OrganizationsPage = lazy(() => import('./pages/OrganizationsPage'))
 const EquipmentSuppliersPage = lazy(() => import('./pages/EquipmentSuppliersPage'))
 const EquipmentSupplierPage = lazy(() => import('./pages/EquipmentSupplierPage'))
 const ShortageMapPage = lazy(() => import('./pages/ShortageMapPage'))
@@ -49,6 +51,8 @@ export function App() {
             <Route path="/location/:state?/:city?" element={<LocationLandingPage />} />
             <Route path="/provider/:npi" element={<ProviderPage />} />
             <Route path="/facility/:ccn" element={<FacilityPage />} />
+            <Route path="/organization/:npi" element={<OrganizationPage />} />
+            <Route path="/organizations" element={<OrganizationsPage />} />
             <Route path="/equipment-suppliers" element={<EquipmentSuppliersPage />} />
             <Route path="/equipment-suppliers/:id" element={<EquipmentSupplierPage />} />
             <Route path="/shortage-areas/:fips?" element={<ShortageMapPage />} />

@@ -10,6 +10,9 @@ import {
   fetchCountyGeo,
   fetchCountySummary,
   fetchFacility,
+  fetchOrganization,
+  fetchOrganizationClinicians,
+  fetchOrganizationLeaderboard,
   fetchMapPoints,
   fetchVaFacility,
   fetchLandingSpecialties,
@@ -38,7 +41,12 @@ import {
   searchProviders,
   searchTaxonomies,
 } from './api'
-import type { ChangeFeedRequest, SupplierSearch } from './api'
+import type {
+  ChangeFeedRequest,
+  OrganizationCliniciansRequest,
+  OrganizationLeaderboardRequest,
+  SupplierSearch,
+} from './api'
 import type { SearchState } from './searchParams'
 
 export const queryKeys = {
@@ -53,6 +61,9 @@ export const queryKeys = {
   features: () => ['feature'] as const,
   sourceRun: (kind: string) => ['import-run', 'source', kind] as const,
   facility: (ccn: string) => ['facility', ccn] as const,
+  organization: (npi: string) => ['organization', npi] as const,
+  organizationClinicians: (npi: string, r: OrganizationCliniciansRequest) => ['organization', npi, 'clinicians', r] as const,
+  organizationLeaderboard: (r: OrganizationLeaderboardRequest) => ['organization', 'leaderboard', r] as const,
   facilities: (search: string, only340B = false) => ['facility', 'search', search, only340B] as const,
   facilitiesByOwner: (pac: string) => ['facility', 'owner', pac] as const,
   mapPoints: (layer: string) => ['map-point', layer] as const,
@@ -131,6 +142,29 @@ export const useFacility = (ccn: string) =>
     queryKey: queryKeys.facility(ccn),
     queryFn: () => fetchFacility(ccn),
     enabled: ccn !== '',
+  })
+
+export const useOrganization = (npi: string) =>
+  useQuery({
+    queryKey: queryKeys.organization(npi),
+    queryFn: () => fetchOrganization(npi),
+    enabled: /^\d{10}$/.test(npi),
+    retry: false,
+  })
+
+export const useOrganizationClinicians = (npi: string, r: OrganizationCliniciansRequest, enabled = true) =>
+  useQuery({
+    queryKey: queryKeys.organizationClinicians(npi, r),
+    queryFn: () => fetchOrganizationClinicians(npi, r),
+    enabled: enabled && /^\d{10}$/.test(npi),
+    placeholderData: keepPreviousData,
+  })
+
+export const useOrganizationLeaderboard = (r: OrganizationLeaderboardRequest) =>
+  useQuery({
+    queryKey: queryKeys.organizationLeaderboard(r),
+    queryFn: () => fetchOrganizationLeaderboard(r),
+    placeholderData: keepPreviousData,
   })
 
 export const useFacilitiesByOwner = (pac: string) =>

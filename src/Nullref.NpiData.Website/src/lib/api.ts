@@ -36,6 +36,9 @@ export type LandingSpecialtyStatePage = Schemas['LandingSpecialtyStatePageModel'
 export type LandingSpecialtyCityPage = Schemas['LandingSpecialtyCityPageModel']
 export type LandingLocationStatePage = Schemas['LandingLocationStatePageModel']
 export type LandingLocationCityPage = Schemas['LandingLocationCityPageModel']
+export type Organization = Schemas['OrganizationModel']
+export type OrganizationList = Schemas['OrganizationListModel']
+export type OrganizationPage = Schemas['OrganizationListModelPaginatedResponseModel']
 export type FacilityList = Schemas['FacilityListModel']
 export type FacilityPage = Schemas['FacilityListModelPaginatedResponseModel']
 export type Supplier = Schemas['MedicalEquipmentSupplierModel']
@@ -193,6 +196,41 @@ export const fetchFeatures = () => request<Features>('/feature')
 
 export const fetchFacility = (ccn: string) =>
   request<Facility>(`/facility/${encodeURIComponent(ccn)}`)
+
+export const fetchOrganization = (npi: string) =>
+  request<Organization>(`/organization/${encodeURIComponent(npi)}`)
+
+export interface OrganizationCliniciansRequest {
+  taxonomyCode?: string
+  state?: string
+  pageNumber: number
+  pageSize: number
+}
+
+/** The clinicians who bill Medicare through the organization (CMS reassignments), one page. */
+export const fetchOrganizationClinicians = (npi: string, r: OrganizationCliniciansRequest) => {
+  const q = new URLSearchParams({ pageNumber: String(r.pageNumber), pageSize: String(r.pageSize) })
+  if (r.taxonomyCode) q.set('taxonomyCode', r.taxonomyCode)
+  if (r.state) q.set('state', r.state)
+  return request<ProviderPage>(`/organization/${encodeURIComponent(npi)}/clinicians?${q.toString()}`)
+}
+
+export interface OrganizationLeaderboardRequest {
+  taxonomyCode?: string
+  group?: string
+  state?: string
+  pageNumber: number
+  pageSize: number
+}
+
+/** Organizations ranked by the clinicians who bill Medicare through them. */
+export const fetchOrganizationLeaderboard = (r: OrganizationLeaderboardRequest) => {
+  const q = new URLSearchParams({ pageNumber: String(r.pageNumber), pageSize: String(r.pageSize) })
+  if (r.taxonomyCode) q.set('taxonomyCode', r.taxonomyCode)
+  if (r.group) q.set('group', r.group)
+  if (r.state) q.set('state', r.state)
+  return request<OrganizationPage>(`/organization/leaderboard?${q.toString()}`)
+}
 
 export const searchFacilities = (search: string, only340B = false) => {
   const q = new URLSearchParams({ search, pageNumber: '1', pageSize: '10' })

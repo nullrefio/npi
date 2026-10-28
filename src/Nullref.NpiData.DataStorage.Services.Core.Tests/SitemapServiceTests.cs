@@ -1,6 +1,8 @@
 using Nullref.Common.ModelBases.Exceptions;
 using Nullref.NpiData.Infrastructure;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Landing.Services;
+using Nullref.NpiData.DataStorage.Services.Core.Features.Organization.Services;
+using Nullref.NpiData.MockData;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Sitemap.Services;
 
 namespace Nullref.NpiData.DataStorage.Services.Core.Tests;
@@ -67,6 +69,32 @@ public class SitemapServiceTests(ITestOutputHelper outputHelper) : TestBase(outp
         Assert.Contains("/location/ga", location);
         Assert.Contains("/location/ga/atlanta", location);
         Assert.DoesNotContain("/location/il", location); // 3 providers
+    }
+
+    [Fact]
+    public async Task Organization_IsListedOnlyFromTwentyFiveBillingClinicians()
+    {
+        Assert.DoesNotContain((await Service().GetIndex()).Sections, x => x.Section == "organization");
+        Assert.Contains("/organizations", (await Service().GetPage("pages", 1)).Urls.Select(x => x.Path));
+
+        var ids = await context.Provider.AsNoTracking().Where(x => x.Npi == MockNpis.SmithJane || x.Npi == MockNpis.GeneralHospital).ToDictionaryAsync(x => x.Npi, x => x.Id);
+        for (var i = 0; i < OrganizationService.SitemapMinClinicians; i++)
+        {
+            context.ProviderBillingOrganization.Add(new DbEntity.ProviderBillingOrganization
+            {
+                ProviderId = ids[MockNpis.SmithJane],
+                OrganizationProviderId = ids[MockNpis.GeneralHospital],
+                IndividualEnrollmentId = $"I{i:D3}",
+                OrganizationEnrollmentId = $"O{i:D3}",
+                ComputedTimestamp = DateTime.UtcNow,
+            });
+        }
+
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        Assert.Contains((await Service().GetIndex()).Sections, x => x.Section == "organization");
+        Assert.Equal([$"/organization/{MockNpis.GeneralHospital}"], (await Service().GetPage("organization", 1)).Urls.Select(x => x.Path));
     }
 
     [Fact]
