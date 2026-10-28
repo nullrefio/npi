@@ -201,6 +201,8 @@ public sealed class NppesImporter(string connectionString, ILoggerFactory logger
                     _logger.LogInformation("Recomputed the provider supply per county: {Rows:N0} row(s)", supplyRows);
                     var (cities, areaRows) = await LandingPlaces.Recompute(connection, run?.Id, timeProvider.GetUtcNow().UtcDateTime, cancellationToken);
                     _logger.LogInformation("Recomputed the landing pages: {Cities:N0} city page(s), {Rows:N0} specialty row(s)", cities, areaRows);
+                    await DerivedTables.RecomputeRegistrations(connection, run?.Id, timeProvider.GetUtcNow().UtcDateTime, _logger, cancellationToken);
+                    await DerivedTables.RecomputeBillingAndMarket(connection, run?.Id, timeProvider.GetUtcNow().UtcDateTime, _logger, cancellationToken);
                 }
             }
 

@@ -25,6 +25,7 @@ public class ProviderMedicareEnrollment : AuditableEntityBase
     /// <summary>The PECOS enrollment ID, for example <c>I20031110000001</c>.</summary>
     [Required]
     [MaxLength(MaxLengthValues.EnrollmentId)]
+    [Indexed]
     public string EnrollmentId { get; set; } = string.Empty;
 
     [MaxLength(MaxLengthValues.ProviderTypeCode)]

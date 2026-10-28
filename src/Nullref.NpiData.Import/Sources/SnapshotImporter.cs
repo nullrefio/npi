@@ -203,6 +203,17 @@ public sealed class SnapshotImporter(string connectionString, ILoggerFactory log
                     }
                 }
 
+                // The billing organizations come from the PPEF reassignments and the enrollments they resolve through; the market table reads the county of a ZIP,
+                // the graduation years of Doctors and Clinicians and the billing organizations.
+                if (options.Limit is null && source.Kind is ImportFileKindConstants.CmsPpefReassignment or ImportFileKindConstants.CmsPublicEnrollment)
+                {
+                    await DerivedTables.RecomputeBillingAndMarket(connection, run.Id, timeProvider.GetUtcNow().UtcDateTime, _logger, cancellationToken);
+                }
+                else if (options.Limit is null && source.Kind is ImportFileKindConstants.CmsClinicians or ImportFileKindConstants.CensusZctaCounty)
+                {
+                    await DerivedTables.RecomputeMarket(connection, run.Id, timeProvider.GetUtcNow().UtcDateTime, _logger, cancellationToken);
+                }
+
                 run.Status = ImportRunStatusConstants.Succeeded;
                 run.FinishedTimestamp = timeProvider.GetUtcNow().UtcDateTime;
                 run.RowsRead = (int)Math.Min(rowsRead, int.MaxValue);

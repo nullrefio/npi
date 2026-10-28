@@ -1396,6 +1396,111 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.HasAnnotation("PrimaryKeyClustered", false);
                 });
 
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.MarketSupply", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("BillingThroughOrganizationCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("billing_through_organization_count");
+
+                    b.Property<Guid?>("ComputedFromRunId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("computed_from_run_id");
+
+                    b.Property<DateTime>("ComputedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("computed_timestamp");
+
+                    b.Property<string>("CountyFips")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("county_fips")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<int>("KnownGraduationYearCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("known_graduation_year_count");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<int>("NewNpiLast365Days")
+                        .HasColumnType("integer")
+                        .HasColumnName("new_npi_last365days");
+
+                    b.Property<int>("NewNpiLast90Days")
+                        .HasColumnType("integer")
+                        .HasColumnName("new_npi_last90days");
+
+                    b.Property<int>("ProviderCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("provider_count");
+
+                    b.Property<string>("TaxonomyCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("taxonomy_code")
+                        .UseCollation("ci_collation");
+
+                    b.Property<int>("Years0To9")
+                        .HasColumnType("integer")
+                        .HasColumnName("years0to9");
+
+                    b.Property<int>("Years10To19")
+                        .HasColumnType("integer")
+                        .HasColumnName("years10to19");
+
+                    b.Property<int>("Years20To29")
+                        .HasColumnType("integer")
+                        .HasColumnName("years20to29");
+
+                    b.Property<int>("Years30To39")
+                        .HasColumnType("integer")
+                        .HasColumnName("years30to39");
+
+                    b.Property<int>("Years40Plus")
+                        .HasColumnType("integer")
+                        .HasColumnName("years40plus");
+
+                    b.HasKey("Id")
+                        .HasName("pk_market_supply");
+
+                    b.HasIndex("CountyFips")
+                        .HasDatabaseName("ix_market_supply_county_fips");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_MarketSupply_Id");
+
+                    b.HasIndex("TaxonomyCode", "CountyFips")
+                        .HasDatabaseName("ix_market_supply_taxonomy_code_county_fips");
+
+                    b.ToTable("market_supply", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.MedicalEquipmentSupplier", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2269,6 +2374,85 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.HasAnnotation("PrimaryKeyClustered", false);
                 });
 
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderBillingOrganization", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("ComputedFromRunId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("computed_from_run_id");
+
+                    b.Property<DateTime>("ComputedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("computed_timestamp");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<string>("EnrollmentState")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("enrollment_state")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("IndividualEnrollmentId")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)")
+                        .HasColumnName("individual_enrollment_id")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<string>("OrganizationEnrollmentId")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)")
+                        .HasColumnName("organization_enrollment_id")
+                        .UseCollation("ci_collation");
+
+                    b.Property<Guid>("OrganizationProviderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("organization_provider_id");
+
+                    b.Property<Guid>("ProviderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("provider_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_provider_billing_organization");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_ProviderBillingOrganization_Id");
+
+                    b.HasIndex("OrganizationProviderId")
+                        .HasDatabaseName("ix_provider_billing_organization_organization_provider_id");
+
+                    b.HasIndex("ProviderId")
+                        .HasDatabaseName("ix_provider_billing_organization_provider_id");
+
+                    b.ToTable("provider_billing_organization", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderChange", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2996,6 +3180,9 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_provider_medicare_enrollment");
+
+                    b.HasIndex("EnrollmentId")
+                        .HasDatabaseName("ix_provider_medicare_enrollment_enrollment_id");
 
                     b.HasIndex("Id")
                         .HasDatabaseName("IX_ProviderMedicareEnrollment_Id");
@@ -4037,6 +4224,80 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                         .HasDatabaseName("ix_provider_top_service_provider_id");
 
                     b.ToTable("provider_top_service", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.RegistrationMonth", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("ComputedFromRunId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("computed_from_run_id");
+
+                    b.Property<DateTime>("ComputedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("computed_timestamp");
+
+                    b.Property<int>("Count")
+                        .HasColumnType("integer")
+                        .HasColumnName("count");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<int>("EntityType")
+                        .HasColumnType("integer")
+                        .HasColumnName("entity_type");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<DateTime>("Month")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("month");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("state")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("TaxonomyCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("taxonomy_code")
+                        .UseCollation("ci_collation");
+
+                    b.HasKey("Id")
+                        .HasName("pk_registration_month");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_RegistrationMonth_Id");
+
+                    b.HasIndex("TaxonomyCode", "State", "EntityType", "Month")
+                        .HasDatabaseName("ix_registration_month_taxonomy_code_state_entity_type_month");
+
+                    b.ToTable("registration_month", (string)null);
 
                     b.HasAnnotation("PrimaryKeyClustered", false);
                 });

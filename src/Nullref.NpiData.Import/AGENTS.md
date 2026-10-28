@@ -316,6 +316,15 @@ NPPES commits 50,000-row batches, each its own transaction, so a rollback is not
 - In `refresh-all` order: ZIP to county, CBSA, ACS, OEWS, then the rest.
 - Tests: `Sources/AreaDataSourcesTests.cs` (the three sources and the supply recompute on a real PostgreSQL), `AreaMapsTests.cs`.
 
+## Executive phase 1 computed tables (G1)
+
+- `BillingOrganizations.Recompute` replaces `provider_billing_organization` in one transaction (temp tables `enr` and `pair`, `COLLATE "C"` on the enrollment ID joins). It returns a `Result` with the reassignments read, the rows kept and the rows dropped by reason (unknown individual enrollment, unknown receiving enrollment, giver is an organization, receiver is an individual, repeated pair); the importers log it and `recompute-billing-orgs` prints it. **Billing is not employment.**
+- `MarketSupplyCompute.Recompute` replaces `market_supply`: active individuals by the county of the practice ZIP and the primary taxonomy code, raw graduation bands and the 90 and 365 day windows counted from the `now` the caller passes (a fixed clock in tests), and the billing count from `provider_billing_organization`, so billing runs first. `recompute-market` runs it alone.
+- `RegistrationMonths.Recompute` replaces `registration_month` (120 months, deactivated NPIs included); it runs with `recompute-landing`.
+- `DerivedTables` is the one place that calls them after a load: billing organizations and the market table after a full `CmsPpefReassignment` or `CmsPublicEnrollment` load, the market table after a full `CmsClinicians` or `CensusZctaCounty` load, and billing, market and registrations after every NPPES load. A `--Limit` slice never refreshes them.
+- Tests: `ExecutiveTablesTests` (a scenario on a real PostgreSQL: resolved and dropped reassignments, bands across a year boundary with a fixed clock, the 90 and 365 day windows, deactivated NPIs counted in registrations only, idempotent replace).
+- Run times at full scale: **not measured** (no full database in the build environment). Measure with `recompute-billing-orgs`, `recompute-market` and `recompute-landing`, and record them here.
+
 ## Landing pages (plan W9)
 
 - `LandingPlaces.Recompute(connection, runId, now, ct)` replaces `landing_city` and `landing_specialty_area` in one transaction (temp tables `zip_one` and `prov`, `CommandTimeout = 0`, `COLLATE "C"` for the bulk SQL because the string columns are non-deterministic). It counts **active individual providers by primary taxonomy** and practice state and city. `BuildPages` is the pure part: slug (`Slugs.Make`), the county split (`LandingRules`) and duplicate slugs inside a state.

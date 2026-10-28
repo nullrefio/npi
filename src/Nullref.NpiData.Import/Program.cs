@@ -126,6 +126,10 @@ public class Program
                 return await RecomputeSupply(configuration);
             case "recompute-landing":
                 return await RecomputeLanding(configuration);
+            case "recompute-billing-orgs":
+                return await RecomputeBillingOrganizations(configuration);
+            case "recompute-market":
+                return await RecomputeMarket(configuration);
             case "fetch-acs":
                 return await FetchAcs(configuration);
             case "fetch-va":
@@ -168,7 +172,9 @@ public class Program
                       import-fee-schedule  load one year of the CMS Medicare Physician Fee Schedule (plan W6) from the rvuNNx.zip download or the folder it was
                                        unpacked to: --File=<zip or folder> --DataYear=yyyy [--DryRun=true]. Replaces that year; the previous year is kept
                       recompute-supply recompute the active providers per county and field (area_provider_supply) from the data already loaded;
-                      recompute-landing recompute the landing page tables (landing_city, landing_specialty_area) from the data already loaded;
+                      recompute-landing recompute the landing page tables (landing_city, landing_specialty_area) and the registrations per month (registration_month) from the data already loaded;
+                      recompute-billing-orgs recompute the organizations each clinician bills Medicare through (provider_billing_organization) from the PPEF reassignments already loaded;
+                      recompute-market recompute the supply per county and field with age bands and new registrations (market_supply) from the data already loaded;
                                        it also runs after every NPPES import and after a Census ACS or ZIP-to-county load
                       fetch-acs        download the ACS 5-year data profile for every county and ZCTA from the Census API into acs_<year>.csv
                                        --DataYear=yyyy --Directory=<folder> (needs Census:ApiKey / Census__ApiKey); then `import --Source=CensusAcs --DataYear=yyyy`
@@ -420,7 +426,42 @@ public class Program
         await using var connection = new Npgsql.NpgsqlConnection(connectionString);
         await connection.OpenAsync();
         var (cities, rows) = await LandingPlaces.Recompute(connection, null, DateTime.UtcNow, CancellationToken.None);
-        Console.WriteLine($"LANDING_CITIES={cities} LANDING_ROWS={rows}");
+        var registrationRows = await RegistrationMonths.Recompute(connection, null, DateTime.UtcNow, CancellationToken.None);
+        Console.WriteLine($"LANDING_CITIES={cities} LANDING_ROWS={rows} REGISTRATION_ROWS={registrationRows}");
+        return 0;
+    }
+
+    /// <summary><c>recompute-billing-orgs</c>: rebuilds <c>provider_billing_organization</c> from the loaded PPEF reassignments and Medicare enrollments.</summary>
+    private static async Task<int> RecomputeBillingOrganizations(IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("Default");
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            Log.Fatal("ConnectionStrings:Default is not configured. Set ConnectionStrings__Default.");
+            return 2;
+        }
+
+        await using var connection = new Npgsql.NpgsqlConnection(connectionString);
+        await connection.OpenAsync();
+        var result = await BillingOrganizations.Recompute(connection, null, DateTime.UtcNow, CancellationToken.None);
+        Console.WriteLine($"BILLING_ORG_ROWS={result.Rows} REASSIGNMENTS={result.Reassignments} UNRESOLVED_INDIVIDUAL={result.UnresolvedIndividual} UNRESOLVED_RECEIVING={result.UnresolvedReceiving} GIVING_IS_ORGANIZATION={result.GivingIsOrganization} RECEIVING_IS_INDIVIDUAL={result.ReceivingIsIndividual} SAME_PAIR={result.SamePair}");
+        return 0;
+    }
+
+    /// <summary><c>recompute-market</c>: rebuilds <c>market_supply</c> from the loaded NPPES, Doctors and Clinicians, ZIP-to-county and billing organization data.</summary>
+    private static async Task<int> RecomputeMarket(IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("Default");
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            Log.Fatal("ConnectionStrings:Default is not configured. Set ConnectionStrings__Default.");
+            return 2;
+        }
+
+        await using var connection = new Npgsql.NpgsqlConnection(connectionString);
+        await connection.OpenAsync();
+        var rows = await MarketSupplyCompute.Recompute(connection, null, DateTime.UtcNow, CancellationToken.None);
+        Console.WriteLine($"MARKET_ROWS={rows}");
         return 0;
     }
 
