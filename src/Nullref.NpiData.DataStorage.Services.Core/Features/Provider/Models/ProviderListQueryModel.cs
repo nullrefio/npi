@@ -32,6 +32,9 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
     public const int MaxHcpcsFilterItems = 20;
     public const int MaxCountyFipsFilterItems = 20;
 
+    /// <summary>The most Medicare provider type codes one search may ask for.</summary>
+    public const int MaxMedicareSpecialtyFilterItems = 20;
+
     public const int MaxSearchTokens = 5;
 
     /// <summary>NPPES has six endpoint types.</summary>
@@ -195,6 +198,19 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
     [Required]
     public bool IncludeSecondaryLocations { get; set; }
 
+    /// <summary>
+    /// The 10-digit NPI of an organization: the clinicians who bill Medicare through it (CMS PPEF reassignments). <b>Billing is not employment</b>; a clinician
+    /// who does not bill Medicare never matches. An NPI nobody bills through matches no one.
+    /// </summary>
+    [MaxLength(DbEntity.Provider.MaxLengthValues.Npi)]
+    public string? ReassignsToNpi { get; set; }
+
+    /// <summary>
+    /// CMS provider type codes such as <c>14-08</c>: providers with an enrollment of that primary type or that secondary specialty (CMS PPEF), at most
+    /// <see cref="MaxMedicareSpecialtyFilterItems"/>.
+    /// </summary>
+    public List<string>? MedicareSpecialtyFilter { get; set; }
+
     /// <summary>NPPES endpoint types (DIRECT, CONNECT, SOAP, FHIR, REST, OTHERS): providers with an endpoint of any of them.</summary>
     public List<string>? EndpointTypeFilter { get; set; }
 
@@ -252,6 +268,15 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
             yield return new ValidationResult($"{nameof(EndpointTypeFilter)} can have at most {MaxEndpointTypeFilterItems} entries.", [nameof(EndpointTypeFilter)]);
 
         foreach (var error in CheckList(EndpointTypeFilter, nameof(EndpointTypeFilter), x => x.Length <= DbEntity.ProviderEndpoint.MaxLengthValues.EndpointType && x.All(char.IsAsciiLetter), "must be an endpoint type such as DIRECT or FHIR"))
+            yield return error;
+
+        if (!string.IsNullOrWhiteSpace(ReassignsToNpi) && !NpiValidator.IsTenDigits(ReassignsToNpi.Trim()))
+            yield return new ValidationResult("The organization NPI must be 10 digits.", [nameof(ReassignsToNpi)]);
+
+        if (MedicareSpecialtyFilter is { Count: > MaxMedicareSpecialtyFilterItems })
+            yield return new ValidationResult($"{nameof(MedicareSpecialtyFilter)} can have at most {MaxMedicareSpecialtyFilterItems} entries.", [nameof(MedicareSpecialtyFilter)]);
+
+        foreach (var error in CheckList(MedicareSpecialtyFilter, nameof(MedicareSpecialtyFilter), x => x.Length <= DbEntity.MedicareEnrollmentSpecialty.MaxLengthValues.ProviderTypeCode && x.All(c => char.IsAsciiLetterOrDigit(c) || c == '-'), "must be a CMS provider type code such as 14-08"))
             yield return error;
 
         foreach (var error in CheckList(StateFilter, nameof(StateFilter), IsTwoLetters, "must be a 2-letter state code"))

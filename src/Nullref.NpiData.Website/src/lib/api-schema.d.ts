@@ -1966,6 +1966,8 @@ export interface paths {
                     LastUpdateDateTo?: string;
                     IncludeOtherNames: boolean;
                     IncludeSecondaryLocations: boolean;
+                    ReassignsToNpi?: string;
+                    MedicareSpecialtyFilter?: string[];
                     EndpointTypeFilter?: string[];
                     AuthorizedOfficialLastName?: string;
                     GraduationYearFrom?: number;
@@ -2404,6 +2406,8 @@ export interface paths {
                     LastUpdateDateTo?: string;
                     IncludeOtherNames: boolean;
                     IncludeSecondaryLocations: boolean;
+                    ReassignsToNpi?: string;
+                    MedicareSpecialtyFilter?: string[];
                     EndpointTypeFilter?: string[];
                     AuthorizedOfficialLastName?: string;
                     GraduationYearFrom?: number;
@@ -3907,6 +3911,16 @@ export interface components {
         };
         /** @enum {string} */
         MedicareAssignmentConstants: "Unknown" | "Yes" | "Maybe";
+        MedicareBillsThroughModel: {
+            readonly organizationNpi: string;
+            readonly organizationName?: string | null;
+            readonly enrollmentState?: string | null;
+        };
+        MedicareEnrollmentLocationModel: {
+            readonly city?: string | null;
+            readonly state?: string | null;
+            readonly zip5?: string | null;
+        };
         MedicareOptOutModel: {
             /**
              * Format: date
@@ -3942,6 +3956,12 @@ export interface components {
              */
             readonly reenrollmentBarEndDate?: string | null;
         };
+        MedicareSpecialtyModel: {
+            readonly providerTypeCode: string;
+            readonly providerTypeDescription?: string | null;
+            readonly isPrimary: boolean;
+            readonly nuccNames: string[];
+        };
         MedicareStatusModel: {
             readonly enrolled: boolean;
             readonly enrollmentStates: string[];
@@ -3969,6 +3989,9 @@ export interface components {
              * @example 2018-01-09
              */
             readonly revalidationDueDate?: string | null;
+            readonly billsThrough: components["schemas"]["MedicareBillsThroughModel"][];
+            readonly medicareSpecialties: components["schemas"]["MedicareSpecialtyModel"][];
+            readonly enrollmentLocations: components["schemas"]["MedicareEnrollmentLocationModel"][];
         };
         MipsScoreModel: {
             /** Format: int32 */

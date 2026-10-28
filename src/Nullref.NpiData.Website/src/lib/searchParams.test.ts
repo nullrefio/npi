@@ -13,7 +13,7 @@ const full: SearchState = {
   licenseStateCode: 'GA', licenseNumber: 'A1', authorizedOfficialLastName: 'Jones',
   status: 'All', exclusionStatus: 'ExcludedOnly', enumerationDateFrom: '2001-01-01', enumerationDateTo: '2020-12-31',
   graduationYearFrom: '1990', graduationYearTo: '2010', medicalSchool: 'Emory', groupPacId: '2222222222',
-  facilityCcnFilter: ['110001', '15A001'], countyFipsFilter: ['13121', '48201'], offersTelehealth: true, acceptsMedicareAssignment: true, medicareEnrolled: true, medicareOptedOut: true, isOpioidTreatmentProgram: true, inUnderservedCounty: true, canOrderAndRefer: true, prescribesInPartD: true, performsHcpcsFilter: ['27447', '99214'], inShortageCountyFilter: ['PrimaryCare', 'Dental'],
+  facilityCcnFilter: ['110001', '15A001'], countyFipsFilter: ['13121', '48201'], offersTelehealth: true, acceptsMedicareAssignment: true, medicareEnrolled: true, medicareOptedOut: true, isOpioidTreatmentProgram: true, inUnderservedCounty: true, canOrderAndRefer: true, prescribesInPartD: true, performsHcpcsFilter: ['27447', '99214'], reassignsToNpi: '1234567893', medicareSpecialtyFilter: ['14-08', '65'], inShortageCountyFilter: ['PrimaryCare', 'Dental'],
   lastUpdateDateFrom: '2021-01-01', lastUpdateDateTo: '2022-01-01', pageNumber: 3, pageSize: 50,
   order: 'LastName,Desc',
 }
@@ -162,6 +162,24 @@ describe('searchParams', () => {
     expect(serializeSearchParams(s).getAll('countyFipsFilter')).toEqual(['13121'])
     expect(activeFilters(s).map((c) => c.label)).toContain('County FIPS: 13121')
     expect(clearedFilters(s).countyFipsFilter).toEqual([])
+  })
+
+  it('PPEF filters: specialty codes are repeated, upper-cased, de-duplicated and capped; the organization NPI needs ten digits', () => {
+    const q = new URLSearchParams('medicareSpecialtyFilter=14-08&medicareSpecialtyFilter=14-08&medicareSpecialtyFilter=c5&medicareSpecialtyFilter=bad%20code&reassignsToNpi=1234567893')
+    const state = parseSearchParams(q)
+    expect(state.medicareSpecialtyFilter).toEqual(['14-08', 'C5'])
+    expect(state.reassignsToNpi).toBe('1234567893')
+    expect(parseSearchParams(new URLSearchParams('reassignsToNpi=12345')).reassignsToNpi).toBe('')
+    const many = new URLSearchParams()
+    for (let i = 0; i < 25; i++) many.append('medicareSpecialtyFilter', `14-${String(i).padStart(2, '0')}`)
+    expect(parseSearchParams(many).medicareSpecialtyFilter).toHaveLength(20)
+    const api = toApiQuery(state)
+    expect(api.getAll('medicareSpecialtyFilter')).toEqual(['14-08', 'C5'])
+    expect(api.get('reassignsToNpi')).toBe('1234567893')
+    const labels = activeFilters(state).map((c) => c.label)
+    expect(labels).toContain('Medicare specialty 14-08, C5')
+    expect(labels).toContain('Bills Medicare through NPI: 1234567893')
+    expect(hasAnyFilter(state)).toBe(true)
   })
 
   it('toApiQuery carries the clinician filters under the API names', () => {

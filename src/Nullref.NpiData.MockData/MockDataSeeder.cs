@@ -642,6 +642,15 @@ public static class MockDataSeeder
         Enrollment(MockNpis.SmithJane, "I20000000000001", "14-08", "PRACTITIONER - FAMILY PRACTICE", "GA");
         Enrollment(MockNpis.SmithJane, "I20000000000002", "14-08", "PRACTITIONER - FAMILY PRACTICE", "FL");
         Enrollment(MockNpis.PatelAnilMd, "I20000000000003", "14-11", "PRACTITIONER - INTERNAL MEDICINE", "TX");
+        // PPEF: SMITH Jane (individual) and PATEL Anil bill Medicare through the General Hospital organization (computed rows, no enrollment of the organization is needed);
+        // Jane has a secondary specialty and a practice location per enrollment; the crosswalk knows Medicare specialty 08 (family practice) and 11 (internal medicine).
+        context.ProviderBillingOrganization.Add(new DbEntity.ProviderBillingOrganization { ProviderId = ids[MockNpis.SmithJane], OrganizationProviderId = ids[MockNpis.GeneralHospital], IndividualEnrollmentId = "I20000000000001", OrganizationEnrollmentId = "O20000000000001", EnrollmentState = "GA", ComputedTimestamp = Utc(2026, 7, 21) });
+        context.ProviderBillingOrganization.Add(new DbEntity.ProviderBillingOrganization { ProviderId = ids[MockNpis.PatelAnilMd], OrganizationProviderId = ids[MockNpis.GeneralHospital], IndividualEnrollmentId = "I20000000000003", OrganizationEnrollmentId = "O20000000000001", EnrollmentState = "GA", ComputedTimestamp = Utc(2026, 7, 21) });
+        context.MedicareEnrollmentSpecialty.Add(new DbEntity.MedicareEnrollmentSpecialty { EnrollmentId = "I20000000000001", ProviderTypeCode = "14-11", ProviderTypeDescription = "PRACTITIONER - INTERNAL MEDICINE" });
+        context.MedicareEnrollmentLocation.Add(new DbEntity.MedicareEnrollmentLocation { EnrollmentId = "I20000000000001", City = "ATLANTA", State = "GA", Zip5 = "30342" });
+        context.MedicareEnrollmentLocation.Add(new DbEntity.MedicareEnrollmentLocation { EnrollmentId = "I20000000000002", City = "MIAMI", State = "FL", Zip5 = "33101" });
+        context.MedicareSpecialtyTaxonomy.Add(new DbEntity.MedicareSpecialtyTaxonomy { MedicareSpecialtyCode = "08", ProviderSupplierTypeDescription = "Family Practice", TaxonomyCode = "207Q00000X", TaxonomyDescription = "Allopathic & Osteopathic Physicians; Family Medicine" });
+        context.MedicareSpecialtyTaxonomy.Add(new DbEntity.MedicareSpecialtyTaxonomy { MedicareSpecialtyCode = "11", ProviderSupplierTypeDescription = "Internal Medicine", TaxonomyCode = "207R00000X", TaxonomyDescription = "Allopathic & Osteopathic Physicians; Internal Medicine" });
         context.ProviderOrderReferring.Add(new DbEntity.ProviderOrderReferring { ProviderId = ids[MockNpis.SmithJane], CanOrderPartB = true, CanOrderDme = true });
         context.ProviderOptOut.Add(new DbEntity.ProviderOptOut { ProviderId = ids[MockNpis.SmithJohn], OptOutEffectiveDate = Utc(2020, 1, 1), OptOutEndDate = Utc(2099, 12, 31), Specialty = "Psychiatry" });
         context.ProviderOptOut.Add(new DbEntity.ProviderOptOut { ProviderId = ids[MockNpis.JonesMaria], OptOutEffectiveDate = Utc(2015, 1, 1), OptOutEndDate = Utc(2017, 1, 1), Specialty = "Nurse Practitioner" });

@@ -456,6 +456,7 @@ public class ProviderService : ServiceBase, IProviderService
         await AttachAreaContext([provider], [model]);
         await AttachMedicareRates([provider], [model]);
         await AttachStateLicenses([provider], [model]);
+        await AttachMedicarePpef([provider], [model]);
         await ApplySuppressions([model], x => x.Npi, (x, flags) => x.ApplySuppression(flags));
         return model;
     }
@@ -479,8 +480,79 @@ public class ProviderService : ServiceBase, IProviderService
         await AttachAreaContext(providers, items);
         await AttachMedicareRates(providers, items);
         await AttachStateLicenses(providers, items);
+        await AttachMedicarePpef(providers, items);
         await ApplySuppressions(items, x => x.Npi, (x, flags) => x.ApplySuppression(flags));
         return new ListItemsModel<ProviderModel> { Items = items };
+    }
+
+    /// <summary>The most enrollment locations one clinician's page lists (an organization can have thousands; a clinician rarely more than a handful).</summary>
+    public const int MaxEnrollmentLocations = 50;
+
+    /// <summary>
+    /// Sets <see cref="MedicareStatusModel.BillsThrough"/>, <see cref="MedicareStatusModel.MedicareSpecialties"/> and <see cref="MedicareStatusModel.EnrollmentLocations"/>
+    /// from the CMS PPEF tables: four queries for all the providers (billing organizations with their NPPES identity, secondary specialties, practice
+    /// locations, the crosswalk names). Only providers that already have a Medicare section get them, so "no Medicare data" stays null. The date of each
+    /// section is the as-of date of its source (<c>CmsPpefReassignment</c>, <c>CmsPublicEnrollment</c>, <c>CmsPpefSecondarySpecialty</c>, <c>CmsPpefPracticeLocation</c>), which the page shows.
+    /// </summary>
+    private async Task AttachMedicarePpef(IReadOnlyList<DbEntity.Provider> providers, IReadOnlyList<ProviderModel> models)
+    {
+        var withMedicare = Enumerable.Range(0, providers.Count).Where(i => models[i].Medicare is not null && providers[i].MedicareEnrollmentList.Count > 0).ToList();
+        if (withMedicare.Count == 0)
+        {
+            return;
+        }
+
+        var providerIds = withMedicare.Select(i => providers[i].Id).ToList();
+        var enrollmentIds = withMedicare.SelectMany(i => providers[i].MedicareEnrollmentList.Select(e => e.EnrollmentId)).Distinct().ToList();
+
+        var billing = await (
+            from b in _context.ProviderBillingOrganization.AsNoTracking()
+            join o in _context.Provider.AsNoTracking() on b.OrganizationProviderId equals o.Id
+            where providerIds.Contains(b.ProviderId)
+            select new { b.ProviderId, o.Npi, o.OrganizationName, b.EnrollmentState }).ToListAsync();
+        var secondary = await _context.MedicareEnrollmentSpecialty.AsNoTracking().Where(x => enrollmentIds.Contains(x.EnrollmentId)).ToListAsync();
+        var locations = await _context.MedicareEnrollmentLocation.AsNoTracking().Where(x => enrollmentIds.Contains(x.EnrollmentId)).ToListAsync();
+
+        var specialtyCodes = withMedicare
+            .SelectMany(i => providers[i].MedicareEnrollmentList.Select(e => e.ProviderTypeCode))
+            .Concat(secondary.Select(x => x.ProviderTypeCode))
+            .Where(x => !string.IsNullOrEmpty(x))
+            .Select(x => x!.ToCrosswalkCode())
+            .Distinct()
+            .ToList();
+        var crosswalk = specialtyCodes.Count == 0
+            ? []
+            : (await _context.MedicareSpecialtyTaxonomy.AsNoTracking().Where(x => specialtyCodes.Contains(x.MedicareSpecialtyCode)).Select(x => new { x.MedicareSpecialtyCode, x.TaxonomyDescription }).ToListAsync())
+                .GroupBy(x => x.MedicareSpecialtyCode, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(g => g.Key, g => g.Select(x => x.TaxonomyDescription).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).Take(MedicareSpecialtyModel.MaxNuccNames).ToList(), StringComparer.OrdinalIgnoreCase);
+
+        var billingByProvider = billing.ToLookup(x => x.ProviderId);
+        var secondaryByEnrollment = secondary.ToLookup(x => x.EnrollmentId, StringComparer.Ordinal);
+        var locationsByEnrollment = locations.ToLookup(x => x.EnrollmentId, StringComparer.Ordinal);
+
+        foreach (var i in withMedicare)
+        {
+            var medicare = models[i].Medicare!;
+            var enrollments = providers[i].MedicareEnrollmentList;
+            medicare.BillsThrough = billingByProvider[providers[i].Id]
+                .GroupBy(x => x.Npi, StringComparer.Ordinal)
+                .Select(g => new MedicareBillsThroughModel { OrganizationNpi = g.Key, OrganizationName = g.First().OrganizationName, EnrollmentState = g.Select(x => x.EnrollmentState).FirstOrDefault(x => x != null) })
+                .OrderBy(x => x.OrganizationName, StringComparer.Ordinal)
+                .ThenBy(x => x.OrganizationNpi, StringComparer.Ordinal)
+                .ToList();
+            medicare.MedicareSpecialties = MedicareSpecialtyBuilder.Build(
+                enrollments.Select(e => (e.ProviderTypeCode, e.ProviderTypeDescription)),
+                enrollments.SelectMany(e => secondaryByEnrollment[e.EnrollmentId]).Select(s => (s.ProviderTypeCode, s.ProviderTypeDescription)),
+                crosswalk);
+            medicare.EnrollmentLocations = enrollments
+                .SelectMany(e => locationsByEnrollment[e.EnrollmentId])
+                .Select(x => (x.State, x.City, x.Zip5))
+                .Distinct()
+                .OrderBy(x => x.State, StringComparer.Ordinal).ThenBy(x => x.City, StringComparer.Ordinal).ThenBy(x => x.Zip5, StringComparer.Ordinal)
+                .Take(MaxEnrollmentLocations)
+                .Select(x => new MedicareEnrollmentLocationModel { State = x.State, City = x.City, Zip5 = x.Zip5 })
+                .ToList();
+        }
     }
 
     /// <summary>
@@ -821,6 +893,22 @@ public class ProviderService : ServiceBase, IProviderService
         if (query.MedicareEnrolled == true)
         {
             source = source.Where(x => x.MedicareEnrollmentList.Any());
+        }
+
+        // PPEF: the clinicians who bill Medicare through one organization. The organization's provider row is looked up by its unique NPI once, then one EXISTS.
+        if (!string.IsNullOrWhiteSpace(query.ReassignsToNpi))
+        {
+            var organizationNpi = query.ReassignsToNpi.Trim();
+            var organizationId = _context.Provider.Where(x => x.Npi == organizationNpi && x.EntityType == NpiEntityTypeConstants.Organization).Select(x => x.Id);
+            source = source.Where(x => _context.ProviderBillingOrganization.Any(b => b.ProviderId == x.Id && organizationId.Contains(b.OrganizationProviderId)));
+        }
+
+        // PPEF: a provider type code on an enrollment (primary) or among its secondary specialties, in one EXISTS
+        if (query.MedicareSpecialtyFilter is { Count: > 0 } medicareTypes)
+        {
+            var typeCodes = medicareTypes.Select(x => x.Trim()).Distinct().ToList();
+            source = source.Where(x => x.MedicareEnrollmentList.Any(e => typeCodes.Contains(e.ProviderTypeCode!)
+                || _context.MedicareEnrollmentSpecialty.Any(s => s.EnrollmentId == e.EnrollmentId && typeCodes.Contains(s.ProviderTypeCode))));
         }
 
         if (query.CanOrderAndRefer == true)

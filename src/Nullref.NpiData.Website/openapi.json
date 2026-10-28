@@ -2296,6 +2296,24 @@
             }
           },
           {
+            "name": "ReassignsToNpi",
+            "in": "query",
+            "schema": {
+              "maxLength": 10,
+              "type": "string"
+            }
+          },
+          {
+            "name": "MedicareSpecialtyFilter",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
             "name": "EndpointTypeFilter",
             "in": "query",
             "schema": {
@@ -3186,6 +3204,24 @@
             "required": true,
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "name": "ReassignsToNpi",
+            "in": "query",
+            "schema": {
+              "maxLength": 10,
+              "type": "string"
+            }
+          },
+          {
+            "name": "MedicareSpecialtyFilter",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
             }
           },
           {
@@ -7694,6 +7730,75 @@
         ],
         "type": "string"
       },
+      "MedicareBillsThroughModel": {
+        "required": [
+          "organizationNpi"
+        ],
+        "type": "object",
+        "properties": {
+          "organizationNpi": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Organization Npi",
+            "description": "",
+            "allowSort": false
+          },
+          "organizationName": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Organization Name",
+            "description": "",
+            "allowSort": false
+          },
+          "enrollmentState": {
+            "maxLength": 2,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Enrollment State",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "MedicareEnrollmentLocationModel": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "maxLength": 40,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "City",
+            "description": "",
+            "allowSort": false
+          },
+          "state": {
+            "maxLength": 2,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "State",
+            "description": "",
+            "allowSort": false
+          },
+          "zip5": {
+            "maxLength": 5,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Zip5",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
       "MedicareOptOutModel": {
         "required": [
           "effectiveDate",
@@ -7835,13 +7940,62 @@
         },
         "additionalProperties": false
       },
+      "MedicareSpecialtyModel": {
+        "required": [
+          "isPrimary",
+          "nuccNames",
+          "providerTypeCode"
+        ],
+        "type": "object",
+        "properties": {
+          "providerTypeCode": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Provider Type Code",
+            "description": "",
+            "allowSort": false
+          },
+          "providerTypeDescription": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Provider Type Description",
+            "description": "",
+            "allowSort": false
+          },
+          "isPrimary": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Is Primary",
+            "description": "",
+            "allowSort": false
+          },
+          "nuccNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "readOnly": true,
+            "displayName": "Nucc Names",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
       "MedicareStatusModel": {
         "required": [
+          "billsThrough",
           "enrolled",
+          "enrollmentLocations",
           "enrollmentPending",
           "enrollmentPendingCategories",
           "enrollmentStates",
           "enrollmentTypes",
+          "medicareSpecialties",
           "optedOut",
           "optOuts",
           "revocations",
@@ -7979,6 +8133,36 @@
             "description": "",
             "allowSort": false,
             "specialType": "LocalDate"
+          },
+          "billsThrough": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MedicareBillsThroughModel"
+            },
+            "readOnly": true,
+            "displayName": "Bills Through",
+            "description": "",
+            "allowSort": false
+          },
+          "medicareSpecialties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MedicareSpecialtyModel"
+            },
+            "readOnly": true,
+            "displayName": "Medicare Specialties",
+            "description": "",
+            "allowSort": false
+          },
+          "enrollmentLocations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MedicareEnrollmentLocationModel"
+            },
+            "readOnly": true,
+            "displayName": "Enrollment Locations",
+            "description": "",
+            "allowSort": false
           }
         },
         "additionalProperties": false

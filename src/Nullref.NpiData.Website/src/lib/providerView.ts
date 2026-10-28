@@ -263,6 +263,19 @@ export interface MedicareView {
   revocations: string[]
   /** Which sources contributed, to print one source note each. */
   sources: string[]
+  /** PPEF: who the provider bills Medicare through, the Medicare specialties and the enrollment locations. */
+  billing: MedicareBillingView
+}
+
+export interface MedicareBillingView {
+  /** Organizations the provider reassigns Medicare billing to. Billing, not employment. */
+  billsThrough: { npi: string; name: string; state: string; to: string }[]
+  specialties: { code: string; label: string; primary: boolean; nucc: string }[]
+  locations: string[]
+  /** Source kinds behind the block above, one dated source note each. */
+  sources: string[]
+  /** The same facts as plain label/value rows, for the PDF. */
+  rows: Row[]
 }
 
 export interface ExclusionView {
@@ -636,9 +649,49 @@ function joinList(items: string[]): string {
     : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`
 }
 
+const NO_BILLING: MedicareBillingView = { billsThrough: [], specialties: [], locations: [], sources: [], rows: [] }
+
+function medicareBillingView(m: NonNullable<Provider['medicare']>): MedicareBillingView {
+  const billsThrough = (m.billsThrough ?? []).map((b) => ({
+    npi: b.organizationNpi,
+    name: b.organizationName || `NPI ${b.organizationNpi}`,
+    state: b.enrollmentState ?? '',
+    to: `/organization/${b.organizationNpi}`,
+  }))
+  const specialties = (m.medicareSpecialties ?? []).map((s) => ({
+    code: s.providerTypeCode,
+    label: s.providerTypeDescription || s.providerTypeCode,
+    primary: s.isPrimary,
+    nucc: s.nuccNames.join('; '),
+  }))
+  const locations = (m.enrollmentLocations ?? [])
+    .map((l) => {
+      const place = [l.city, l.state].filter(Boolean).join(', ')
+      return [place, l.zip5].filter(Boolean).join(' ')
+    })
+    .filter(Boolean)
+  const sources: string[] = []
+  if (billsThrough.length > 0) sources.push('CmsPpefReassignment')
+  if (specialties.some((s) => !s.primary)) sources.push('CmsPpefSecondarySpecialty')
+  if (locations.length > 0) sources.push('CmsPpefPracticeLocation')
+  const rows: Row[] = []
+  if (billsThrough.length > 0)
+    rows.push({
+      label: 'Bills Medicare through',
+      value: billsThrough.map((b) => `${b.name} (NPI ${b.npi}${b.state ? `, ${b.state}` : ''})`).join('; '),
+    })
+  if (specialties.length > 0)
+    rows.push({
+      label: 'Medicare specialties',
+      value: specialties.map((s) => `${s.label}${s.primary ? ' (primary)' : ''}`).join('; '),
+    })
+  if (locations.length > 0) rows.push({ label: 'Enrollment locations', value: locations.join('; ') })
+  return { billsThrough, specialties, locations, sources, rows }
+}
+
 function medicareView(p: Provider): MedicareView {
   const m = p.medicare
-  if (!m) return { found: false, lines: [], revocations: [], sources: [] }
+  if (!m) return { found: false, lines: [], revocations: [], sources: [], billing: NO_BILLING }
   const lines: string[] = []
   const sources: string[] = []
   if (m.enrolled) {
@@ -700,7 +753,7 @@ function medicareView(p: Provider): MedicareView {
     return `${parts.join('; ')}.`
   })
   if (revocations.length > 0) sources.push('CmsRevoked')
-  return { found: true, lines, revocations, sources }
+  return { found: true, lines, revocations, sources, billing: medicareBillingView(m) }
 }
 
 function count(value: number | null | undefined): string {

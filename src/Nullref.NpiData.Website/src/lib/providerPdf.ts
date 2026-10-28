@@ -101,6 +101,7 @@ class Layout {
     )
     if (this.v.otherNames.length > 0) this.rowsSection('Other names', this.v.otherNames, 2)
     if (this.v.official.length > 0) this.rowsSection('Authorized official', this.v.official, 2)
+    this.rowsSection('Medicare billing', this.v.medicare.billing.rows, 1)
     this.taxonomies()
     this.timeline()
     this.footers()

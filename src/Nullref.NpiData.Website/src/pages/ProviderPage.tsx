@@ -14,7 +14,7 @@ import { useFeatures, useLatestImport, useProvider, useProviderHistory } from '.
 import { searchLink } from '../lib/home'
 import { structuredDataScript } from '../lib/structuredData'
 import { providerView } from '../lib/providerView'
-import type { AddressView, GroupView, ProviderView, Row } from '../lib/providerView'
+import type { AddressView, GroupView, MedicareBillingView, ProviderView, Row } from '../lib/providerView'
 import { useDocumentMeta } from '../lib/useDocumentMeta'
 
 function Panel({
@@ -502,6 +502,7 @@ function Detail({ p }: { p: Provider }) {
                 {view.medicare.sources.map((kind) => (
                   <SourceNote key={kind} kind={kind} label={MEDICARE_SOURCE_LABELS[kind] ?? kind} />
                 ))}
+                <MedicareBilling billing={view.medicare.billing} />
               </>
             ) : (
               <p className="muted">
@@ -740,6 +741,7 @@ function pageSources(view: ProviderView): { kind: string; label: string }[] {
   if (view.facilities.length > 0) add('CmsFacilityAffiliation', 'CMS Facility Affiliation')
   for (const t of view.taxonomies) if (t.board) add(t.board.kind, t.board.label)
   for (const kind of view.medicare.sources) add(kind, MEDICARE_SOURCE_LABELS[kind] ?? kind)
+  for (const kind of view.medicare.billing.sources) add(kind, MEDICARE_SOURCE_LABELS[kind] ?? kind)
   for (const kind of view.activity.sources) add(kind, PRACTICE_SOURCE_LABELS[kind] ?? kind)
   if (view.currentExclusions.length > 0)
     add('OigLeie', 'HHS-OIG List of Excluded Individuals/Entities')
@@ -775,6 +777,62 @@ const MEDICARE_SOURCE_LABELS: Record<string, string> = {
   CmsPendingPhysician: 'CMS Pending Initial Logging and Tracking: Physicians',
   CmsPendingNonPhysician: 'CMS Pending Initial Logging and Tracking: Non-Physicians',
   CmsRevalidationDue: 'CMS Revalidation Due Date List',
+  CmsPpefReassignment: 'CMS Medicare PPEF: Reassignment',
+  CmsPpefSecondarySpecialty: 'CMS Medicare PPEF: Secondary Specialty',
+  CmsPpefPracticeLocation: 'CMS Medicare PPEF: Practice Location',
+}
+
+/** "Medicare billing": who the provider bills Medicare through, Medicare specialties and enrollment locations. */
+function MedicareBilling({ billing }: { billing: MedicareBillingView }) {
+  if (billing.rows.length === 0) return null
+  return (
+    <section aria-label="Medicare billing">
+      <h3>Medicare billing</h3>
+      <dl className="plain-list">
+        {billing.billsThrough.length > 0 ? (
+          <>
+            <dt>Bills Medicare through</dt>
+            <dd>
+              {billing.billsThrough.map((b, i) => (
+                <span key={`${b.npi}-${b.state}`}>
+                  {i > 0 ? '; ' : ''}
+                  <Link to={b.to}>{b.name}</Link>
+                  {b.state ? ` (${b.state})` : ''}
+                </span>
+              ))}
+              <span className="muted">
+                {' '}
+                Medicare billing is reassigned to the organization; this does not say the provider is employed by it.
+              </span>
+            </dd>
+          </>
+        ) : null}
+        {billing.specialties.length > 0 ? (
+          <>
+            <dt>Medicare specialties</dt>
+            <dd>
+              {billing.specialties.map((s, i) => (
+                <span key={s.code} title={s.nucc || undefined}>
+                  {i > 0 ? '; ' : ''}
+                  {s.label}
+                  {s.primary ? ' (primary)' : ''}
+                </span>
+              ))}
+            </dd>
+          </>
+        ) : null}
+        {billing.locations.length > 0 ? (
+          <>
+            <dt>Enrollment locations</dt>
+            <dd>{billing.locations.join('; ')}</dd>
+          </>
+        ) : null}
+      </dl>
+      {billing.sources.map((kind) => (
+        <SourceNote key={kind} kind={kind} label={MEDICARE_SOURCE_LABELS[kind] ?? kind} />
+      ))}
+    </section>
+  )
 }
 
 export default function ProviderPage() {

@@ -73,4 +73,19 @@ public class MedicareStatusModel : AbstractValidatableModel, IModel
     /// </summary>
     [LocalDateRange]
     public LocalDate? RevalidationDueDate { get; internal set; }
+
+    /// <summary>
+    /// The organizations the clinician bills Medicare through (PPEF reassignments), sorted by name then NPI. Empty when the PPEF
+    /// reassignment files have none for the clinician, which is no data and not "bills through nobody". <b>Billing is not employment.</b>
+    /// </summary>
+    [Required]
+    public List<MedicareBillsThroughModel> BillsThrough { get; internal set; } = [];
+
+    /// <summary>The Medicare provider types of the clinician's enrollments: primary types first, then secondary specialties (PPEF), each with its crosswalked NUCC names.</summary>
+    [Required]
+    public List<MedicareSpecialtyModel> MedicareSpecialties { get; internal set; } = [];
+
+    /// <summary>The practice locations (city, state, ZIP) of the clinician's enrollments (PPEF), distinct and sorted by state, city, ZIP.</summary>
+    [Required]
+    public List<MedicareEnrollmentLocationModel> EnrollmentLocations { get; internal set; } = [];
 }

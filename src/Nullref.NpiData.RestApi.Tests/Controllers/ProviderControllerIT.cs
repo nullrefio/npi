@@ -183,6 +183,9 @@ public class ProviderControllerIT(CustomWebApplicationFactory factory, ITestOutp
         { "lastUpdateDateFrom=2026-04-01", [MockNpis.OkaforChidiRecent] },
         { "lastName=willis&includeOtherNames=true", [MockNpis.WilliamsBrownAnn] },
         { "authorizedOfficialLastName=jones", [MockNpis.AcmePrimaryCare] },
+        { "reassignsToNpi=" + MockNpis.GeneralHospital, [MockNpis.SmithJane, MockNpis.PatelAnilMd] },
+        { "medicareSpecialtyFilter=14-11&medicareSpecialtyFilter=99-99", [MockNpis.SmithJane, MockNpis.PatelAnilMd] },
+        { "medicareSpecialtyFilter=14-08", [MockNpis.SmithJane] },
     };
 
     [Theory]

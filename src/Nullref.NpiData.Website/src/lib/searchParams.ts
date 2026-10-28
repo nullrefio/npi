@@ -49,6 +49,8 @@ export interface SearchState {
   graduationYearTo: string
   medicalSchool: string
   groupPacId: string
+  /** NPI of an organization (ten digits): providers who reassign their Medicare billing to it (PPEF). Billing, not employment. */
+  reassignsToNpi: string
   facilityCcnFilter: string[]
   /** County FIPS codes (five digits, at most 20): providers whose practice ZIP maps to one of them. URL-only, reached from the shortage map. */
   countyFipsFilter: string[]
@@ -56,6 +58,8 @@ export interface SearchState {
   endpointTypeFilter: EndpointType[]
   /** HCPCS codes (five characters): providers with one of them among their ten most frequent Medicare services. */
   performsHcpcsFilter: string[]
+  /** Medicare provider type codes such as `14-08` (at most 20): providers enrolled under one of them (PPEF). */
+  medicareSpecialtyFilter: string[]
   inShortageCountyFilter: Hpsa[]
   offersTelehealth: boolean
   acceptsMedicareAssignment: boolean
@@ -104,10 +108,12 @@ export const EMPTY_SEARCH: SearchState = {
   graduationYearTo: '',
   medicalSchool: '',
   groupPacId: '',
+  reassignsToNpi: '',
   facilityCcnFilter: [],
   countyFipsFilter: [],
   endpointTypeFilter: [],
   performsHcpcsFilter: [],
+  medicareSpecialtyFilter: [],
   inShortageCountyFilter: [],
   offersTelehealth: false,
   acceptsMedicareAssignment: false,
@@ -145,6 +151,7 @@ const TEXT_KEYS = [
   'graduationYearTo',
   'medicalSchool',
   'groupPacId',
+  'reassignsToNpi',
   'enumerationDateFrom',
   'enumerationDateTo',
   'lastUpdateDateFrom',
@@ -154,6 +161,9 @@ const TEXT_KEYS = [
 
 /** The API accepts at most 20 county codes. */
 export const MAX_COUNTY_FIPS = 20
+
+/** The API accepts at most 20 Medicare specialty codes. */
+export const MAX_MEDICARE_SPECIALTIES = 20
 
 const LIST_KEYS = [
   'entityTypeFilter',
@@ -165,6 +175,7 @@ const LIST_KEYS = [
   'countyFipsFilter',
   'endpointTypeFilter',
   'performsHcpcsFilter',
+  'medicareSpecialtyFilter',
   'inShortageCountyFilter',
 ] as const satisfies readonly (keyof SearchState)[]
 
@@ -245,6 +256,10 @@ export function parseSearchParams(params: URLSearchParams): SearchState {
     MAX_COUNTY_FIPS,
   )
   state.performsHcpcsFilter = state.performsHcpcsFilter.map((s) => s.toUpperCase())
+  state.medicareSpecialtyFilter = [
+    ...new Set(state.medicareSpecialtyFilter.map((s) => s.toUpperCase()).filter((c) => /^[A-Z0-9-]{1,10}$/.test(c))),
+  ].slice(0, MAX_MEDICARE_SPECIALTIES)
+  if (!/^\d{10}$/.test(state.reassignsToNpi)) state.reassignsToNpi = ''
   if (!state.nearPostalCode || !/^\d{1,3}$/.test(state.radiusMiles)) state.radiusMiles = ''
   state.addressType = oneOf(params.get('addressType'), ADDRESS_TYPES, 'PracticeLocation')
   state.status = oneOf(params.get('status'), STATUSES, 'Active')
@@ -374,6 +389,7 @@ export function activeFilters(state: SearchState): ActiveFilter[] {
     ['graduationYearTo', 'Graduated to'],
     ['medicalSchool', 'Medical school'],
     ['groupPacId', 'Group PAC ID'],
+    ['reassignsToNpi', 'Bills Medicare through NPI'],
     ['enumerationDateFrom', 'Enumerated from'],
     ['enumerationDateTo', 'Enumerated to'],
     ['lastUpdateDateFrom', 'Updated from'],
@@ -461,6 +477,12 @@ export function activeFilters(state: SearchState): ActiveFilter[] {
       key: 'performsHcpcsFilter',
       label: `Performs ${state.performsHcpcsFilter.join(', ')}`,
       remove: { performsHcpcsFilter: [] },
+    })
+  if (state.medicareSpecialtyFilter.length > 0)
+    chips.push({
+      key: 'medicareSpecialtyFilter',
+      label: `Medicare specialty ${state.medicareSpecialtyFilter.join(', ')}`,
+      remove: { medicareSpecialtyFilter: [] },
     })
   if (state.prescribesInPartD)
     chips.push({

@@ -7,6 +7,17 @@ namespace Nullref.NpiData.DataStorage.Services.Core.Features.Provider.Utilities;
 public static class Extensions
 {
     /// <summary>
+    /// The Medicare specialty code inside a PPEF provider type code: the part after the hyphen of <c>14-08</c> is <c>08</c>, the code the taxonomy crosswalk uses.
+    /// A code without a hyphen is used as it is. (Checked against the crosswalk file's format, not yet against the full PPEF release.)
+    /// </summary>
+    public static string ToCrosswalkCode(this string providerTypeCode)
+    {
+        var code = providerTypeCode.Trim();
+        var hyphen = code.LastIndexOf('-');
+        return hyphen >= 0 ? code[(hyphen + 1)..] : code;
+    }
+
+    /// <summary>
     /// "LAST, First Middle Suffix" for a person (NPPES already writes names in capitals), the legal business
     /// name for an organization, and the NPI for the rare row that has neither.
     /// </summary>

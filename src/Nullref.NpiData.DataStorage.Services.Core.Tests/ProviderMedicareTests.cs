@@ -1,3 +1,4 @@
+using Nullref.NpiData.DataStorage.Services.Core.Features.Provider.Utilities;
 using Nullref.NpiData.MockData;
 
 namespace Nullref.NpiData.DataStorage.Services.Core.Tests;
@@ -133,4 +134,94 @@ public class ProviderMedicareTests(ITestOutputHelper outputHelper) : TestBase(ou
     [Fact]
     public async Task Search_MedicareEnrollmentPendingFalse_AppliesNoFilter()
         => Assert.Equal(await Search(new ProviderListQueryModel()), await Search(new ProviderListQueryModel { MedicareEnrollmentPending = false }));
+
+    // PPEF (executive phase 1, G3): bills through, Medicare specialties, enrollment locations and the two filters
+
+    [Fact]
+    public async Task Find_BillsThrough_ListsTheOrganizationWithItsNpiAndName()
+    {
+        var medicare = (await ProviderService().Get(MockNpis.SmithJane)).Medicare!;
+
+        var organization = Assert.Single(medicare.BillsThrough);
+        Assert.Equal(MockNpis.GeneralHospital, organization.OrganizationNpi);
+        Assert.False(string.IsNullOrWhiteSpace(organization.OrganizationName));
+        Assert.Equal("GA", organization.EnrollmentState);
+    }
+
+    [Fact]
+    public async Task Find_MedicareSpecialties_PrimaryFirstThenSecondary_WithCrosswalkedNames()
+    {
+        var medicare = (await ProviderService().Get(MockNpis.SmithJane)).Medicare!;
+
+        Assert.Equal(["14-08", "14-11"], medicare.MedicareSpecialties.Select(x => x.ProviderTypeCode).ToList());
+        Assert.Equal([true, false], medicare.MedicareSpecialties.Select(x => x.IsPrimary).ToList());
+        Assert.Equal(["Allopathic & Osteopathic Physicians; Family Medicine"], medicare.MedicareSpecialties[0].NuccNames);
+        Assert.Equal(["Allopathic & Osteopathic Physicians; Internal Medicine"], medicare.MedicareSpecialties[1].NuccNames);
+    }
+
+    [Fact]
+    public async Task Find_EnrollmentLocations_AreDistinctAndSortedByState()
+    {
+        var medicare = (await ProviderService().Get(MockNpis.SmithJane)).Medicare!;
+
+        Assert.Equal([("FL", "MIAMI", "33101"), ("GA", "ATLANTA", "30342")], medicare.EnrollmentLocations.Select(x => (x.State!, x.City!, x.Zip5!)).ToList());
+    }
+
+    [Fact]
+    public async Task Find_ProviderWithoutPpefRows_HasEmptyListsNotNull()
+    {
+        var medicare = (await ProviderService().Get(MockNpis.SmithJohn)).Medicare!;
+
+        Assert.Empty(medicare.BillsThrough);
+        Assert.Empty(medicare.MedicareSpecialties);
+        Assert.Empty(medicare.EnrollmentLocations);
+    }
+
+    [Fact]
+    public async Task Search_ReassignsToNpi_ReturnsTheCliniciansWhoBillThroughTheOrganization()
+    {
+        Assert.Equal(Npis(MockNpis.SmithJane, MockNpis.PatelAnilMd), await Search(new ProviderListQueryModel { ReassignsToNpi = MockNpis.GeneralHospital }));
+        Assert.Empty(await Search(new ProviderListQueryModel { ReassignsToNpi = "1999999999" }));
+        // an individual's NPI is not an organization: nobody bills through it
+        Assert.Empty(await Search(new ProviderListQueryModel { ReassignsToNpi = MockNpis.SmithJane }));
+        // combined with another filter it narrows
+        Assert.Equal(Npis(MockNpis.SmithJane), await Search(new ProviderListQueryModel { ReassignsToNpi = MockNpis.GeneralHospital, MedicareSpecialtyFilter = ["14-08"] }));
+    }
+
+    [Fact]
+    public async Task Search_MedicareSpecialtyFilter_MatchesPrimaryTypesAndSecondarySpecialties()
+    {
+        Assert.Equal(Npis(MockNpis.SmithJane), await Search(new ProviderListQueryModel { MedicareSpecialtyFilter = ["14-08"] }));
+        // 14-11 is Patel's primary type and Jane's secondary specialty
+        Assert.Equal(Npis(MockNpis.SmithJane, MockNpis.PatelAnilMd), await Search(new ProviderListQueryModel { MedicareSpecialtyFilter = ["14-11"] }));
+        Assert.Equal(Npis(MockNpis.SmithJane, MockNpis.PatelAnilMd), await Search(new ProviderListQueryModel { MedicareSpecialtyFilter = ["14-08", "14-11"] }));
+        Assert.Empty(await Search(new ProviderListQueryModel { MedicareSpecialtyFilter = ["99-99"] }));
+    }
+
+    [Fact]
+    public void Validate_PpefFilters_RejectBadValues()
+    {
+        Assert.ThrowsAny<Exception>(() => new ProviderListQueryModel { ReassignsToNpi = "12345" }.Validate());
+        Assert.ThrowsAny<Exception>(() => new ProviderListQueryModel { MedicareSpecialtyFilter = ["14-08;"] }.Validate());
+        Assert.ThrowsAny<Exception>(() => new ProviderListQueryModel { MedicareSpecialtyFilter = [.. Enumerable.Repeat("14-08", ProviderListQueryModel.MaxMedicareSpecialtyFilterItems + 1)] }.Validate());
+        new ProviderListQueryModel { ReassignsToNpi = MockNpis.GeneralHospital, MedicareSpecialtyFilter = ["14-08", "A0"] }.Validate();
+    }
+
+    [Fact]
+    public void Build_MedicareSpecialties_OnePerCode_PrimaryWinsOverSecondary_AndUnmappedHasNoNames()
+    {
+        var crosswalk = new Dictionary<string, List<string>> { ["08"] = ["Family Medicine"] };
+
+        var list = MedicareSpecialtyBuilder.Build(
+            [("14-08", "FAMILY"), ("14-08", "FAMILY"), (null, null)],
+            [("14-08", null), ("30-99", "OTHER"), ("14-70", "UNMAPPED")],
+            crosswalk);
+
+        Assert.Equal(["14-08", "14-70", "30-99"], list.Select(x => x.ProviderTypeCode).ToList());
+        Assert.Equal([true, false, false], list.Select(x => x.IsPrimary).ToList());
+        Assert.Equal(["Family Medicine"], list[0].NuccNames);
+        Assert.Empty(list[1].NuccNames);
+        Assert.Equal("08", "14-08".ToCrosswalkCode());
+        Assert.Equal("A0", "A0".ToCrosswalkCode());
+    }
 }

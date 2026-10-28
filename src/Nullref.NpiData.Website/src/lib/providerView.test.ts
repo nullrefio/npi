@@ -218,7 +218,13 @@ describe('providerView', () => {
     })
     it('says "no data" when none of the Medicare files has the NPI, never "not enrolled"', () => {
       const v = providerView({ ...enriched, medicare: null } as unknown as Provider, now).medicare
-      expect(v).toEqual({ found: false, lines: [], revocations: [], sources: [] })
+      expect(v).toEqual({
+        found: false,
+        lines: [],
+        revocations: [],
+        sources: [],
+        billing: { billsThrough: [], specialties: [], locations: [], sources: [], rows: [] },
+      })
     })
     it('turns the Medicare files into plain lines, each with its source', () => {
       const medicare = {
@@ -242,6 +248,31 @@ describe('providerView', () => {
         'Medicare revocation effective Mar 15, 2023; reason: Felony conviction; re-enrollment barred until Mar 15, 2026.',
       ])
       expect(v.sources).toEqual(['CmsPublicEnrollment', 'CmsOrderReferring', 'CmsOptOut', 'CmsRevoked'])
+    })
+    it('PPEF block: bills through (a plain link, never "employed"), specialties, locations, one source each', () => {
+      const medicare = {
+        enrolled: true,
+        enrollmentStates: ['GA'],
+        enrollmentTypes: [],
+        optedOut: false,
+        optOuts: [],
+        revoked: false,
+        revocations: [],
+        billsThrough: [{ organizationNpi: '1111111112', organizationName: 'Acme Medical Group', enrollmentState: 'GA' }],
+        medicareSpecialties: [
+          { providerTypeCode: '14-08', providerTypeDescription: 'Internal medicine', isPrimary: true, nuccNames: ['Internal Medicine'] },
+          { providerTypeCode: '14-65', providerTypeDescription: null, isPrimary: false, nuccNames: [] },
+        ],
+        enrollmentLocations: [{ city: 'Atlanta', state: 'GA', zip5: '30303' }, { city: null, state: 'FL', zip5: null }],
+      }
+      const b = providerView({ ...enriched, medicare } as unknown as Provider, now).medicare.billing
+      expect(b.billsThrough).toEqual([{ npi: '1111111112', name: 'Acme Medical Group', state: 'GA', to: '/organization/1111111112' }])
+      expect(b.specialties.map((s) => s.label)).toEqual(['Internal medicine', '14-65'])
+      expect(b.locations).toEqual(['Atlanta, GA 30303', 'FL'])
+      expect(b.sources).toEqual(['CmsPpefReassignment', 'CmsPpefSecondarySpecialty', 'CmsPpefPracticeLocation'])
+      expect(b.rows.map((r) => r.label)).toEqual(['Bills Medicare through', 'Medicare specialties', 'Enrollment locations'])
+      expect(b.rows[0].value).toBe('Acme Medical Group (NPI 1111111112, GA)')
+      expect(JSON.stringify(b)).not.toMatch(/employ/i)
     })
     it('says a pending application is pending, names the file it came from, and shows only an upcoming revalidation date', () => {
       const medicare = {
