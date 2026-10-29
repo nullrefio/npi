@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { LandingNotFound } from '../components/LandingNotFound'
 import { LandingResults } from '../components/LandingResults'
@@ -8,6 +9,10 @@ import { formatName } from '../lib/format'
 import { itemListScript, locationPath, placeName, specialtyPath } from '../lib/landing'
 import { useLandingLocationCity, useLandingLocationState, useLandingStates } from '../lib/queries'
 import { useDocumentMeta } from '../lib/useDocumentMeta'
+
+const LocationInsightsSections = lazy(() =>
+  import('../components/InsightSections').then((m) => ({ default: m.LocationInsightsSections })),
+)
 
 /** `/location` lists states and territories; `/location/:state/:city?` is one state or city and what practices there. */
 export default function LocationLandingPage() {
@@ -120,6 +125,9 @@ function InState({ state }: { state: string }) {
           </ul>
         </>
       ) : null}
+      <Suspense fallback={null}>
+        <LocationInsightsSections state={state} stateName={page.stateName} placeName={page.stateName} />
+      </Suspense>
       <LandingResults search={{ state: page.state }} label={page.stateName} />
       <SourceNote kind="NppesFull" label="CMS NPPES registry" />
     </article>
@@ -176,6 +184,9 @@ function InCity({ state, city }: { state: string; city: string }) {
           </ul>
         </>
       ) : null}
+      <Suspense fallback={null}>
+        <LocationInsightsSections state={state} city={city} stateName={page.city.stateName} placeName={place} />
+      </Suspense>
       <LandingResults
         search={{
           state: page.city.state,

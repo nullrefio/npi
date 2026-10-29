@@ -31,7 +31,8 @@ export function BarList({ items, maxItems, unit = '', formatValue = formatCompac
         {folded.map((r, i) => {
           const pct = max > 0 ? Math.max(r.value > 0 ? 1 : 0, (r.value / max) * 100) : 0
           const text = `${r.label}: ${formatFull(r.value)}${unit ? ` ${unit}` : ''}`
-          const fill = i === otherIndex && otherIndex >= 0 && r.label === 'Other' ? 'chart-fill-other' : 'chart-fill-primary'
+          // An "Other" row is neutral whether this list folded it or the caller supplied it as the last row.
+          const fill = (i === otherIndex && otherIndex >= 0 && r.label === 'Other') || (r.label === 'Other' && !r.href && i === folded.length - 1) ? 'chart-fill-other' : 'chart-fill-primary'
           return (
             <li key={`${r.label}-${i}`}>
               {r.href ? (

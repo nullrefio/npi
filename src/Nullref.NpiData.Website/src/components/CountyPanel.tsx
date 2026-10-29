@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { ExternalLink } from './ExternalLink'
 import { SkeletonRows } from './Skeleton'
@@ -8,6 +8,8 @@ import { formatMoney, formatPercent, supplyText, wageText } from '../lib/area'
 import { useAreaCounty, useCountyDetail } from '../lib/queries'
 import { LAYERS } from '../lib/shortageMap'
 import type { CountyDesignation } from '../lib/api'
+
+const CountyTopSpecialties = lazy(() => import('./InsightSections').then((m) => ({ default: m.CountyTopSpecialties })))
 
 /** HRSA's own shortage area finder. The address is unverified. */
 export const HRSA_FINDER_URL = 'https://data.hrsa.gov/tools/shortage-area'
@@ -198,6 +200,9 @@ export function CountyPanel({ fips, fallbackLabel, onClose, focusOnOpen }: Props
             </Link>
             <ExternalLink href={HRSA_FINDER_URL}>HRSA shortage area finder</ExternalLink>
           </p>
+          <Suspense fallback={null}>
+            <CountyTopSpecialties fips={fips} />
+          </Suspense>
           <SourceNote kind="HrsaHpsa" label="HRSA Health Professional Shortage Areas" />
           <SourceNote kind="HrsaMuaP" label="HRSA Medically Underserved Areas and Populations" />
         </>

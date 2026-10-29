@@ -11,6 +11,7 @@ import HomePage from '../src/pages/HomePage'
 import SearchPage from '../src/pages/SearchPage'
 import ProviderPage from '../src/pages/ProviderPage'
 import FacilityPage from '../src/pages/FacilityPage'
+import { CountyTopSpecialties, FacilityClinicianChart, LocationInsightsSections, RegistryAtAGlance, SpecialtyInsightsSections, WeeklyChangesChart } from '../src/components/InsightSections'
 import OrganizationPage from '../src/pages/OrganizationPage'
 import OrganizationsPage from '../src/pages/OrganizationsPage'
 import OwnershipPage from '../src/pages/OwnershipPage'
@@ -470,6 +471,32 @@ const exportButton = /<button[^>]*>Export CSV<\/button>/.exec(exportHtml)?.[0]
 if (!exportButton) failures.push('/search (results): the Export CSV button is missing')
 else if (/\sdisabled[=\s>]/.test(exportButton)) failures.push('/search (results): the Export CSV button is disabled')
 check('/search (empty state object)', render('/search', (c) => c.setQueryData(queryKeys.providerSearch(EMPTY_SEARCH), page([person]))))
+
+// The chart sections of G7 are lazy on their pages, so they are rendered here directly with seeded data (no stub numbers on a page: these are test rows).
+{
+  const months = [{ month: '2026-08-01', individuals: 100, organizations: 10 }, { month: '2026-09-01', individuals: 140, organizations: 12 }]
+  const rates = [{ countyFips: '13121', providerCount: 50, per100k: 45.5 }]
+  const bars = [{ label: 'FAMILY MEDICINE', code: 'family-medicine', value: 900 }]
+  const renderSection = (ui: React.ReactElement, seed: (c: QueryClient) => void) => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    seed(client)
+    return renderToString(<QueryClientProvider client={client}><StaticRouter location="/">{ui}</StaticRouter></QueryClientProvider>)
+  }
+  check('specialty charts', renderSection(<SpecialtyInsightsSections slug="family-medicine" name="Family Medicine" />, (c) =>
+    c.setQueryData(queryKeys.landing('insights', 'specialty', 'family-medicine', ''), { slug: 'family-medicine', counties: rates, graduationBands: { providerCount: 100, knownGraduationYearCount: 90, years0To9: 10, years10To19: 30, years20To29: 25, years30To39: 15, years40Plus: 10 }, registrations: months, billingOrganizations: [{ label: 'ACME', code: '1000000001', value: 4 }], topAreas: [{ label: 'Georgia', code: 'GA', value: 70 }] })), 800)
+  check('location charts', renderSection(<LocationInsightsSections state="GA" stateName="Georgia" placeName="Georgia" />, (c) =>
+    c.setQueryData(queryKeys.landing('insights', 'location', 'GA', ''), { scope: 'State', topSpecialties: bars, registrations: months, counties: rates })), 600)
+  check('home charts', renderSection(<RegistryAtAGlance />, (c) =>
+    c.setQueryData(queryKeys.landing('insights', 'registry'), { scope: 'Country', topSpecialties: bars, registrations: months, counties: rates })), 600)
+  check('county specialties', renderSection(<CountyTopSpecialties fips="13121" />, (c) =>
+    c.setQueryData(queryKeys.landing('insights', 'county', '13121'), { countyFips: '13121', topSpecialties: bars })), 300)
+  check('facility clinician specialties', renderSection(<FacilityClinicianChart ccn="110001" />, (c) =>
+    c.setQueryData(['facility', '110001', 'clinician-specialties'], { total: 12, items: [{ taxonomyCode: '207Q00000X', name: 'Family Medicine', count: 9 }], otherCount: 3 })), 300)
+  check('weekly changes', renderSection(<WeeklyChangesChart />, (c) =>
+    c.setQueryData(['provider', 'changes', 'weekly'], { hasRows: true, weeks: [{ weekStart: '2026-10-05', registry: 4, medicare: 1, exclusionsAndLicenses: 2 }] })), 300)
+  check('weekly changes (empty)', renderSection(<WeeklyChangesChart />, (c) =>
+    c.setQueryData(['provider', 'changes', 'weekly'], { hasRows: false, weeks: [] })), 200)
+}
 
 if (failures.length > 0) {
   console.error(failures.join('\n'))

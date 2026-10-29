@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ChangeEntry } from '../components/RecordHistory'
 import { SkeletonRows } from '../components/Skeleton'
@@ -15,6 +16,8 @@ import {
 import { useChangeFeed } from '../lib/queries'
 import { STATES } from '../lib/states'
 import { useDocumentMeta } from '../lib/useDocumentMeta'
+
+const WeeklyChangesChart = lazy(() => import('../components/InsightSections').then((m) => ({ default: m.WeeklyChangesChart })))
 
 /** Public "recent changes": the newest detected changes to provider records, filtered by type and practice state, paged with Next and Previous. */
 export default function ChangesPage() {
@@ -47,6 +50,10 @@ export default function ChangesPage() {
         Corrections go to the source: <Link to="/removal">corrections and removal</Link>. To follow
         a list of NPIs in your own software, use the <Link to="/documentation">change feed API</Link>.
       </p>
+
+      <Suspense fallback={null}>
+        <WeeklyChangesChart />
+      </Suspense>
 
       <form className="changes-filters" onSubmit={(e) => e.preventDefault()}>
         <label>

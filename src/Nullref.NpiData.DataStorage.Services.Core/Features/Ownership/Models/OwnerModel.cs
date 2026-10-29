@@ -71,6 +71,7 @@ public class OwnerPointModel : AbstractValidatableModel, IModel
     public string Ccn { get; internal set; } = string.Empty;
 
     [Required]
+    [MaxLength(DbEntity.Facility.MaxLengthValues.Name)]
     public string Name { get; internal set; } = string.Empty;
 
     [Required]

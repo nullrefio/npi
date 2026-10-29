@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { TaxonomyPicker } from '../components/TaxonomyPicker'
@@ -8,6 +8,8 @@ import { formatDate } from '../lib/format'
 import { useImportSources, useLatestImport } from '../lib/queries'
 import { useCountUp } from '../lib/useCountUp'
 import { useDocumentMeta } from '../lib/useDocumentMeta'
+
+const RegistryAtAGlance = lazy(() => import('../components/InsightSections').then((m) => ({ default: m.RegistryAtAGlance })))
 
 const DEMO_VIDEO_URL = 'https://npidata.cc/demo/demo.mp4'
 
@@ -212,6 +214,10 @@ export default function HomePage() {
             </button>
           </div>
         </form>
+
+        <Suspense fallback={null}>
+          <RegistryAtAGlance />
+        </Suspense>
 
         <section className="popular" aria-labelledby="home-popular">
           <h2 id="home-popular" className="popular-title">

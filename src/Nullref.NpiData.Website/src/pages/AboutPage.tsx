@@ -277,6 +277,24 @@ export default function AboutPage() {
         page only. A role is not always an ownership stake, and each row says which it is.
       </p>
 
+      <h2 id="staffing">Staffing and finances</h2>
+      <p>
+        Hospital pages show a few lines from the hospital&rsquo;s Medicare cost report: beds, payroll and
+        resident full-time equivalents, and contract labor for direct patient care. Nursing home pages show the nurse
+        hours reported each quarter to CMS through the Payroll Based Journal, split into employee and contract hours,
+        with turnover and the staffing star rating from Care Compare. All of it is self-reported to CMS and is shown as
+        facts for one facility. This site does not rank facilities or compare them with each other, and contract labor
+        in a cost report can include contracted physician groups.
+      </p>
+
+      <h2 id="charts">Charts and maps</h2>
+      <p>
+        Charts count what the registry and the CMS files contain: clinicians per county, years since graduation,
+        registrations per month, the organizations clinicians bill Medicare through. They describe areas and groups,
+        never one clinician. Every chart has a table with the same numbers and says where its data comes from and
+        when it was loaded. Registrations count every NPI by the month it was issued, including numbers deactivated since.
+      </p>
+
       <h2>Corrections</h2>
       <p>
         This site only displays the registry. To correct a record, the provider updates it in NPPES

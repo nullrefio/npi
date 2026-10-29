@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { LandingNotFound } from '../components/LandingNotFound'
 import { LandingResults } from '../components/LandingResults'
@@ -18,6 +19,10 @@ import {
   useLandingSpecialtyState,
 } from '../lib/queries'
 import { useDocumentMeta } from '../lib/useDocumentMeta'
+
+const SpecialtyInsightsSections = lazy(() =>
+  import('../components/InsightSections').then((m) => ({ default: m.SpecialtyInsightsSections })),
+)
 
 const ASOF = 'Counts are active individual providers whose primary taxonomy is this specialty, as of the last registry load.'
 
@@ -132,6 +137,9 @@ function National({ slug }: { slug: string }) {
           </li>
         ))}
       </ul>
+      <Suspense fallback={null}>
+        <SpecialtyInsightsSections slug={slug} name={name} />
+      </Suspense>
       <LandingResults search={{ taxonomyCode: page.specialty.taxonomyCode }} label={name} />
       <SourceNote kind="NppesFull" label="CMS NPPES registry" />
     </article>
@@ -201,6 +209,9 @@ function InState({ slug, state }: { slug: string; state: string }) {
       <p>
         <Link to={locationPath(state)}>All specialties in {page.stateName}</Link>
       </p>
+      <Suspense fallback={null}>
+        <SpecialtyInsightsSections slug={slug} name={name} state={page.state} stateName={page.stateName} />
+      </Suspense>
       <LandingResults
         search={{ taxonomyCode: page.specialty.taxonomyCode, state: page.state }}
         label={`${name} in ${page.stateName}`}

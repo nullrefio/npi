@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Pager } from '../components/Pager'
 import { ResultsList } from '../components/ResultsList'
@@ -27,6 +28,8 @@ import { ChartFrame } from '../components/charts/ChartFrame'
 import { StackedColumns } from '../components/charts/StackedColumns'
 import { StatTile } from '../components/charts/StatTile'
 import { useDocumentMeta } from '../lib/useDocumentMeta'
+
+const FacilityClinicianChart = lazy(() => import('../components/InsightSections').then((m) => ({ default: m.FacilityClinicianChart })))
 
 /** Whole stars out of five; the label is text so the rating is not color-only. */
 function Stars({ rating }: { rating: number }) {
@@ -532,6 +535,11 @@ export default function FacilityPage() {
 
       <section className="panel" style={{ marginTop: '1.25rem' }} aria-label="Affiliated providers">
         <h2>Providers affiliated with this facility</h2>
+        {f.facilityType === 'Hospital' ? (
+          <Suspense fallback={null}>
+            <FacilityClinicianChart ccn={key} />
+          </Suspense>
+        ) : null}
         <Affiliated ccn={key} />
         <SourceNote kind="CmsFacilityAffiliation" label="CMS Facility Affiliation" />
       </section>

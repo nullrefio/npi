@@ -29,6 +29,13 @@ export type FacilityOwner = Schemas['FacilityOwnerModel']
 export type VaFacility = Schemas['VaFacilityModel']
 export type VaFacilityPage = Schemas['VaFacilityModelPaginatedResponseModel']
 export type MapPoint = Schemas['MapPointModel']
+export type SpecialtyInsights = Schemas['LandingSpecialtyInsightsModel']
+export type LocationInsights = Schemas['LandingLocationInsightsModel']
+export type CountyInsights = Schemas['LandingCountyInsightsModel']
+export type InsightMonth = Schemas['InsightMonthModel']
+export type InsightBar = Schemas['InsightBarModel']
+export type FacilityClinicianSpecialties = Schemas['FacilityClinicianSpecialtiesModel']
+export type WeeklyChanges = Schemas['ProviderChangeWeeklyModel']
 export type LandingSpecialtyList = Schemas['LandingSpecialtyCountModelListItemsModel']
 export type LandingStateList = Schemas['LandingStateCountModelListItemsModel']
 export type LandingSpecialtyPage = Schemas['LandingSpecialtyPageModel']
@@ -394,6 +401,15 @@ export const exportProviders = (state: SearchState) =>
 /** Landing pages (plan W9). Slugs, states and cities are lowercase in the path; the API matches them without case. */
 const seg = (v: string) => encodeURIComponent(v.toLowerCase())
 export const fetchLandingSpecialties = () => request<LandingSpecialtyList>('/landing/specialty')
+export const fetchSpecialtyInsights = (slug: string, state?: string) =>
+  request<SpecialtyInsights>(`/landing/specialty/${seg(slug)}/insights${state ? `?state=${encodeURIComponent(state)}` : ''}`)
+export const fetchLocationInsights = (state: string, city?: string) =>
+  request<LocationInsights>(`/landing/location/${seg(state)}/area-insights${city ? `?city=${encodeURIComponent(city)}` : ''}`)
+export const fetchRegistryInsights = () => request<LocationInsights>('/landing/insights')
+export const fetchCountyInsights = (fips: string) => request<CountyInsights>(`/landing/county/${seg(fips)}/county-insights`)
+export const fetchFacilityClinicianSpecialties = (ccn: string) =>
+  request<FacilityClinicianSpecialties>(`/facility/${seg(ccn)}/clinician-specialties`)
+export const fetchWeeklyChanges = () => request<WeeklyChanges>('/provider/changes/weekly')
 export const fetchLandingStates = () => request<LandingStateList>('/landing/location')
 export const fetchLandingSpecialty = (slug: string) =>
   request<LandingSpecialtyPage>(`/landing/specialty/${seg(slug)}`)

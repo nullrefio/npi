@@ -1217,10 +1217,14 @@
             }
           },
           {
-            "name": "state",
+            "name": "State",
             "in": "query",
             "schema": {
-              "type": "string"
+              "maxLength": 2,
+              "type": "string",
+              "displayName": "State",
+              "description": "",
+              "allowSort": false
             }
           }
         ],
@@ -1295,10 +1299,14 @@
             }
           },
           {
-            "name": "city",
+            "name": "City",
             "in": "query",
             "schema": {
-              "type": "string"
+              "maxLength": 80,
+              "type": "string",
+              "displayName": "City",
+              "description": "",
+              "allowSort": false
             }
           }
         ],
@@ -11153,6 +11161,7 @@
             "allowSort": false
           },
           "name": {
+            "maxLength": 200,
             "minLength": 1,
             "type": "string",
             "readOnly": true,

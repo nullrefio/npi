@@ -10,6 +10,12 @@ import {
   fetchCountyGeo,
   fetchCountySummary,
   fetchFacility,
+  fetchSpecialtyInsights,
+  fetchLocationInsights,
+  fetchRegistryInsights,
+  fetchCountyInsights,
+  fetchFacilityClinicianSpecialties,
+  fetchWeeklyChanges,
   fetchOrganization,
   fetchOwner,
   fetchOwners,
@@ -334,6 +340,20 @@ export const useChangeFeed = (request: ChangeFeedRequest) =>
 const HOUR = 60 * 60 * 1000
 export const useLandingSpecialties = () =>
   useQuery({ queryKey: queryKeys.landing('specialty'), queryFn: fetchLandingSpecialties, staleTime: HOUR })
+const DAY = 24 * 60 * 60 * 1000
+/** The chart data of the landing pages is a daily computation: it is fetched after the page content and kept for an hour. Failures hide the chart, never the page. */
+export const useSpecialtyInsights = (slug: string, state?: string) =>
+  useQuery({ queryKey: queryKeys.landing('insights', 'specialty', slug, state ?? ''), queryFn: () => fetchSpecialtyInsights(slug, state), staleTime: HOUR, retry: false })
+export const useLocationInsights = (state: string, city?: string) =>
+  useQuery({ queryKey: queryKeys.landing('insights', 'location', state, city ?? ''), queryFn: () => fetchLocationInsights(state, city), staleTime: HOUR, retry: false })
+export const useRegistryInsights = () =>
+  useQuery({ queryKey: queryKeys.landing('insights', 'registry'), queryFn: fetchRegistryInsights, staleTime: HOUR, retry: false })
+export const useCountyInsights = (fips: string | null) =>
+  useQuery({ queryKey: queryKeys.landing('insights', 'county', fips ?? ''), queryFn: () => fetchCountyInsights(fips ?? ''), enabled: !!fips, staleTime: DAY, retry: false })
+export const useFacilityClinicianSpecialties = (ccn: string, enabled = true) =>
+  useQuery({ queryKey: ['facility', ccn, 'clinician-specialties'] as const, queryFn: () => fetchFacilityClinicianSpecialties(ccn), enabled: enabled && ccn !== '', staleTime: HOUR, retry: false })
+export const useWeeklyChanges = () =>
+  useQuery({ queryKey: ['provider', 'changes', 'weekly'] as const, queryFn: fetchWeeklyChanges, staleTime: HOUR, retry: false })
 export const useLandingStates = () =>
   useQuery({ queryKey: queryKeys.landing('location'), queryFn: fetchLandingStates, staleTime: HOUR })
 export const useLandingSpecialty = (slug: string) =>

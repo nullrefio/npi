@@ -3,6 +3,7 @@ import type { KeyboardEvent } from 'react'
 import { formatCompact, formatFull, labelStep, niceTicks, slotClass } from '../../lib/chartScale'
 import { ChartTooltip } from './ChartTooltip'
 import { useChartTooltip } from './useChartTooltip'
+import { useNarrow } from '../../lib/useNarrow'
 import { Legend } from './Legend'
 
 export interface LineSeries {
@@ -26,6 +27,7 @@ const M = { top: 16, right: 96, bottom: 28, left: 44 }
 
 /** Change over time: 1 or 2 lines, a crosshair with a tooltip on hover, tap or the arrow keys, and direct labels at the line ends. */
 export function LineChart({ labels, series, unit = '', maxLabels = 8 }: LineChartProps) {
+  const narrow = useNarrow()
   const lines = series.slice(0, 2)
   const wrap = useRef<HTMLDivElement>(null)
   const svg = useRef<SVGSVGElement>(null)
@@ -39,7 +41,7 @@ export function LineChart({ labels, series, unit = '', maxLabels = 8 }: LineChar
   const n = labels.length
   const x = (i: number) => M.left + (n > 1 ? (i / (n - 1)) * iw : iw / 2)
   const y = (v: number) => M.top + ih - (top > 0 ? (v / top) * ih : 0)
-  const step = labelStep(n, maxLabels)
+  const step = labelStep(n, narrow ? Math.min(maxLabels, 4) : maxLabels)
   const single = lines.length === 1
   const cls = (i: number) => (single ? 'primary' : slotClass(i))
 
@@ -130,7 +132,7 @@ export function LineChart({ labels, series, unit = '', maxLabels = 8 }: LineChar
               ) : null}
               {dir && last !== null ? (
                 <text className="chart-value" x={x(lastIdx) + 8} y={y(last) + 4}>
-                  {lines.length > 1 ? `${l.name} ${formatCompact(last)}` : formatCompact(last)}
+                  {lines.length > 1 && !narrow ? `${l.name} ${formatCompact(last)}` : formatCompact(last)}
                 </text>
               ) : null}
             </g>

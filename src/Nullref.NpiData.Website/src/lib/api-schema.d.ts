@@ -1185,7 +1185,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    state?: string;
+                    State?: string;
                 };
                 header?: never;
                 path: {
@@ -1261,7 +1261,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    city?: string;
+                    City?: string;
                 };
                 header?: never;
                 path: {

@@ -26,13 +26,13 @@ public class LandingController(ILoggerFactory loggerFactory, IMediator mediator)
 
     [SwaggerOperation(Summary = "The charts of a specialty page: county rates, years since graduation, registrations per month, billing organizations and top areas, nationwide or for one state. Cached a day.")]
     [HttpGet($"specialty/{SlugPath}/insights")]
-    public async Task<ActionResult<LandingSpecialtyInsightsModel>> GetSpecialtyInsights([Required, FromRoute] string slug, [FromQuery] string? state = null)
-        => Ok(await _mediator.Send(new SpecialtyInsightsLandingQuery(slug, state ?? string.Empty)));
+    public async Task<ActionResult<LandingSpecialtyInsightsModel>> GetSpecialtyInsights([Required, FromRoute] string slug, [Required, FromQuery] LandingStateFilterQueryModel query)
+        => Ok(await _mediator.Send(new SpecialtyInsightsLandingQuery(slug, query.State ?? string.Empty)));
 
     [SwaggerOperation(Summary = "The charts of a location page: the largest specialties, registrations per month and, for a state, county rates. Cached a day.")]
     [HttpGet($"location/{StatePath}/area-insights")]
-    public async Task<ActionResult<LandingLocationInsightsModel>> GetLocationInsights([Required, FromRoute] string state, [FromQuery] string? city = null)
-        => Ok(await _mediator.Send(new LocationInsightsLandingQuery(state, city ?? string.Empty)));
+    public async Task<ActionResult<LandingLocationInsightsModel>> GetLocationInsights([Required, FromRoute] string state, [Required, FromQuery] LandingCityFilterQueryModel query)
+        => Ok(await _mediator.Send(new LocationInsightsLandingQuery(state, query.City ?? string.Empty)));
 
     [SwaggerOperation(Summary = "The charts of the home page: registrations per month, county rates and the largest specialties for the whole registry. Cached a day.")]
     [HttpGet("insights")]
