@@ -18,6 +18,12 @@ public class FacilityModel : FacilityListModel
 
     /// <summary>The Medicare enrollment and ownership CMS lists for this CCN (plan X6.2); <c>null</c> when none does or the enrollment files are not loaded.</summary>
     public FacilityEnrollmentModel? Enrollment { get; internal set; }
+
+    /// <summary>The hospital cost report CMS lists for this CCN (plan executive phase 1, G6); <c>null</c> when none does or the cost report file is not loaded.</summary>
+    public FacilityCostReportModel? CostReport { get; internal set; }
+
+    /// <summary>The nursing home information and nurse staffing CMS lists for this CCN (plan executive phase 1, G6); <c>null</c> when none does or neither file is loaded.</summary>
+    public FacilityNursingHomeModel? NursingHome { get; internal set; }
 }
 
 /// <summary>A 340B covered entity as HRSA's OPAIS lists it. Participation in the program says nothing about the quality of care.</summary>

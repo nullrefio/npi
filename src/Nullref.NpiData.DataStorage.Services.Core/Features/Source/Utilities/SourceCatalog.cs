@@ -39,6 +39,7 @@ public static class SourceCatalog
     private const string Shortage = "Distance and shortage areas";
     private const string Prices = "Medicare prices";
     private const string Facilities = "Facility enrollment and ownership";
+    private const string Staffing = "Staffing and finances";
     private const string Programs = "340B and VA facilities";
     private const string Area = "Area context";
     private const string Equipment = "Equipment suppliers";
@@ -58,6 +59,7 @@ public static class SourceCatalog
         new(Shortage, "Find providers within a radius of any ZIP code, and see whether a practice is in a county with a shortage or underserved designation. The shortage map shows them county by county."),
         new(Prices, "What Medicare allows for a service in every payment locality and county, for office and facility settings, next to the previous year."),
         new(Facilities, "Who CMS lists as owner, officer, director or manager of a facility, and the other facilities that list the same owner."),
+        new(Staffing, "What hospitals report to CMS about their finances and what nursing homes report about their nurse staffing, ratings and turnover."),
         new(Programs, "Whether a hospital is listed as a 340B covered entity, and a lookup of VA medical centers and clinics."),
         new(Area, "The county around a practice: population, providers per 100,000 people, and the median wage for the occupation in the metro area. A fact about the place, not the provider."),
         new(Equipment, "Medicare equipment suppliers by location, state and the kinds of equipment they carry. A separate lookup: the CMS file has no NPI."),
@@ -162,6 +164,14 @@ public static class SourceCatalog
             "The organization, NPI, PAC ID and CCN of each Medicare-enrolled facility (hospital, nursing home, home health agency, hospice, rural health clinic, health center), one file per type. A facility not in the file has no data here.", "https://data.cms.gov/provider-characteristics/hospitals-and-other-facilities"),
         new(ImportFileKindConstants.CmsFacilityOwners, "Medicare facility owners (All Owners files)", "CMS", Facilities, SourceKeyConstants.Facility, "Quarterly or more often",
             "Owners, officers, directors and managers CMS lists for each enrollment, with the role and, for ownership interests, a percentage. A role is not always an ownership stake, owner addresses are not shown, and CMS publishes some owners without a name.", "https://data.cms.gov/provider-characteristics/hospitals-and-other-facilities"),
+
+        // Staffing and finances
+        new(ImportFileKindConstants.CmsHospitalCostReport, "Hospital cost reports", "CMS", Staffing, SourceKeyConstants.Facility, "Yearly",
+            "One report per hospital from the latest fiscal year in the yearly file: beds, employees, salaries, contract labor, revenue, costs and net income as the hospital reported them. Self-reported, unaudited here, and the fiscal year differs between hospitals.", "https://data.cms.gov/provider-compliance/cost-report/hospital-provider-cost-report"),
+        new(ImportFileKindConstants.CmsPbjNurseStaffing, "Nursing home nurse staffing (Payroll Based Journal)", "CMS", Staffing, SourceKeyConstants.Facility, "Quarterly",
+            "Nurse hours each nursing home reported from payroll, summed per quarter (daily rows are not kept): average residents, registered nurse, practical nurse and aide hours, and how many came from contract staff. The latest four quarters are kept.", "https://data.cms.gov/quality-of-care/payroll-based-journal-daily-nurse-staffing"),
+        new(ImportFileKindConstants.CmsNursingHomeProviderInfo, "Nursing home ratings and turnover (Care Compare)", "CMS", Staffing, SourceKeyConstants.Facility, "Monthly",
+            "Ownership type, certified beds, chain, overall and staffing star ratings, reported nurse hours per resident per day and nursing turnover for each Medicare and Medicaid nursing home. Star ratings are CMS’s and partly self-reported.", "https://data.cms.gov/provider-data/dataset/4pq5-n9py"),
 
         // 340B and VA facilities
         new(ImportFileKindConstants.Hrsa340B, "340B Drug Pricing Program covered entities", "HRSA Office of Pharmacy Affairs", Programs, SourceKeyConstants.Facility, "Quarterly",

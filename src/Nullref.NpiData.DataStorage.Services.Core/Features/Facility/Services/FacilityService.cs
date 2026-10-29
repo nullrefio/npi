@@ -92,7 +92,20 @@ public class FacilityService : ServiceBase, IFacilityService
             .FirstOrDefault();
         model.Program340B = entity?.ToModel(today);
         model.Enrollment = await FindEnrollment(ccn);
+        model.CostReport = (await _context.HospitalCostReport.AsNoTracking().Where(x => x.Ccn == ccn).OrderByDescending(x => x.FiscalYearEnd).FirstOrDefaultAsync())?.ToModel();
+        model.NursingHome = await FindNursingHome(ccn);
         return model;
+    }
+
+    /// <summary>The Care Compare row and the stored quarters of nurse staffing (at most four, newest four), or null when neither file lists the CCN.</summary>
+    private async Task<FacilityNursingHomeModel?> FindNursingHome(string ccn)
+    {
+        var profile = await _context.NursingHomeProfile.AsNoTracking().FirstOrDefaultAsync(x => x.Ccn == ccn);
+        var quarters = (await _context.NursingHomeStaffing.AsNoTracking().Where(x => x.Ccn == ccn).ToListAsync())
+            .OrderByDescending(x => x.Quarter, StringComparer.Ordinal)
+            .Take(4)
+            .ToList();
+        return profile is null && quarters.Count == 0 ? null : profile.ToModel(quarters);
     }
 
     /// <summary>The enrollment CMS lists for the CCN with its owners (most ownership first), or null. Two enrollments never share a CCN in the files; if they did, the lowest enrollment ID wins.</summary>

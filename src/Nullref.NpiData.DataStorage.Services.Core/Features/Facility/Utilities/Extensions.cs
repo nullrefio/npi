@@ -57,6 +57,69 @@ public static class Extensions
                 .ToList(),
         };
 
+    public static FacilityCostReportModel ToModel(this DbEntity.HospitalCostReport item)
+    {
+        decimal? share = null;
+        if (item.ContractLaborDirectPatientCare is { } contract && item.TotalSalaries is { } salaries && salaries + contract > 0)
+        {
+            share = Math.Round((decimal)contract / (salaries + contract), 4);
+        }
+
+        return new()
+        {
+            FileYear = item.FileYear,
+            FiscalYearBegin = item.FiscalYearBegin.ToLocalDate(),
+            FiscalYearEnd = item.FiscalYearEnd.ToLocalDate(),
+            IsRural = item.IsRural,
+            Beds = item.Beds,
+            FteEmployees = item.FteEmployees,
+            InternResidentFte = item.InternResidentFte,
+            TotalSalaries = item.TotalSalaries,
+            ContractLaborDirectPatientCare = item.ContractLaborDirectPatientCare,
+            ContractLaborShare = share,
+            TotalPatientRevenue = item.TotalPatientRevenue,
+            NetPatientRevenue = item.NetPatientRevenue,
+            TotalCosts = item.TotalCosts,
+            NetIncome = item.NetIncome,
+            UncompensatedCareCost = item.UncompensatedCareCost,
+        };
+    }
+
+    /// <summary>The nursing home section from either file; <paramref name="profile"/> may be null when only the staffing file lists the CCN. Quarters come oldest first.</summary>
+    public static FacilityNursingHomeModel ToModel(this DbEntity.NursingHomeProfile? profile, IEnumerable<DbEntity.NursingHomeStaffing> staffing) =>
+        new()
+        {
+            HasProviderInfo = profile is not null,
+            OwnershipType = profile?.OwnershipType,
+            CertifiedBeds = profile?.CertifiedBeds,
+            ChainId = profile?.ChainId,
+            ChainName = profile?.ChainName,
+            ChainFacilityCount = profile?.ChainFacilityCount,
+            OverallRating = profile?.OverallRating,
+            StaffingRating = profile?.StaffingRating,
+            TotalNurseHoursPerResidentDay = profile?.TotalNurseHoursPerResidentDay,
+            TotalNursingTurnover = profile?.TotalNursingTurnover,
+            RnTurnover = profile?.RnTurnover,
+            AdministratorsLeft = profile?.AdministratorsLeft,
+            ChangedOwnershipLast12Months = profile?.ChangedOwnershipLast12Months,
+            ProcessingDate = profile?.ProcessingDate?.ToLocalDate(),
+            Staffing = staffing
+                .OrderBy(x => x.Quarter, StringComparer.Ordinal)
+                .Select(x => new NursingHomeStaffingQuarterModel
+                {
+                    Quarter = x.Quarter,
+                    DaysReported = x.DaysReported,
+                    MeanCensus = x.MeanCensus,
+                    RnEmployeeHours = x.RnEmployeeHours,
+                    RnContractHours = x.RnContractHours,
+                    LpnEmployeeHours = x.LpnEmployeeHours,
+                    LpnContractHours = x.LpnContractHours,
+                    AideEmployeeHours = x.AideEmployeeHours,
+                    AideContractHours = x.AideContractHours,
+                })
+                .ToList(),
+        };
+
     private static FacilityOwnerModel ToModel(this DbEntity.FacilityOwner item, int otherEnrollmentCount) =>
         new()
         {

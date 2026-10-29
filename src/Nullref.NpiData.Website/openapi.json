@@ -5556,6 +5556,152 @@
         },
         "additionalProperties": false
       },
+      "FacilityCostReportModel": {
+        "required": [
+          "fileYear",
+          "fiscalYearBegin",
+          "fiscalYearEnd"
+        ],
+        "type": "object",
+        "properties": {
+          "fileYear": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "File Year",
+            "description": "",
+            "allowSort": false
+          },
+          "fiscalYearBegin": {
+            "type": "string",
+            "format": "date",
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Fiscal Year Begin",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "fiscalYearEnd": {
+            "type": "string",
+            "format": "date",
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Fiscal Year End",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "isRural": {
+            "type": "boolean",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Is Rural",
+            "description": "",
+            "allowSort": false
+          },
+          "beds": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Beds",
+            "description": "",
+            "allowSort": false
+          },
+          "fteEmployees": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Fte Employees",
+            "description": "",
+            "allowSort": false
+          },
+          "internResidentFte": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Intern Resident Fte",
+            "description": "",
+            "allowSort": false
+          },
+          "totalSalaries": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Total Salaries",
+            "description": "",
+            "allowSort": false
+          },
+          "contractLaborDirectPatientCare": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Contract Labor Direct Patient Care",
+            "description": "",
+            "allowSort": false
+          },
+          "contractLaborShare": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Contract Labor Share",
+            "description": "",
+            "allowSort": false
+          },
+          "totalPatientRevenue": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Total Patient Revenue",
+            "description": "",
+            "allowSort": false
+          },
+          "netPatientRevenue": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Net Patient Revenue",
+            "description": "",
+            "allowSort": false
+          },
+          "totalCosts": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Total Costs",
+            "description": "",
+            "allowSort": false
+          },
+          "netIncome": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Net Income",
+            "description": "",
+            "allowSort": false
+          },
+          "uncompensatedCareCost": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Uncompensated Care Cost",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
       "FacilityEnrollmentModel": {
         "required": [
           "enrollmentId",
@@ -5988,6 +6134,179 @@
             "nullable": true,
             "readOnly": true,
             "displayName": "Enrollment",
+            "description": "",
+            "allowSort": false
+          },
+          "costReport": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FacilityCostReportModel"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Cost Report",
+            "description": "",
+            "allowSort": false
+          },
+          "nursingHome": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FacilityNursingHomeModel"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Nursing Home",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "FacilityNursingHomeModel": {
+        "required": [
+          "hasProviderInfo",
+          "staffing"
+        ],
+        "type": "object",
+        "properties": {
+          "hasProviderInfo": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Has Provider Info",
+            "description": "",
+            "allowSort": false
+          },
+          "ownershipType": {
+            "maxLength": 60,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Ownership Type",
+            "description": "",
+            "allowSort": false
+          },
+          "certifiedBeds": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Certified Beds",
+            "description": "",
+            "allowSort": false
+          },
+          "chainId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Chain Id",
+            "description": "",
+            "allowSort": false
+          },
+          "chainName": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Chain Name",
+            "description": "",
+            "allowSort": false
+          },
+          "chainFacilityCount": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Chain Facility Count",
+            "description": "",
+            "allowSort": false
+          },
+          "overallRating": {
+            "maximum": 5,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Overall Rating",
+            "description": "",
+            "allowSort": false
+          },
+          "staffingRating": {
+            "maximum": 5,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Staffing Rating",
+            "description": "",
+            "allowSort": false
+          },
+          "totalNurseHoursPerResidentDay": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Total Nurse Hours Per Resident Day",
+            "description": "",
+            "allowSort": false
+          },
+          "totalNursingTurnover": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Total Nursing Turnover",
+            "description": "",
+            "allowSort": false
+          },
+          "rnTurnover": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Rn Turnover",
+            "description": "",
+            "allowSort": false
+          },
+          "administratorsLeft": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Administrators Left",
+            "description": "",
+            "allowSort": false
+          },
+          "changedOwnershipLast12Months": {
+            "type": "boolean",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Changed Ownership Last12Months",
+            "description": "",
+            "allowSort": false
+          },
+          "processingDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Processing Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "staffing": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NursingHomeStaffingQuarterModel"
+            },
+            "readOnly": true,
+            "displayName": "Staffing",
             "description": "",
             "allowSort": false
           }
@@ -6689,7 +7008,10 @@
           "CmsPpefReassignment",
           "CmsPpefPracticeLocation",
           "CmsPpefSecondarySpecialty",
-          "CmsPpefAdditionalNpi"
+          "CmsPpefAdditionalNpi",
+          "CmsHospitalCostReport",
+          "CmsPbjNurseStaffing",
+          "CmsNursingHomeProviderInfo"
         ],
         "type": "string"
       },
@@ -8947,6 +9269,96 @@
           "Organization"
         ],
         "type": "string"
+      },
+      "NursingHomeStaffingQuarterModel": {
+        "required": [
+          "aideContractHours",
+          "aideEmployeeHours",
+          "daysReported",
+          "lpnContractHours",
+          "lpnEmployeeHours",
+          "meanCensus",
+          "quarter",
+          "rnContractHours",
+          "rnEmployeeHours"
+        ],
+        "type": "object",
+        "properties": {
+          "quarter": {
+            "maxLength": 6,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Quarter",
+            "description": "",
+            "allowSort": false
+          },
+          "daysReported": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Days Reported",
+            "description": "",
+            "allowSort": false
+          },
+          "meanCensus": {
+            "type": "number",
+            "format": "decimal",
+            "readOnly": true,
+            "displayName": "Mean Census",
+            "description": "",
+            "allowSort": false
+          },
+          "rnEmployeeHours": {
+            "type": "number",
+            "format": "decimal",
+            "readOnly": true,
+            "displayName": "Rn Employee Hours",
+            "description": "",
+            "allowSort": false
+          },
+          "rnContractHours": {
+            "type": "number",
+            "format": "decimal",
+            "readOnly": true,
+            "displayName": "Rn Contract Hours",
+            "description": "",
+            "allowSort": false
+          },
+          "lpnEmployeeHours": {
+            "type": "number",
+            "format": "decimal",
+            "readOnly": true,
+            "displayName": "Lpn Employee Hours",
+            "description": "",
+            "allowSort": false
+          },
+          "lpnContractHours": {
+            "type": "number",
+            "format": "decimal",
+            "readOnly": true,
+            "displayName": "Lpn Contract Hours",
+            "description": "",
+            "allowSort": false
+          },
+          "aideEmployeeHours": {
+            "type": "number",
+            "format": "decimal",
+            "readOnly": true,
+            "displayName": "Aide Employee Hours",
+            "description": "",
+            "allowSort": false
+          },
+          "aideContractHours": {
+            "type": "number",
+            "format": "decimal",
+            "readOnly": true,
+            "displayName": "Aide Contract Hours",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
       },
       "OrganizationCountModel": {
         "required": [

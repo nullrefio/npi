@@ -122,8 +122,8 @@ const QUESTIONS = [
   ],
   [
     'Which facilities are they connected to?',
-    'Hospital pages with their affiliated clinicians, Medicare-enrolled hospitals, nursing homes, home health agencies, hospices, rural health clinics and health centers with their owners and managers, 340B covered entities and VA facilities.',
-    'CMS Facility Affiliation, facility enrollment and All Owners files, HRSA 340B and health centers, VA Lighthouse',
+    'Hospital pages with their affiliated clinicians, Medicare-enrolled hospitals, nursing homes, home health agencies, hospices, rural health clinics and health centers with their owners and managers, what a hospital reports about its staffing and finances, what a nursing home reports about its nurse hours, ratings and turnover, 340B covered entities and VA facilities.',
+    'CMS Facility Affiliation, facility enrollment and All Owners files, hospital cost reports, Payroll Based Journal and Care Compare, HRSA 340B and health centers, VA Lighthouse',
   ],
   [
     'What is the area like?',

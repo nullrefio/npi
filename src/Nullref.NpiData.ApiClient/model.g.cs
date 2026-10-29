@@ -10731,6 +10731,59 @@ namespace Nullref.NpiData.ApiClient
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class FacilityCostReportModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("fileYear")]
+        public int FileYear { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("fiscalYearBegin")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        public NodaTime.LocalDate FiscalYearBegin { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("fiscalYearEnd")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        public NodaTime.LocalDate FiscalYearEnd { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("isRural")]
+        public bool? IsRural { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("beds")]
+        public int? Beds { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("fteEmployees")]
+        public decimal? FteEmployees { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("internResidentFte")]
+        public decimal? InternResidentFte { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("totalSalaries")]
+        public long? TotalSalaries { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("contractLaborDirectPatientCare")]
+        public long? ContractLaborDirectPatientCare { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("contractLaborShare")]
+        public decimal? ContractLaborShare { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("totalPatientRevenue")]
+        public long? TotalPatientRevenue { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("netPatientRevenue")]
+        public long? NetPatientRevenue { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("totalCosts")]
+        public long? TotalCosts { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("netIncome")]
+        public long? NetIncome { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("uncompensatedCareCost")]
+        public long? UncompensatedCareCost { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class FacilityEnrollmentModel
     {
 
@@ -10937,6 +10990,68 @@ namespace Nullref.NpiData.ApiClient
 
         [System.Text.Json.Serialization.JsonPropertyName("enrollment")]
         public FacilityEnrollmentModel Enrollment { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("costReport")]
+        public FacilityCostReportModel CostReport { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("nursingHome")]
+        public FacilityNursingHomeModel NursingHome { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class FacilityNursingHomeModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("hasProviderInfo")]
+        public bool HasProviderInfo { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("ownershipType")]
+        [System.ComponentModel.DataAnnotations.StringLength(60)]
+        public string OwnershipType { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("certifiedBeds")]
+        public int? CertifiedBeds { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("chainId")]
+        public int? ChainId { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("chainName")]
+        [System.ComponentModel.DataAnnotations.StringLength(100)]
+        public string ChainName { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("chainFacilityCount")]
+        public int? ChainFacilityCount { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("overallRating")]
+        [System.ComponentModel.DataAnnotations.Range(1, 5)]
+        public int? OverallRating { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("staffingRating")]
+        [System.ComponentModel.DataAnnotations.Range(1, 5)]
+        public int? StaffingRating { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("totalNurseHoursPerResidentDay")]
+        public decimal? TotalNurseHoursPerResidentDay { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("totalNursingTurnover")]
+        public decimal? TotalNursingTurnover { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("rnTurnover")]
+        public decimal? RnTurnover { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("administratorsLeft")]
+        public int? AdministratorsLeft { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("changedOwnershipLast12Months")]
+        public bool? ChangedOwnershipLast12Months { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("processingDate")]
+        public NodaTime.LocalDate? ProcessingDate { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("staffing")]
+        [System.ComponentModel.DataAnnotations.Required]
+        public System.Collections.ObjectModel.Collection<NursingHomeStaffingQuarterModel> Staffing { get; set; } = new System.Collections.ObjectModel.Collection<NursingHomeStaffingQuarterModel>();
 
     }
 
@@ -11460,6 +11575,15 @@ namespace Nullref.NpiData.ApiClient
 
         [System.Runtime.Serialization.EnumMember(Value = @"CmsPpefAdditionalNpi")]
         CmsPpefAdditionalNpi = 48,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"CmsHospitalCostReport")]
+        CmsHospitalCostReport = 49,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"CmsPbjNurseStaffing")]
+        CmsPbjNurseStaffing = 50,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"CmsNursingHomeProviderInfo")]
+        CmsNursingHomeProviderInfo = 51,
 
     }
 
@@ -12548,6 +12672,41 @@ namespace Nullref.NpiData.ApiClient
 
         [System.Runtime.Serialization.EnumMember(Value = @"Organization")]
         Organization = 2,
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class NursingHomeStaffingQuarterModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("quarter")]
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.StringLength(6, MinimumLength = 1)]
+        public string Quarter { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("daysReported")]
+        public int DaysReported { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("meanCensus")]
+        public decimal MeanCensus { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("rnEmployeeHours")]
+        public decimal RnEmployeeHours { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("rnContractHours")]
+        public decimal RnContractHours { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("lpnEmployeeHours")]
+        public decimal LpnEmployeeHours { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("lpnContractHours")]
+        public decimal LpnContractHours { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("aideEmployeeHours")]
+        public decimal AideEmployeeHours { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("aideContractHours")]
+        public decimal AideContractHours { get; set; }
 
     }
 

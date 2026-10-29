@@ -177,6 +177,21 @@ export const SOURCE_LEGAL_NOTES: Record<string, SourceLegalNote> = {
     correct: 'With CMS, through the facility\u2019s Medicare enrollment record (PECOS), which lists its owners.',
     correctUrl: 'https://pecos.cms.hhs.gov/',
   },
+  CmsHospitalCostReport: {
+    match: 'Exact CMS Certification Number only: a facility page shows the report that lists the same CCN. The hospital\u2019s name and address in the file are never read. Never matched by name.',
+    correct: 'With the hospital, which files the cost report with its Medicare Administrative Contractor, or with CMS.',
+    correctUrl: 'https://data.cms.gov/provider-compliance/cost-report/hospital-provider-cost-report',
+  },
+  CmsPbjNurseStaffing: {
+    match: 'Exact CMS Certification Number only: a facility page shows the staffing that lists the same CCN. Only quarterly totals are kept, never the daily rows, and no employee is named in the file.',
+    correct: 'With the nursing home, which submits its payroll data to CMS, or with CMS.',
+    correctUrl: 'https://data.cms.gov/quality-of-care/payroll-based-journal-daily-nurse-staffing',
+  },
+  CmsNursingHomeProviderInfo: {
+    match: 'Exact CMS Certification Number only: a facility page shows the Care Compare row that lists the same CCN. The home\u2019s name, address, inspection results and fines are never read.',
+    correct: 'With CMS, through Care Compare, or with the nursing home.',
+    correctUrl: 'https://www.medicare.gov/care-compare/',
+  },
   Hrsa340B: {
     match: 'Exact CMS Certification Number only: a hospital page shows a 340B entity that lists the same CCN. Never matched by name, and never tied to a provider.',
     correct: 'With HRSA, through the 340B OPAIS registration of the entity.',

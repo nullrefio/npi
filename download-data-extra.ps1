@@ -63,6 +63,21 @@ function Latest-Cms([string]$baseTitle) {
   return $url
 }
 
+# The newest $n releases of a dataset family, oldest first (the PBJ staffing file is one release per quarter).
+function Latest-CmsMany([string]$baseTitle, [int]$n) {
+  $found = @()
+  foreach ($ds in $cmsDatasets) {
+    $t = [string](Val $ds 'title')
+    if (-not $t.StartsWith($baseTitle + ' : ')) { continue }
+    $d = [datetime]::MinValue
+    if (-not [datetime]::TryParse($t.Substring($baseTitle.Length + 3), [ref]$d)) { continue }
+    $url = Csv-Url $ds
+    if ($url) { $found += [pscustomobject]@{ Date = $d; Url = $url } }
+  }
+  if (-not $found.Count) { throw "Not found in the CMS catalog: $baseTitle" }
+  return @($found | Sort-Object Date -Descending | Select-Object -First $n | Sort-Object Date | ForEach-Object { $_.Url })
+}
+
 function Fetch([string]$key, [string]$name, [string]$url, [string]$folder = '') {
   if ($skips -contains $key) { Write-Host "SKIP  $name (-Skip $key)"; return }
   $dir = if ($folder) { Join-Path $Dest $folder } else { $Dest }
@@ -102,8 +117,23 @@ foreach ($k in $types.Keys) {
   Try-Fetch 'Cms' "CmsFacilityOwners_$k.csv" $sb
 }
 
+# Staffing and finances (plan executive phase 1, G6). The cost report file does not say its year, so the year from the CMS file name goes into ours (CmsHospitalCostReport_2024.csv).
+try {
+  $u = Latest-Cms 'Hospital Provider Cost Report'
+  if ($u -notmatch 'CostReport_(\d{4})_') { throw 'No year in the cost report file name' }
+  Fetch 'Cms' "CmsHospitalCostReport_$($Matches[1]).csv" $u
+} catch { Write-Host "FAIL  CmsHospitalCostReport: $($_.Exception.Message)"; $script:failed += 'CmsHospitalCostReport' }
+# The four newest quarters of Payroll Based Journal daily nurse staffing (about 240 MB each); refresh-all loads them oldest first, one run per file.
+try {
+  foreach ($u in (Latest-CmsMany 'Payroll Based Journal Daily Nurse Staffing' 4)) {
+    if ($u -notmatch 'CY(\d{4}Q[1-4])') { throw "No quarter in the PBJ file name: $u" }
+    Fetch 'Cms' "CmsPbjNurseStaffing_$($Matches[1]).csv" $u
+  }
+} catch { Write-Host "FAIL  CmsPbjNurseStaffing: $($_.Exception.Message)"; $script:failed += 'CmsPbjNurseStaffing' }
+
 # --- CMS Provider Data Catalog ---
 Try-Fetch 'Mips' 'CmsMipsClinician_2024.csv' { Csv-Url (Get-Json 'https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items/a174-a962') }
+Try-Fetch 'Cms'  'CmsNursingHomeProviderInfo.csv' { Csv-Url (Get-Json 'https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items/4pq5-n9py') }
 Try-Fetch 'Dme'  'CmsDmeSuppliers.csv'       { Csv-Url (Get-Json 'https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items/ct36-nrcq') }
 
 # --- HRSA, Washington ---

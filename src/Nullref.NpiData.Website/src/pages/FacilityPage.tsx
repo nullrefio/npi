@@ -4,6 +4,7 @@ import { ResultsList } from '../components/ResultsList'
 import { SkeletonRows } from '../components/Skeleton'
 import { SourceNote } from '../components/SourceNote'
 import { ApiError } from '../lib/api'
+import type { Facility } from '../lib/api'
 import { formatDate, formatName, formatPhone, formatPostalCode } from '../lib/format'
 import { searchLink } from '../lib/home'
 import { useFacilitiesByOwner, useFacility, useProviderSearch } from '../lib/queries'
@@ -21,6 +22,10 @@ import type { SearchState } from '../lib/searchParams'
 import { enrollmentView } from '../lib/facilityEnrollment'
 import type { OwnerRowView } from '../lib/facilityEnrollment'
 import { FACILITY_TYPE_LABELS } from '../lib/providerView'
+import { costReportView, nursingHomeView } from '../lib/facilityStaffing'
+import { ChartFrame } from '../components/charts/ChartFrame'
+import { StackedColumns } from '../components/charts/StackedColumns'
+import { StatTile } from '../components/charts/StatTile'
 import { useDocumentMeta } from '../lib/useDocumentMeta'
 
 /** Whole stars out of five; the label is text so the rating is not color-only. */
@@ -270,6 +275,127 @@ function EnrollmentSection({ facility, ccn }: { facility: Parameters<typeof enro
   )
 }
 
+/** What a hospital reported to CMS about its beds, payroll, contract labor and money. Facts only: nothing here is ranked or compared with another facility. */
+function CostReportSection({ facility }: { facility: Facility }) {
+  const report = facility.costReport
+  if (!report) return null
+  const view = costReportView(report)
+  return (
+    <section className="panel" style={{ marginTop: '1.25rem' }} aria-label="Staffing and finances">
+      <h2>Staffing and finances</h2>
+      <p className="muted">
+        From the hospital&rsquo;s Medicare cost report for the fiscal year {view.period} (CMS file
+        year {view.fileYear}).
+      </p>
+      {view.tiles.length > 0 ? (
+        <div className="stat-row">
+          {view.tiles.map((t) => (
+            <StatTile key={t.label} value={t.value} label={t.label} />
+          ))}
+        </div>
+      ) : null}
+      {view.lines.length > 0 ? (
+        <dl className="facility-facts">
+          {view.lines.map((l) => (
+            <div key={l.label} className="kv">
+              <dt>{l.label}</dt>
+              <dd>{l.value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+      <p className="muted fine">
+        Self-reported to CMS; contract labor is a CMS cost-report line and can include contracted
+        physician groups. Fiscal years differ between hospitals, so figures of two hospitals do not
+        cover the same months. Amounts are in dollars as reported.
+      </p>
+      <SourceNote kind="CmsHospitalCostReport" label="CMS Hospital Provider Cost Report" />
+    </section>
+  )
+}
+
+/** Care Compare facts and four quarters of reported nurse hours for a nursing home, employee and contract hours apart. Facts only. */
+function NursingHomeSection({ facility }: { facility: Facility }) {
+  const home = facility.nursingHome
+  if (!home) return null
+  const view = nursingHomeView(home)
+  return (
+    <section className="panel" style={{ marginTop: '1.25rem' }} aria-label="Nursing home staffing">
+      <h2>Nursing home staffing</h2>
+      {view.tiles.length > 0 ? (
+        <div className="stat-row">
+          {view.tiles.map((t) => (
+            <StatTile key={t.label} value={t.value} label={t.label} />
+          ))}
+        </div>
+      ) : null}
+      {view.hasInfo ? (
+        <dl className="facility-facts">
+          {view.chain ? (
+            <div className="kv">
+              <dt>Chain</dt>
+              <dd>{view.chain}</dd>
+            </div>
+          ) : null}
+          {view.ownership ? (
+            <div className="kv">
+              <dt>Ownership type</dt>
+              <dd>{view.ownership}</dd>
+            </div>
+          ) : null}
+          {home.certifiedBeds != null ? (
+            <div className="kv">
+              <dt>Certified beds</dt>
+              <dd>{home.certifiedBeds.toLocaleString('en-US')}</dd>
+            </div>
+          ) : null}
+          {home.overallRating != null ? (
+            <div className="kv">
+              <dt>CMS overall rating</dt>
+              <dd>
+                <Stars rating={home.overallRating} />
+              </dd>
+            </div>
+          ) : null}
+          {view.changedOwnership ? (
+            <div className="kv">
+              <dt>Changed ownership in the last 12 months</dt>
+              <dd>{view.changedOwnership}</dd>
+            </div>
+          ) : null}
+        </dl>
+      ) : (
+        <p className="muted">The Care Compare file does not list this home.</p>
+      )}
+      {view.groups.length > 0 ? (
+        view.groups.map((g) => (
+          <ChartFrame
+            key={g.key}
+            title={`${g.label}: hours per quarter`}
+            subtitle="Hours the home reported from payroll, summed over the days it reported in each quarter: its own employees and contract staff."
+            sourceKind="CmsPbjNurseStaffing"
+            sourceLabel="CMS Payroll Based Journal"
+            table={g.table}
+            summary={g.summary}
+          >
+            <StackedColumns series={['Employee hours', 'Contract hours']} columns={g.columns} unit="hours" />
+          </ChartFrame>
+        ))
+      ) : (
+        <p className="muted">The Payroll Based Journal file has no quarters for this home.</p>
+      )}
+      <p className="muted fine">
+        Hours are self-reported by the home through payroll. Star ratings are CMS&rsquo;s and
+        partly self-reported
+        {view.asOf ? `; the Care Compare row was processed on ${view.asOf}` : ''}. Turnover is a
+        percentage of the home&rsquo;s nursing staff. Nothing here ranks this home or compares it
+        with another.
+      </p>
+      <SourceNote kind="CmsNursingHomeProviderInfo" label="CMS Care Compare nursing home information" />
+    </section>
+  )
+}
+
 export default function FacilityPage() {
   const { ccn = '' } = useParams()
   const valid = /^[0-9A-Za-z]{6}$/.test(ccn)
@@ -400,6 +526,9 @@ export default function FacilityPage() {
       </header>
 
       <EnrollmentSection facility={f} ccn={key} />
+
+      <CostReportSection facility={f} />
+      <NursingHomeSection facility={f} />
 
       <section className="panel" style={{ marginTop: '1.25rem' }} aria-label="Affiliated providers">
         <h2>Providers affiliated with this facility</h2>

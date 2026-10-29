@@ -1048,6 +1048,122 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.HasAnnotation("PrimaryKeyClustered", false);
                 });
 
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.HospitalCostReport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int?>("Beds")
+                        .HasColumnType("integer")
+                        .HasColumnName("beds");
+
+                    b.Property<string>("Ccn")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("character varying(6)")
+                        .HasColumnName("ccn")
+                        .UseCollation("ci_collation");
+
+                    b.Property<long?>("ContractLaborDirectPatientCare")
+                        .HasColumnType("bigint")
+                        .HasColumnName("contract_labor_direct_patient_care");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<int>("FileYear")
+                        .HasColumnType("integer")
+                        .HasColumnName("file_year");
+
+                    b.Property<DateTime>("FiscalYearBegin")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fiscal_year_begin");
+
+                    b.Property<DateTime>("FiscalYearEnd")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fiscal_year_end");
+
+                    b.Property<decimal?>("FteEmployees")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("fte_employees");
+
+                    b.Property<decimal?>("InternResidentFte")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("intern_resident_fte");
+
+                    b.Property<bool?>("IsRural")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_rural");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<long?>("NetIncome")
+                        .HasColumnType("bigint")
+                        .HasColumnName("net_income");
+
+                    b.Property<long?>("NetPatientRevenue")
+                        .HasColumnType("bigint")
+                        .HasColumnName("net_patient_revenue");
+
+                    b.Property<int?>("ProviderTypeCode")
+                        .HasColumnType("integer")
+                        .HasColumnName("provider_type_code");
+
+                    b.Property<long>("ReportRecordNumber")
+                        .HasColumnType("bigint")
+                        .HasColumnName("report_record_number");
+
+                    b.Property<long?>("TotalCosts")
+                        .HasColumnType("bigint")
+                        .HasColumnName("total_costs");
+
+                    b.Property<long?>("TotalPatientRevenue")
+                        .HasColumnType("bigint")
+                        .HasColumnName("total_patient_revenue");
+
+                    b.Property<long?>("TotalSalaries")
+                        .HasColumnType("bigint")
+                        .HasColumnName("total_salaries");
+
+                    b.Property<int?>("TypeOfControlCode")
+                        .HasColumnType("integer")
+                        .HasColumnName("type_of_control_code");
+
+                    b.Property<long?>("UncompensatedCareCost")
+                        .HasColumnType("bigint")
+                        .HasColumnName("uncompensated_care_cost");
+
+                    b.HasKey("Id")
+                        .HasName("pk_hospital_cost_report");
+
+                    b.HasIndex("Ccn")
+                        .IsUnique()
+                        .HasDatabaseName("ix_hospital_cost_report_ccn");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_HospitalCostReport_Id");
+
+                    b.ToTable("hospital_cost_report", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ImportRun", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1980,6 +2096,199 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                         .HasDatabaseName("ix_medicare_specialty_taxonomy_taxonomy_code_medicare_specialt");
 
                     b.ToTable("medicare_specialty_taxonomy", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.NursingHomeProfile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int?>("AdministratorsLeft")
+                        .HasColumnType("integer")
+                        .HasColumnName("administrators_left");
+
+                    b.Property<string>("Ccn")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("character varying(6)")
+                        .HasColumnName("ccn")
+                        .UseCollation("ci_collation");
+
+                    b.Property<int?>("CertifiedBeds")
+                        .HasColumnType("integer")
+                        .HasColumnName("certified_beds");
+
+                    b.Property<int?>("ChainFacilityCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("chain_facility_count");
+
+                    b.Property<int?>("ChainId")
+                        .HasColumnType("integer")
+                        .HasColumnName("chain_id");
+
+                    b.Property<string>("ChainName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("chain_name")
+                        .UseCollation("ci_collation");
+
+                    b.Property<bool?>("ChangedOwnershipLast12Months")
+                        .HasColumnType("boolean")
+                        .HasColumnName("changed_ownership_last12months");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<int?>("OverallRating")
+                        .HasColumnType("integer")
+                        .HasColumnName("overall_rating");
+
+                    b.Property<string>("OwnershipType")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("ownership_type")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime?>("ProcessingDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("processing_date");
+
+                    b.Property<decimal?>("RnTurnover")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("rn_turnover");
+
+                    b.Property<int?>("StaffingRating")
+                        .HasColumnType("integer")
+                        .HasColumnName("staffing_rating");
+
+                    b.Property<decimal?>("TotalNurseHoursPerResidentDay")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("total_nurse_hours_per_resident_day");
+
+                    b.Property<decimal?>("TotalNursingTurnover")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("total_nursing_turnover");
+
+                    b.HasKey("Id")
+                        .HasName("pk_nursing_home_profile");
+
+                    b.HasIndex("Ccn")
+                        .IsUnique()
+                        .HasDatabaseName("ix_nursing_home_profile_ccn");
+
+                    b.HasIndex("ChainId")
+                        .HasDatabaseName("ix_nursing_home_profile_chain_id");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_NursingHomeProfile_Id");
+
+                    b.ToTable("nursing_home_profile", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.NursingHomeStaffing", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("AideContractHours")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("aide_contract_hours");
+
+                    b.Property<decimal>("AideEmployeeHours")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("aide_employee_hours");
+
+                    b.Property<string>("Ccn")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("character varying(6)")
+                        .HasColumnName("ccn")
+                        .UseCollation("ci_collation");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<int>("DaysReported")
+                        .HasColumnType("integer")
+                        .HasColumnName("days_reported");
+
+                    b.Property<decimal>("LpnContractHours")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("lpn_contract_hours");
+
+                    b.Property<decimal>("LpnEmployeeHours")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("lpn_employee_hours");
+
+                    b.Property<decimal>("MeanCensus")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("mean_census");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<string>("Quarter")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("character varying(6)")
+                        .HasColumnName("quarter")
+                        .UseCollation("ci_collation");
+
+                    b.Property<decimal>("RnContractHours")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("rn_contract_hours");
+
+                    b.Property<decimal>("RnEmployeeHours")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("rn_employee_hours");
+
+                    b.HasKey("Id")
+                        .HasName("pk_nursing_home_staffing");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_NursingHomeStaffing_Id");
+
+                    b.HasIndex("Ccn", "Quarter")
+                        .HasDatabaseName("ix_nursing_home_staffing_ccn_quarter");
+
+                    b.ToTable("nursing_home_staffing", (string)null);
 
                     b.HasAnnotation("PrimaryKeyClustered", false);
                 });

@@ -249,4 +249,19 @@ public enum ImportFileKindConstants
     [Display(Name = "Medicare PPEF additional NPIs")]
     [Description("The Medicare PPEF Additional NPIs file: further NPIs an enrollment bills under.")]
     CmsPpefAdditionalNpi = 58,
+
+    /// <summary>The CMS Hospital Provider Cost Report public use file (one yearly file; staffing and finances per hospital, self-reported).</summary>
+    [Display(Name = "Hospital cost reports")]
+    [Description("The CMS Hospital Provider Cost Report public use file: beds, payroll FTEs, resident FTEs, salaries, contract labor and finances per hospital, self-reported to CMS.")]
+    CmsHospitalCostReport = 59,
+
+    /// <summary>The CMS Payroll Based Journal daily nurse staffing file, aggregated to one row per nursing home and quarter.</summary>
+    [Display(Name = "Nursing home staffing hours (PBJ)")]
+    [Description("The CMS Payroll Based Journal daily nurse staffing file: employee and contract nursing hours per nursing home, summed to quarters.")]
+    CmsPbjNurseStaffing = 60,
+
+    /// <summary>The CMS Care Compare nursing home Provider Information file.</summary>
+    [Display(Name = "Nursing home provider information")]
+    [Description("The CMS Care Compare nursing home Provider Information file: chain, ratings, turnover and administrators who left.")]
+    CmsNursingHomeProviderInfo = 61,
 }

@@ -3970,6 +3970,43 @@ export interface components {
             /** Format: int32 */
             readonly contractPharmacyCount?: number | null;
         };
+        FacilityCostReportModel: {
+            /** Format: int32 */
+            readonly fileYear: number;
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly fiscalYearBegin: string;
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly fiscalYearEnd: string;
+            readonly isRural?: boolean | null;
+            /** Format: int32 */
+            readonly beds?: number | null;
+            /** Format: decimal */
+            readonly fteEmployees?: number | null;
+            /** Format: decimal */
+            readonly internResidentFte?: number | null;
+            /** Format: int64 */
+            readonly totalSalaries?: number | null;
+            /** Format: int64 */
+            readonly contractLaborDirectPatientCare?: number | null;
+            /** Format: decimal */
+            readonly contractLaborShare?: number | null;
+            /** Format: int64 */
+            readonly totalPatientRevenue?: number | null;
+            /** Format: int64 */
+            readonly netPatientRevenue?: number | null;
+            /** Format: int64 */
+            readonly totalCosts?: number | null;
+            /** Format: int64 */
+            readonly netIncome?: number | null;
+            /** Format: int64 */
+            readonly uncompensatedCareCost?: number | null;
+        };
         FacilityEnrollmentModel: {
             readonly enrollmentId: string;
             readonly facilityType: components["schemas"]["FacilityTypeConstants"];
@@ -4032,6 +4069,38 @@ export interface components {
             readonly affiliatedProviderCount: number;
             readonly program340B?: components["schemas"]["Facility340BModel"] | null;
             readonly enrollment?: components["schemas"]["FacilityEnrollmentModel"] | null;
+            readonly costReport?: components["schemas"]["FacilityCostReportModel"] | null;
+            readonly nursingHome?: components["schemas"]["FacilityNursingHomeModel"] | null;
+        };
+        FacilityNursingHomeModel: {
+            readonly hasProviderInfo: boolean;
+            readonly ownershipType?: string | null;
+            /** Format: int32 */
+            readonly certifiedBeds?: number | null;
+            /** Format: int32 */
+            readonly chainId?: number | null;
+            readonly chainName?: string | null;
+            /** Format: int32 */
+            readonly chainFacilityCount?: number | null;
+            /** Format: int32 */
+            readonly overallRating?: number | null;
+            /** Format: int32 */
+            readonly staffingRating?: number | null;
+            /** Format: decimal */
+            readonly totalNurseHoursPerResidentDay?: number | null;
+            /** Format: decimal */
+            readonly totalNursingTurnover?: number | null;
+            /** Format: decimal */
+            readonly rnTurnover?: number | null;
+            /** Format: int32 */
+            readonly administratorsLeft?: number | null;
+            readonly changedOwnershipLast12Months?: boolean | null;
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly processingDate?: string | null;
+            readonly staffing: components["schemas"]["NursingHomeStaffingQuarterModel"][];
         };
         FacilityOwnerModel: {
             readonly ownerPacId: string;
@@ -4144,7 +4213,7 @@ export interface components {
         /** @enum {string} */
         HpsaStatusConstants: "Designated" | "ProposedForWithdrawal";
         /** @enum {string} */
-        ImportFileKindConstants: "Unknown" | "NppesFull" | "NppesWeekly" | "NuccTaxonomy" | "CmsClinicians" | "CmsFacilityAffiliation" | "CmsFacility" | "OigLeie" | "CmsPublicEnrollment" | "CmsOrderReferring" | "CmsOptOut" | "CmsRevoked" | "CmsUtilizationByProvider" | "CmsUtilizationByService" | "CmsPartDByProvider" | "NullrefGeolocation" | "HrsaHpsa" | "CmsOpenPayments" | "StateBoardTx" | "StateBoardCa" | "CensusZctaCounty" | "NppesPracticeLocation" | "NppesOtherName" | "NppesEndpoint" | "CmsTaxonomyCrosswalk" | "GsaSamExclusions" | "StateMedicaidExclusion" | "StateBoardWa" | "CmsOtpProviders" | "CmsFacilityEnrollment" | "CmsFacilityOwners" | "HrsaMuaP" | "HrsaHealthCenterSites" | "CmsMipsClinician" | "CmsDmeSuppliers" | "CmsPendingPhysician" | "CmsRevalidationDue" | "CmsPendingNonPhysician" | "CensusAcs" | "CensusCbsaDelineation" | "BlsOews" | "Hrsa340B" | "VaFacilities" | "CmsPhysicianFeeSchedule" | "StateBoardDe" | "CmsPpefReassignment" | "CmsPpefPracticeLocation" | "CmsPpefSecondarySpecialty" | "CmsPpefAdditionalNpi";
+        ImportFileKindConstants: "Unknown" | "NppesFull" | "NppesWeekly" | "NuccTaxonomy" | "CmsClinicians" | "CmsFacilityAffiliation" | "CmsFacility" | "OigLeie" | "CmsPublicEnrollment" | "CmsOrderReferring" | "CmsOptOut" | "CmsRevoked" | "CmsUtilizationByProvider" | "CmsUtilizationByService" | "CmsPartDByProvider" | "NullrefGeolocation" | "HrsaHpsa" | "CmsOpenPayments" | "StateBoardTx" | "StateBoardCa" | "CensusZctaCounty" | "NppesPracticeLocation" | "NppesOtherName" | "NppesEndpoint" | "CmsTaxonomyCrosswalk" | "GsaSamExclusions" | "StateMedicaidExclusion" | "StateBoardWa" | "CmsOtpProviders" | "CmsFacilityEnrollment" | "CmsFacilityOwners" | "HrsaMuaP" | "HrsaHealthCenterSites" | "CmsMipsClinician" | "CmsDmeSuppliers" | "CmsPendingPhysician" | "CmsRevalidationDue" | "CmsPendingNonPhysician" | "CensusAcs" | "CensusCbsaDelineation" | "BlsOews" | "Hrsa340B" | "VaFacilities" | "CmsPhysicianFeeSchedule" | "StateBoardDe" | "CmsPpefReassignment" | "CmsPpefPracticeLocation" | "CmsPpefSecondarySpecialty" | "CmsPpefAdditionalNpi" | "CmsHospitalCostReport" | "CmsPbjNurseStaffing" | "CmsNursingHomeProviderInfo";
         ImportRunErrorModel: {
             /** Format: int32 */
             readonly rowNumber: number;
@@ -4550,6 +4619,25 @@ export interface components {
         };
         /** @enum {string} */
         NpiEntityTypeConstants: "Unknown" | "Individual" | "Organization";
+        NursingHomeStaffingQuarterModel: {
+            readonly quarter: string;
+            /** Format: int32 */
+            readonly daysReported: number;
+            /** Format: decimal */
+            readonly meanCensus: number;
+            /** Format: decimal */
+            readonly rnEmployeeHours: number;
+            /** Format: decimal */
+            readonly rnContractHours: number;
+            /** Format: decimal */
+            readonly lpnEmployeeHours: number;
+            /** Format: decimal */
+            readonly lpnContractHours: number;
+            /** Format: decimal */
+            readonly aideEmployeeHours: number;
+            /** Format: decimal */
+            readonly aideContractHours: number;
+        };
         OrganizationCountModel: {
             readonly code?: string | null;
             readonly label: string;

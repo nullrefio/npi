@@ -407,6 +407,30 @@ check('/facility/110001 (no providers)', render('/facility/110001', (c) => {
   c.setQueryData(queryKeys.facility('110001'), { ...facility, overallStarRating: null, affiliatedProviderCount: 0 })
   c.setQueryData(queryKeys.providerSearch({ ...EMPTY_SEARCH, facilityCcnFilter: ['110001'] }), page([]))
 }), 300)
+const costReport = {
+  fileYear: 2024, fiscalYearBegin: '2023-07-01', fiscalYearEnd: '2024-06-30', isRural: false, beds: 120, fteEmployees: 840.5, internResidentFte: 12.25,
+  totalSalaries: 75000000, contractLaborDirectPatientCare: 25000000, contractLaborShare: 0.25, totalPatientRevenue: 400000000, netPatientRevenue: 180000000,
+  totalCosts: 90000000, netIncome: -1500000, uncompensatedCareCost: null,
+}
+const nursingQuarter = (quarter: string) => ({
+  quarter, daysReported: 90, meanCensus: 60.5, rnEmployeeHours: 1200, rnContractHours: 300, lpnEmployeeHours: 900, lpnContractHours: 0, aideEmployeeHours: 4000, aideContractHours: 650,
+})
+const nursingHome = {
+  hasProviderInfo: true, ownershipType: 'For profit - Corporation', certifiedBeds: 85, chainId: 419, chainName: 'FIXTURE CARE GROUP', chainFacilityCount: 12, overallRating: 2, staffingRating: 3,
+  totalNurseHoursPerResidentDay: 3.9, totalNursingTurnover: 44.9, rnTurnover: 52.1, administratorsLeft: 2, changedOwnershipLast12Months: false, processingDate: '2026-10-01',
+  staffing: ['2025Q3', '2025Q4', '2026Q1', '2026Q2'].map(nursingQuarter),
+}
+for (const [name, value, texts] of [
+  ['/facility/110001 (cost report)', { ...facility, costReport }, ['Staffing and finances', 'Self-reported to CMS']],
+  ['/facility/110001 (cost report, nothing stated)', { ...facility, costReport: { fileYear: 2024, fiscalYearBegin: '2023-07-01', fiscalYearEnd: '2024-06-30' } }, ['Staffing and finances']],
+  ['/facility/110001 (nursing home)', { ...facility, facilityType: 'SkilledNursing', nursingHome }, ['Nursing home staffing', 'Registered nurses', 'FIXTURE CARE GROUP']],
+  ['/facility/110001 (nursing home, staffing only)', { ...facility, facilityType: 'SkilledNursing', nursingHome: { hasProviderInfo: false, staffing: [nursingQuarter('2026Q2')] } }, ['Nursing home staffing', 'Care Compare file does not list']],
+  ['/facility/110001 (nursing home, no quarters)', { ...facility, facilityType: 'SkilledNursing', nursingHome: { ...nursingHome, staffing: [] } }, ['Nursing home staffing', 'no quarters for this home']],
+] as const) {
+  const html = render('/facility/110001', (c) => c.setQueryData(queryKeys.facility('110001'), value))
+  check(name, html, 400)
+  for (const text of texts) if (!html.includes(text)) failures.push(`${name}: missing "${text}"`)
+}
 const enrollment = {
   enrollmentId: 'O20200101000001', facilityType: 'Hospital', providerType: 'PART A PROVIDER - HOSPITAL', npi: '1003000126', hasProviderProfile: true, pacId: '5000000001',
   organizationName: 'PEACHTREE GENERAL HOSPITAL LLC', doingBusinessAs: 'PEACHTREE GENERAL HOSPITAL', organizationStructure: 'LLC', enrollmentState: 'GA',

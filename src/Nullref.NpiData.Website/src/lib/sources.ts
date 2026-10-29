@@ -204,6 +204,27 @@ export const SOURCES: SourceInfo[] = [
     coverage: 'Owners, officers, directors and managers CMS lists for each enrollment, with the role and, for ownership interests, a percentage. A role is not always an ownership stake, owner addresses are not shown, and CMS publishes some owners without a name.',
   },
   {
+    kind: 'CmsHospitalCostReport',
+    name: 'Hospital cost reports',
+    publisher: 'CMS',
+    cadence: 'Yearly',
+    coverage: 'One report per hospital from the latest fiscal year in the yearly file: beds, employees, salaries, contract labor, revenue, costs and net income as the hospital reported them. Self-reported, and the fiscal year differs between hospitals.',
+  },
+  {
+    kind: 'CmsPbjNurseStaffing',
+    name: 'Nursing home nurse staffing (Payroll Based Journal)',
+    publisher: 'CMS',
+    cadence: 'Quarterly',
+    coverage: 'Nurse hours each nursing home reported from payroll, summed per quarter: average residents, registered nurse, practical nurse and aide hours, and how many came from contract staff. The latest four quarters are kept.',
+  },
+  {
+    kind: 'CmsNursingHomeProviderInfo',
+    name: 'Nursing home ratings and turnover (Care Compare)',
+    publisher: 'CMS',
+    cadence: 'Monthly',
+    coverage: 'Ownership type, certified beds, chain, overall and staffing star ratings, reported nurse hours per resident per day and nursing turnover for each Medicare and Medicaid nursing home. Star ratings are CMS\u2019s and partly self-reported.',
+  },
+  {
     kind: 'Hrsa340B',
     name: '340B Drug Pricing Program covered entities',
     publisher: 'HRSA Office of Pharmacy Affairs',
@@ -364,6 +385,13 @@ export const DATA_GROUPS: DataGroup[] = [
     from: 'CMS Medicare facility enrollment and All Owners files (PECOS)',
     updated: 'Quarterly',
     kinds: ['CmsFacilityEnrollment', 'CmsFacilityOwners'],
+  },
+  {
+    title: 'Staffing and finances',
+    value: 'What a hospital reports to CMS about its beds, employees, salaries, contract labor, revenue and costs, and what a nursing home reports about its nurse hours, contract staff, star ratings and turnover. Shown on the facility page next to the ownership.',
+    from: 'CMS hospital cost reports, Payroll Based Journal and Care Compare',
+    updated: 'Hospital yearly, nursing homes quarterly or monthly',
+    kinds: ['CmsHospitalCostReport', 'CmsPbjNurseStaffing', 'CmsNursingHomeProviderInfo'],
   },
   {
     title: '340B and VA facilities',
