@@ -72,6 +72,18 @@ Price lookup (`/price`), facility pages, equipment suppliers, VA facilities, rec
 
 ---
 
+## 3a. Executive release scenes (added after the executive release)
+
+The executive release adds pages that make strong demo scenes. They are **not** in the 60 second main cut; they form an optional 30 second **Executive** cut (three scenes of about 9 seconds, plus a 3 second title card), built from the same capture and Remotion pieces. Text only here: nothing is captured or rendered yet.
+
+| # | Scene | What happens on screen | Caption |
+|---|---|---|---|
+| E1 | Market brief and PDF | Open `/market/family-medicine/GA` (pick the specialty and state in `demo/scenes.json`). Slow scroll over the headline row (clinicians per 100,000 people, years since graduation, new NPI registrations) and the age chart; click "Download market brief (PDF)" and show the two pages as in the provider PDF scene (the file is a real download, saved and rasterized, never opened in the browser viewer). | "A market brief for any specialty and place: supply, age and pay context, with the source on every figure." |
+| E2 | Supply gap layer | Open `/shortage-areas?discipline=Market`, switch the metric to "Supply gap", pick a specialty, click a county and show the panel with the "Open the market brief" link. | "Where supply falls below the national rate, county by county." |
+| E3 | Ownership or staffing leaderboard | Either `/ownership` (the three small multiples of private equity, holding company and REIT flags by facility type, then the top owners bar list) or `/staffing-demand` (the hospital list with the outlier note shown apart). Pick one; ownership is the safer scene because it names no facility. | "Who owns Medicare-enrolled facilities, as CMS publishes it." (or "Contract labor, in CMS's own terms.") |
+
+Rules for these scenes (same principles as section 0): use an organization or an area, never a named individual; the staffing scene shows facility names, so use it only after counsel has seen section 6b of `docs/legal-review-brief.md`; never show `Features:RecruiterSignals` features; add the pages' dated source lines to the zoom targets.
+
 ## 4. Steps
 
 ### V1: Scaffold `demo/`

@@ -92,6 +92,34 @@ export const SOURCES: SourceInfo[] = [
     coverage: 'Medicare enrollment by state. Not being listed does not mean not enrolled.',
   },
   {
+    kind: 'CmsPpefReassignment',
+    name: 'Medicare reassignments of benefits (PPEF)',
+    publisher: 'CMS',
+    cadence: 'Quarterly',
+    coverage: 'Which enrolled clinicians reassign their Medicare payments to which organization. It says where a clinician bills, not who employs them.',
+  },
+  {
+    kind: 'CmsPpefPracticeLocation',
+    name: 'Medicare enrollment practice locations (PPEF)',
+    publisher: 'CMS',
+    cadence: 'Quarterly',
+    coverage: 'City, state and ZIP code of each Medicare enrollment’s practice locations. No street address is published.',
+  },
+  {
+    kind: 'CmsPpefSecondarySpecialty',
+    name: 'Medicare secondary specialties (PPEF)',
+    publisher: 'CMS',
+    cadence: 'Quarterly',
+    coverage: 'Further Medicare provider types of each enrollment, beyond the primary one.',
+  },
+  {
+    kind: 'CmsPpefAdditionalNpi',
+    name: 'Medicare additional NPIs (PPEF)',
+    publisher: 'CMS',
+    cadence: 'Quarterly',
+    coverage: 'Further NPIs an enrollment bills under.',
+  },
+  {
     kind: 'CmsOrderReferring',
     name: 'Medicare Order and Referring',
     publisher: 'CMS',
@@ -363,7 +391,7 @@ export const DATA_GROUPS: DataGroup[] = [
     value: 'Whether a provider is enrolled in Medicare, has an enrollment application pending, can order and refer, opted out or was revoked, when revalidation is due, and what they bill most often.',
     from: 'CMS Medicare enrollment, utilization and Part D files',
     updated: 'Enrollment monthly, activity yearly',
-    kinds: ['CmsPublicEnrollment', 'CmsOrderReferring', 'CmsOptOut', 'CmsOtpProviders', 'CmsMipsClinician', 'CmsRevoked', 'CmsPendingPhysician', 'CmsPendingNonPhysician', 'CmsRevalidationDue', 'CmsUtilizationByProvider', 'CmsUtilizationByService', 'CmsPartDByProvider'],
+    kinds: ['CmsPublicEnrollment', 'CmsPpefReassignment', 'CmsPpefPracticeLocation', 'CmsPpefSecondarySpecialty', 'CmsPpefAdditionalNpi', 'CmsOrderReferring', 'CmsOptOut', 'CmsOtpProviders', 'CmsMipsClinician', 'CmsRevoked', 'CmsPendingPhysician', 'CmsPendingNonPhysician', 'CmsRevalidationDue', 'CmsUtilizationByProvider', 'CmsUtilizationByService', 'CmsPartDByProvider'],
   },
   {
     title: 'Distance and shortage areas',

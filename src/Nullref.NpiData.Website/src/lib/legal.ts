@@ -75,6 +75,26 @@ export const SOURCE_LEGAL_NOTES: Record<string, SourceLegalNote> = {
     correct: 'Through the provider’s Medicare enrollment record (PECOS).',
     correctUrl: 'https://pecos.cms.hhs.gov/',
   },
+  CmsPpefReassignment: {
+    match: 'Exact enrollment ID, tied to an NPI through the Medicare enrollment file. Never matched by name. A reassignment says where a clinician bills Medicare, not who employs them.',
+    correct: 'Through the provider’s Medicare enrollment record (PECOS).',
+    correctUrl: 'https://pecos.cms.hhs.gov/',
+  },
+  CmsPpefPracticeLocation: {
+    match: 'Exact enrollment ID, tied to an NPI through the Medicare enrollment file. Never matched by name.',
+    correct: 'Through the provider’s Medicare enrollment record (PECOS).',
+    correctUrl: 'https://pecos.cms.hhs.gov/',
+  },
+  CmsPpefSecondarySpecialty: {
+    match: 'Exact enrollment ID, tied to an NPI through the Medicare enrollment file. Never matched by name.',
+    correct: 'Through the provider’s Medicare enrollment record (PECOS).',
+    correctUrl: 'https://pecos.cms.hhs.gov/',
+  },
+  CmsPpefAdditionalNpi: {
+    match: 'Exact enrollment ID, tied to an NPI through the Medicare enrollment file. Never matched by name.',
+    correct: 'Through the provider’s Medicare enrollment record (PECOS).',
+    correctUrl: 'https://pecos.cms.hhs.gov/',
+  },
   CmsOrderReferring: {
     match: NPI,
     correct: 'Through the provider’s Medicare enrollment record (PECOS).',

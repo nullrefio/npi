@@ -210,6 +210,26 @@ const ROADMAP = [
     'Shows where clinicians are most needed and who already practices there.',
   ],
   [
+    'Market briefs and opportunity map',
+    true,
+    'Per specialty and area: clinicians per 100,000 people, years since graduation, new NPI registrations, demand and pay context, and county layers on the shortage map. Areas, never individuals.',
+  ],
+  [
+    'Organization pages',
+    true,
+    'Clinicians who bill Medicare through an organization, by specialty and place. Billing is not employment.',
+  ],
+  [
+    'Ownership explorer',
+    true,
+    'Which Medicare-enrolled facilities have private equity, holding company or REIT owners, as CMS publishes it. Organization owners only.',
+  ],
+  [
+    'Staffing and finances',
+    true,
+    'Hospital cost report lines and nursing home nurse hours, contract labor and turnover, shown per facility and as a contract labor list.',
+  ],
+  [
     'Insurance network participation',
     false,
     'Which Medicare Advantage, Medicaid and Marketplace networks a clinician is already in, from the public directories plans must publish.',
@@ -227,8 +247,8 @@ const ROADMAP = [
   ['More state license boards', false, 'Board-level license status beyond Texas, California, Washington and Delaware.'],
   [
     'Billing relationships',
-    false,
-    'Which organization a clinician bills through, from the Medicare reassignment file (loaded, not yet shown).',
+    true,
+    'Which organization a clinician bills through, from the Medicare reassignment file (shown on provider and organization pages as where a clinician bills Medicare, not who employs them).',
   ],
 ] as const
 

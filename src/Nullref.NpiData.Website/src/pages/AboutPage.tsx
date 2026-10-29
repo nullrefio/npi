@@ -296,6 +296,24 @@ export default function AboutPage() {
         leaves empty is shown as &ldquo;not published&rdquo;.
       </p>
 
+      <h2 id="market">Market briefs and the opportunity map</h2>
+      <p>
+        A <Link to="/market">market brief</Link> describes one specialty in one place (the country, a state, a metro area
+        or a county): how many clinicians have their primary specialty there, per 100,000 people; how long ago they
+        graduated; how many new NPIs were issued in the last year; the population, age and income of the area; what
+        Medicare activity those clinicians report; the organizations they bill Medicare through; and, for metro areas,
+        what the Bureau of Labor Statistics reports as pay for the matching occupation. Every section names its source and
+        date, and the brief downloads as a two-page PDF.
+      </p>
+      <p>
+        The brief and the opportunity metrics on the <Link to="/shortage-areas">shortage map</Link> describe areas, never
+        a clinician. Graduation year comes from the CMS Doctors and Clinicians file, so it covers clinicians who bill
+        Medicare, and the brief says how many that is. &ldquo;New NPI registrations&rdquo; counts numbers issued, which is
+        not the same as new graduates or new clinicians in the market. The supply gap compares a county&rsquo;s rate with
+        the national rate for the same specialty and leaves counties with fewer than 5,000 residents uncolored; the age
+        and share metrics are left blank where a county has fewer than five clinicians in the specialty.
+      </p>
+
       <h2 id="charts">Charts and maps</h2>
       <p>
         Charts count what the registry and the CMS files contain: clinicians per county, years since graduation,

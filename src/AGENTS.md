@@ -87,6 +87,13 @@ Each is recorded here with a "do not fix this back" note once the code exists.
 - Derived search columns `CredentialNormalized`, `PracticePostalCode5`, `PrimaryTaxonomyCode` and `SourceHash` are written by the importer in the same statement as their source (step 3/5).
 - No `MockData.TestHarness`; the importer with `--limit` and the sample CSV replaces it (step 9).
 - `SecureToken` and the HTML sanitizer were not copied from jacksontherapy (no accounts, no free-text input).
+- Executive release (do not fix back):
+  - **A billing organization is not an employer.** `ProviderBillingOrganization` comes from Medicare reassignments and says where a clinician bills Medicare. Pages, charts and the PDFs say "bills Medicare through", never "employed by", and clinicians who do not bill Medicare are not in it.
+  - **Individual owners have no pages, lists or search.** Only organization owners get an `/owner/:pacId` page; a person who owns a facility appears on that facility's page only, and a person's PAC ID returns 404.
+  - **PBJ is stored as quarterly aggregates only** (`NursingHomeStaffing`, one row per CCN and quarter, the latest four quarters). The daily rows are streamed and never stored.
+  - **One cost report per CCN** (`HospitalCostReport`): the report with the latest fiscal year end, and on a tie the longest period.
+  - **No chart library.** Charts are inline SVG components in `components/charts/` with the tokens `--color-chart-1..6`; a library is not added.
+  - **The PDFs are built in the browser** (jsPDF, `lib/providerPdf.ts`, `lib/marketPdf.ts`, shared helpers in `lib/pdfCommon.ts`), never on the server.
 
 ## Environment notes
 

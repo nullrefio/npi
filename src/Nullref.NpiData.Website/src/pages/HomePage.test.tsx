@@ -60,6 +60,17 @@ describe('HomePage', () => {
     expect(await screen.findByText(/last loaded on/)).toBeInTheDocument()
   })
 
+  it('has the executive and recruiter band with its four entry points, each naming its sources', () => {
+    setup(run({ totalProviders: 0, individualCount: 0, organizationCount: 0 }))
+    expect(screen.getByRole('heading', { name: 'For executives and recruiters' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Open a market brief' })).toHaveAttribute('href', '/market')
+    expect(screen.getByRole('link', { name: 'Open the map' })).toHaveAttribute('href', '/shortage-areas?discipline=Market')
+    expect(screen.getByRole('link', { name: 'Explore ownership' })).toHaveAttribute('href', '/ownership')
+    expect(screen.getByRole('link', { name: 'See staffing demand' })).toHaveAttribute('href', '/staffing-demand')
+    expect(screen.getByText(/Payroll Based Journal \(quarterly\)/)).toBeInTheDocument()
+    expect(screen.queryByText(/employed by/i)).not.toBeInTheDocument()
+  })
+
   it('answers the common questions without promising verification or ratings', () => {
     setup(run({ totalProviders: 0, individualCount: 0, organizationCount: 0 }))
     for (const q of ['Where does the data come from?', 'Do you rate providers?', 'How current is it?', 'What is an NPI?'])

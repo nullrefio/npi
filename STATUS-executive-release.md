@@ -10,7 +10,12 @@ V-D1 to V-D14 are **adopted as recommended in the plan**, as instructed. Nothing
 
 | Package | Result | Commit |
 |---|---|---|
-| R1 ProviderSignal and recruiter signals (flagged) | Done | see `git log` |
+| R1 ProviderSignal and recruiter signals (flagged) | Done | 68ca988 |
+| R2 Market brief and PDF | Done | 56de714 |
+| R3 Opportunity map metrics | Done (nursing-home county layer not done) | 4cfd21b |
+| R4 Staffing demand | Done | 1363fc0 |
+| R5 Cross-cutting, docs and status | Done | see `git log` |
+| V0 Production load | **Not done: owner only** | none |
 
 ## R1 ProviderSignal and recruiter signals (V1.4 and V6)
 
@@ -80,3 +85,30 @@ Choices: the share is contract labor / (salaries + contract labor), the same as 
 Verified: Services.Core.Tests (new `StaffingDemandServiceTests` 15, `PostgresStaffingDemandTests` on real PostgreSQL covering search, owner flag, outliers and summary), RestApi.Tests (`StaffingControllerIT` 12, `ApiSpecTest`), ValidatorTests 32 of 32, Vitest (`staffing.test.ts`, `StaffingDemandPage.test.tsx`; the other failures are baseline), `tsc -b`, build, smoke 189 renders, Playwright `staffing` (mocked API: state filter, sort, CSV download, tabs) and the staffing pages of `visuals` at 1280 and 390 px in light and dark (read; no overlap or horizontal scroll).
 
 Not verified: the queries on the full database (name and state are correlated lookups per row; if the unfiltered nursing-home list is over 1 s add a computed table), the real API with Playwright, the CBSA filter on PostgreSQL (in-memory only).
+
+## R5: cross-cutting, docs and status
+
+Built:
+- Home page band "For executives and recruiters" with four entry points (market briefs, the opportunity map at `/shortage-areas?discipline=Market`, the ownership explorer, staffing demand), each naming its source and cadence from `lib/sources.ts`; test in `HomePage.test.tsx`.
+- `lib/sources.ts`: the four CMS PPEF sources (reassignments, practice locations, secondary specialties, additional NPIs) were missing and are added to the "Medicare status and activity" group, with matching `lib/legal.ts` notes (matched by enrollment ID, never by name; correct through PECOS). The other sources already matched the backend catalog.
+- About: a "Market briefs and the opportunity map" section; Documentation roadmap: billing relationships now true plus the four PPEF entries.
+- `docs/legal-review-brief.md` section 6b (V5): facility names beside self-reported contract labor, the 25% outlier note, questions for counsel. Section 6a (R1) is confirmed as written.
+- `PLAN-demo-video.md` section 3a: three optional executive scenes (market brief and PDF, supply gap layer, ownership or staffing), text only; nothing captured.
+- `src/AGENTS.md`: six "do not fix back" deviations (billing organization is not an employer; no individual owner pages; PBJ stored as quarterly aggregates only; one cost report per CCN; no chart library; PDFs built in the browser).
+
+Verification on the branch tip (scratch PostgreSQL 16, `npi_svc`, each test project run alone):
+- `dotnet build` of the whole solution: 0 errors. `dotnet ef migrations has-pending-model-changes`: none.
+- Import.Tests 558 of 558; Infrastructure.Tests 85 of 85.
+- Services.Core.Tests 676 of 684: the 7 baseline failures (ProviderSearchTests x6, ProviderBulkTests.Export_OverTheCap) plus `PostgresSuppressionTests`, which fails on a duplicate key in `FeeScheduleService.GetProviderRates` (code this branch does not touch) because the shared scratch database holds leftover fee rows; it passed in an earlier run and is a test-database state problem, not checked on a clean database in this pass.
+- RestApi.Tests 292 of 295: the 3 baseline `ProviderControllerIT` search cases.
+- Website: `tsc` clean, `npm run build` ok, smoke 189 renders, Vitest 587 of 591 (the 4 baseline: ExportButton, ExternalLink, SearchPage x2), eslint: the baseline `HomePage.tsx` media-has-caption and `e2e/tests/directories.spec.ts` import-type error, both older than this work.
+- Playwright against the dev server with no API: `market`, `staffing` and `navigation` pass (14 tests); `pages-smoke`, `provider`, `search`, `shortage-map` and `sources` (32 tests) fail only because they need a running API (500 and ECONNREFUSED on port 6240), so they were **not verified**. The `visuals` run was not repeated in R5 (R2 to R4 ran their pages).
+
+## Left for the owner
+
+1. **V0, the production load**, is yours alone: nothing was run against production or the full 9.8 M row database. Run the loads and `recompute-signals` there, then the full-scale checks below.
+2. Full-scale checks not done: row counts of `provider_billing_organization`, `market_supply`, `provider_signal`; `EXPLAIN (ANALYZE)` for the employers ranking, the Medicare sum, the unfiltered `market_supply` read, the `provider_signal` percentile and the nursing-home list (add a computed table where over 1 s); hand checks of 10 organizations, 10 owners, 10 hospitals, 10 nursing homes and 10 market briefs against SQL; each signal filter against hand-written SQL.
+3. **Legal review** of sections 6a and 6b of `docs/legal-review-brief.md`; keep `Features:RecruiterSignals` off in production until then.
+4. Run the tests on your PostgreSQL 17 (the cloud used 16) and compile on your machine.
+5. Cleanup on your machine: delete `C:\code\npi\_to_delete\` (bundles, moved because deleting was not allowed) and stray `.git` temp files (`tmp_idx_*`, the stale lock moved to `.git/stale-maintenance-lock`).
+6. Not done: the nursing-home county layer of the opportunity map; the demo video scenes are text only.

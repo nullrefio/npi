@@ -119,6 +119,38 @@ function groupAsOf(kinds: string[], rows: ReturnType<typeof sourceRows>): string
   return dates.length ? formatDate(dates[dates.length - 1]) : ''
 }
 
+/** The four executive and recruiter entry points (executive release, section 6). The sources and cadences match `lib/sources.ts`. */
+const EXECUTIVE_ENTRY_POINTS = [
+  {
+    title: 'Market brief',
+    text: 'Clinicians per 100,000 people, years since graduation, new NPI registrations, demand and pay context for one specialty in a state, metro area or county, with a PDF to download.',
+    sources: 'NPPES (weekly), CMS Doctors and Clinicians (monthly), Census ACS (yearly), BLS wages (yearly).',
+    to: '/market',
+    cta: 'Open a market brief',
+  },
+  {
+    title: 'Opportunity map',
+    text: 'County layers for supply per 100,000 people, the supply gap against the national rate, years since graduation and new registrations, beside the HRSA shortage designations.',
+    sources: 'NPPES (weekly), CMS Doctors and Clinicians (monthly), Census ACS (yearly), HRSA designations.',
+    to: '/shortage-areas?discipline=Market',
+    cta: 'Open the map',
+  },
+  {
+    title: 'Ownership',
+    text: 'Which Medicare-enrolled facilities have private equity, holding company or REIT owners, as CMS publishes it. Organization owners only.',
+    sources: 'CMS facility enrollment and All Owners files (quarterly or more often).',
+    to: '/ownership',
+    cta: 'Explore ownership',
+  },
+  {
+    title: 'Staffing demand',
+    text: 'Hospitals by the share of salaries that is contract labor, and nursing homes by contract nurse hours, in CMS’s own terms.',
+    sources: 'CMS hospital cost reports (yearly), Payroll Based Journal (quarterly), Care Compare (monthly).',
+    to: '/staffing-demand',
+    cta: 'See staffing demand',
+  },
+] as const
+
 export default function HomePage() {
   const [text, setText] = useState('')
   const [codes, setCodes] = useState<string[]>([])
@@ -251,6 +283,28 @@ export default function HomePage() {
                 <p>{t.text}</p>
                 <Link className="feature-link" to={t.to}>
                   {t.cta}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="home-section" aria-labelledby="home-executives">
+          <h2 id="home-executives" className="section-title">
+            For executives and recruiters
+          </h2>
+          <p className="section-lead">
+            Market, ownership and staffing context from public files, free and with the source and date beside each figure.
+            These pages describe areas, groups and facilities, never one clinician.
+          </p>
+          <ul className="features">
+            {EXECUTIVE_ENTRY_POINTS.map((e) => (
+              <li key={e.title} className="feature">
+                <h3>{e.title}</h3>
+                <p>{e.text}</p>
+                <p className="muted">{e.sources}</p>
+                <Link className="feature-link" to={e.to}>
+                  {e.cta}
                 </Link>
               </li>
             ))}
