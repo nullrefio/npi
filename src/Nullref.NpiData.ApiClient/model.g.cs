@@ -5525,6 +5525,21 @@ namespace Nullref.NpiData.ApiClient
         System.Threading.Tasks.Task<MarketSpecialtyModelListItemsModel> SpecialtiesAsync(System.Threading.CancellationToken cancellationToken);
 
         /// <summary>
+        /// One county metric across the country for the opportunity map, for exactly one of a specialty slug or a field (taxonomy group). 404 for an unknown specialty or field, or for a metric that is switched off; 422 for neither or both. Cached an hour.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<MarketMetricModel> MetricAsync(MarketMetricConstants metric, string slug, string group);
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// One county metric across the country for the opportunity map, for exactly one of a specialty slug or a field (taxonomy group). 404 for an unknown specialty or field, or for a metric that is switched off; 422 for neither or both. Cached an hour.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<MarketMetricModel> MetricAsync(MarketMetricConstants metric, string slug, string group, System.Threading.CancellationToken cancellationToken);
+
+        /// <summary>
         /// The market brief of a specialty nationally or in one state, metro area (CBSA) or county. At most one area. 404 for an unknown slug or area, 422 for more than one area. Cached an hour.
         /// </summary>
         /// <returns>OK</returns>
@@ -5662,6 +5677,138 @@ namespace Nullref.NpiData.ApiClient
                         if (status_ == 200)
                         {
                             var objectResponse_ = await ReadObjectResponseAsync<MarketSpecialtyModelListItemsModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 422)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<UnprocessableEntityResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<UnprocessableEntityResponseModel>("Unprocessable Content", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 429)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Too Many Requests", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Error", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <summary>
+        /// One county metric across the country for the opportunity map, for exactly one of a specialty slug or a field (taxonomy group). 404 for an unknown specialty or field, or for a metric that is switched off; 422 for neither or both. Cached an hour.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual System.Threading.Tasks.Task<MarketMetricModel> MetricAsync(MarketMetricConstants metric, string slug, string group)
+        {
+            return MetricAsync(metric, slug, group, System.Threading.CancellationToken.None);
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// One county metric across the country for the opportunity map, for exactly one of a specialty slug or a field (taxonomy group). 404 for an unknown specialty or field, or for a metric that is switched off; 422 for neither or both. Cached an hour.
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<MarketMetricModel> MetricAsync(MarketMetricConstants metric, string slug, string group, System.Threading.CancellationToken cancellationToken)
+        {
+            if (metric == null)
+                throw new System.ArgumentNullException("metric");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+                    if (!string.IsNullOrEmpty(_baseUrl)) urlBuilder_.Append(_baseUrl);
+                    // Operation Path: "api/v1/market/metric"
+                    urlBuilder_.Append("api/v1/market/metric");
+                    urlBuilder_.Append('?');
+                    urlBuilder_.Append(System.Uri.EscapeDataString("Metric")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(metric, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    if (slug != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("Slug")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(slug, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (group != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("Group")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(group, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Length--;
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<MarketMetricModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
                             if (objectResponse_.Object == null)
                             {
                                 throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
@@ -14151,6 +14298,94 @@ namespace Nullref.NpiData.ApiClient
         [System.Text.Json.Serialization.JsonPropertyName("source")]
         [System.ComponentModel.DataAnnotations.Required]
         [System.ComponentModel.DataAnnotations.StringLength(100, MinimumLength = 1)]
+        public string Source { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public enum MarketMetricConstants
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Unknown")]
+        Unknown = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"SupplyPer100k")]
+        SupplyPer100k = 1,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"RetirementExposure")]
+        RetirementExposure = 2,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"NewNpiPer100k")]
+        NewNpiPer100k = 3,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"SupplyGap")]
+        SupplyGap = 4,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"LocumReadyShare")]
+        LocumReadyShare = 5,
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MarketMetricCountyModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("countyFips")]
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.StringLength(5, MinimumLength = 1)]
+        public string CountyFips { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("value")]
+        public decimal? Value { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("providerCount")]
+        public int ProviderCount { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("population")]
+        public long? Population { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MarketMetricModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("metric")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MarketMetricConstants>))]
+        public MarketMetricConstants Metric { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("slug")]
+        [System.ComponentModel.DataAnnotations.StringLength(80)]
+        public string Slug { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("group")]
+        [System.ComponentModel.DataAnnotations.StringLength(80)]
+        public string Group { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.StringLength(200, MinimumLength = 1)]
+        public string Name { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("nationalPer100k")]
+        public decimal? NationalPer100k { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("populationFloor")]
+        public int PopulationFloor { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("minimumClinicians")]
+        public int MinimumClinicians { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("counties")]
+        public System.Collections.ObjectModel.Collection<MarketMetricCountyModel> Counties { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("asOf")]
+        public NodaTime.LocalDateTime? AsOf { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("source")]
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.StringLength(200, MinimumLength = 1)]
         public string Source { get; set; }
 
     }

@@ -1,11 +1,16 @@
 import type { AreaCountySupply, CountySummary } from './api'
 import type { CountyProps } from './countyGeo'
+import { DEFAULT_METRIC, MARKET_METRICS, metricToken } from './marketMetric'
+import type { MetricName } from './marketMetric'
 
 /** The four HRSA layers of the shortage map. The first three are HPSA disciplines, the last HRSA MUA/P. */
 export type HrsaLayer = 'PrimaryCare' | 'MentalHealth' | 'Dental' | 'MedicallyUnderserved'
 
-/** The fifth layer is not a designation: providers per 100,000 people from the NPI registry and the Census. It is never combined with an HPSA score. */
-export type Layer = HrsaLayer | 'Supply'
+/**
+ * The sixth layer, 'Market' (executive release, V3), is the opportunity map: one metric of the market brief (supply gap, clinicians per
+ * 100,000, retirement exposure, new registrations, licensed in 3+ states) for a specialty or a field, county by county.
+ * The fifth layer is not a designation: providers per 100,000 people from the NPI registry and the Census. It is never combined with an HPSA score. */
+export type Layer = HrsaLayer | 'Supply' | 'Market'
 
 export const SUPPLY_LAYER: Layer = 'Supply'
 
@@ -21,6 +26,7 @@ export const LAYERS: readonly { value: HrsaLayer; label: string; short: string }
 export const MAP_LAYERS: readonly { value: Layer; label: string; short: string }[] = [
   ...LAYERS,
   { value: 'Supply', label: 'Providers per 100,000 people', short: 'provider supply' },
+  { value: 'Market', label: 'Opportunity metrics', short: 'opportunity metric' },
 ]
 
 export const DEFAULT_LAYER: Layer = 'PrimaryCare'
@@ -32,14 +38,17 @@ export type Bucket = 1 | 2 | 3 | 4 | 5
 export const BUCKETS: readonly Bucket[] = [1, 2, 3, 4, 5]
 
 /** The color token (a CSS variable name) of each bucket; 0 is "no designation". The supply layer has its own, purple, ramp. */
-export const bucketToken = (bucket: Bucket | 0, layer?: Layer): string =>
+export const bucketToken = (bucket: Bucket | 0, layer?: Layer, metric?: string): string =>
   bucket === 0
     ? '--color-shortage-none'
-    : layer === 'Supply'
-      ? `--color-supply-${bucket}`
-      : `--color-shortage-${bucket}`
+    : layer === 'Market'
+      ? metricToken(bucket, metric ?? DEFAULT_METRIC)
+      : layer === 'Supply'
+        ? `--color-supply-${bucket}`
+        : `--color-shortage-${bucket}`
 
-export const isHpsa = (layer: Layer): boolean => layer !== 'MedicallyUnderserved' && layer !== 'Supply'
+export const isHpsa = (layer: Layer): boolean =>
+  layer !== 'MedicallyUnderserved' && layer !== 'Supply' && layer !== 'Market'
 
 /**
  * HPSA: the highest score in the county, 1-5, 6-10, 11-15, 16-20 and 21 or more (dental reaches 26). A designation that states no score
@@ -81,6 +90,8 @@ export function bucketLabels(layer: Layer, cuts: readonly number[] = []): string
 export const scoreMeaning = (layer: Layer): string =>
   layer === 'Supply'
     ? 'Providers per 100,000 people: active individual providers in the field, counted from the practice ZIP code in the NPI registry, divided by the county population. Not a shortage designation. A darker county has fewer providers for its population.'
+    : layer === 'Market'
+    ? 'An opportunity metric describes an area, never a clinician. It is not a shortage designation and is not combined with the HRSA scores.'
     : isHpsa(layer)
     ? 'HPSA score: the highest in the county. A higher score means a greater shortage.'
     : 'Index of Medical Underservice: the lowest in the county. A lower index means more underserved.'
@@ -98,7 +109,7 @@ export function countyIndex(
 ): Map<string, CountyEntry> {
   const index = new Map<string, CountyEntry>()
   for (const item of items) {
-    if (layer === 'Supply' || item.layer !== layer || !item.countyFips) continue
+    if (layer === 'Supply' || layer === 'Market' || item.layer !== layer || !item.countyFips) continue
     const score = item.score ?? null
     index.set(item.countyFips, {
       count: item.designationCount ?? 0,
@@ -196,6 +207,8 @@ export function tableRows(
   counties: readonly CountyFeatureProps[],
   index: ReadonlyMap<string, CountyEntry>,
   layer: Layer,
+  /** Market layer only: list the highest value first instead of the lowest. */
+  highestFirst = false,
 ): TableRow[] {
   const rows: TableRow[] = []
   const drawn = new Set<string>()
@@ -224,7 +237,8 @@ export function tableRows(
     })
   }
   // Higher HPSA scores are worse; lower IMU scores and lower supply are worse. Unscored counties go last.
-  const rank = (r: TableRow) => (r.score === null ? Infinity : isHpsa(layer) ? -r.score : r.score)
+  const rank = (r: TableRow) =>
+    r.score === null ? Infinity : isHpsa(layer) || highestFirst ? -r.score : r.score
   return rows.sort(
     (a, b) =>
       rank(a) - rank(b) ||
@@ -239,8 +253,12 @@ export const countyLabel = (name: string, state: string): string => `${name}, ${
 
 export interface MapUrlState {
   layer: Layer
-  /** The field of the supply layer, a taxonomy group name. */
+  /** The field of the supply and market layers, a taxonomy group name. */
   supplyGroup: string
+  /** The market layer's metric. */
+  metric: MetricName
+  /** The market layer's specialty (a landing slug); empty means the field above. */
+  slug: string
   /** Selected county, or null. */
   fips: string | null
   lng: number | null
@@ -251,6 +269,8 @@ export interface MapUrlState {
 export const EMPTY_MAP_STATE: MapUrlState = {
   layer: DEFAULT_LAYER,
   supplyGroup: DEFAULT_SUPPLY_GROUP,
+  metric: DEFAULT_METRIC,
+  slug: '',
   fips: null,
   lng: null,
   lat: null,
@@ -269,23 +289,30 @@ const finite = (raw: string | null, min: number, max: number): number | null => 
  */
 export function parseMapParams(params: URLSearchParams, routeFips?: string | null): MapUrlState {
   const layer = MAP_LAYERS.find((l) => l.value === params.get('discipline'))?.value ?? DEFAULT_LAYER
-  const group = params.get('supplyGroup')?.trim()
+  const group = (params.get('supplyGroup') ?? params.get('group'))?.trim()
   const supplyGroup = group && group.length <= 80 ? group : DEFAULT_SUPPLY_GROUP
+  const metric = MARKET_METRICS.find((m) => m.value === params.get('metric'))?.value ?? DEFAULT_METRIC
+  const rawSlug = params.get('slug')?.trim() ?? ''
+  const slug = /^[a-z0-9-]{1,80}$/.test(rawSlug) ? rawSlug : ''
   const candidate = routeFips ?? params.get('fips')
   const fips = candidate && /^\d{5}$/.test(candidate) ? candidate : null
   const lng = finite(params.get('lng'), -180, 180)
   const lat = finite(params.get('lat'), -90, 90)
   const zoom = finite(params.get('zoom'), 0, 22)
   const view = lng !== null && lat !== null && zoom !== null
-  return { layer, supplyGroup, fips, lng: view ? lng : null, lat: view ? lat : null, zoom: view ? zoom : null }
+  return { layer, supplyGroup, metric, slug, fips, lng: view ? lng : null, lat: view ? lat : null, zoom: view ? zoom : null }
 }
 
 /** Defaults are left out, so the plain page has a clean URL. The county is not written: it belongs to the path. */
 export function serializeMapParams(state: MapUrlState): URLSearchParams {
   const out = new URLSearchParams()
   if (state.layer !== DEFAULT_LAYER) out.set('discipline', state.layer)
-  if (state.layer === 'Supply' && state.supplyGroup !== DEFAULT_SUPPLY_GROUP)
+  if ((state.layer === 'Supply' || (state.layer === 'Market' && !state.slug)) && state.supplyGroup !== DEFAULT_SUPPLY_GROUP)
     out.set('supplyGroup', state.supplyGroup)
+  if (state.layer === 'Market') {
+    if (state.metric !== DEFAULT_METRIC) out.set('metric', state.metric)
+    if (state.slug) out.set('slug', state.slug)
+  }
   if (state.lng !== null && state.lat !== null && state.zoom !== null) {
     out.set('lng', state.lng.toFixed(2))
     out.set('lat', state.lat.toFixed(2))

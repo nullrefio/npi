@@ -38,7 +38,7 @@ public class PostgresMarketTests
         var configuration = new ServiceConfiguration(context, NullLoggerFactory.Instance, new UserContextModel(), new NoCacheProvider(), new DateService());
         var landing = new LandingService(configuration);
         var organizations = new OrganizationService(configuration, new TaxonomyService(configuration), new ProviderService(configuration, new TaxonomyService(configuration), new FakeZipGeolocation(), new Features.Area.Services.AreaService(configuration), new Features.FeeSchedule.Services.FeeScheduleService(configuration), new FeatureSettings()));
-        var market = new MarketService(configuration, landing, organizations);
+        var market = new MarketService(configuration, landing, organizations, new FeatureSettings());
 
         var national = await market.Get("family-medicine", new MarketAreaQueryModel());
         var state = await market.Get("family-medicine", new MarketAreaQueryModel { State = "ga" });
@@ -70,5 +70,38 @@ public class PostgresMarketTests
 
         var sitemap = new SitemapService(configuration, landing, new SiteSettings());
         Assert.Equal(["/market/family-medicine", "/market/family-medicine/ga", "/market/family-medicine/tx"], (await sitemap.GetPage("market", 1)).Urls.Select(x => x.Path));
+    }
+
+    [PostgresFact]
+    public async Task Metric_OnPostgres_ComputesEveryMetric_AndTheLocumJoin()
+    {
+        var builder = new DbContextOptionsBuilder<DataContext>();
+        builder.UseNpiDataNpgsql(PostgresFactAttribute.ConnectionString!, NullLoggerFactory.Instance);
+        await using var context = new DataContext(new ContextStartup("test-user"), builder.Options);
+        await context.Database.ExecuteSqlRawAsync(Truncate);
+        MockDataSeeder.Seed(context);
+        var computed = DateTime.UtcNow;
+        context.MarketSupply.Add(new DbEntity.MarketSupply { CountyFips = "13121", TaxonomyCode = "207Q00000X", ProviderCount = 10, KnownGraduationYearCount = 4, Years40Plus = 2, Years0To9 = 2, NewNpiLast365Days = 2, ComputedTimestamp = computed });
+        context.MarketSupply.Add(new DbEntity.MarketSupply { CountyFips = "48453", TaxonomyCode = "207Q00000X", ProviderCount = 7, ComputedTimestamp = computed });
+        var jane = await context.Provider.Where(x => x.Npi == MockNpis.SmithJane).Select(x => x.Id).SingleAsync();
+        context.ProviderSignal.Add(new DbEntity.ProviderSignal { ProviderId = jane, LicenseStateCount = 4, ComputedTimestamp = computed });
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        var configuration = new ServiceConfiguration(context, NullLoggerFactory.Instance, new UserContextModel(), new NoCacheProvider(), new DateService());
+        var landing = new LandingService(configuration);
+        var organizations = new OrganizationService(configuration, new TaxonomyService(configuration), new ProviderService(configuration, new TaxonomyService(configuration), new FakeZipGeolocation(), new Features.Area.Services.AreaService(configuration), new Features.FeeSchedule.Services.FeeScheduleService(configuration), new FeatureSettings()));
+        var market = new MarketService(configuration, landing, organizations, new FeatureSettings { RecruiterSignals = true });
+
+        foreach (var metric in new[] { MarketMetricConstants.SupplyPer100k, MarketMetricConstants.RetirementExposure, MarketMetricConstants.NewNpiPer100k, MarketMetricConstants.SupplyGap })
+        {
+            var byGroup = await market.Get(new MarketMetricQueryModel { Metric = metric, Group = "Primary care" });
+            var bySlug = await market.Get(new MarketMetricQueryModel { Metric = metric, Slug = "family-medicine" });
+            Assert.Equal(byGroup.Counties.Single(x => x.CountyFips == "13121").Value, bySlug.Counties.Single(x => x.CountyFips == "13121").Value);
+        }
+
+        var locum = await market.Get(new MarketMetricQueryModel { Metric = MarketMetricConstants.LocumReadyShare, Slug = "family-medicine" });
+        Assert.Equal(0.1m, locum.Counties.Single(x => x.CountyFips == "13121").Value);
+        Assert.Equal(0m, locum.Counties.Single(x => x.CountyFips == "48453").Value);
     }
 }

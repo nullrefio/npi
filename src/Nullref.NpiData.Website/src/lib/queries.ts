@@ -17,6 +17,7 @@ import {
   fetchFacilityClinicianSpecialties,
   fetchWeeklyChanges,
   fetchMarketBrief,
+  fetchMarketMetric,
   fetchMarketSpecialties,
   fetchOrganization,
   fetchOwner,
@@ -56,6 +57,7 @@ import {
 import type {
   ChangeFeedRequest,
   MarketAreaRequest,
+  MarketMetric,
   OrganizationCliniciansRequest,
   OrganizationLeaderboardRequest,
   OwnershipFilters,
@@ -79,6 +81,7 @@ export const queryKeys = {
   organizationClinicians: (npi: string, r: OrganizationCliniciansRequest) => ['organization', npi, 'clinicians', r] as const,
   organizationLeaderboard: (r: OrganizationLeaderboardRequest) => ['organization', 'leaderboard', r] as const,
   marketSpecialties: ['market', 'specialties'] as const,
+  marketMetric: (metric: string, slug: string, group: string) => ['market', 'metric', metric, slug, group] as const,
   marketBrief: (slug: string, a: MarketAreaRequest) => ['market', slug, a] as const,
   ownershipSummary: (f: OwnershipFilters) => ['ownership', 'summary', f] as const,
   owners: (f: OwnershipFilters, page: number) => ['ownership', 'owners', f, page] as const,
@@ -172,6 +175,16 @@ export const useFacility = (ccn: string) =>
 /** The market briefs are computed tables read through an hour-long server cache: fetched once per visit, never retried (a 404 is an answer). */
 export const useMarketSpecialties = () =>
   useQuery({ queryKey: queryKeys.marketSpecialties, queryFn: fetchMarketSpecialties, staleTime: 60 * 60 * 1000, retry: false })
+
+/** One county metric across the country: an hour-long server cache, so fetched once per visit. A 404 (a switched-off metric) is an answer. */
+export const useMarketMetric = (metric: MarketMetric, target: { slug?: string; group?: string }, enabled: boolean) =>
+  useQuery({
+    queryKey: queryKeys.marketMetric(metric, target.slug ?? '', target.group ?? ''),
+    queryFn: () => fetchMarketMetric(metric, target),
+    staleTime: 60 * 60 * 1000,
+    retry: false,
+    enabled,
+  })
 
 export const useMarketBrief = (slug: string, area: MarketAreaRequest, enabled = true) =>
   useQuery({

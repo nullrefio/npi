@@ -15,6 +15,8 @@ internal static class MarketSources
     public const string Pay = "BLS OEWS (metro areas)";
     public const string Medicare = "CMS Provider Utilization";
     public const string Billing = "CMS PPEF reassignments";
+    public const string Metric = "NPPES (computed), CMS Doctors and Clinicians and Census ACS";
+    public const string Signals = "NPPES, state license files and CMS PPEF (recruiter signals)";
 }
 
 /// <summary>

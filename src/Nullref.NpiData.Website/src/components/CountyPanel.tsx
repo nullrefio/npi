@@ -7,6 +7,7 @@ import { searchLink } from '../lib/home'
 import { formatMoney, formatPercent, supplyText, wageText } from '../lib/area'
 import { useAreaCounty, useCountyDetail } from '../lib/queries'
 import { LAYERS } from '../lib/shortageMap'
+import { marketPath } from '../lib/market'
 import type { CountyDesignation } from '../lib/api'
 
 const CountyTopSpecialties = lazy(() => import('./InsightSections').then((m) => ({ default: m.CountyTopSpecialties })))
@@ -21,6 +22,19 @@ interface Props {
   onClose: () => void
   /** Move focus to the panel heading when the county changes (a county chosen from the table or the address, not by a map click). */
   focusOnOpen: boolean
+  /** The opportunity map's reading of this county, shown above the designations. */
+  market?: CountyMarket
+}
+
+export interface CountyMarket {
+  metricLabel: string
+  /** The formatted value, or null when the metric is not shown for this county. */
+  valueText: string | null
+  /** The specialty or field the metric is drawn for. */
+  subject: string
+  clinicians: number
+  /** A specialty slug: its market brief for this county is linked. A field has no brief. */
+  slug?: string
 }
 
 function designationLine(d: CountyDesignation): string {
@@ -32,7 +46,7 @@ function designationLine(d: CountyDesignation): string {
 }
 
 /** One county: its designations, how many providers the registry has there and a link into the provider search. */
-export function CountyPanel({ fips, fallbackLabel, onClose, focusOnOpen }: Props) {
+export function CountyPanel({ fips, fallbackLabel, onClose, focusOnOpen, market }: Props) {
   const detail = useCountyDetail(fips)
   // The place data is an extra: when it is missing the designations and providers still show.
   const area = useAreaCounty(fips).data
@@ -65,6 +79,25 @@ export function CountyPanel({ fips, fallbackLabel, onClose, focusOnOpen }: Props
           Close<span className="sr-only"> county details</span>
         </button>
       </div>
+
+      {market && (
+        <section aria-label="Opportunity metric">
+          <h3>{market.metricLabel}</h3>
+          <p>
+            <strong>{market.valueText ?? 'Not shown'}</strong>{' '}
+            <span className="muted">
+              {market.subject}: {market.clinicians.toLocaleString('en-US')} clinician
+              {market.clinicians === 1 ? '' : 's'} in the county
+              {market.valueText === null ? '. Too few people or clinicians to say anything.' : '.'}
+            </span>
+          </p>
+          {market.slug && (
+            <p>
+              <Link to={marketPath(market.slug, { county: fips })}>Open the market brief</Link>
+            </p>
+          )}
+        </section>
+      )}
 
       {detail.isPending && <SkeletonRows rows={3} />}
       {detail.error && (

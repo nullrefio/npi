@@ -48,6 +48,8 @@ export type OrganizationList = Schemas['OrganizationListModel']
 export type OrganizationPage = Schemas['OrganizationListModelPaginatedResponseModel']
 export type MarketBrief = Schemas['MarketBriefModel']
 export type MarketSpecialty = Schemas['MarketSpecialtyModel']
+export type MarketMetric = Schemas['MarketMetricConstants']
+export type MarketMetricResult = Schemas['MarketMetricModel']
 export type MarketSpecialtyList = Schemas['MarketSpecialtyModelListItemsModel']
 export type OwnershipSummary = Schemas['OwnershipSummaryModel']
 export type OwnerListItem = Schemas['OwnerListModel']
@@ -262,6 +264,14 @@ const marketAreaQuery = (a: MarketAreaRequest, q = new URLSearchParams()) => {
 
 /** The specialties the market picker offers, with national counts. */
 export const fetchMarketSpecialties = () => request<MarketSpecialtyList>('/market/specialties')
+
+/** One county metric for the opportunity map: for a specialty (landing slug) or a field (taxonomy group), not both. */
+export const fetchMarketMetric = (metric: MarketMetric, target: { slug?: string; group?: string }) => {
+  const q = new URLSearchParams({ metric })
+  if (target.slug) q.set('slug', target.slug)
+  else if (target.group) q.set('group', target.group)
+  return request<MarketMetricResult>(`/market/metric?${q.toString()}`)
+}
 
 /** The market brief of one specialty (landing slug) nationally, or in a state, metro area or county. */
 export const fetchMarketBrief = (slug: string, a: MarketAreaRequest) => {

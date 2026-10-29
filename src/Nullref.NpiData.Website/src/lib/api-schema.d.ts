@@ -2211,6 +2211,82 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/market/metric": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One county metric across the country for the opportunity map, for exactly one of a specialty slug or a field (taxonomy group). 404 for an unknown specialty or field, or for a metric that is switched off; 422 for neither or both. Cached an hour. */
+        get: {
+            parameters: {
+                query: {
+                    Metric: components["schemas"]["MarketMetricConstants"];
+                    Slug?: string;
+                    Group?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MarketMetricModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/market/{slug}": {
         parameters: {
             query?: never;
@@ -5314,6 +5390,33 @@ export interface components {
             readonly services?: number | null;
             /** Format: int64 */
             readonly beneficiaries?: number | null;
+            readonly source: string;
+        };
+        /** @enum {string} */
+        MarketMetricConstants: "Unknown" | "SupplyPer100k" | "RetirementExposure" | "NewNpiPer100k" | "SupplyGap" | "LocumReadyShare";
+        MarketMetricCountyModel: {
+            readonly countyFips: string;
+            /** Format: decimal */
+            readonly value?: number | null;
+            /** Format: int32 */
+            readonly providerCount: number;
+            /** Format: int64 */
+            readonly population?: number | null;
+        };
+        MarketMetricModel: {
+            readonly metric: components["schemas"]["MarketMetricConstants"];
+            readonly slug?: string | null;
+            readonly group?: string | null;
+            readonly name: string;
+            /** Format: decimal */
+            readonly nationalPer100k?: number | null;
+            /** Format: int32 */
+            readonly populationFloor: number;
+            /** Format: int32 */
+            readonly minimumClinicians: number;
+            readonly counties?: components["schemas"]["MarketMetricCountyModel"][] | null;
+            /** @example 2018-01-09T14:04:06Z */
+            readonly asOf?: string | null;
             readonly source: string;
         };
         MarketPaySectionModel: {

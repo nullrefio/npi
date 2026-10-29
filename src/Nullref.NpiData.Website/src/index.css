@@ -71,6 +71,19 @@
   --color-supply-4: #6c42a8;
   --color-supply-5: #3b1a70;
 
+  /* Opportunity map (V3). Sequential green for the rate and share metrics (dark = higher). Diverging orange to purple for the supply gap, so the pair is told apart by
+     hue and lightness for color-blind readers: orange = below the national rate, pale neutral = near it, purple = above. Both are separate from the HPSA and supply ramps. */
+  --color-metric-1: #cfe8d3;
+  --color-metric-2: #a3d2ab;
+  --color-metric-3: #6fb67c;
+  --color-metric-4: #3a8d4d;
+  --color-metric-5: #17562b;
+  --color-gap-1: #a54a00;
+  --color-gap-2: #f0a35a;
+  --color-gap-3: #d8d2c4;
+  --color-gap-4: #b4a8d8;
+  --color-gap-5: #4b2a8a;
+
   /* Categorical chart slots, assigned in this fixed order and never cycled (validated against surface #ffffff). A seventh category folds into Other. */
   --color-chart-1: #2a78d6; /* blue */
   --color-chart-2: #eb6834; /* orange */
@@ -154,6 +167,17 @@
   --color-supply-3: #8a68c4;
   --color-supply-4: #c2a8ea;
   --color-supply-5: #f0e8fc;
+
+  --color-metric-1: #1c3b26;
+  --color-metric-2: #2d6b41;
+  --color-metric-3: #52a066;
+  --color-metric-4: #92cd9f;
+  --color-metric-5: #e2f6e6;
+  --color-gap-1: #ffb36b;
+  --color-gap-2: #b0702f;
+  --color-gap-3: #343c4a;
+  --color-gap-4: #7566b3;
+  --color-gap-5: #cfc6f5;
 
   /* Categorical chart slots, assigned in this fixed order and never cycled (validated against surface #121b2b). A seventh category folds into Other. */
   --color-chart-1: #3987e5; /* blue */

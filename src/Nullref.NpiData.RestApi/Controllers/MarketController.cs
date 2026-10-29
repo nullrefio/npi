@@ -22,12 +22,19 @@ public class MarketController(ILoggerFactory loggerFactory, IMediator mediator) 
 
     internal const string SpecialtiesPath = "specialties";
 
+    internal const string MetricPath = "metric";
+
     internal const string EmployersPath = SlugPath + "/employers";
 
     [SwaggerOperation(Summary = "Lists the specialties the market picker offers, with national counts. Cached a day.")]
     [HttpGet(SpecialtiesPath)]
     public async Task<ActionResult<ListItemsModel<MarketSpecialtyModel>>> GetSpecialties()
         => Ok(await _mediator.Send(new SpecialtiesMarketQuery()));
+
+    [SwaggerOperation(Summary = "One county metric across the country for the opportunity map, for exactly one of a specialty slug or a field (taxonomy group). 404 for an unknown specialty or field, or for a metric that is switched off; 422 for neither or both. Cached an hour.")]
+    [HttpGet(MetricPath)]
+    public async Task<ActionResult<MarketMetricModel>> GetMetric([Required, FromQuery] MarketMetricQueryModel query)
+        => Ok(await _mediator.Send(new CountyMetricMarketQuery(query)));
 
     [SwaggerOperation(Summary = "The market brief of a specialty nationally or in one state, metro area (CBSA) or county. At most one area. 404 for an unknown slug or area, 422 for more than one area. Cached an hour.")]
     [HttpGet(SlugPath)]

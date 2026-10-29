@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { CountyPanel } from '../components/CountyPanel'
+import type { CountyMarket } from '../components/CountyPanel'
 import { ShortageLegend } from '../components/ShortageLegend'
 import { ShortageMap } from '../components/ShortageMap'
 import type { MapView, ViewRequest } from '../components/ShortageMap'
@@ -9,10 +10,13 @@ import { SkeletonRows } from '../components/Skeleton'
 import { SourceNote } from '../components/SourceNote'
 import { CONUS_BOUNDS, countyBounds, stateBounds, statesInGeo } from '../lib/countyGeo'
 import {
+  useFeatures,
   useMapPoints,
   useCountyGeo,
   useCountySummary,
   useCountySupply,
+  useMarketMetric,
+  useMarketSpecialties,
   useStateOutlines,
   useSupplyGroups,
 } from '../lib/queries'
@@ -28,6 +32,15 @@ import {
   tableRows,
 } from '../lib/shortageMap'
 import type { Layer } from '../lib/shortageMap'
+import {
+  DEFAULT_METRIC,
+  MARKET_METRICS,
+  formatMetric,
+  metricIndex,
+  metricInfo,
+} from '../lib/marketMetric'
+import type { MetricName } from '../lib/marketMetric'
+import { bucketToken } from '../lib/shortageMap'
 import { POINT_LAYERS, parsePointKeys, pointPath, serializePointKeys } from '../lib/mapPoints'
 import type { PointSet, SelectedPoint } from '../lib/mapPoints'
 import { STATES } from '../lib/states'
@@ -46,6 +59,7 @@ export default function ShortageMapPage() {
   const state = useMemo(() => parseMapParams(params, routeFips), [params, routeFips])
   const layerInfo = MAP_LAYERS.find((l) => l.value === state.layer) ?? MAP_LAYERS[0]
   const supplyLayer = state.layer === 'Supply'
+  const marketLayer = state.layer === 'Market'
 
   const summary = useCountySummary()
   const groups = useSupplyGroups()
@@ -55,6 +69,32 @@ export default function ShortageMapPage() {
     groupNames.find((g) => g.toLowerCase() === state.supplyGroup.toLowerCase()) ??
     DEFAULT_SUPPLY_GROUP
   const supply = useCountySupply(supplyGroup, supplyLayer && groups.isSuccess)
+
+  // The opportunity layer: one metric for a specialty or, without one, for a field. The licensed-in-3+-states metric exists only while the recruiter signals are on.
+  const features = useFeatures()
+  const signalsOn = features.data?.recruiterSignals === true
+  const metrics = useMemo(
+    () => MARKET_METRICS.filter((m) => m.value !== 'LocumReadyShare' || signalsOn),
+    [signalsOn],
+  )
+  const metric: MetricName = metrics.some((m) => m.value === state.metric)
+    ? state.metric
+    : DEFAULT_METRIC
+  const specialties = useMarketSpecialties()
+  const specialtyList = useMemo(() => specialties.data?.items ?? [], [specialties.data])
+  // A specialty from a stale link that the picker does not offer falls back to the field.
+  const slug =
+    state.slug && (!specialties.isSuccess || specialtyList.some((x) => x.slug === state.slug))
+      ? state.slug
+      : ''
+  const subject = slug
+    ? (specialtyList.find((x) => x.slug === slug)?.name ?? slug)
+    : supplyGroup
+  const marketQuery = useMarketMetric(
+    metric,
+    slug ? { slug } : { group: supplyGroup },
+    marketLayer && (slug !== '' ? specialties.isSuccess : groups.isSuccess),
+  )
   const geo = useCountyGeo()
   const outlines = useStateOutlines()
 
@@ -85,16 +125,25 @@ export default function ShortageMapPage() {
   const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   const supplyData = useMemo(() => supplyIndex(supply.data?.items ?? []), [supply.data])
+  const marketData = useMemo(
+    () => metricIndex(marketQuery.data, metric),
+    [marketQuery.data, metric],
+  )
   const hrsaIndex = useMemo(
     () => countyIndex(summary.data?.items ?? [], state.layer),
     [summary.data, state.layer],
   )
-  const index = supplyLayer ? supplyData.index : hrsaIndex
-  const cuts = supplyLayer ? supplyData.cuts : []
+  const index = marketLayer ? marketData.index : supplyLayer ? supplyData.index : hrsaIndex
+  const cuts = marketLayer ? marketData.cuts : supplyLayer ? supplyData.cuts : []
+  const info = metricInfo(metric)
+  const tokenFor = useCallback(
+    (b: Parameters<typeof bucketToken>[0]) => bucketToken(b, 'Market', metric),
+    [metric],
+  )
   const counties = useMemo(() => geo.data?.features.map((f) => f.properties) ?? [], [geo.data])
   const allRows = useMemo(
-    () => tableRows(counties, index, state.layer),
-    [counties, index, state.layer],
+    () => tableRows(counties, index, state.layer, marketLayer && !info.ascending),
+    [counties, index, state.layer, marketLayer, info.ascending],
   )
   const rows = useMemo(
     () => (stateFocus ? allRows.filter((r) => r.state === stateFocus) : allRows),
@@ -112,7 +161,9 @@ export default function ShortageMapPage() {
   const title =
     routeFips && state.fips
       ? `${labelOf(state.fips)}: shortage designations`
-      : supplyLayer
+      : marketLayer
+        ? `${info.label} by county: ${subject}`
+        : supplyLayer
         ? 'Providers per 100,000 people by county'
         : 'Health professional shortage areas by county'
   useDocumentMeta(
@@ -165,6 +216,17 @@ export default function ShortageMapPage() {
     })
   }
 
+  const setMarket = (next: { metric?: MetricName; slug?: string; group?: string }) => {
+    const merged = {
+      ...state,
+      layer: 'Market' as const,
+      metric: next.metric ?? metric,
+      slug: next.slug ?? slug,
+      supplyGroup: next.group ?? supplyGroup,
+    }
+    setParams(withPoints(serializeMapParams(merged), pointKeys), { replace: true })
+  }
+
   const onViewChange = useCallback(
     (view: MapView) => {
       clearTimeout(saveTimer.current)
@@ -194,10 +256,29 @@ export default function ShortageMapPage() {
     ask(CONUS_BOUNDS)
   }
 
-  const failed = summary.error ?? geo.error ?? (supplyLayer ? (supply.error ?? groups.error) : null)
-  const loading = summary.isPending || geo.isPending || (supplyLayer && supply.isPending)
+  const failed =
+    summary.error ??
+    geo.error ??
+    (supplyLayer ? (supply.error ?? groups.error) : null) ??
+    (marketLayer ? (marketQuery.error ?? (slug ? specialties.error : groups.error)) : null)
+  const loading =
+    summary.isPending ||
+    geo.isPending ||
+    (supplyLayer && supply.isPending) ||
+    (marketLayer && marketQuery.isPending)
   const showMap = mode === 'map' && !mapBroken
   const hoverEntry = hover ? index.get(hover) : undefined
+  const countyMarket: CountyMarket | undefined =
+    marketLayer && state.fips
+      ? {
+          metricLabel: info.label,
+          valueText: index.has(state.fips) ? formatMetric(metric, index.get(state.fips)?.score) : null,
+          subject,
+          clinicians:
+            marketQuery.data?.counties?.find((c) => c.countyFips === state.fips)?.providerCount ?? 0,
+          slug: slug || undefined,
+        }
+      : undefined
 
   return (
     <div className="shortage-page">
@@ -237,13 +318,49 @@ export default function ShortageMapPage() {
             </label>
           ))}
         </fieldset>
-        {supplyLayer && (
+        {marketLayer && (
+          <>
+            <div className="field">
+              <label htmlFor="market-metric">Metric</label>
+              <select
+                id="market-metric"
+                value={metric}
+                onChange={(e) => setMarket({ metric: e.target.value as MetricName })}
+              >
+                {metrics.map((m) => (
+                  <option key={m.value} value={m.value}>
+                    {m.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="market-specialty">Specialty</label>
+              <select
+                id="market-specialty"
+                value={slug}
+                onChange={(e) => setMarket({ slug: e.target.value })}
+                disabled={!specialties.isSuccess}
+              >
+                <option value="">Whole field (choose below)</option>
+                {specialtyList.map((x) => (
+                  <option key={x.slug} value={x.slug}>
+                    {x.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </>
+        )}
+        {(supplyLayer || (marketLayer && !slug)) && (
           <div className="field">
             <label htmlFor="shortage-field">Field</label>
             <select
               id="shortage-field"
               value={supplyGroup}
-              onChange={(e) => setSupplyGroup(e.target.value)}
+              onChange={(e) =>
+                marketLayer ? setMarket({ group: e.target.value }) : setSupplyGroup(e.target.value)
+              }
               disabled={groupNames.length === 0}
             >
               {(groupNames.length > 0 ? groupNames : [supplyGroup]).map((g) => (
@@ -306,7 +423,7 @@ export default function ShortageMapPage() {
           ? 'Loading county data…'
           : failed
             ? ''
-            : `${allRows.length.toLocaleString()} counties ${supplyLayer ? `have a ${supplyGroup.toLowerCase()} provider rate` : `have a ${layerInfo.short} designation`}.${state.fips ? ` Selected: ${labelOf(state.fips)}.` : ''}`}
+            : `${allRows.length.toLocaleString()} counties ${marketLayer ? `have a ${info.short} figure for ${subject.toLowerCase()}` : supplyLayer ? `have a ${supplyGroup.toLowerCase()} provider rate` : `have a ${layerInfo.short} designation`}.${state.fips ? ` Selected: ${labelOf(state.fips)}.` : ''}`}
       </p>
       {mapBroken && (
         <p className="muted">
@@ -342,6 +459,7 @@ export default function ShortageMapPage() {
                   states={outlines.data ?? null}
                   index={index}
                   layer={state.layer}
+                  tokenFor={marketLayer ? tokenFor : undefined}
                   selected={state.fips}
                   initialView={
                     state.lng !== null && state.lat !== null && state.zoom !== null
@@ -360,7 +478,9 @@ export default function ShortageMapPage() {
                   onViewChange={onViewChange}
                   onUnavailable={() => setMapBroken(true)}
                   label={
-                    supplyLayer
+                    marketLayer
+                      ? `Map of United States counties by ${info.short}, ${subject.toLowerCase()}`
+                      : supplyLayer
                       ? `Map of United States counties by ${supplyGroup.toLowerCase()} providers per 100,000 people`
                       : `Map of United States counties by ${layerInfo.short} shortage designation`
                   }
@@ -368,7 +488,9 @@ export default function ShortageMapPage() {
                 />
                 <p className="shortage-hover muted" aria-hidden="true">
                   {hover
-                    ? supplyLayer
+                    ? marketLayer
+                      ? `${labelOf(hover)}: ${hoverEntry ? `${formatMetric(metric, hoverEntry.score)}, ${hoverEntry.count.toLocaleString()} clinician${hoverEntry.count === 1 ? '' : 's'}` : 'not shown'}`
+                      : supplyLayer
                       ? `${labelOf(hover)}: ${hoverEntry ? `${hoverEntry.count.toLocaleString()} provider${hoverEntry.count === 1 ? '' : 's'}, ${hoverEntry.score?.toFixed(1)} per 100,000 people` : 'no population figure'}`
                       : `${labelOf(hover)}: ${hoverEntry ? `${hoverEntry.count} designation${hoverEntry.count === 1 ? '' : 's'}${hoverEntry.score === null ? '' : `, ${isHpsa(state.layer) ? 'score' : 'index'} ${hoverEntry.score}`}` : 'no designation'}`
                     : 'Point at a county to read it.'}
@@ -383,11 +505,18 @@ export default function ShortageMapPage() {
                 rows={rows}
                 layer={state.layer}
                 cuts={cuts}
+                metric={metric}
                 selected={state.fips}
                 onSelect={(f) => select(f, 'other')}
               />
             )}
-            <ShortageLegend layer={state.layer} cuts={cuts} supplyGroup={supplyGroup} />
+            <ShortageLegend
+              layer={state.layer}
+              cuts={cuts}
+              supplyGroup={supplyGroup}
+              metric={metric}
+              subject={subject}
+            />
             {pointKeys.length > 0 && (
               <section className="panel point-panel" aria-label="Markers">
                 <h2>Markers</h2>
@@ -460,6 +589,7 @@ export default function ShortageMapPage() {
               fips={state.fips}
               fallbackLabel={labelOf(state.fips)}
               focusOnOpen={!fromMap}
+              market={countyMarket}
               onClose={() => select(null, 'other')}
             />
           )}
@@ -469,6 +599,29 @@ export default function ShortageMapPage() {
       <section aria-labelledby="shortage-notes">
         <h2 id="shortage-notes">About this data</h2>
         <ul className="plain-list">
+          {marketLayer && (
+            <>
+              <li>
+                {info.meaning} The figures describe areas, never a clinician. Counties with fewer
+                than {marketQuery.data?.populationFloor?.toLocaleString('en-US') ?? '5,000'} residents
+                have no rate, and shares need at least {marketQuery.data?.minimumClinicians ?? 5}{' '}
+                clinicians in the county; those counties are left uncolored.
+              </li>
+              <li>
+                Clinicians are active individual providers whose primary NPI taxonomy is in the
+                specialty or field, placed by the county of their practice ZIP code. A ZIP code can
+                cross a county line. The registry is not a count of working clinicians, and the
+                graduation year behind retirement exposure comes from Medicare enrollment, so it
+                covers Medicare billers only. This is not a forecast of anyone retiring or leaving.
+              </li>
+              {metric === 'LocumReadyShare' && (
+                <li>
+                  Licensed in three or more states counts the state license files we load; a state
+                  whose file is not loaded is not counted.
+                </li>
+              )}
+            </>
+          )}
           {supplyLayer && (
             <li>
               Providers per 100,000 people counts active individual providers whose primary
@@ -499,7 +652,7 @@ export default function ShortageMapPage() {
         </ul>
         <SourceNote kind="HrsaHpsa" label="HRSA Health Professional Shortage Areas" />
         <SourceNote kind="HrsaMuaP" label="HRSA Medically Underserved Areas and Populations" />
-        {supplyLayer && (
+        {(supplyLayer || marketLayer) && (
           <SourceNote kind="CensusAcs" label="Census Bureau American Community Survey" />
         )}
         {pointKeys.includes('hrsa340b') && (

@@ -80,4 +80,41 @@ public class MarketControllerIT(CustomWebApplicationFactory factory, ITestOutput
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull((await ReadOk<PagedResponse<OrganizationDto>>(response)).Items);
     }
+
+    private record MetricDto(List<object> Counties, string Name);
+
+    [Theory]
+    [InlineData("metric?metric=SupplyPer100k&slug=family-medicine")]
+    [InlineData("metric?metric=SupplyGap&group=Primary%20care")]
+    [InlineData("metric?metric=RetirementExposure&slug=family-medicine")]
+    public async Task Metric_BySlugOrGroup_IsOk_AndNotCapturedByTheSlugRoute(string path)
+    {
+        var model = await ReadOk<MetricDto>(await _client.GetAsync($"{DomainPath}/{path}"));
+
+        Assert.NotNull(model.Counties);
+        Assert.False(string.IsNullOrEmpty(model.Name));
+    }
+
+    [Theory]
+    [InlineData("metric?slug=family-medicine")]
+    [InlineData("metric?metric=SupplyGap")]
+    [InlineData("metric?metric=SupplyGap&slug=family-medicine&group=Primary%20care")]
+    [InlineData("metric?metric=Bogus&slug=family-medicine")]
+    public async Task Metric_InvalidRequest_IsUnprocessable(string path)
+    {
+        var response = await _client.GetAsync($"{DomainPath}/{path}");
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("metric?metric=SupplyGap&slug=no-such-specialty")]
+    [InlineData("metric?metric=SupplyGap&group=Not%20a%20field")]
+    [InlineData("metric?metric=LocumReadyShare&slug=family-medicine")]
+    public async Task Metric_UnknownOrSwitchedOff_IsNotFound(string path)
+    {
+        var response = await _client.GetAsync($"{DomainPath}/{path}");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 }

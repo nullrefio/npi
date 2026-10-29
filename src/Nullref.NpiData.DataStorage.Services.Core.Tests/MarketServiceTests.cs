@@ -5,6 +5,7 @@ using Nullref.NpiData.DataStorage.Services.Core.Features.Market.Services;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Organization.Models;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Organization.Services;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Taxonomy.Services;
+using Nullref.NpiData.Infrastructure;
 using Nullref.NpiData.MockData;
 
 namespace Nullref.NpiData.DataStorage.Services.Core.Tests;
@@ -20,11 +21,11 @@ public class MarketServiceTests(ITestOutputHelper outputHelper) : TestBase(outpu
     private const string NursePractitioner = "363L00000X";
     private static readonly DateTime Computed = new(2026, 9, 1, 0, 0, 0, DateTimeKind.Utc);
 
-    private MarketService Service()
+    private MarketService Service(bool signals = false)
     {
         var landing = GetService<LandingService>();
         var organizations = GetService<OrganizationService>(GetService<TaxonomyService>(), ProviderService());
-        return GetService<MarketService>(landing, organizations);
+        return GetService<MarketService>(landing, organizations, new FeatureSettings { RecruiterSignals = signals });
     }
 
     private async Task<string> Slug(string code) => (await GetService<LandingService>().SpecialtiesByCode())[code].Slug;
@@ -266,5 +267,127 @@ public class MarketServiceTests(ITestOutputHelper outputHelper) : TestBase(outpu
         Assert.Equal(2, list.Items.Count);
         Assert.Equal(17, list.Items.Single(x => x.Slug == "family-medicine").ProviderCount);
         Assert.Equal(list.Items.OrderBy(x => x.Name, StringComparer.Ordinal).Select(x => x.Slug), list.Items.Select(x => x.Slug));
+    }
+
+    private static MarketMetricQueryModel Metric(MarketMetricConstants metric, string? slug = null, string? group = null) => new() { Metric = metric, Slug = slug, Group = group };
+
+    private async Task<long> People() => await context.AreaDemographics.Where(x => x.Population > 0).SumAsync(x => (long)x.Population!.Value);
+
+    [Fact]
+    public async Task Metric_SupplyPer100k_RatesPopulatedCountiesAndLeavesTheRestUncolored()
+    {
+        Supply("13121", FamilyMedicine, 10);
+        Supply("48453", FamilyMedicine, 5);
+        Supply("13089", FamilyMedicine, 5);
+        context.AreaDemographics.Add(new DbEntity.AreaDemographics { GeographyType = AreaGeographyConstants.County, GeographyCode = "13999", SurveyYear = 2023, AreaName = "Tiny", Population = MarketService.MetricPopulationFloor - 1 });
+        context.SaveChanges();
+        context.ChangeTracker.Clear();
+        Supply("13999", FamilyMedicine, 3);
+
+        var model = await Service().Get(Metric(MarketMetricConstants.SupplyPer100k, slug: await Slug(FamilyMedicine)));
+
+        Assert.Equal("Family Medicine", model.Name);
+        Assert.Equal(MarketService.MetricPopulationFloor, model.PopulationFloor);
+        Assert.Equal(Math.Round(10 * 100000m / 1_066_710, 2), model.Counties.Single(x => x.CountyFips == "13121").Value);
+        Assert.Equal(Math.Round(5 * 100000m / 1_290_188, 2), model.Counties.Single(x => x.CountyFips == "48453").Value);
+        Assert.Equal(0m, model.Counties.Single(x => x.CountyFips == "17031").Value);
+        var noPopulation = model.Counties.Single(x => x.CountyFips == "13089");
+        Assert.Null(noPopulation.Value);
+        Assert.Equal(5, noPopulation.ProviderCount);
+        var tiny = model.Counties.Single(x => x.CountyFips == "13999");
+        Assert.Null(tiny.Value);
+        Assert.Equal(3, tiny.ProviderCount);
+        Assert.NotNull(model.AsOf);
+        Assert.Equal(model.Counties.Select(x => x.CountyFips).Order(StringComparer.Ordinal), model.Counties.Select(x => x.CountyFips));
+    }
+
+    [Fact]
+    public async Task Metric_SupplyGap_IsTheCountyRateAsAPercentOfTheNationalRate()
+    {
+        Supply("13121", FamilyMedicine, 10);
+        Supply("48453", FamilyMedicine, 5);
+
+        var model = await Service().Get(Metric(MarketMetricConstants.SupplyGap, slug: await Slug(FamilyMedicine)));
+
+        var people = await People();
+        var national = Math.Round(15 * 100000m / people, 2);
+        Assert.Equal(national, model.NationalPer100k);
+        var fulton = 10 * 100000m / 1_066_710;
+        Assert.Equal(Math.Round(fulton / national * 100m, 1), model.Counties.Single(x => x.CountyFips == "13121").Value);
+        Assert.Equal(0m, model.Counties.Single(x => x.CountyFips == "17031").Value);
+    }
+
+    [Fact]
+    public async Task Metric_NewNpiPer100k_UsesTheLastYear()
+    {
+        Supply("13121", FamilyMedicine, 10, new365: 4, new90: 1);
+
+        var model = await Service().Get(Metric(MarketMetricConstants.NewNpiPer100k, slug: await Slug(FamilyMedicine)));
+
+        Assert.Equal(Math.Round(4 * 100000m / 1_066_710, 2), model.Counties.Single(x => x.CountyFips == "13121").Value);
+    }
+
+    [Fact]
+    public async Task Metric_RetirementExposure_NeedsFiveClinicians()
+    {
+        Supply("13121", FamilyMedicine, 10, known: 8, years30To39: 2, years40Plus: 2);
+        Supply("48453", FamilyMedicine, 4, known: 4, years40Plus: 4);
+
+        var model = await Service().Get(Metric(MarketMetricConstants.RetirementExposure, slug: await Slug(FamilyMedicine)));
+
+        Assert.Equal(0.5m, model.Counties.Single(x => x.CountyFips == "13121").Value);
+        Assert.Null(model.Counties.Single(x => x.CountyFips == "48453").Value);
+        Assert.Equal(4, model.Counties.Single(x => x.CountyFips == "48453").ProviderCount);
+    }
+
+    [Fact]
+    public async Task Metric_Group_SumsTheGroupsSpecialtiesOnly()
+    {
+        Supply("13121", FamilyMedicine, 10);
+        Supply("13121", "208000000X", 6);
+        Supply("13121", NursePractitioner, 99);
+
+        var model = await Service().Get(Metric(MarketMetricConstants.SupplyPer100k, group: "primary care"));
+
+        Assert.Equal(TaxonomyGroups.PrimaryCare, model.Group);
+        Assert.Null(model.Slug);
+        Assert.Equal(16, model.Counties.Single(x => x.CountyFips == "13121").ProviderCount);
+    }
+
+    [Fact]
+    public async Task Metric_BadRequests_AreRejected()
+    {
+        var slug = await Slug(FamilyMedicine);
+
+        await Assert.ThrowsAsync<RequestValidationException>(() => Service().Get(Metric(MarketMetricConstants.Unknown, slug: slug)));
+        await Assert.ThrowsAsync<RequestValidationException>(() => Service().Get(Metric(MarketMetricConstants.SupplyGap)));
+        await Assert.ThrowsAsync<RequestValidationException>(() => Service().Get(Metric(MarketMetricConstants.SupplyGap, slug: slug, group: TaxonomyGroups.PrimaryCare)));
+        await Assert.ThrowsAsync<EntityNotFoundException>(() => Service().Get(Metric(MarketMetricConstants.SupplyGap, slug: "underwater-basket-weaving")));
+        await Assert.ThrowsAsync<EntityNotFoundException>(() => Service().Get(Metric(MarketMetricConstants.SupplyGap, group: "Not a field")));
+    }
+
+    [Fact]
+    public async Task Metric_NoComputedSupply_HasNoCounties()
+    {
+        var model = await Service().Get(Metric(MarketMetricConstants.SupplyPer100k, slug: await Slug(FamilyMedicine)));
+
+        Assert.Empty(model.Counties);
+        Assert.Null(model.AsOf);
+    }
+
+    [Fact]
+    public async Task Metric_LocumReadyShare_IsOffUnlessTheRecruiterSignalsAreOn()
+    {
+        Supply("13121", FamilyMedicine, 10);
+        var jane = await context.Provider.Where(x => x.Npi == MockNpis.SmithJane).Select(x => x.Id).SingleAsync();
+        context.ProviderSignal.Add(new DbEntity.ProviderSignal { ProviderId = jane, LicenseStateCount = MarketService.LocumReadyMinStates, ComputedTimestamp = Computed });
+        context.SaveChanges();
+        context.ChangeTracker.Clear();
+        var slug = await Slug(FamilyMedicine);
+
+        await Assert.ThrowsAsync<EntityNotFoundException>(() => Service(signals: false).Get(Metric(MarketMetricConstants.LocumReadyShare, slug: slug)));
+
+        var model = await Service(signals: true).Get(Metric(MarketMetricConstants.LocumReadyShare, slug: slug));
+        Assert.Equal(0.1m, model.Counties.Single(x => x.CountyFips == "13121").Value);
     }
 }

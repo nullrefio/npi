@@ -294,3 +294,61 @@ public class MarketSpecialtyModel : AbstractValidatableModel, IModel
     [Required]
     public int ProviderCount { get; internal set; }
 }
+
+/// <summary>One county of a map metric. <see cref="Value"/> is null where the metric is not shown (too few people or clinicians to say anything).</summary>
+[ReadOnly(true)]
+public class MarketMetricCountyModel : AbstractValidatableModel, IModel
+{
+    [Required]
+    [MaxLength(DbEntity.MarketSupply.MaxLengthValues.CountyFips)]
+    public string CountyFips { get; internal set; } = string.Empty;
+
+    public decimal? Value { get; internal set; }
+
+    /// <summary>The clinicians of the specialty or field in the county.</summary>
+    [Required]
+    public int ProviderCount { get; internal set; }
+
+    public long? Population { get; internal set; }
+}
+
+/// <summary>
+/// A county metric across the country. Values are rates or shares of the counties' own clinicians and residents, never a statement about one clinician. Supply gap
+/// is the county rate as a percent of <see cref="NationalPer100k"/>. Counties under <see cref="PopulationFloor"/> residents have no rate, and shares need at
+/// least <see cref="MinimumClinicians"/> clinicians.
+/// </summary>
+[ReadOnly(true)]
+public class MarketMetricModel : AbstractValidatableModel, IModel
+{
+    [Required]
+    public MarketMetricConstants Metric { get; internal set; }
+
+    /// <summary>The specialty slug, or null for a field.</summary>
+    [MaxLength(80)]
+    public string? Slug { get; internal set; }
+
+    /// <summary>The field (taxonomy group) name, or null for a specialty.</summary>
+    [MaxLength(80)]
+    public string? Group { get; internal set; }
+
+    /// <summary>Display name of the specialty or field.</summary>
+    [Required]
+    [MaxLength(200)]
+    public string Name { get; internal set; } = string.Empty;
+
+    public decimal? NationalPer100k { get; internal set; }
+
+    [Required]
+    public int PopulationFloor { get; internal set; }
+
+    [Required]
+    public int MinimumClinicians { get; internal set; }
+
+    public List<MarketMetricCountyModel> Counties { get; internal set; } = [];
+
+    public LocalDateTime? AsOf { get; internal set; }
+
+    [Required]
+    [MaxLength(200)]
+    public string Source { get; internal set; } = string.Empty;
+}

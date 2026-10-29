@@ -59,6 +59,10 @@ async function mockApi(page: Page) {
       if (url.searchParams.get('county') === '13121') return route.fulfill(json(fx.marketBrief({ level: 'County', code: '13121', name: 'Fulton County, Georgia', state: 'GA', countyCount: 1 })))
       return route.fulfill(json(fx.marketBrief({ level: 'National', code: null, name: 'United States', state: null, countyCount: 3100 })))
     }
+    if (hit(/^\/market\/metric$/)) {
+      const group = url.searchParams.get('group')
+      return route.fulfill(json(fx.marketMetric(url.searchParams.get('metric') ?? 'SupplyGap', allFips, group ? null : (url.searchParams.get('slug') ?? 'family-medicine'))))
+    }
     if (hit(/^\/ownership\/summary$/)) return route.fulfill(json(fx.ownSummary))
     if (hit(/^\/ownership\/owners$/)) return route.fulfill(json(fx.ownOwners))
     if (hit(/^\/ownership\/owner\/0100000001$/)) return route.fulfill(json(fx.ownOwner))
@@ -76,6 +80,9 @@ const PAGES: { name: string; url: string; wait: RegExp }[] = [
   { name: 'changes', url: '/changes', wait: /Changes per week/ },
   { name: 'shortage-map', url: '/shortage-areas', wait: /Health professional shortage areas/ },
   { name: 'shortage-county', url: '/shortage-areas/13121', wait: /Largest specialties/ },
+  { name: 'opportunity-gap', url: '/shortage-areas?discipline=Market&slug=family-medicine', wait: /counties have a supply gap figure/ },
+  { name: 'opportunity-retirement', url: '/shortage-areas?discipline=Market&metric=RetirementExposure&slug=family-medicine', wait: /counties have a retirement exposure figure/ },
+  { name: 'opportunity-county', url: '/shortage-areas/13121?discipline=Market&slug=family-medicine', wait: /Open the market brief/ },
   { name: 'facility-hospital', url: '/facility/110001', wait: /Affiliated clinicians by specialty/ },
   { name: 'facility-nursing-home', url: '/facility/335001', wait: /Nursing home staffing/ },
   { name: 'organization', url: '/organization/1000000001', wait: /By specialty/ },

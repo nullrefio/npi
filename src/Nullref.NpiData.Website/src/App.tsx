@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Header } from './components/Header'
 import { Footer } from './components/Footer'
 
@@ -66,6 +66,7 @@ export function App() {
             <Route path="/equipment-suppliers" element={<EquipmentSuppliersPage />} />
             <Route path="/equipment-suppliers/:id" element={<EquipmentSupplierPage />} />
             <Route path="/shortage-areas/:fips?" element={<ShortageMapPage />} />
+            <Route path="/map" element={<Navigate to="/shortage-areas?discipline=Market" replace />} />
             <Route path="/price/:hcpcsCode?" element={<PricePage />} />
             <Route path="/va-facility/:id?" element={<VaFacilityPage />} />
             <Route path="/changes" element={<ChangesPage />} />

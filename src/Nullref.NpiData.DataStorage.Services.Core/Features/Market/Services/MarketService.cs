@@ -7,6 +7,7 @@ using Nullref.NpiData.DataStorage.Services.Core.Features.Market.Models;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Market.Utilities;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Organization.Models;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Organization.Services;
+using Nullref.NpiData.Infrastructure;
 
 namespace Nullref.NpiData.DataStorage.Services.Core.Features.Market.Services;
 
@@ -23,6 +24,10 @@ public interface IMarketService
     /// <summary>The specialties the market picker offers, with national counts.</summary>
     [QueryMethod("Specialties")]
     Task<ListItemsModel<MarketSpecialtyModel>> GetSpecialties();
+
+    /// <summary>One county metric across the country for the opportunity map, for a specialty slug or a field (taxonomy group). 404 for an unknown specialty, field or switched-off metric; 422 for neither or both.</summary>
+    [QueryMethod("CountyMetric")]
+    Task<MarketMetricModel> Get(MarketMetricQueryModel query);
 }
 
 /// <summary>
@@ -40,12 +45,23 @@ public class MarketService : ServiceBase, IMarketService
     internal const int TopOrganizationCount = 10;
     internal const int RetirementExposureYears = 30;
 
+    /// <summary>Counties with fewer residents than this have no rate on the opportunity map: a handful of clinicians in a tiny county says nothing.</summary>
+    internal const int MetricPopulationFloor = 5000;
+
+    /// <summary>Shares (retirement exposure, licensed in 3+ states) need at least this many clinicians in the county.</summary>
+    internal const int MetricMinimumClinicians = 5;
+
+    /// <summary>Recruiter signal: licensed in at least this many states counts as ready for locum work.</summary>
+    internal const int LocumReadyMinStates = 3;
+
     private readonly ILandingService _landingService;
     private readonly IOrganizationService _organizationService;
+    private readonly FeatureSettings _features;
 
-    public MarketService(IServiceConfiguration serviceConfiguration, ILandingService landingService, IOrganizationService organizationService)
+    public MarketService(IServiceConfiguration serviceConfiguration, ILandingService landingService, IOrganizationService organizationService, FeatureSettings features)
         : base(serviceConfiguration)
     {
+        _features = features.ThrowIfArgumentNull();
         _landingService = landingService.ThrowIfArgumentNull();
         _organizationService = organizationService.ThrowIfArgumentNull();
     }
@@ -123,6 +139,108 @@ public class MarketService : ServiceBase, IMarketService
 
         _localCache.GetOrAdd(key, model, BriefCacheTime);
         return model;
+    }
+
+    public async Task<MarketMetricModel> Get(MarketMetricQueryModel query)
+    {
+        query.Validate();
+        if (query.Metric == MarketMetricConstants.LocumReadyShare && !_features.RecruiterSignals)
+        {
+            throw new EntityNotFoundException($"market:metric:{query.Metric}");
+        }
+
+        string name;
+        string? slug = null;
+        string? group = null;
+        IReadOnlyCollection<string> codes;
+        if (!string.IsNullOrEmpty(query.Slug))
+        {
+            var specialty = await _landingService.FindSpecialty(query.Slug);
+            slug = query.Slug;
+            name = specialty.Name;
+            codes = [specialty.TaxonomyCode];
+        }
+        else
+        {
+            group = TaxonomyGroups.All.FirstOrDefault(x => string.Equals(x, query.Group!.Trim(), StringComparison.OrdinalIgnoreCase))
+                ?? throw new EntityNotFoundException($"market:group:{query.Group}");
+            name = group;
+            var taxonomies = await _context.Taxonomy.AsNoTracking().Select(x => new { x.Code, x.Classification, x.Specialization }).ToListAsync();
+            codes = taxonomies.Where(x => TaxonomyGroups.Find(x.Classification, x.Specialization) == group).Select(x => x.Code).Distinct().ToList();
+        }
+
+        var supplyTime = await SupplyTime();
+        var key = $"{CachePrefix}metric:{(int)query.Metric}:{slug ?? group}:{supplyTime?.Ticks}";
+        if (_localCache.TryGet(key, out MarketMetricModel? cached) && cached is not null)
+        {
+            return cached;
+        }
+
+        var model = new MarketMetricModel
+        {
+            Metric = query.Metric,
+            Slug = slug,
+            Group = group,
+            Name = name,
+            PopulationFloor = MetricPopulationFloor,
+            MinimumClinicians = MetricMinimumClinicians,
+            AsOf = Local(supplyTime),
+            Source = query.Metric == MarketMetricConstants.LocumReadyShare ? MarketSources.Signals : MarketSources.Metric,
+        };
+        if (supplyTime is not null)
+        {
+            var populations = await Populations();
+            var rows = await _context.MarketSupply.AsNoTracking().Where(x => codes.Contains(x.TaxonomyCode)).ToListAsync();
+            var counties = rows.GroupBy(x => x.CountyFips, StringComparer.Ordinal)
+                .ToDictionary(g => g.Key, g => new CountyTotals(g.Sum(x => x.ProviderCount), g.Sum(x => x.KnownGraduationYearCount),
+                    g.Sum(x => x.Years30To39) + g.Sum(x => x.Years40Plus), g.Sum(x => x.NewNpiLast365Days)), StringComparer.Ordinal);
+            var people = populations.Values.Sum(x => (long)x.Population);
+            var national = people > 0
+                ? Math.Round(populations.Keys.Sum(f => counties.TryGetValue(f, out var t) ? (long)t.Count : 0) * 100000m / people, 2)
+                : (decimal?)null;
+            model.NationalPer100k = national;
+
+            var locum = query.Metric == MarketMetricConstants.LocumReadyShare ? await LocumReadyCounts(codes) : new Dictionary<string, int>(StringComparer.Ordinal);
+            var fipsList = populations.Keys.Concat(counties.Keys).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal);
+            foreach (var fips in fipsList)
+            {
+                counties.TryGetValue(fips, out var totals);
+                totals ??= new CountyTotals(0, 0, 0, 0);
+                populations.TryGetValue(fips, out var facts);
+                var population = facts?.Population;
+                decimal? rate = population >= MetricPopulationFloor ? totals.Count * 100000m / population : null;
+                decimal? value = query.Metric switch
+                {
+                    MarketMetricConstants.SupplyPer100k => rate is null ? null : Math.Round(rate.Value, 2),
+                    MarketMetricConstants.NewNpiPer100k => population >= MetricPopulationFloor ? Math.Round(totals.New365 * 100000m / population.Value, 2) : null,
+                    MarketMetricConstants.SupplyGap => rate is null || national is not > 0 ? null : Math.Round(rate.Value / national.Value * 100m, 1),
+                    MarketMetricConstants.RetirementExposure => totals.Count >= MetricMinimumClinicians && totals.Known > 0 ? Math.Round(totals.Old / (decimal)totals.Known, 4) : null,
+                    MarketMetricConstants.LocumReadyShare => totals.Count >= MetricMinimumClinicians ? Math.Round(locum.GetValueOrDefault(fips) / (decimal)totals.Count, 4) : null,
+                    _ => null,
+                };
+                model.Counties.Add(new MarketMetricCountyModel { CountyFips = fips, Value = value, ProviderCount = totals.Count, Population = population });
+            }
+        }
+
+        _localCache.GetOrAdd(key, model, BriefCacheTime);
+        return model;
+    }
+
+    private sealed record CountyTotals(int Count, int Known, int Old, int New365);
+
+    /// <summary>The clinicians licensed in <see cref="LocumReadyMinStates"/> or more states per county, by the same rule as the supply table (active individuals, primary taxonomy, practice ZIP).</summary>
+    private async Task<Dictionary<string, int>> LocumReadyCounts(IReadOnlyCollection<string> codes)
+    {
+        var rows = await (
+            from signal in _context.ProviderSignal.AsNoTracking()
+            where signal.LicenseStateCount >= LocumReadyMinStates
+            join provider in _context.Provider.AsNoTracking() on signal.ProviderId equals provider.Id
+            where provider.EntityType == NpiEntityTypeConstants.Individual && (provider.DeactivationDate == null || provider.ReactivationDate > provider.DeactivationDate)
+            join zip in _context.ZipCounty.AsNoTracking() on provider.PracticePostalCode5 equals zip.Zip5
+            where _context.ProviderTaxonomy.Any(t => t.ProviderId == provider.Id && t.IsPrimary && codes.Contains(t.TaxonomyCode))
+            group provider by zip.CountyFips into g
+            select new { Fips = g.Key, Count = g.Count() }).ToListAsync();
+        return rows.ToDictionary(x => x.Fips, x => x.Count, StringComparer.Ordinal);
     }
 
     private async Task<DateTime?> SupplyTime() =>

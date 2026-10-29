@@ -211,3 +211,33 @@ export const marketBrief = (area: { level: string; code: string | null; name: st
 })
 
 export const marketSpecialties = { items: [{ slug: 'family-medicine', name: 'Family Medicine', providerCount: 120000 }, { slug: 'nurse-practitioner', name: 'Nurse Practitioner', providerCount: 90000 }] }
+
+/** A county metric for the opportunity map: synthetic values spread over the whole range, with some counties left without one (too small to say anything). */
+export function marketMetric(metric: string, fipsList: string[], slug: string | null = 'family-medicine') {
+  const national = 38.4
+  return {
+    metric,
+    slug,
+    group: slug ? null : 'Primary care',
+    name: slug ? 'Family Medicine' : 'Primary care',
+    nationalPer100k: national,
+    populationFloor: 5000,
+    minimumClinicians: 5,
+    asOf: '2026-09-01T00:00:00',
+    source: 'NPPES (computed), CMS Doctors and Clinicians and Census ACS',
+    counties: fipsList.map((countyFips) => {
+      const seed = Number(countyFips) % 997
+      const rate = Math.round(((seed % 97) / 97) * 120 * 10) / 10
+      const providerCount = Math.round(rate * 3)
+      const shown = seed % 11 !== 0
+      const value =
+        !shown ? null
+        : metric === 'SupplyGap' ? Math.round((rate / national) * 1000) / 10
+        : metric === 'RetirementExposure' ? Math.round(((seed % 53) / 53) * 0.6 * 1000) / 1000
+        : metric === 'LocumReadyShare' ? Math.round(((seed % 29) / 29) * 0.3 * 1000) / 1000
+        : metric === 'NewNpiPer100k' ? Math.round((rate / 9) * 100) / 100
+        : rate
+      return { countyFips, value, providerCount, population: 20000 + seed * 900 }
+    }),
+  }
+}

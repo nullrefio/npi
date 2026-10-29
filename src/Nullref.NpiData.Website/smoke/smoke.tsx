@@ -260,6 +260,30 @@ check('/shortage-areas (supply layer, unknown field)', render('/shortage-areas?d
   c.setQueryData(['area', 'supply-group'], supplyGroups)
   c.setQueryData(queryKeys.countySupply('Primary care'), countySupply)
 }), 800)
+const metricResult = (metric: string) => ({
+  metric,
+  name: 'Family Medicine',
+  populationFloor: 5000,
+  minimumClinicians: 5,
+  nationalPer100k: 30,
+  counties: [
+    { countyFips: '13121', value: metric === 'RetirementExposure' ? 0.4 : 150, providerCount: 40, population: 1066710 },
+    { countyFips: '48201', value: metric === 'RetirementExposure' ? 0.1 : 30, providerCount: 12, population: 4000000 },
+    { countyFips: '48453', value: null, providerCount: 2, population: 1290188 },
+  ],
+})
+const seedMarket = (metric: string) => (c: QueryClient) => {
+  seedShortage(c)
+  c.setQueryData(queryKeys.marketSpecialties, { items: [{ slug: 'family-medicine', name: 'Family Medicine', providerCount: 100 }] })
+  c.setQueryData(queryKeys.marketMetric(metric, 'family-medicine', ''), metricResult(metric))
+}
+for (const metric of ['SupplyGap', 'SupplyPer100k', 'RetirementExposure', 'NewNpiPer100k'])
+  check(`/shortage-areas (opportunity, ${metric})`, render(`/shortage-areas?discipline=Market&metric=${metric}&slug=family-medicine`, seedMarket(metric)), 800)
+check('/shortage-areas/13121 (opportunity)', render('/shortage-areas/13121?discipline=Market&slug=family-medicine', (c) => {
+  seedMarket('SupplyGap')(c)
+  c.setQueryData(queryKeys.countyDetail('13121'), countyDetail)
+}), 800)
+check('/shortage-areas (opportunity, bad parameters)', render('/shortage-areas?discipline=Market&metric=Nope&slug=Not%20A%20Slug', seedShortage), 600)
 {
   const html = render('/shortage-areas/13121', (c) => {
     seedShortage(c)

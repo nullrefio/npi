@@ -80,3 +80,32 @@ public static class MarketAreaRules
             yield return new ValidationResult("Give at most one of state, cbsa and county.", [nameof(MarketAreaQueryModel.State), nameof(MarketAreaQueryModel.Cbsa), nameof(MarketAreaQueryModel.County)]);
     }
 }
+
+/// <summary>
+/// One county metric for the opportunity map: the metric and exactly one of a specialty (a landing slug) or a field (a taxonomy group name).
+/// </summary>
+public class MarketMetricQueryModel : IValidatableObject, IModel
+{
+    [Required]
+    [EnumDataType(typeof(MarketMetricConstants))]
+    public MarketMetricConstants Metric { get; set; }
+
+    /// <summary>A landing specialty slug, for example family-medicine.</summary>
+    [AutoTrim]
+    [MaxLength(80)]
+    public string? Slug { get; set; }
+
+    /// <summary>A taxonomy group name from the supply groups list, for example Primary care.</summary>
+    [AutoTrim]
+    [MaxLength(80)]
+    public string? Group { get; set; }
+
+    IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
+    {
+        if (Metric == MarketMetricConstants.Unknown)
+            yield return new ValidationResult("Give a metric.", [nameof(Metric)]);
+
+        if (string.IsNullOrEmpty(Slug) == string.IsNullOrEmpty(Group))
+            yield return new ValidationResult("Give exactly one of slug and group.", [nameof(Slug), nameof(Group)]);
+    }
+}

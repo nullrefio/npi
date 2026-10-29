@@ -2227,6 +2227,105 @@
         }
       }
     },
+    "/api/v1/market/metric": {
+      "get": {
+        "tags": [
+          "Market"
+        ],
+        "summary": "One county metric across the country for the opportunity map, for exactly one of a specialty slug or a field (taxonomy group). 404 for an unknown specialty or field, or for a metric that is switched off; 422 for neither or both. Cached an hour.",
+        "parameters": [
+          {
+            "name": "Metric",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/MarketMetricConstants"
+                }
+              ],
+              "displayName": "Metric",
+              "description": "",
+              "allowSort": false
+            }
+          },
+          {
+            "name": "Slug",
+            "in": "query",
+            "schema": {
+              "maxLength": 80,
+              "type": "string",
+              "displayName": "Slug",
+              "description": "",
+              "allowSort": false
+            }
+          },
+          {
+            "name": "Group",
+            "in": "query",
+            "schema": {
+              "maxLength": 80,
+              "type": "string",
+              "displayName": "Group",
+              "description": "",
+              "allowSort": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketMetricModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/market/{slug}": {
       "get": {
         "tags": [
@@ -10197,6 +10296,168 @@
           },
           "source": {
             "maxLength": 100,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Source",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "MarketMetricConstants": {
+        "enum": [
+          "Unknown",
+          "SupplyPer100k",
+          "RetirementExposure",
+          "NewNpiPer100k",
+          "SupplyGap",
+          "LocumReadyShare"
+        ],
+        "type": "string"
+      },
+      "MarketMetricCountyModel": {
+        "required": [
+          "countyFips",
+          "providerCount"
+        ],
+        "type": "object",
+        "properties": {
+          "countyFips": {
+            "maxLength": 5,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "County Fips",
+            "description": "",
+            "allowSort": false
+          },
+          "value": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Value",
+            "description": "",
+            "allowSort": false
+          },
+          "providerCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Provider Count",
+            "description": "",
+            "allowSort": false
+          },
+          "population": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Population",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "MarketMetricModel": {
+        "required": [
+          "metric",
+          "minimumClinicians",
+          "name",
+          "populationFloor",
+          "source"
+        ],
+        "type": "object",
+        "properties": {
+          "metric": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MarketMetricConstants"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "Metric",
+            "description": "",
+            "allowSort": false
+          },
+          "slug": {
+            "maxLength": 80,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Slug",
+            "description": "",
+            "allowSort": false
+          },
+          "group": {
+            "maxLength": 80,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Group",
+            "description": "",
+            "allowSort": false
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Name",
+            "description": "",
+            "allowSort": false
+          },
+          "nationalPer100k": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "National Per100k",
+            "description": "",
+            "allowSort": false
+          },
+          "populationFloor": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Population Floor",
+            "description": "",
+            "allowSort": false
+          },
+          "minimumClinicians": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Minimum Clinicians",
+            "description": "",
+            "allowSort": false
+          },
+          "counties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarketMetricCountyModel"
+            },
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Counties",
+            "description": "",
+            "allowSort": false
+          },
+          "asOf": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09T14:04:06Z",
+            "displayName": "As Of",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDateTime"
+          },
+          "source": {
+            "maxLength": 200,
             "minLength": 1,
             "type": "string",
             "readOnly": true,

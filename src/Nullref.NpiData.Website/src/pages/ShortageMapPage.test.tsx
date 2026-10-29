@@ -101,6 +101,19 @@ const area = {
   ],
 }
 
+const marketMetric = (metric: string) => ({
+  metric,
+  name: 'Family Medicine',
+  populationFloor: 5000,
+  minimumClinicians: 5,
+  nationalPer100k: 30,
+  counties: [
+    { countyFips: '13121', value: metric === 'RetirementExposure' ? 0.4 : 150, providerCount: 40, population: 1066710 },
+    { countyFips: '48201', value: metric === 'RetirementExposure' ? 0.1 : 30, providerCount: 12, population: 4000000 },
+    { countyFips: '48453', value: null, providerCount: 2, population: 1290188 },
+  ],
+})
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 
@@ -120,6 +133,13 @@ function stubApi(overrides: Partial<Record<string, () => Response>> = {}) {
         return json({ items: [{ id: 'DSH110001', name: 'Peachtree General', detail: 'DSH', city: 'Atlanta', state: 'GA', ccn: '110001', latitude: 33.88, longitude: -84.377 }, { id: 'FQHC30001', name: 'Austin Community Health Center', detail: 'CH', city: 'Austin', state: 'TX', latitude: 30.27, longitude: -97.742 }] })
       if (url.includes('/map-point/vafacilities'))
         return json({ items: [{ id: 'vha_508', name: 'Atlanta VA Medical Center', detail: 'VAMC', city: 'Decatur', state: 'GA', latitude: 33.79, longitude: -84.31 }] })
+      if (url.includes('/market/specialties'))
+        return json({ items: [{ slug: 'family-medicine', name: 'Family Medicine', providerCount: 120 }, { slug: 'dentist', name: 'Dentist', providerCount: 80 }] })
+      if (url.includes('/market/metric')) {
+        const m = new URL(url, 'http://x').searchParams.get('metric')
+        return json(marketMetric(m ?? ''))
+      }
+      if (url.endsWith('/feature')) return json({ recruiterSignals: false })
       if (url.includes('us-counties')) return json(geo)
       if (url.includes('us-states')) return json({ type: 'FeatureCollection', features: [] })
       return json({ title: 'Not found' }, 404)
@@ -370,5 +390,66 @@ describe('ShortageMapPage', () => {
       await within(panel).findByText(/could not load/)
       expect(screen.getByRole('table')).toBeInTheDocument()
     })
+  })
+})
+
+describe('ShortageMapPage opportunity layer', () => {
+  it('lists the counties that have a value, lowest supply gap first, and leaves the uncolored ones out', async () => {
+    stubApi()
+    setup('/shortage-areas?discipline=Market&slug=family-medicine')
+    const table = await screen.findByRole('table')
+    const rows = within(table).getAllByRole('row').slice(1)
+    expect(rows.map((r) => within(r).getAllByRole('rowheader')[0].textContent)).toEqual(['Harris', 'Fulton'])
+    expect(within(rows[0]).getByText('30% of national')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('2 counties have a supply gap figure for family medicine.')
+    expect(screen.getByRole('list', { name: /Map legend: supply gap, Family Medicine/ })).toBeInTheDocument()
+    expect(screen.getAllByText(/never a clinician/).length).toBeGreaterThan(0)
+  })
+
+  it('switches metric through the URL and ranks the highest first for the shares', async () => {
+    stubApi()
+    setup('/shortage-areas?discipline=Market&slug=family-medicine')
+    await screen.findByRole('table')
+    await userEvent.selectOptions(await screen.findByLabelText('Metric'), 'RetirementExposure')
+    await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent('metric=RetirementExposure'))
+    await waitFor(() => {
+      const rows = within(screen.getByRole('table')).getAllByRole('row').slice(1)
+      expect(rows.map((r) => within(r).getAllByRole('rowheader')[0].textContent)).toEqual(['Fulton', 'Harris'])
+      expect(within(rows[0]).getByText('40.0%')).toBeInTheDocument()
+    })
+  })
+
+  it('offers the licensed-in-3+-states metric only while the recruiter signals are on', async () => {
+    stubApi()
+    setup('/shortage-areas?discipline=Market&slug=family-medicine')
+    const metric = await screen.findByLabelText('Metric')
+    expect(within(metric).queryByRole('option', { name: 'Licensed in 3+ states' })).toBeNull()
+    expect(within(metric).getAllByRole('option')).toHaveLength(4)
+  })
+
+  it('shows the metric in the county panel with a link to the market brief of the specialty', async () => {
+    stubApi()
+    setup('/shortage-areas/13121?discipline=Market&slug=family-medicine')
+    const panel = await screen.findByRole('complementary')
+    expect(await within(panel).findByText('150% of national')).toBeInTheDocument()
+    expect(within(panel).getByRole('link', { name: 'Open the market brief' })).toHaveAttribute(
+      'href',
+      '/market/family-medicine/county/13121',
+    )
+  })
+
+  it('says so when a county has no value and offers no brief link for a whole field', async () => {
+    stubApi()
+    setup('/shortage-areas/48453?discipline=Market')
+    const panel = await screen.findByRole('complementary')
+    expect(await within(panel).findByText('Not shown')).toBeInTheDocument()
+    expect(within(panel).queryByRole('link', { name: 'Open the market brief' })).toBeNull()
+  })
+
+  it('falls back to the default metric and the field for an address it does not know', async () => {
+    stubApi()
+    setup('/shortage-areas?discipline=Market&metric=Nope&slug=not-a-specialty')
+    expect(await screen.findByLabelText('Metric')).toHaveValue('SupplyGap')
+    await waitFor(() => expect(screen.getByLabelText('Specialty')).toHaveValue(''))
   })
 })
