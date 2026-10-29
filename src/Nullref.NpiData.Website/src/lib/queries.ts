@@ -16,6 +16,8 @@ import {
   fetchCountyInsights,
   fetchFacilityClinicianSpecialties,
   fetchWeeklyChanges,
+  fetchMarketBrief,
+  fetchMarketSpecialties,
   fetchOrganization,
   fetchOwner,
   fetchOwners,
@@ -53,6 +55,7 @@ import {
 } from './api'
 import type {
   ChangeFeedRequest,
+  MarketAreaRequest,
   OrganizationCliniciansRequest,
   OrganizationLeaderboardRequest,
   OwnershipFilters,
@@ -75,6 +78,8 @@ export const queryKeys = {
   organization: (npi: string) => ['organization', npi] as const,
   organizationClinicians: (npi: string, r: OrganizationCliniciansRequest) => ['organization', npi, 'clinicians', r] as const,
   organizationLeaderboard: (r: OrganizationLeaderboardRequest) => ['organization', 'leaderboard', r] as const,
+  marketSpecialties: ['market', 'specialties'] as const,
+  marketBrief: (slug: string, a: MarketAreaRequest) => ['market', slug, a] as const,
   ownershipSummary: (f: OwnershipFilters) => ['ownership', 'summary', f] as const,
   owners: (f: OwnershipFilters, page: number) => ['ownership', 'owners', f, page] as const,
   owner: (pac: string) => ['ownership', 'owner', pac] as const,
@@ -162,6 +167,19 @@ export const useFacility = (ccn: string) =>
     queryKey: queryKeys.facility(ccn),
     queryFn: () => fetchFacility(ccn),
     enabled: ccn !== '',
+  })
+
+/** The market briefs are computed tables read through an hour-long server cache: fetched once per visit, never retried (a 404 is an answer). */
+export const useMarketSpecialties = () =>
+  useQuery({ queryKey: queryKeys.marketSpecialties, queryFn: fetchMarketSpecialties, staleTime: 60 * 60 * 1000, retry: false })
+
+export const useMarketBrief = (slug: string, area: MarketAreaRequest, enabled = true) =>
+  useQuery({
+    queryKey: queryKeys.marketBrief(slug, area),
+    queryFn: () => fetchMarketBrief(slug, area),
+    enabled: enabled && slug !== '',
+    staleTime: 60 * 60 * 1000,
+    retry: false,
   })
 
 export const useOrganization = (npi: string) =>

@@ -18,6 +18,7 @@ import {
   useLandingSpecialtyCity,
   useLandingSpecialtyState,
 } from '../lib/queries'
+import { marketPath } from '../lib/market'
 import { useDocumentMeta } from '../lib/useDocumentMeta'
 
 const SpecialtyInsightsSections = lazy(() =>
@@ -137,6 +138,9 @@ function National({ slug }: { slug: string }) {
           </li>
         ))}
       </ul>
+      <p>
+        <Link to={marketPath(slug)}>Market brief for {name}: supply, age and pay</Link>
+      </p>
       <Suspense fallback={null}>
         <SpecialtyInsightsSections slug={slug} name={name} />
       </Suspense>
@@ -208,6 +212,9 @@ function InState({ slug, state }: { slug: string; state: string }) {
       ) : null}
       <p>
         <Link to={locationPath(state)}>All specialties in {page.stateName}</Link>
+      </p>
+      <p>
+        <Link to={marketPath(slug, { state: page.state })}>Market brief for {name} in {page.stateName}</Link>
       </p>
       <Suspense fallback={null}>
         <SpecialtyInsightsSections slug={slug} name={name} state={page.state} stateName={page.stateName} />

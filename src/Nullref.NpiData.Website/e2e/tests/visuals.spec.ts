@@ -53,6 +53,12 @@ async function mockApi(page: Page) {
     if (hit(/^\/organization\/leaderboard$/)) return route.fulfill(json(fx.orgPage))
     if (hit(/^\/organization\/1000000001\/clinicians$/)) return route.fulfill(json(fx.page([])))
     if (hit(/^\/organization\/1000000001$/)) return route.fulfill(json(fx.organization))
+    if (hit(/^\/market\/specialties$/)) return route.fulfill(json(fx.marketSpecialties))
+    if (hit(/^\/market\/family-medicine$/)) {
+      if (url.searchParams.get('state') === 'GA') return route.fulfill(json(fx.marketBrief({ level: 'State', code: 'GA', name: 'Georgia', state: 'GA', countyCount: 159 })))
+      if (url.searchParams.get('county') === '13121') return route.fulfill(json(fx.marketBrief({ level: 'County', code: '13121', name: 'Fulton County, Georgia', state: 'GA', countyCount: 1 })))
+      return route.fulfill(json(fx.marketBrief({ level: 'National', code: null, name: 'United States', state: null, countyCount: 3100 })))
+    }
     if (hit(/^\/ownership\/summary$/)) return route.fulfill(json(fx.ownSummary))
     if (hit(/^\/ownership\/owners$/)) return route.fulfill(json(fx.ownOwners))
     if (hit(/^\/ownership\/owner\/0100000001$/)) return route.fulfill(json(fx.ownOwner))
@@ -74,6 +80,10 @@ const PAGES: { name: string; url: string; wait: RegExp }[] = [
   { name: 'facility-nursing-home', url: '/facility/335001', wait: /Nursing home staffing/ },
   { name: 'organization', url: '/organization/1000000001', wait: /By specialty/ },
   { name: 'organizations', url: '/organizations', wait: /Acme Primary Care/ },
+  { name: 'market-hub', url: '/market', wait: /Open the brief/ },
+  { name: 'market-national', url: '/market/family-medicine', wait: /Years since graduation/ },
+  { name: 'market-state', url: '/market/family-medicine/ga', wait: /Years since graduation/ },
+  { name: 'market-county', url: '/market/family-medicine/county/13121', wait: /Years since graduation/ },
   { name: 'ownership', url: '/ownership', wait: /Fixture Health Holdings/ },
   { name: 'owner', url: '/owner/0100000001', wait: /Fixture Health Holdings/ },
 ]

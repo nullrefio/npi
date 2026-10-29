@@ -14,6 +14,8 @@ import FacilityPage from '../src/pages/FacilityPage'
 import { CountyTopSpecialties, FacilityClinicianChart, LocationInsightsSections, RegistryAtAGlance, SpecialtyInsightsSections, WeeklyChangesChart } from '../src/components/InsightSections'
 import OrganizationPage from '../src/pages/OrganizationPage'
 import OrganizationsPage from '../src/pages/OrganizationsPage'
+import MarketPage from '../src/pages/MarketPage'
+import { marketBrief } from '../src/test/marketFixture'
 import OwnershipPage from '../src/pages/OwnershipPage'
 import OwnerPage from '../src/pages/OwnerPage'
 import AboutPage from '../src/pages/AboutPage'
@@ -124,6 +126,11 @@ function render(url: string, seed?: (c: QueryClient) => void): string {
           <Route path="/facility/:ccn" element={<FacilityPage />} />
           <Route path="/organization/:npi" element={<OrganizationPage />} />
           <Route path="/organizations" element={<OrganizationsPage />} />
+          <Route path="/market" element={<MarketPage />} />
+          <Route path="/market/:slug" element={<MarketPage />} />
+          <Route path="/market/:slug/metro/:cbsa" element={<MarketPage />} />
+          <Route path="/market/:slug/county/:fips" element={<MarketPage />} />
+          <Route path="/market/:slug/:state" element={<MarketPage />} />
           <Route path="/ownership" element={<OwnershipPage />} />
           <Route path="/owner/:pacId" element={<OwnerPage />} />
           <Route path="/shortage-areas/:fips?" element={<ShortageMapPage />} />
@@ -187,6 +194,17 @@ check('/organization/bad', render('/organization/bad'), 20)
 check('/organizations (loading)', render('/organizations'), 200)
 check('/organizations', render('/organizations', (c) => c.setQueryData(queryKeys.organizationLeaderboard({ pageNumber: 1, pageSize: 25 }), orgPage)), 600)
 check('/organizations (bad parameters)', render('/organizations?state=zz9&taxonomyCode=x&page=-3'), 200)
+check('/market (loading)', render('/market'), 100)
+check('/market', render('/market', (c) => c.setQueryData(queryKeys.marketSpecialties, { items: [{ slug: 'family-medicine', name: 'Family Medicine', providerCount: 100 }] })), 400)
+check('/market/family-medicine (loading)', render('/market/family-medicine'), 20)
+check('/market/family-medicine/georgia (malformed)', render('/market/family-medicine/georgia'), 100)
+for (const [url, area] of [['/market/family-medicine', {}], ['/market/family-medicine/ga', { state: 'GA' }], ['/market/family-medicine/metro/12060', { cbsa: '12060' }], ['/market/family-medicine/county/13121', { county: '13121' }]] as const) {
+  const html = render(url, (c) => c.setQueryData(queryKeys.marketBrief('family-medicine', area), marketBrief()))
+  check(url, html, 1200)
+  for (const text of ['Family Medicine in', 'never a clinician', 'Download market brief (PDF)', 'Billing is not employment', 'Acme Primary Care'])
+    if (!html.includes(text)) failures.push(`${url}: missing "${text}"`)
+}
+check('/market/family-medicine (no sections)', render('/market/family-medicine', (c) => c.setQueryData(queryKeys.marketBrief('family-medicine', {}), marketBrief({ supply: null, age: null, pipeline: null, demand: null, pay: null, medicare: null, billing: null }))), 400)
 const ownSummary = {
   facilityCount: 4, types: [{ facilityType: 'Hospital', count: 3 }, { facilityType: 'Hospice', count: 1 }],
   flags: ['PrivateEquity', 'HoldingCompany', 'Reit', 'ForProfit', 'NonProfit'].flatMap((flag) => [

@@ -11,6 +11,7 @@ const ProviderPage = lazy(() => import('./pages/ProviderPage'))
 const FacilityPage = lazy(() => import('./pages/FacilityPage'))
 const OrganizationPage = lazy(() => import('./pages/OrganizationPage'))
 const OrganizationsPage = lazy(() => import('./pages/OrganizationsPage'))
+const MarketPage = lazy(() => import('./pages/MarketPage'))
 const OwnershipPage = lazy(() => import('./pages/OwnershipPage'))
 const OwnerPage = lazy(() => import('./pages/OwnerPage'))
 const EquipmentSuppliersPage = lazy(() => import('./pages/EquipmentSuppliersPage'))
@@ -55,6 +56,11 @@ export function App() {
             <Route path="/facility/:ccn" element={<FacilityPage />} />
             <Route path="/organization/:npi" element={<OrganizationPage />} />
             <Route path="/organizations" element={<OrganizationsPage />} />
+            <Route path="/market" element={<MarketPage />} />
+            <Route path="/market/:slug" element={<MarketPage />} />
+            <Route path="/market/:slug/metro/:cbsa" element={<MarketPage />} />
+            <Route path="/market/:slug/county/:fips" element={<MarketPage />} />
+            <Route path="/market/:slug/:state" element={<MarketPage />} />
             <Route path="/ownership" element={<OwnershipPage />} />
             <Route path="/owner/:pacId" element={<OwnerPage />} />
             <Route path="/equipment-suppliers" element={<EquipmentSuppliersPage />} />

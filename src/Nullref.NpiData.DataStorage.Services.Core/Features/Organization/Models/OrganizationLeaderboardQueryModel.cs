@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Nullref.NpiData.DataStorage.Services.Core.Features.Market.Models;
 
 namespace Nullref.NpiData.DataStorage.Services.Core.Features.Organization.Models;
 
@@ -30,6 +31,16 @@ public class OrganizationLeaderboardQueryModel : PagingCriteriaModel, IValidatab
     [MaxLength(DbEntity.Provider.MaxLengthValues.PracticeState)]
     public string? State { get; set; }
 
+    /// <summary>A five digit metro area (CBSA) code: the clinicians whose practice ZIP is in one of its counties. At most one of State, CbsaCode and CountyFips.</summary>
+    [AutoTrim]
+    [MaxLength(DbEntity.CountyCbsa.MaxLengthValues.CbsaCode)]
+    public string? CbsaCode { get; set; }
+
+    /// <summary>A five digit county FIPS code: the clinicians whose practice ZIP is in the county. At most one of State, CbsaCode and CountyFips.</summary>
+    [AutoTrim]
+    [MaxLength(DbEntity.MarketSupply.MaxLengthValues.CountyFips)]
+    public string? CountyFips { get; set; }
+
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
         if (PageNumber < 1)
@@ -52,5 +63,8 @@ public class OrganizationLeaderboardQueryModel : PagingCriteriaModel, IValidatab
 
         if (State is { Length: > 0 } state && (state.Length != 2 || !state.All(char.IsAsciiLetter)))
             yield return new ValidationResult("State must be a 2-letter state code.", [nameof(State)]);
+
+        foreach (var result in MarketAreaRules.Validate(State, CbsaCode, CountyFips))
+            yield return result;
     }
 }

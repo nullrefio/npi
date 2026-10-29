@@ -2167,6 +2167,301 @@
         }
       }
     },
+    "/api/v1/market/specialties": {
+      "get": {
+        "tags": [
+          "Market"
+        ],
+        "summary": "Lists the specialties the market picker offers, with national counts. Cached a day.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketSpecialtyModelListItemsModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/market/{slug}": {
+      "get": {
+        "tags": [
+          "Market"
+        ],
+        "summary": "The market brief of a specialty nationally or in one state, metro area (CBSA) or county. At most one area. 404 for an unknown slug or area, 422 for more than one area. Cached an hour.",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9-]{1,80}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "State",
+            "in": "query",
+            "schema": {
+              "maxLength": 40,
+              "type": "string",
+              "displayName": "State",
+              "description": "",
+              "allowSort": false
+            }
+          },
+          {
+            "name": "Cbsa",
+            "in": "query",
+            "schema": {
+              "maxLength": 5,
+              "type": "string",
+              "displayName": "Cbsa",
+              "description": "",
+              "allowSort": false
+            }
+          },
+          {
+            "name": "County",
+            "in": "query",
+            "schema": {
+              "maxLength": 5,
+              "type": "string",
+              "displayName": "County",
+              "description": "",
+              "allowSort": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketBriefModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/market/{slug}/employers": {
+      "get": {
+        "tags": [
+          "Market"
+        ],
+        "summary": "Ranks the organizations the specialty's clinicians in the area bill Medicare through, by clinicians. Billing is not employment. The same ranking as the organization leaderboard.",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9-]{1,80}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "State",
+            "in": "query",
+            "schema": {
+              "maxLength": 40,
+              "type": "string"
+            }
+          },
+          {
+            "name": "Cbsa",
+            "in": "query",
+            "schema": {
+              "maxLength": 5,
+              "type": "string"
+            }
+          },
+          {
+            "name": "County",
+            "in": "query",
+            "schema": {
+              "maxLength": 5,
+              "type": "string"
+            }
+          },
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          },
+          {
+            "name": "Order",
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "Search",
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationListModelPaginatedResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/equipment-supplier": {
       "get": {
         "tags": [
@@ -2459,6 +2754,22 @@
             "in": "query",
             "schema": {
               "maxLength": 40,
+              "type": "string"
+            }
+          },
+          {
+            "name": "CbsaCode",
+            "in": "query",
+            "schema": {
+              "maxLength": 5,
+              "type": "string"
+            }
+          },
+          {
+            "name": "CountyFips",
+            "in": "query",
+            "schema": {
+              "maxLength": 5,
               "type": "string"
             }
           },
@@ -9393,6 +9704,840 @@
             "maxLength": 100,
             "type": "string",
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "MarketAgeSectionModel": {
+        "required": [
+          "knownGraduationYearCount",
+          "providerCount",
+          "source",
+          "unknown",
+          "years0To9",
+          "years10To19",
+          "years20To29",
+          "years30To39",
+          "years40Plus"
+        ],
+        "type": "object",
+        "properties": {
+          "providerCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Provider Count",
+            "description": "",
+            "allowSort": false
+          },
+          "knownGraduationYearCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Known Graduation Year Count",
+            "description": "",
+            "allowSort": false
+          },
+          "years0To9": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Years0To9",
+            "description": "",
+            "allowSort": false
+          },
+          "years10To19": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Years10To19",
+            "description": "",
+            "allowSort": false
+          },
+          "years20To29": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Years20To29",
+            "description": "",
+            "allowSort": false
+          },
+          "years30To39": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Years30To39",
+            "description": "",
+            "allowSort": false
+          },
+          "years40Plus": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Years40Plus",
+            "description": "",
+            "allowSort": false
+          },
+          "unknown": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Unknown",
+            "description": "",
+            "allowSort": false
+          },
+          "retirementExposure": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Retirement Exposure",
+            "description": "",
+            "allowSort": false
+          },
+          "knownShare": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Known Share",
+            "description": "",
+            "allowSort": false
+          },
+          "asOf": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09T14:04:06Z",
+            "displayName": "As Of",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDateTime"
+          },
+          "source": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Source",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "MarketAreaModel": {
+        "required": [
+          "countyCount",
+          "level",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "level": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Level",
+            "description": "",
+            "allowSort": false
+          },
+          "code": {
+            "maxLength": 5,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Code",
+            "description": "",
+            "allowSort": false
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Name",
+            "description": "",
+            "allowSort": false
+          },
+          "state": {
+            "maxLength": 40,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "State",
+            "description": "",
+            "allowSort": false
+          },
+          "countyCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "County Count",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "MarketBillingSectionModel": {
+        "required": [
+          "source"
+        ],
+        "type": "object",
+        "properties": {
+          "organizations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrganizationListModel"
+            },
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Organizations",
+            "description": "",
+            "allowSort": false
+          },
+          "asOf": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09T14:04:06Z",
+            "displayName": "As Of",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDateTime"
+          },
+          "source": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Source",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "MarketBriefModel": {
+        "required": [
+          "area",
+          "specialty"
+        ],
+        "type": "object",
+        "properties": {
+          "specialty": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LandingSpecialtyModel"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "Specialty",
+            "description": "",
+            "allowSort": false
+          },
+          "area": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MarketAreaModel"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "Area",
+            "description": "",
+            "allowSort": false
+          },
+          "supply": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MarketSupplySectionModel"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Supply",
+            "description": "",
+            "allowSort": false
+          },
+          "age": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MarketAgeSectionModel"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Age",
+            "description": "",
+            "allowSort": false
+          },
+          "pipeline": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MarketPipelineSectionModel"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Pipeline",
+            "description": "",
+            "allowSort": false
+          },
+          "demand": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MarketDemandSectionModel"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Demand",
+            "description": "",
+            "allowSort": false
+          },
+          "pay": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MarketPaySectionModel"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Pay",
+            "description": "",
+            "allowSort": false
+          },
+          "medicare": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MarketMedicareSectionModel"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Medicare",
+            "description": "",
+            "allowSort": false
+          },
+          "billing": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MarketBillingSectionModel"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Billing",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "MarketDemandSectionModel": {
+        "required": [
+          "healthCenterSites",
+          "medianHouseholdIncomeIsAverage",
+          "muaCounties",
+          "source"
+        ],
+        "type": "object",
+        "properties": {
+          "population": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Population",
+            "description": "",
+            "allowSort": false
+          },
+          "percent65Plus": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Percent65Plus",
+            "description": "",
+            "allowSort": false
+          },
+          "percentUninsured": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Percent Uninsured",
+            "description": "",
+            "allowSort": false
+          },
+          "medianHouseholdIncome": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Median Household Income",
+            "description": "",
+            "allowSort": false
+          },
+          "medianHouseholdIncomeIsAverage": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Median Household Income Is Average",
+            "description": "",
+            "allowSort": false
+          },
+          "surveyYear": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Survey Year",
+            "description": "",
+            "allowSort": false
+          },
+          "designationDiscipline": {
+            "maxLength": 30,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Designation Discipline",
+            "description": "",
+            "allowSort": false
+          },
+          "hpsaCounties": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Hpsa Counties",
+            "description": "",
+            "allowSort": false
+          },
+          "muaCounties": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Mua Counties",
+            "description": "",
+            "allowSort": false
+          },
+          "healthCenterSites": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Health Center Sites",
+            "description": "",
+            "allowSort": false
+          },
+          "asOf": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09T14:04:06Z",
+            "displayName": "As Of",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDateTime"
+          },
+          "source": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Source",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "MarketMedicareSectionModel": {
+        "required": [
+          "dataYear",
+          "providerCount",
+          "source"
+        ],
+        "type": "object",
+        "properties": {
+          "dataYear": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Data Year",
+            "description": "",
+            "allowSort": false
+          },
+          "providerCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Provider Count",
+            "description": "",
+            "allowSort": false
+          },
+          "services": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Services",
+            "description": "",
+            "allowSort": false
+          },
+          "beneficiaries": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Beneficiaries",
+            "description": "",
+            "allowSort": false
+          },
+          "source": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Source",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "MarketPaySectionModel": {
+        "required": [
+          "socCode",
+          "source",
+          "year"
+        ],
+        "type": "object",
+        "properties": {
+          "socCode": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Soc Code",
+            "description": "",
+            "allowSort": false
+          },
+          "occupationTitle": {
+            "maxLength": 200,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Occupation Title",
+            "description": "",
+            "allowSort": false
+          },
+          "areaName": {
+            "maxLength": 200,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Area Name",
+            "description": "",
+            "allowSort": false
+          },
+          "year": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Year",
+            "description": "",
+            "allowSort": false
+          },
+          "employment": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Employment",
+            "description": "",
+            "allowSort": false
+          },
+          "hourlyMedian": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Hourly Median",
+            "description": "",
+            "allowSort": false
+          },
+          "annualP10": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Annual P10",
+            "description": "",
+            "allowSort": false
+          },
+          "annualP25": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Annual P25",
+            "description": "",
+            "allowSort": false
+          },
+          "annualMedian": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Annual Median",
+            "description": "",
+            "allowSort": false
+          },
+          "annualP75": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Annual P75",
+            "description": "",
+            "allowSort": false
+          },
+          "annualP90": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Annual P90",
+            "description": "",
+            "allowSort": false
+          },
+          "source": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Source",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "MarketPipelineSectionModel": {
+        "required": [
+          "newNpiLast12Months",
+          "newNpiLast90Days",
+          "source"
+        ],
+        "type": "object",
+        "properties": {
+          "newNpiLast90Days": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "New Npi Last90Days",
+            "description": "",
+            "allowSort": false
+          },
+          "newNpiLast12Months": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "New Npi Last12Months",
+            "description": "",
+            "allowSort": false
+          },
+          "newShare": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "New Share",
+            "description": "",
+            "allowSort": false
+          },
+          "asOf": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09T14:04:06Z",
+            "displayName": "As Of",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDateTime"
+          },
+          "source": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Source",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "MarketSpecialtyModel": {
+        "required": [
+          "name",
+          "providerCount",
+          "slug"
+        ],
+        "type": "object",
+        "properties": {
+          "slug": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Slug",
+            "description": "",
+            "allowSort": false
+          },
+          "name": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Name",
+            "description": "",
+            "allowSort": false
+          },
+          "providerCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Provider Count",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "MarketSpecialtyModelListItemsModel": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarketSpecialtyModel"
+            }
+          },
+          "search": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "order": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "MarketSupplySectionModel": {
+        "required": [
+          "countiesWithPopulation",
+          "countiesWithSupply",
+          "providerCount",
+          "source"
+        ],
+        "type": "object",
+        "properties": {
+          "providerCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Provider Count",
+            "description": "",
+            "allowSort": false
+          },
+          "population": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Population",
+            "description": "",
+            "allowSort": false
+          },
+          "per100k": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Per100k",
+            "description": "",
+            "allowSort": false
+          },
+          "statePer100k": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "State Per100k",
+            "description": "",
+            "allowSort": false
+          },
+          "nationalPer100k": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "National Per100k",
+            "description": "",
+            "allowSort": false
+          },
+          "countiesWithSupply": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Counties With Supply",
+            "description": "",
+            "allowSort": false
+          },
+          "countiesWithPopulation": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Counties With Population",
+            "description": "",
+            "allowSort": false
+          },
+          "populationYear": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Population Year",
+            "description": "",
+            "allowSort": false
+          },
+          "asOf": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09T14:04:06Z",
+            "displayName": "As Of",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDateTime"
+          },
+          "source": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Source",
+            "description": "",
+            "allowSort": false
           }
         },
         "additionalProperties": false

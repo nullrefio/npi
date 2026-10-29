@@ -201,6 +201,12 @@ public class OrganizationService : ServiceBase, IOrganizationService
             clinicians = clinicians.Where(x => x.PracticeState == state);
         }
 
+        var zips = await AreaZips(query.CbsaCode, query.CountyFips);
+        if (zips is not null)
+        {
+            clinicians = clinicians.Where(x => zips.Contains(x.PracticePostalCode5!));
+        }
+
         var organizations = _context.Provider.AsNoTracking().Where(x => x.EntityType == NpiEntityTypeConstants.Organization);
         foreach (var token in Tokens(query.Search))
         {
@@ -220,7 +226,7 @@ public class OrganizationService : ServiceBase, IOrganizationService
                 ClinicianCount = r.ClinicianCount,
             });
 
-        var key = $"{CachePrefix}leaderboard:{query.TaxonomyCode}:{query.Group}:{query.State}:{query.Search}:{query.Order}:{query.PageNumber}:{query.PageSize}".ToLowerInvariant();
+        var key = $"{CachePrefix}leaderboard:{query.TaxonomyCode}:{query.Group}:{query.State}:{query.CbsaCode}:{query.CountyFips}:{query.Search}:{query.Order}:{query.PageNumber}:{query.PageSize}".ToLowerInvariant();
         if (_localCache.TryGet(key, out PaginatedResponseModel<OrganizationListModel>? cached) && cached is not null)
         {
             return cached;
@@ -233,6 +239,24 @@ public class OrganizationService : ServiceBase, IOrganizationService
         _localCache.GetOrAdd(key, page, CacheTime);
         return page;
     }
+
+    /// <summary>
+    /// The ZIP codes of a metro area's counties or of one county (through <c>zip_county</c>, the rule the supply tables use), or null when the query names neither. An
+    /// unknown area gives an empty list, so the ranking is empty; the market brief answers 404 for it before it asks.
+    /// </summary>
+    internal async Task<List<string>?> AreaZips(string? cbsaCode, string? countyFips)
+    {
+        if (!string.IsNullOrEmpty(cbsaCode))
+        {
+            var counties = await _context.CountyCbsa.AsNoTracking().Where(x => x.CbsaCode == cbsaCode).Select(x => x.CountyFips).ToListAsync();
+            return await ZipsOf(counties);
+        }
+
+        return string.IsNullOrEmpty(countyFips) ? null : await ZipsOf([countyFips]);
+    }
+
+    private async Task<List<string>> ZipsOf(List<string> counties) =>
+        await _context.ZipCounty.AsNoTracking().Where(x => counties.Contains(x.CountyFips)).Select(x => x.Zip5).Distinct().ToListAsync();
 
     /// <summary>The active individual providers who bill Medicare through the organization's provider row.</summary>
     private IQueryable<DbEntity.Provider> Roster(Guid organizationProviderId)

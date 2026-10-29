@@ -2139,6 +2139,238 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/market/specialties": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the specialties the market picker offers, with national counts. Cached a day. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MarketSpecialtyModelListItemsModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/market/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The market brief of a specialty nationally or in one state, metro area (CBSA) or county. At most one area. 404 for an unknown slug or area, 422 for more than one area. Cached an hour. */
+        get: {
+            parameters: {
+                query?: {
+                    State?: string;
+                    Cbsa?: string;
+                    County?: string;
+                };
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MarketBriefModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/market/{slug}/employers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ranks the organizations the specialty's clinicians in the area bill Medicare through, by clinicians. Billing is not employment. The same ranking as the organization leaderboard. */
+        get: {
+            parameters: {
+                query: {
+                    State?: string;
+                    Cbsa?: string;
+                    County?: string;
+                    PageNumber: number;
+                    PageSize: number;
+                    Order?: string;
+                    Search?: string;
+                };
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OrganizationListModelPaginatedResponseModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/equipment-supplier": {
         parameters: {
             query?: never;
@@ -2380,6 +2612,8 @@ export interface paths {
                     TaxonomyCode?: string;
                     Group?: string;
                     State?: string;
+                    CbsaCode?: string;
+                    CountyFips?: string;
                     PageNumber: number;
                     PageSize: number;
                     Order?: string;
@@ -4997,6 +5231,155 @@ export interface components {
             items: components["schemas"]["MapPointModel"][];
             search?: string | null;
             order?: string | null;
+        };
+        MarketAgeSectionModel: {
+            /** Format: int32 */
+            readonly providerCount: number;
+            /** Format: int32 */
+            readonly knownGraduationYearCount: number;
+            /** Format: int32 */
+            readonly years0To9: number;
+            /** Format: int32 */
+            readonly years10To19: number;
+            /** Format: int32 */
+            readonly years20To29: number;
+            /** Format: int32 */
+            readonly years30To39: number;
+            /** Format: int32 */
+            readonly years40Plus: number;
+            /** Format: int32 */
+            readonly unknown: number;
+            /** Format: decimal */
+            readonly retirementExposure?: number | null;
+            /** Format: decimal */
+            readonly knownShare?: number | null;
+            /** @example 2018-01-09T14:04:06Z */
+            readonly asOf?: string | null;
+            readonly source: string;
+        };
+        MarketAreaModel: {
+            readonly level: string;
+            readonly code?: string | null;
+            readonly name: string;
+            readonly state?: string | null;
+            /** Format: int32 */
+            readonly countyCount: number;
+        };
+        MarketBillingSectionModel: {
+            readonly organizations?: components["schemas"]["OrganizationListModel"][] | null;
+            /** @example 2018-01-09T14:04:06Z */
+            readonly asOf?: string | null;
+            readonly source: string;
+        };
+        MarketBriefModel: {
+            readonly specialty: components["schemas"]["LandingSpecialtyModel"];
+            readonly area: components["schemas"]["MarketAreaModel"];
+            readonly supply?: components["schemas"]["MarketSupplySectionModel"] | null;
+            readonly age?: components["schemas"]["MarketAgeSectionModel"] | null;
+            readonly pipeline?: components["schemas"]["MarketPipelineSectionModel"] | null;
+            readonly demand?: components["schemas"]["MarketDemandSectionModel"] | null;
+            readonly pay?: components["schemas"]["MarketPaySectionModel"] | null;
+            readonly medicare?: components["schemas"]["MarketMedicareSectionModel"] | null;
+            readonly billing?: components["schemas"]["MarketBillingSectionModel"] | null;
+        };
+        MarketDemandSectionModel: {
+            /** Format: int64 */
+            readonly population?: number | null;
+            /** Format: decimal */
+            readonly percent65Plus?: number | null;
+            /** Format: decimal */
+            readonly percentUninsured?: number | null;
+            /** Format: int32 */
+            readonly medianHouseholdIncome?: number | null;
+            readonly medianHouseholdIncomeIsAverage: boolean;
+            /** Format: int32 */
+            readonly surveyYear?: number | null;
+            readonly designationDiscipline?: string | null;
+            /** Format: int32 */
+            readonly hpsaCounties?: number | null;
+            /** Format: int32 */
+            readonly muaCounties: number;
+            /** Format: int32 */
+            readonly healthCenterSites: number;
+            /** @example 2018-01-09T14:04:06Z */
+            readonly asOf?: string | null;
+            readonly source: string;
+        };
+        MarketMedicareSectionModel: {
+            /** Format: int32 */
+            readonly dataYear: number;
+            /** Format: int32 */
+            readonly providerCount: number;
+            /** Format: int64 */
+            readonly services?: number | null;
+            /** Format: int64 */
+            readonly beneficiaries?: number | null;
+            readonly source: string;
+        };
+        MarketPaySectionModel: {
+            readonly socCode: string;
+            readonly occupationTitle?: string | null;
+            readonly areaName?: string | null;
+            /** Format: int32 */
+            readonly year: number;
+            /** Format: int32 */
+            readonly employment?: number | null;
+            /** Format: decimal */
+            readonly hourlyMedian?: number | null;
+            /** Format: decimal */
+            readonly annualP10?: number | null;
+            /** Format: decimal */
+            readonly annualP25?: number | null;
+            /** Format: decimal */
+            readonly annualMedian?: number | null;
+            /** Format: decimal */
+            readonly annualP75?: number | null;
+            /** Format: decimal */
+            readonly annualP90?: number | null;
+            readonly source: string;
+        };
+        MarketPipelineSectionModel: {
+            /** Format: int32 */
+            readonly newNpiLast90Days: number;
+            /** Format: int32 */
+            readonly newNpiLast12Months: number;
+            /** Format: decimal */
+            readonly newShare?: number | null;
+            /** @example 2018-01-09T14:04:06Z */
+            readonly asOf?: string | null;
+            readonly source: string;
+        };
+        MarketSpecialtyModel: {
+            readonly slug: string;
+            readonly name: string;
+            /** Format: int32 */
+            readonly providerCount: number;
+        };
+        MarketSpecialtyModelListItemsModel: {
+            items: components["schemas"]["MarketSpecialtyModel"][];
+            search?: string | null;
+            order?: string | null;
+        };
+        MarketSupplySectionModel: {
+            /** Format: int32 */
+            readonly providerCount: number;
+            /** Format: int64 */
+            readonly population?: number | null;
+            /** Format: decimal */
+            readonly per100k?: number | null;
+            /** Format: decimal */
+            readonly statePer100k?: number | null;
+            /** Format: decimal */
+            readonly nationalPer100k?: number | null;
+            /** Format: int32 */
+            readonly countiesWithSupply: number;
+            /** Format: int32 */
+            readonly countiesWithPopulation: number;
+            /** Format: int32 */
+            readonly populationYear?: number | null;
+            /** @example 2018-01-09T14:04:06Z */
+            readonly asOf?: string | null;
+            readonly source: string;
         };
         MedicalEquipmentSupplierCategoryCountModel: {
             readonly category: string;

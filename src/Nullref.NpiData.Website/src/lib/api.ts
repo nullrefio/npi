@@ -46,6 +46,9 @@ export type LandingLocationCityPage = Schemas['LandingLocationCityPageModel']
 export type Organization = Schemas['OrganizationModel']
 export type OrganizationList = Schemas['OrganizationListModel']
 export type OrganizationPage = Schemas['OrganizationListModelPaginatedResponseModel']
+export type MarketBrief = Schemas['MarketBriefModel']
+export type MarketSpecialty = Schemas['MarketSpecialtyModel']
+export type MarketSpecialtyList = Schemas['MarketSpecialtyModelListItemsModel']
 export type OwnershipSummary = Schemas['OwnershipSummaryModel']
 export type OwnerListItem = Schemas['OwnerListModel']
 export type OwnerPage = Schemas['OwnerListModelPaginatedResponseModel']
@@ -241,6 +244,29 @@ export const fetchOrganizationLeaderboard = (r: OrganizationLeaderboardRequest) 
   if (r.group) q.set('group', r.group)
   if (r.state) q.set('state', r.state)
   return request<OrganizationPage>(`/organization/leaderboard?${q.toString()}`)
+}
+
+/** The area of a market brief: at most one of the three; none is the whole country. */
+export interface MarketAreaRequest {
+  state?: string
+  cbsa?: string
+  county?: string
+}
+
+const marketAreaQuery = (a: MarketAreaRequest, q = new URLSearchParams()) => {
+  if (a.state) q.set('state', a.state)
+  else if (a.cbsa) q.set('cbsa', a.cbsa)
+  else if (a.county) q.set('county', a.county)
+  return q
+}
+
+/** The specialties the market picker offers, with national counts. */
+export const fetchMarketSpecialties = () => request<MarketSpecialtyList>('/market/specialties')
+
+/** The market brief of one specialty (landing slug) nationally, or in a state, metro area or county. */
+export const fetchMarketBrief = (slug: string, a: MarketAreaRequest) => {
+  const q = marketAreaQuery(a).toString()
+  return request<MarketBrief>(`/market/${encodeURIComponent(slug)}${q ? `?${q}` : ''}`)
 }
 
 export interface OwnershipFilters {

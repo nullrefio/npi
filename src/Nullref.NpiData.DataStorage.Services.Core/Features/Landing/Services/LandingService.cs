@@ -52,6 +52,12 @@ public interface ILandingService
 
     /// <summary>Every taxonomy code with its landing slug. Internal use (no CQRS attribute): the sitemap builds its specialty URLs from it.</summary>
     Task<IReadOnlyDictionary<string, string>> SlugsByCode();
+
+    /// <summary>One specialty by landing slug. Internal use (no CQRS attribute): the market brief resolves its specialty with it. <see cref="EntityNotFoundException"/> for an unknown slug.</summary>
+    Task<LandingSpecialtyModel> FindSpecialty(string slug);
+
+    /// <summary>Every specialty (taxonomy with a slug), by taxonomy code. Internal use (no CQRS attribute).</summary>
+    Task<IReadOnlyDictionary<string, LandingSpecialtyModel>> SpecialtiesByCode();
 }
 
 /// <summary>
@@ -233,6 +239,11 @@ public partial class LandingService : ServiceBase, ILandingService
 
     public async Task<IReadOnlyDictionary<string, string>> SlugsByCode() =>
         (await Taxonomies()).ByCode.ToDictionary(x => x.Key, x => x.Value.Slug, StringComparer.OrdinalIgnoreCase);
+
+    public async Task<LandingSpecialtyModel> FindSpecialty(string slug) => ToModel(await FindTaxonomy(slug));
+
+    public async Task<IReadOnlyDictionary<string, LandingSpecialtyModel>> SpecialtiesByCode() =>
+        (await Taxonomies()).ByCode.ToDictionary(x => x.Key, x => ToModel(x.Value), StringComparer.OrdinalIgnoreCase);
 
     private static UsStates.State FindState(string state) =>
         UsStates.Find(state) ?? throw new EntityNotFoundException($"landing:state:{state}");

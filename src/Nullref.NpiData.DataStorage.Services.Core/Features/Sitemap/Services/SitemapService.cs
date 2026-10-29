@@ -37,13 +37,14 @@ public class SitemapService : ServiceBase, ISitemapService
     public const string PriceSection = "price";
     public const string ShortageSection = "shortage";
     public const string OrganizationSection = "organization";
+    public const string MarketSection = "market";
 
     private static readonly TimeSpan CacheTime = TimeSpan.FromHours(1);
 
     /// <summary>The pages worth indexing that are not data: the hubs, the tools and the legal pages. <c>/search</c> is left out on purpose (it is <c>noindex</c>).</summary>
     internal static readonly string[] StaticPaths =
     [
-        "/", "/specialty", "/location", "/equipment-suppliers", "/shortage-areas", "/price", "/va-facility", "/changes", "/organizations", "/ownership", "/sources", "/about", "/documentation",
+        "/", "/specialty", "/location", "/equipment-suppliers", "/shortage-areas", "/price", "/va-facility", "/changes", "/organizations", "/market", "/ownership", "/sources", "/about", "/documentation",
         "/terms", "/privacy", "/data-disclaimer",
     ];
 
@@ -69,6 +70,7 @@ public class SitemapService : ServiceBase, ISitemapService
             (PriceSection, async () => (await PricePaths()).Count),
             (ShortageSection, async () => (await ShortagePaths()).Count),
             (OrganizationSection, async () => (await OrganizationPaths()).Count),
+            (MarketSection, async () => (await MarketPaths()).Count),
         };
         foreach (var (section, count) in counts)
         {
@@ -99,6 +101,7 @@ public class SitemapService : ServiceBase, ISitemapService
             PriceSection => Slice(await PricePaths(), page),
             ShortageSection => Slice(await ShortagePaths(), page),
             OrganizationSection => Slice(await OrganizationPaths(), page),
+            MarketSection => Slice(await MarketPaths(), page),
             _ => null,
         };
         if (urls is null || urls.Count == 0)
@@ -229,6 +232,36 @@ public class SitemapService : ServiceBase, ISitemapService
             .Select(g => g.Key).ToListAsync();
         var npis = await _context.Provider.AsNoTracking().Where(x => ids.Contains(x.Id)).Select(x => x.Npi).ToListAsync();
         return npis.OrderBy(x => x, StringComparer.Ordinal).Select(x => $"/organization/{x}").ToList();
+    });
+
+    /// <summary>
+    /// Market briefs: the national page of every specialty, and the state page where the state has at least <see cref="LandingRules.IndexingThreshold"/> clinicians in the
+    /// specialty. Metro and county pairs are left out on purpose: there are too many low-value URLs.
+    /// </summary>
+    private async Task<IReadOnlyList<string>> MarketPaths() => await Cached("sitemap-market", async () =>
+    {
+        var slugs = await _landing.SlugsByCode();
+        var rows = await _context.MarketSupply.AsNoTracking()
+            .GroupBy(x => new { x.TaxonomyCode, State = x.CountyFips.Substring(0, 2) })
+            .Select(g => new { g.Key.TaxonomyCode, g.Key.State, Count = g.Sum(x => x.ProviderCount) })
+            .ToListAsync();
+        var paths = new List<string>();
+        foreach (var group in rows.Where(x => slugs.ContainsKey(x.TaxonomyCode)).GroupBy(x => x.TaxonomyCode).OrderBy(g => g.Key, StringComparer.Ordinal))
+        {
+            var slug = slugs[group.Key];
+            if (group.Sum(x => x.Count) >= LandingRules.IndexingThreshold)
+            {
+                paths.Add($"/market/{slug}");
+            }
+
+            paths.AddRange(group.Where(x => x.Count >= LandingRules.IndexingThreshold)
+                .Select(x => new { State = UsStates.All.FirstOrDefault(s => s.Fips == x.State) })
+                .Where(x => x.State is not null)
+                .OrderBy(x => x.State!.Code, StringComparer.Ordinal)
+                .Select(x => $"/market/{slug}/{x.State!.Code.ToLowerInvariant()}"));
+        }
+
+        return paths;
     });
 
     private async Task<IReadOnlyList<string>> Cached(string key, Func<Task<List<string>>> build)

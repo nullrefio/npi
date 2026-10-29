@@ -8,6 +8,7 @@ const PAGES: { path: string; h1: RegExp; title: RegExp }[] = [
   { path: '/specialty', h1: /Healthcare providers by specialty/, title: /specialty/i },
   { path: '/location', h1: /Healthcare providers by state/, title: /state/i },
   { path: '/equipment-suppliers', h1: /Medicare equipment suppliers/, title: /equipment suppliers/i },
+  { path: '/market', h1: /Market briefs/, title: /Market briefs/ },
   { path: '/shortage-areas', h1: /Health professional shortage areas/, title: /shortage/i },
   { path: '/price', h1: /Medicare prices by area/, title: /Medicare fee schedule price/ },
   { path: '/va-facility', h1: /VA health facilities/, title: /VA health facilities/ },

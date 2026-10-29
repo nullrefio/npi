@@ -1,6 +1,29 @@
 import type { jsPDF } from 'jspdf'
 import type { Provider } from './api'
 import { formatDate } from './format'
+import {
+  CONTENT_W,
+  FOOTER_H,
+  GENERATED_BY,
+  GREEN,
+  GREEN_SOFT,
+  INK,
+  M,
+  MUTED,
+  NAVY,
+  PAGE_H,
+  PAGE_W,
+  PANEL,
+  PdfPainter,
+  RED,
+  RED_SOFT,
+  RULE,
+  SECTION_COLORS,
+  TEAL,
+  WHITE,
+  longDate,
+  pdfSafe,
+} from './pdfCommon'
 import { providerView } from './providerView'
 import type { ProviderView, Row } from './providerView'
 
@@ -10,41 +33,7 @@ import type { ProviderView, Row } from './providerView'
  * of this module, so it never weighs on the main bundle.
  */
 
-// Page geometry, US Letter in points.
-const PAGE_W = 612
-const PAGE_H = 792
-const M = 44
-const CONTENT_W = PAGE_W - M * 2
-const FOOTER_H = 54
-
-type Rgb = [number, number, number]
-// Navy, teal and ink: the Clinical palette (jsPDF cannot read CSS variables, so keep in step with src/index.css).
-const INK: Rgb = [14, 27, 44]
-const MUTED: Rgb = [71, 85, 105]
-const RULE: Rgb = [222, 229, 238]
-const PANEL: Rgb = [243, 246, 250]
-const NAVY: Rgb = [11, 37, 69]
-const TEAL: Rgb = [10, 110, 143]
-const GREEN: Rgb = [21, 128, 61]
-const GREEN_SOFT: Rgb = [220, 240, 228]
-const RED: Rgb = [192, 20, 60]
-const RED_SOFT: Rgb = [252, 232, 238]
-const WHITE: Rgb = [255, 255, 255]
-const ON_NAVY_MUTED: Rgb = [203, 216, 232]
-const SECTION_COLORS: Rgb[] = [TEAL, NAVY, TEAL, NAVY, TEAL, NAVY]
-
-/** jsPDF's built-in fonts only cover WinAnsi; anything else becomes a plain approximation. */
-export function pdfSafe(value: string): string {
-  return value
-    .replace(/[‘’]/g, "'")
-    .replace(/[“”]/g, '"')
-    .replace(/[–—]/g, '-')
-    .replace(/›/g, '>')
-    .replace(/…/g, '...')
-    .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^\x20-\x7e\xa0-\xff]/g, '?')
-}
+export { pdfSafe }
 
 export interface PdfOptions {
   /** ISO timestamp of the registry load the data came from, shown in the footer. */
@@ -73,16 +62,15 @@ export async function downloadProviderPdf(p: Provider, options: PdfOptions = {})
   doc.save(`NPI-${p.npi}.pdf`)
 }
 
-class Layout {
-  private y = 0
-  private sectionIndex = 0
-
+class Layout extends PdfPainter {
   constructor(
-    private readonly doc: jsPDF,
+    doc: jsPDF,
     private readonly v: ProviderView,
     private readonly dataAsOf: string,
-    private readonly now: Date,
-  ) {}
+    now: Date,
+  ) {
+    super(doc, now)
+  }
 
   render(): void {
     this.cover()
@@ -107,63 +95,11 @@ class Layout {
     this.footers()
   }
 
-  // ----- drawing helpers -----
-
-  private fill(c: Rgb) {
-    this.doc.setFillColor(c[0], c[1], c[2])
-  }
-  private stroke(c: Rgb) {
-    this.doc.setDrawColor(c[0], c[1], c[2])
-  }
-  private ink(c: Rgb) {
-    this.doc.setTextColor(c[0], c[1], c[2])
-  }
-  private text(
-    value: string,
-    x: number,
-    y: number,
-    size: number,
-    bold = false,
-    color: Rgb = INK,
-    opts?: { align?: 'left' | 'right' | 'center' },
-  ) {
-    this.doc.setFont('helvetica', bold ? 'bold' : 'normal')
-    this.doc.setFontSize(size)
-    this.ink(color)
-    this.doc.text(pdfSafe(value), x, y, opts)
-  }
-  private wrap(value: string, width: number, size: number, bold = false): string[] {
-    this.doc.setFont('helvetica', bold ? 'bold' : 'normal')
-    this.doc.setFontSize(size)
-    return this.doc.splitTextToSize(pdfSafe(value), width) as string[]
-  }
-
-  private ensure(height: number) {
-    if (this.y + height <= PAGE_H - FOOTER_H - 4) return
-    this.doc.addPage()
-    this.y = M
-  }
-
   // ----- sections -----
 
   private cover() {
     const d = this.doc
-    // Navy band with a teal rule: the site's brand, in print.
-    this.fill(NAVY)
-    d.rect(0, 0, PAGE_W, 92, 'F')
-    this.fill(TEAL)
-    d.rect(0, 92, PAGE_W, 4, 'F')
-    this.fill(WHITE)
-    d.roundedRect(M, 28, 34, 34, 8, 8, 'F')
-    this.text('N', M + 17, 51, 16, true, NAVY, { align: 'center' })
-    this.text('NPI Data', M + 46, 43, 15, true, WHITE)
-    this.text('Provider profile', M + 46, 58, 9.5, false, ON_NAVY_MUTED)
-    this.text(this.longDate(this.now), PAGE_W - M, 43, 9, false, ON_NAVY_MUTED, {
-      align: 'right',
-    })
-    this.text('From the CMS NPPES registry and other public data', PAGE_W - M, 58, 9, false, ON_NAVY_MUTED, {
-      align: 'right',
-    })
+    this.band('Provider profile', 'From the CMS NPPES registry and other public data')
 
     // Name block
     this.y = 130
@@ -232,17 +168,6 @@ class Layout {
       this.text(f.label, x + 16, this.y + 45, 8.5, false, MUTED)
     })
     this.y += h + 18
-  }
-
-  private heading(title: string, x = M, width = CONTENT_W): void {
-    const c = SECTION_COLORS[this.sectionIndex++ % SECTION_COLORS.length]
-    this.fill(c)
-    this.doc.roundedRect(x, this.y - 9, 4, 13, 2, 2, 'F')
-    this.text(title.toUpperCase(), x + 11, this.y + 1, 9.5, true, INK)
-    this.stroke(RULE)
-    this.doc.setLineWidth(0.6)
-    this.doc.line(x, this.y + 8, x + width, this.y + 8)
-    this.y += 22
   }
 
   private addressRows(a: { lines: string[]; phone: string; withheld: boolean }): Row[] {
@@ -405,7 +330,7 @@ class Layout {
         MUTED,
       )
       this.text(
-        `${asOf}  |  Generated ${this.longDate(this.now)}`,
+        `${asOf}  |  Generated ${longDate(this.now)}`,
         M,
         PAGE_H - FOOTER_H + 27,
         8,
@@ -423,14 +348,9 @@ class Layout {
       this.text(`Page ${i} of ${total}`, PAGE_W - M, PAGE_H - FOOTER_H + 16, 8, true, MUTED, {
         align: 'right',
       })
-      this.text('Generated by nullref.io', PAGE_W - M, PAGE_H - FOOTER_H + 27, 8, false, MUTED, {
+      this.text(GENERATED_BY, PAGE_W - M, PAGE_H - FOOTER_H + 27, 8, false, MUTED, {
         align: 'right',
       })
     }
-  }
-
-  private longDate(d: Date): string {
-    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-    return formatDate(iso)
   }
 }

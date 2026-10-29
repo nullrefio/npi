@@ -39,3 +39,17 @@ Not verified:
 - That each filter returns the same NPIs as hand-written SQL on the full database (the plan's "done when"); it was checked only on seeded samples.
 - Playwright and the real browser rendering of the new filter section and panel (not run); the website smoke renders do not turn the switch on.
 - The legal review of section 6a: **do not switch `FEATURE_RECRUITER_SIGNALS` on in production before counsel has seen it.**
+
+## R2: market brief and PDF (V2)
+
+Built:
+- `Features/Market` (`IMarketService`, `MarketService`, models, `MarketController`): `GET market/specialties` (cached a day), `GET market/{slug}` with `state`, `cbsa` or `county` (404 unknown slug or area, 422 for more than one area, cached an hour with the supply compute time in the key) and `GET market/{slug}/employers`. Sections: supply per 100k against state and country, graduation bands and retirement exposure with the known-year share, new registrations (90 days, 12 months), demand (ACS, HPSA and MUA counties, health center sites), BLS pay (metro only), Medicare activity, top billing organizations. Each has its own source and as-of date.
+- One ranking: employers and the brief's billing section call `OrganizationService.Get(OrganizationLeaderboardQueryModel)`, which now takes `CbsaCode` and `CountyFips` (ZIPs through `zip_county`, cache key extended). `ILandingService` gained `FindSpecialty` and `SpecialtiesByCode`.
+- Sitemap section `market` (national and state pages with 5 or more clinicians) and `/market` among the static pages.
+- Website: `MarketPage` (hub plus four routes), `lib/market.ts` (URL helper, view), `lib/pdfCommon.ts` (shared with `providerPdf.ts`), `lib/marketPdf.ts`, a link from the specialty landing pages. Contract regenerated.
+
+Choices: the fourth headline tile is the clinician count (the locum-ready pool is omitted); metro and county briefs are `noindex`; short age labels so six columns fit at 390 px.
+
+Verified: Services.Core.Tests (new `MarketServiceTests` 13, `PostgresMarketTests` on real PostgreSQL, sitemap test; only the 7 baseline failures), RestApi.Tests (new `MarketControllerIT`; only the 3 baseline), Vitest 556 (4 baseline), `tsc -b`, build, smoke 179 renders, eslint (baseline only), Playwright `market` and the market pages of `visuals` (light and dark, 1280 and 390 px, no overlap or horizontal scroll) against a mocked API; the PDF was rendered and read (two pages).
+
+Not verified: `EXPLAIN (ANALYZE)` on the full database for the employers ranking and the Medicare sum (the V2.1 performance gate; if over 1 s nationally add `MarketEmployer`), the 10-brief comparison with hand SQL, the real API with Playwright.

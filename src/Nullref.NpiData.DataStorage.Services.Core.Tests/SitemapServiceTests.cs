@@ -99,6 +99,24 @@ public class SitemapServiceTests(ITestOutputHelper outputHelper) : TestBase(outp
     }
 
     [Fact]
+    public async Task Market_ListsTheHubAndTheSpecialtiesWithClinicians()
+    {
+        Assert.Contains("/market", (await Service().GetPage("pages", 1)).Urls.Select(x => x.Path));
+        Assert.DoesNotContain((await Service().GetIndex()).Sections, x => x.Section == "market");
+
+        context.MarketSupply.AddRange(
+            new DbEntity.MarketSupply { CountyFips = "13121", TaxonomyCode = "207Q00000X", ProviderCount = 9, ComputedTimestamp = DateTime.UtcNow },
+            new DbEntity.MarketSupply { CountyFips = "48453", TaxonomyCode = "207Q00000X", ProviderCount = 2, ComputedTimestamp = DateTime.UtcNow },
+            new DbEntity.MarketSupply { CountyFips = "48453", TaxonomyCode = "363L00000X", ProviderCount = 4, ComputedTimestamp = DateTime.UtcNow });
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        Assert.Contains((await Service().GetIndex()).Sections, x => x.Section == "market");
+        // Texas has 2 family physicians (thin), so only Georgia has a state page; nurse practitioners (4) are too few anywhere.
+        Assert.Equal(["/market/family-medicine", "/market/family-medicine/ga"], (await Service().GetPage("market", 1)).Urls.Select(x => x.Path));
+    }
+
+    [Fact]
     public async Task AnUnknownSectionOrAPastTheEndPage_IsNotFound()
     {
         await Assert.ThrowsAsync<EntityNotFoundException>(() => Service().GetPage("nope", 1));
