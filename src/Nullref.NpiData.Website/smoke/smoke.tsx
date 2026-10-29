@@ -13,6 +13,8 @@ import ProviderPage from '../src/pages/ProviderPage'
 import FacilityPage from '../src/pages/FacilityPage'
 import OrganizationPage from '../src/pages/OrganizationPage'
 import OrganizationsPage from '../src/pages/OrganizationsPage'
+import OwnershipPage from '../src/pages/OwnershipPage'
+import OwnerPage from '../src/pages/OwnerPage'
 import AboutPage from '../src/pages/AboutPage'
 import ChangesPage from '../src/pages/ChangesPage'
 import SourcesPage from '../src/pages/SourcesPage'
@@ -121,6 +123,8 @@ function render(url: string, seed?: (c: QueryClient) => void): string {
           <Route path="/facility/:ccn" element={<FacilityPage />} />
           <Route path="/organization/:npi" element={<OrganizationPage />} />
           <Route path="/organizations" element={<OrganizationsPage />} />
+          <Route path="/ownership" element={<OwnershipPage />} />
+          <Route path="/owner/:pacId" element={<OwnerPage />} />
           <Route path="/shortage-areas/:fips?" element={<ShortageMapPage />} />
           <Route path="/price/:hcpcsCode?" element={<PricePage />} />
           <Route path="/va-facility/:id?" element={<VaFacilityPage />} />
@@ -182,6 +186,39 @@ check('/organization/bad', render('/organization/bad'), 20)
 check('/organizations (loading)', render('/organizations'), 200)
 check('/organizations', render('/organizations', (c) => c.setQueryData(queryKeys.organizationLeaderboard({ pageNumber: 1, pageSize: 25 }), orgPage)), 600)
 check('/organizations (bad parameters)', render('/organizations?state=zz9&taxonomyCode=x&page=-3'), 200)
+const ownSummary = {
+  facilityCount: 4, types: [{ facilityType: 'Hospital', count: 3 }, { facilityType: 'Hospice', count: 1 }],
+  flags: ['PrivateEquity', 'HoldingCompany', 'Reit', 'ForProfit', 'NonProfit'].flatMap((flag) => [
+    { flag, facilityType: 'Hospital', yes: 1, no: 1, notPublished: 1 },
+    { flag, facilityType: 'Hospice', yes: 0, no: 0, notPublished: 1 },
+  ]),
+}
+const ownOwners = { items: [{ ownerPacId: '0100000001', name: 'FIXTURE HEALTH HOLDINGS LLC', facilityCount: 3, isPrivateEquity: false, isHoldingCompany: true, isReit: false, isForProfit: true, isNonProfit: false, types: [{ facilityType: 'Hospital', count: 3 }] }], totalItems: 1, pageNumber: 1, pageSize: 25, totalPages: 1, sortableFields: [], noCount: false, noCountLookAhead: 0, isLastPage: true }
+const ownOwner = {
+  ownerPacId: '0100000001', name: 'FIXTURE HEALTH HOLDINGS LLC', facilityCount: 1, facilitiesTruncated: false, isPrivateEquity: false, isHoldingCompany: true, isReit: false, isForProfit: true, isNonProfit: false,
+  types: [{ facilityType: 'Hospital', count: 1 }], states: [{ label: 'GA', count: 1 }], roles: [{ label: 'x', count: 1 }],
+  facilities: [{ enrollmentId: 'O1', ccn: '110001', npi: '1', name: 'PEACHTREE GENERAL HOSPITAL', facilityType: 'Hospital', state: 'GA', roleCode: '34', role: '5% OR GREATER DIRECT OWNERSHIP INTEREST', isFinancialInterest: true, ownershipPercent: 60 }],
+  points: [{ ccn: '110001', name: 'PEACHTREE GENERAL HOSPITAL', latitude: 33.88, longitude: -84.377 }],
+}
+check('/ownership (loading)', render('/ownership'), 200)
+{
+  const html = render('/ownership', (c) => {
+    c.setQueryData(queryKeys.ownershipSummary({ facilityType: '', state: '' }), ownSummary)
+    c.setQueryData(queryKeys.owners({ flag: '', facilityType: '', state: '' }, 1), ownOwners)
+  })
+  check('/ownership', html, 600)
+  for (const text of ['Private equity company', 'Not published', 'Fixture Health Holdings', 'says nothing about the quality of care'])
+    if (!html.includes(text)) failures.push(`/ownership: missing "${text}"`)
+}
+check('/ownership (bad parameters)', render('/ownership?flag=zz&state=zz9&facilityType=x&page=-3'), 200)
+check('/owner/0100000001 (loading)', render('/owner/0100000001'), 20)
+check('/owner/bad', render('/owner/bad'), 20)
+{
+  const html = render('/owner/0100000001', (c) => c.setQueryData(queryKeys.owner('0100000001'), ownOwner))
+  check('/owner/0100000001', html, 600)
+  for (const text of ['Fixture Health Holdings', 'CMS lists', 'Peachtree General Hospital'])
+    if (!html.includes(text)) failures.push(`/owner/0100000001: missing "${text}"`)
+}
 check('/shortage-areas (loading)', render('/shortage-areas'))
 check('/shortage-areas', render('/shortage-areas', seedShortage), 600)
 check('/shortage-areas (layers and view)', render('/shortage-areas?discipline=Dental&lng=-98.5&lat=39.8&zoom=3.5', seedShortage), 600)

@@ -1640,6 +1640,96 @@
         }
       }
     },
+    "/api/v1/map-point/ownership": {
+      "get": {
+        "tags": [
+          "MapPoint"
+        ],
+        "summary": "Lists enrolled facilities with an organization owner CMS marked yes for the flag (private equity, holding company, REIT, for profit or non-profit), at the center of their ZIP code; counts what CMS published and says nothing about quality",
+        "parameters": [
+          {
+            "name": "Flag",
+            "in": "query",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/OwnershipFlagConstants"
+                }
+              ],
+              "displayName": "Flag",
+              "description": "",
+              "allowSort": false
+            }
+          },
+          {
+            "name": "FacilityType",
+            "in": "query",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/FacilityTypeConstants"
+                }
+              ],
+              "displayName": "Facility Type",
+              "description": "",
+              "allowSort": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapPointModelListItemsModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/map-point/{layer}": {
       "get": {
         "tags": [
@@ -2244,6 +2334,292 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProviderListModelPaginatedResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ownership/summary": {
+      "get": {
+        "tags": [
+          "Ownership"
+        ],
+        "summary": "Counts enrolled facilities by type and, for each flag (private equity, holding company, REIT, for profit, non-profit), those CMS marks yes, no and not published; optionally for one state and one facility type",
+        "parameters": [
+          {
+            "name": "State",
+            "in": "query",
+            "schema": {
+              "maxLength": 2,
+              "type": "string",
+              "displayName": "State",
+              "description": "",
+              "allowSort": false
+            }
+          },
+          {
+            "name": "FacilityType",
+            "in": "query",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/FacilityTypeConstants"
+                }
+              ],
+              "displayName": "Facility Type",
+              "description": "",
+              "allowSort": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnershipSummaryModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ownership/owners": {
+      "get": {
+        "tags": [
+          "Ownership"
+        ],
+        "summary": "Lists the organization owners of facilities with their facility counts, optionally for one flag, facility type and state. Individual owners are never listed",
+        "parameters": [
+          {
+            "name": "Flag",
+            "in": "query",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/OwnershipFlagConstants"
+                }
+              ]
+            }
+          },
+          {
+            "name": "FacilityType",
+            "in": "query",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/FacilityTypeConstants"
+                }
+              ]
+            }
+          },
+          {
+            "name": "State",
+            "in": "query",
+            "schema": {
+              "maxLength": 2,
+              "type": "string"
+            }
+          },
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          },
+          {
+            "name": "Order",
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "Search",
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnerListModelPaginatedResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ownership/owner/{pacid}": {
+      "get": {
+        "tags": [
+          "Ownership"
+        ],
+        "summary": "Gets one organization owner by PAC ID with the facilities CMS lists it on and its role on each. 404 for an unknown PAC ID and for a person, which has no page",
+        "parameters": [
+          {
+            "name": "pacId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9]{1,10}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnerModel"
                 }
               }
             }
@@ -8988,6 +9364,486 @@
         },
         "additionalProperties": false
       },
+      "OwnerCountModel": {
+        "required": [
+          "count",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "label": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Label",
+            "description": "",
+            "allowSort": false
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Count",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "OwnerFacilityModel": {
+        "required": [
+          "enrollmentId",
+          "facilityType",
+          "isFinancialInterest",
+          "name",
+          "npi",
+          "role",
+          "roleCode"
+        ],
+        "type": "object",
+        "properties": {
+          "enrollmentId": {
+            "maxLength": 15,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Enrollment Id",
+            "description": "",
+            "allowSort": false
+          },
+          "ccn": {
+            "maxLength": 10,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Ccn",
+            "description": "",
+            "allowSort": false
+          },
+          "npi": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Npi",
+            "description": "",
+            "allowSort": false
+          },
+          "name": {
+            "maxLength": 70,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Name",
+            "description": "",
+            "allowSort": false
+          },
+          "facilityType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FacilityTypeConstants"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "Facility Type",
+            "description": "",
+            "allowSort": false
+          },
+          "state": {
+            "maxLength": 2,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "State",
+            "description": "",
+            "allowSort": false
+          },
+          "roleCode": {
+            "maxLength": 2,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Role Code",
+            "description": "",
+            "allowSort": false
+          },
+          "role": {
+            "maxLength": 60,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Role",
+            "description": "",
+            "allowSort": false
+          },
+          "isFinancialInterest": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Is Financial Interest",
+            "description": "",
+            "allowSort": false
+          },
+          "ownershipPercent": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Ownership Percent",
+            "description": "",
+            "allowSort": false
+          },
+          "associationDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Association Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          }
+        },
+        "additionalProperties": false
+      },
+      "OwnerListModel": {
+        "required": [
+          "facilityCount",
+          "isForProfit",
+          "isHoldingCompany",
+          "isNonProfit",
+          "isPrivateEquity",
+          "isReit",
+          "ownerPacId",
+          "types"
+        ],
+        "type": "object",
+        "properties": {
+          "ownerPacId": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Owner Pac Id",
+            "description": "",
+            "allowSort": true
+          },
+          "name": {
+            "maxLength": 150,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Name",
+            "description": "",
+            "allowSort": true
+          },
+          "facilityCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Facility Count",
+            "description": "",
+            "allowSort": true
+          },
+          "isPrivateEquity": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Is Private Equity",
+            "description": "",
+            "allowSort": false
+          },
+          "isHoldingCompany": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Is Holding Company",
+            "description": "",
+            "allowSort": false
+          },
+          "isReit": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Is Reit",
+            "description": "",
+            "allowSort": false
+          },
+          "isForProfit": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Is For Profit",
+            "description": "",
+            "allowSort": false
+          },
+          "isNonProfit": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Is Non Profit",
+            "description": "",
+            "allowSort": false
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnershipTypeCountModel"
+            },
+            "readOnly": true,
+            "displayName": "Types",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "OwnerListModelPaginatedResponseModel": {
+        "required": [
+          "isLastPage",
+          "items",
+          "noCount",
+          "noCountLookAhead",
+          "pageNumber",
+          "pageSize",
+          "sortableFields",
+          "totalItems",
+          "totalPages"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnerListModel"
+            }
+          },
+          "search": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "order": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          },
+          "sortableFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "noCount": {
+            "type": "boolean"
+          },
+          "noCountLookAhead": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isLastPage": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "OwnerModel": {
+        "required": [
+          "facilities",
+          "facilitiesTruncated",
+          "facilityCount",
+          "ownerPacId",
+          "points",
+          "roles",
+          "states",
+          "types"
+        ],
+        "type": "object",
+        "properties": {
+          "ownerPacId": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Owner Pac Id",
+            "description": "",
+            "allowSort": false
+          },
+          "name": {
+            "maxLength": 150,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Name",
+            "description": "",
+            "allowSort": false
+          },
+          "facilityCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Facility Count",
+            "description": "",
+            "allowSort": false
+          },
+          "facilitiesTruncated": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Facilities Truncated",
+            "description": "",
+            "allowSort": false
+          },
+          "isPrivateEquity": {
+            "type": "boolean",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Is Private Equity",
+            "description": "",
+            "allowSort": false
+          },
+          "isHoldingCompany": {
+            "type": "boolean",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Is Holding Company",
+            "description": "",
+            "allowSort": false
+          },
+          "isReit": {
+            "type": "boolean",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Is Reit",
+            "description": "",
+            "allowSort": false
+          },
+          "isForProfit": {
+            "type": "boolean",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Is For Profit",
+            "description": "",
+            "allowSort": false
+          },
+          "isNonProfit": {
+            "type": "boolean",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Is Non Profit",
+            "description": "",
+            "allowSort": false
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnershipTypeCountModel"
+            },
+            "readOnly": true,
+            "displayName": "Types",
+            "description": "",
+            "allowSort": false
+          },
+          "states": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnerCountModel"
+            },
+            "readOnly": true,
+            "displayName": "States",
+            "description": "",
+            "allowSort": false
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnerCountModel"
+            },
+            "readOnly": true,
+            "displayName": "Roles",
+            "description": "",
+            "allowSort": false
+          },
+          "facilities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnerFacilityModel"
+            },
+            "readOnly": true,
+            "displayName": "Facilities",
+            "description": "",
+            "allowSort": false
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnerPointModel"
+            },
+            "readOnly": true,
+            "displayName": "Points",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "OwnerPointModel": {
+        "required": [
+          "ccn",
+          "latitude",
+          "longitude",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "ccn": {
+            "maxLength": 6,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Ccn",
+            "description": "",
+            "allowSort": false
+          },
+          "name": {
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Name",
+            "description": "",
+            "allowSort": false
+          },
+          "latitude": {
+            "type": "number",
+            "format": "double",
+            "readOnly": true,
+            "displayName": "Latitude",
+            "description": "",
+            "allowSort": false
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double",
+            "readOnly": true,
+            "displayName": "Longitude",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
       "OwnerTypeConstants": {
         "enum": [
           "Unknown",
@@ -8995,6 +9851,145 @@
           "Organization"
         ],
         "type": "string"
+      },
+      "OwnershipFlagConstants": {
+        "enum": [
+          "Unknown",
+          "PrivateEquity",
+          "HoldingCompany",
+          "Reit",
+          "ForProfit",
+          "NonProfit",
+          "NonePublished"
+        ],
+        "type": "string"
+      },
+      "OwnershipFlagCountModel": {
+        "required": [
+          "facilityType",
+          "flag",
+          "no",
+          "notPublished",
+          "yes"
+        ],
+        "type": "object",
+        "properties": {
+          "flag": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OwnershipFlagConstants"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "Flag",
+            "description": "",
+            "allowSort": false
+          },
+          "facilityType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FacilityTypeConstants"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "Facility Type",
+            "description": "",
+            "allowSort": false
+          },
+          "yes": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Yes",
+            "description": "",
+            "allowSort": false
+          },
+          "no": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "No",
+            "description": "",
+            "allowSort": false
+          },
+          "notPublished": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Not Published",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "OwnershipSummaryModel": {
+        "required": [
+          "facilityCount",
+          "flags",
+          "types"
+        ],
+        "type": "object",
+        "properties": {
+          "facilityCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Facility Count",
+            "description": "",
+            "allowSort": false
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnershipTypeCountModel"
+            },
+            "readOnly": true,
+            "displayName": "Types",
+            "description": "",
+            "allowSort": false
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnershipFlagCountModel"
+            },
+            "readOnly": true,
+            "displayName": "Flags",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "OwnershipTypeCountModel": {
+        "required": [
+          "count",
+          "facilityType"
+        ],
+        "type": "object",
+        "properties": {
+          "facilityType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FacilityTypeConstants"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "Facility Type",
+            "description": "",
+            "allowSort": false
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Count",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
       },
       "PendingEnrollmentCategoryConstants": {
         "enum": [

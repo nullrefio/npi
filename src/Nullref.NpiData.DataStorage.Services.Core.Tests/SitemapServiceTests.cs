@@ -76,6 +76,7 @@ public class SitemapServiceTests(ITestOutputHelper outputHelper) : TestBase(outp
     {
         Assert.DoesNotContain((await Service().GetIndex()).Sections, x => x.Section == "organization");
         Assert.Contains("/organizations", (await Service().GetPage("pages", 1)).Urls.Select(x => x.Path));
+        Assert.Contains("/ownership", (await Service().GetPage("pages", 1)).Urls.Select(x => x.Path));
 
         var ids = await context.Provider.AsNoTracking().Where(x => x.Npi == MockNpis.SmithJane || x.Npi == MockNpis.GeneralHospital).ToDictionaryAsync(x => x.Npi, x => x.Id);
         for (var i = 0; i < OrganizationService.SitemapMinClinicians; i++)

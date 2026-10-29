@@ -39,6 +39,10 @@ export type LandingLocationCityPage = Schemas['LandingLocationCityPageModel']
 export type Organization = Schemas['OrganizationModel']
 export type OrganizationList = Schemas['OrganizationListModel']
 export type OrganizationPage = Schemas['OrganizationListModelPaginatedResponseModel']
+export type OwnershipSummary = Schemas['OwnershipSummaryModel']
+export type OwnerListItem = Schemas['OwnerListModel']
+export type OwnerPage = Schemas['OwnerListModelPaginatedResponseModel']
+export type OwnerDetail = Schemas['OwnerModel']
 export type FacilityList = Schemas['FacilityListModel']
 export type FacilityPage = Schemas['FacilityListModelPaginatedResponseModel']
 export type Supplier = Schemas['MedicalEquipmentSupplierModel']
@@ -230,6 +234,42 @@ export const fetchOrganizationLeaderboard = (r: OrganizationLeaderboardRequest) 
   if (r.group) q.set('group', r.group)
   if (r.state) q.set('state', r.state)
   return request<OrganizationPage>(`/organization/leaderboard?${q.toString()}`)
+}
+
+export interface OwnershipFilters {
+  flag?: string
+  facilityType?: string
+  state?: string
+}
+
+const ownershipQuery = (f: OwnershipFilters, q = new URLSearchParams()) => {
+  if (f.flag) q.set('flag', f.flag)
+  if (f.facilityType) q.set('facilityType', f.facilityType)
+  if (f.state) q.set('state', f.state)
+  return q
+}
+
+/** Facility counts by type and flag (yes, no, not published) from CMS's ownership files. */
+export const fetchOwnershipSummary = (f: OwnershipFilters) => {
+  const q = new URLSearchParams()
+  if (f.facilityType) q.set('facilityType', f.facilityType)
+  if (f.state) q.set('state', f.state)
+  const s = q.toString()
+  return request<OwnershipSummary>(`/ownership/summary${s ? `?${s}` : ''}`)
+}
+
+/** Organization owners of facilities, most facilities first. */
+export const fetchOwners = (f: OwnershipFilters & { pageNumber: number; pageSize: number }) => {
+  const q = ownershipQuery(f, new URLSearchParams({ pageNumber: String(f.pageNumber), pageSize: String(f.pageSize) }))
+  return request<OwnerPage>(`/ownership/owners?${q.toString()}`)
+}
+
+export const fetchOwner = (pacId: string) => request<OwnerDetail>(`/ownership/owner/${encodeURIComponent(pacId)}`)
+
+/** Facilities with an organization owner CMS marked yes for the flag, as map markers. */
+export const fetchOwnershipPoints = (f: OwnershipFilters) => {
+  const s = ownershipQuery({ flag: f.flag, facilityType: f.facilityType }).toString()
+  return request<{ items: MapPoint[] }>(`/map-point/ownership${s ? `?${s}` : ''}`)
 }
 
 export const searchFacilities = (search: string, only340B = false) => {

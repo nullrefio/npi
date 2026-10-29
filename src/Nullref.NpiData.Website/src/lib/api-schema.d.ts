@@ -1618,6 +1618,81 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/map-point/ownership": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists enrolled facilities with an organization owner CMS marked yes for the flag (private equity, holding company, REIT, for profit or non-profit), at the center of their ZIP code; counts what CMS published and says nothing about quality */
+        get: {
+            parameters: {
+                query?: {
+                    Flag?: components["schemas"]["OwnershipFlagConstants"];
+                    FacilityType?: components["schemas"]["FacilityTypeConstants"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MapPointModelListItemsModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/map-point/{layer}": {
         parameters: {
             query?: never;
@@ -2106,6 +2181,235 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["ProviderListModelPaginatedResponseModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ownership/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Counts enrolled facilities by type and, for each flag (private equity, holding company, REIT, for profit, non-profit), those CMS marks yes, no and not published; optionally for one state and one facility type */
+        get: {
+            parameters: {
+                query?: {
+                    State?: string;
+                    FacilityType?: components["schemas"]["FacilityTypeConstants"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OwnershipSummaryModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ownership/owners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the organization owners of facilities with their facility counts, optionally for one flag, facility type and state. Individual owners are never listed */
+        get: {
+            parameters: {
+                query: {
+                    Flag?: components["schemas"]["OwnershipFlagConstants"];
+                    FacilityType?: components["schemas"]["FacilityTypeConstants"];
+                    State?: string;
+                    PageNumber: number;
+                    PageSize: number;
+                    Order?: string;
+                    Search?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OwnerListModelPaginatedResponseModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ownership/owner/{pacid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets one organization owner by PAC ID with the facilities CMS lists it on and its role on each. 404 for an unknown PAC ID and for a person, which has no page */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    pacId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OwnerModel"];
                     };
                 };
                 /** @description Not Found */
@@ -4316,8 +4620,109 @@ export interface components {
             /** Format: int32 */
             readonly count: number;
         };
+        OwnerCountModel: {
+            readonly label: string;
+            /** Format: int32 */
+            readonly count: number;
+        };
+        OwnerFacilityModel: {
+            readonly enrollmentId: string;
+            readonly ccn?: string | null;
+            readonly npi: string;
+            readonly name: string;
+            readonly facilityType: components["schemas"]["FacilityTypeConstants"];
+            readonly state?: string | null;
+            readonly roleCode: string;
+            readonly role: string;
+            readonly isFinancialInterest: boolean;
+            /** Format: decimal */
+            readonly ownershipPercent?: number | null;
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly associationDate?: string | null;
+        };
+        OwnerListModel: {
+            readonly ownerPacId: string;
+            readonly name?: string | null;
+            /** Format: int32 */
+            readonly facilityCount: number;
+            readonly isPrivateEquity: boolean;
+            readonly isHoldingCompany: boolean;
+            readonly isReit: boolean;
+            readonly isForProfit: boolean;
+            readonly isNonProfit: boolean;
+            readonly types: components["schemas"]["OwnershipTypeCountModel"][];
+        };
+        OwnerListModelPaginatedResponseModel: {
+            items: components["schemas"]["OwnerListModel"][];
+            search?: string | null;
+            order?: string | null;
+            /** Format: int32 */
+            totalItems: number;
+            /** Format: int32 */
+            pageNumber: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            readonly totalPages: number;
+            sortableFields: string[];
+            noCount: boolean;
+            /** Format: int32 */
+            noCountLookAhead: number;
+            isLastPage: boolean;
+        };
+        OwnerModel: {
+            readonly ownerPacId: string;
+            readonly name?: string | null;
+            /** Format: int32 */
+            readonly facilityCount: number;
+            readonly facilitiesTruncated: boolean;
+            readonly isPrivateEquity?: boolean | null;
+            readonly isHoldingCompany?: boolean | null;
+            readonly isReit?: boolean | null;
+            readonly isForProfit?: boolean | null;
+            readonly isNonProfit?: boolean | null;
+            readonly types: components["schemas"]["OwnershipTypeCountModel"][];
+            readonly states: components["schemas"]["OwnerCountModel"][];
+            readonly roles: components["schemas"]["OwnerCountModel"][];
+            readonly facilities: components["schemas"]["OwnerFacilityModel"][];
+            readonly points: components["schemas"]["OwnerPointModel"][];
+        };
+        OwnerPointModel: {
+            readonly ccn: string;
+            readonly name: string;
+            /** Format: double */
+            readonly latitude: number;
+            /** Format: double */
+            readonly longitude: number;
+        };
         /** @enum {string} */
         OwnerTypeConstants: "Unknown" | "Individual" | "Organization";
+        /** @enum {string} */
+        OwnershipFlagConstants: "Unknown" | "PrivateEquity" | "HoldingCompany" | "Reit" | "ForProfit" | "NonProfit" | "NonePublished";
+        OwnershipFlagCountModel: {
+            readonly flag: components["schemas"]["OwnershipFlagConstants"];
+            readonly facilityType: components["schemas"]["FacilityTypeConstants"];
+            /** Format: int32 */
+            readonly yes: number;
+            /** Format: int32 */
+            readonly no: number;
+            /** Format: int32 */
+            readonly notPublished: number;
+        };
+        OwnershipSummaryModel: {
+            /** Format: int32 */
+            readonly facilityCount: number;
+            readonly types: components["schemas"]["OwnershipTypeCountModel"][];
+            readonly flags: components["schemas"]["OwnershipFlagCountModel"][];
+        };
+        OwnershipTypeCountModel: {
+            readonly facilityType: components["schemas"]["FacilityTypeConstants"];
+            /** Format: int32 */
+            readonly count: number;
+        };
         /** @enum {string} */
         PendingEnrollmentCategoryConstants: "Physician" | "NonPhysician";
         PracticeActivityModel: {

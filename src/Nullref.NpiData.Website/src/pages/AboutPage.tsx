@@ -267,6 +267,16 @@ export default function AboutPage() {
         and a clinician can bill through more than one organization.
       </p>
 
+      <h2 id="ownership">Who owns Medicare-enrolled facilities</h2>
+      <p>
+        The <Link to="/ownership">ownership explorer</Link> counts what CMS publishes in its facility enrollment and All
+        Owners files: for each facility type, how many enrolled facilities have an organization owner CMS marks as private
+        equity, a holding company, a real estate investment trust, for profit or non-profit. It takes no side. A flag CMS
+        leaves empty is shown as &ldquo;not published&rdquo;, never as &ldquo;no&rdquo;, and ownership says nothing about
+        the quality of care. Only organization owners have a page; people who own facilities are listed on the facility
+        page only. A role is not always an ownership stake, and each row says which it is.
+      </p>
+
       <h2>Corrections</h2>
       <p>
         This site only displays the registry. To correct a record, the provider updates it in NPPES

@@ -125,7 +125,13 @@ function OwnerRow({ o, showPercent, ccn }: { o: OwnerRowView; showPercent: boole
       {showPercent ? <td>{o.percent || <span className="muted">Not stated</span>}</td> : null}
       <td>{o.since || <span className="muted">Not stated</span>}</td>
       <td>
-        {o.otherCount > 0 ? (
+        {o.isOrganization && o.pac ? (
+          <Link to={`/owner/${encodeURIComponent(o.pac)}`}>
+            {o.otherCount > 0
+              ? `${o.otherCount.toLocaleString()} other enrollment${o.otherCount === 1 ? '' : 's'}`
+              : 'About this owner'}
+          </Link>
+        ) : o.otherCount > 0 ? (
           <Link to={`/facility/${encodeURIComponent(ccn)}?owner=${o.pac}#owner-facilities`}>
             {`${o.otherCount.toLocaleString()} other enrollment${o.otherCount === 1 ? '' : 's'}`}
           </Link>

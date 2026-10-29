@@ -10,6 +10,9 @@ public static class MapPointLayers
     public const string Hrsa340B = "Hrsa340B";
     public const string VaFacilities = "VaFacilities";
 
+    /// <summary>The ownership explorer's layer (plan executive phase 1, G5); it has its own query, <c>map-point/ownership</c>.</summary>
+    public const string Ownership = "Ownership";
+
     public static readonly IReadOnlyList<string> All = [Hrsa340B, VaFacilities];
 }
 

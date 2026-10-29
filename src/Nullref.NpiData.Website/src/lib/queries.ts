@@ -11,6 +11,10 @@ import {
   fetchCountySummary,
   fetchFacility,
   fetchOrganization,
+  fetchOwner,
+  fetchOwners,
+  fetchOwnershipPoints,
+  fetchOwnershipSummary,
   fetchOrganizationClinicians,
   fetchOrganizationLeaderboard,
   fetchMapPoints,
@@ -45,6 +49,7 @@ import type {
   ChangeFeedRequest,
   OrganizationCliniciansRequest,
   OrganizationLeaderboardRequest,
+  OwnershipFilters,
   SupplierSearch,
 } from './api'
 import type { SearchState } from './searchParams'
@@ -64,6 +69,10 @@ export const queryKeys = {
   organization: (npi: string) => ['organization', npi] as const,
   organizationClinicians: (npi: string, r: OrganizationCliniciansRequest) => ['organization', npi, 'clinicians', r] as const,
   organizationLeaderboard: (r: OrganizationLeaderboardRequest) => ['organization', 'leaderboard', r] as const,
+  ownershipSummary: (f: OwnershipFilters) => ['ownership', 'summary', f] as const,
+  owners: (f: OwnershipFilters, page: number) => ['ownership', 'owners', f, page] as const,
+  owner: (pac: string) => ['ownership', 'owner', pac] as const,
+  ownershipPoints: (f: OwnershipFilters) => ['map-point', 'ownership', f] as const,
   facilities: (search: string, only340B = false) => ['facility', 'search', search, only340B] as const,
   facilitiesByOwner: (pac: string) => ['facility', 'owner', pac] as const,
   mapPoints: (layer: string) => ['map-point', layer] as const,
@@ -165,6 +174,27 @@ export const useOrganizationLeaderboard = (r: OrganizationLeaderboardRequest) =>
     queryKey: queryKeys.organizationLeaderboard(r),
     queryFn: () => fetchOrganizationLeaderboard(r),
     placeholderData: keepPreviousData,
+  })
+
+export const useOwnershipSummary = (f: OwnershipFilters) =>
+  useQuery({ queryKey: queryKeys.ownershipSummary(f), queryFn: () => fetchOwnershipSummary(f), placeholderData: keepPreviousData })
+
+export const useOwners = (f: OwnershipFilters, page: number, pageSize: number) =>
+  useQuery({
+    queryKey: queryKeys.owners(f, page),
+    queryFn: () => fetchOwners({ ...f, pageNumber: page, pageSize }),
+    placeholderData: keepPreviousData,
+  })
+
+export const useOwner = (pac: string) =>
+  useQuery({ queryKey: queryKeys.owner(pac), queryFn: () => fetchOwner(pac), enabled: /^\d{1,10}$/.test(pac), retry: false })
+
+export const useOwnershipPoints = (f: OwnershipFilters, enabled = true) =>
+  useQuery({
+    queryKey: queryKeys.ownershipPoints(f),
+    queryFn: () => fetchOwnershipPoints(f),
+    enabled,
+    staleTime: 60 * 60 * 1000,
   })
 
 export const useFacilitiesByOwner = (pac: string) =>

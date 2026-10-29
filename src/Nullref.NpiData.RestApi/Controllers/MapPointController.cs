@@ -12,6 +12,11 @@ public class MapPointController(ILoggerFactory loggerFactory, IMediator mediator
 {
     internal const string ControllerMainPath = "map-point";
 
+    [SwaggerOperation(Summary = "Lists enrolled facilities with an organization owner CMS marked yes for the flag (private equity, holding company, REIT, for profit or non-profit), at the center of their ZIP code; counts what CMS published and says nothing about quality")]
+    [HttpGet("ownership")]
+    public async Task<ActionResult<ListItemsModel<MapPointModel>>> GetOwnership([Required, FromQuery] OwnershipMapPointQueryModel query)
+        => Ok(await _mediator.Send(new OwnershipMapPointQuery(query)));
+
     [SwaggerOperation(Summary = "Lists the markers of one map layer: hrsa340b (entities that currently participate, at the center of their ZIP code) or vafacilities")]
     [HttpGet("{layer:regex(^[[a-z0-9]]{{1,30}}$)}")]
     public async Task<ActionResult<ListItemsModel<MapPointModel>>> GetLayer([Required, FromRoute] string layer)

@@ -67,9 +67,21 @@ public class FacilityService : ServiceBase, IFacilityService
         if (ccn.Length != DbEntity.Facility.MaxLengthValues.Ccn || !ccn.All(char.IsAsciiLetterOrDigit))
             throw new RequestValidationException(nameof(ccn), "The CCN must be 6 letters or digits.");
 
-        var facility = await _context.Facility.AsNoTracking()
-            .FirstOrDefaultAsync(x => x.Ccn == ccn)
-            .ThrowIfNotFoundAsync(nameof(_context.Facility));
+        var facility = await _context.Facility.AsNoTracking().FirstOrDefaultAsync(x => x.Ccn == ccn);
+        if (facility is null)
+        {
+            // The ownership explorer links every enrolled facility, including types the lookup does not carry; show what the enrollment files say.
+            var enrolled = await _context.FacilityEnrollment.AsNoTracking().Where(x => x.Ccn == ccn).OrderBy(x => x.EnrollmentId).FirstOrDefaultAsync()
+                ?? throw new EntityNotFoundException(nameof(_context.Facility));
+            facility = new DbEntity.Facility
+            {
+                Ccn = ccn,
+                Name = enrolled.OrganizationName,
+                FacilityType = enrolled.FacilityType,
+                State = enrolled.EnrollmentState,
+            };
+        }
+
         var count = await _context.ProviderFacilityAffiliation.AsNoTracking().Where(x => x.FacilityCcn == ccn).Select(x => x.ProviderId).Distinct().CountAsync();
         var model = facility.ToModel(count);
         var today = _dateService.CurrentDate;

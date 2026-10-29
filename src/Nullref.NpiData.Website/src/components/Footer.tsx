@@ -41,6 +41,9 @@ export function Footer() {
                 <Link to="/organizations">Organizations by Medicare billing</Link>
               </li>
               <li>
+                <Link to="/ownership">Who owns Medicare-enrolled facilities</Link>
+              </li>
+              <li>
                 <Link to="/equipment-suppliers">Medicare equipment suppliers</Link>
               </li>
               <li>
