@@ -63,6 +63,9 @@ async function mockApi(page: Page) {
       const group = url.searchParams.get('group')
       return route.fulfill(json(fx.marketMetric(url.searchParams.get('metric') ?? 'SupplyGap', allFips, group ? null : (url.searchParams.get('slug') ?? 'family-medicine'))))
     }
+    if (hit(/^\/staffing\/summary$/)) return route.fulfill(json(fx.staffSummary))
+    if (hit(/^\/staffing\/hospitals$/)) return route.fulfill(json(url.searchParams.get('outliers') === 'true' ? fx.staffOutliers : fx.staffHospitals))
+    if (hit(/^\/staffing\/nursing-homes$/)) return route.fulfill(json(fx.staffHomes))
     if (hit(/^\/ownership\/summary$/)) return route.fulfill(json(fx.ownSummary))
     if (hit(/^\/ownership\/owners$/)) return route.fulfill(json(fx.ownOwners))
     if (hit(/^\/ownership\/owner\/0100000001$/)) return route.fulfill(json(fx.ownOwner))
@@ -93,6 +96,8 @@ const PAGES: { name: string; url: string; wait: RegExp }[] = [
   { name: 'market-county', url: '/market/family-medicine/county/13121', wait: /Years since graduation/ },
   { name: 'ownership', url: '/ownership', wait: /Fixture Health Holdings/ },
   { name: 'owner', url: '/owner/0100000001', wait: /Fixture Health Holdings/ },
+  { name: 'staffing-hospitals', url: '/staffing-demand', wait: /Reports above 25%, listed apart/ },
+  { name: 'staffing-nursing-homes', url: '/staffing-demand?tab=nursing-homes', wait: /Fixture Nursing Center/ },
 ]
 
 for (const theme of ['light', 'dark'] as const) {

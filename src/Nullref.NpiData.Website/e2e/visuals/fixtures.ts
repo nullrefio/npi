@@ -241,3 +241,44 @@ export function marketMetric(metric: string, fipsList: string[], slug: string | 
     }),
   }
 }
+
+// Staffing demand (R4): synthetic rows, not CMS data.
+const staffPage = <T>(items: T[], total = items.length) => ({ items, totalItems: total, pageNumber: 1, pageSize: 25, totalPages: 1, sortableFields: [], noCount: false, noCountLookAhead: 0, isLastPage: true })
+export const staffStates = [['GA', 'Georgia', 0.062, 0.141], ['TX', 'Texas', 0.048, 0.118], ['CA', 'California', 0.093, 0.171], ['NY', 'New York', 0.071, 0.097], ['FL', 'Florida', 0.055, 0.126], ['OH', 'Ohio', 0.041, 0.088], ['WA', 'Washington', 0.083, 0.152], ['OR', 'Oregon', 0.097, 0.163], ['MN', 'Minnesota', 0.052, 0.109], ['ME', 'Maine', 0.12, 0.134]].map(([state, , h, n], i) => ({
+  state, hospitalCount: 40 - i * 3, hospitalMedianContractShare: h, nursingHomeCount: 300 - i * 20, nursingHomeMedianContractShare: n, nursingHomeMedianTurnover: 48 + i,
+}))
+export const staffSummary = {
+  state: null,
+  hospitals: { reportCount: 2984, medianContractLaborShare: 0.035, aboveTwentyPercentCount: 90, outlierCount: 52, totalContractLabor: 41200000000, fileYear: 2024, latestFiscalYearEnd: '2025-06-30' },
+  nursingHomes: { homeCount: 14500, medianContractShare: 0.071, aboveTwentyPercentCount: 810, medianTotalNursingTurnover: 48.2, quarter: '2026Q2', processingDate: '2026-10-01' },
+  states: staffStates,
+}
+const hosp = (rank: number | null, ccn: string, name: string, city: string, state: string, share: number, labor: number, owners: { ownerPacId: string; name: string }[] = [], pe: boolean | null = null, hc: boolean | null = null, note: string | null = null) => ({
+  rank, ccn, name, city, state, providerTypeCode: 1, typeOfControl: 'Voluntary nonprofit, Other', fiscalYearEnd: '2025-06-30', beds: 120 + rank! * 7 || 410, fteEmployees: 800, internResidentFte: 4, totalSalaries: Math.round(labor / share - labor), contractLabor: labor,
+  contractLaborShare: share, starRating: 3, privateEquity: pe, holdingCompany: hc, flaggedOwners: owners, isOutlier: rank == null, note,
+})
+export const staffHospitals = staffPage([
+  hosp(1, '110001', 'PEACHTREE GENERAL HOSPITAL', 'ATLANTA', 'GA', 0.2487, 25400000, [{ ownerPacId: '0100000001', name: 'FIXTURE HEALTH HOLDINGS LLC' }], false, true),
+  hosp(2, '110002', 'DECATUR MEDICAL CENTER', 'DECATUR', 'GA', 0.2161, 18100000, [], true, false),
+  hosp(3, '110003', 'RIVERSIDE REGIONAL HOSPITAL', 'AUGUSTA', 'GA', 0.1802, 9800000),
+  hosp(4, '110004', 'LAKESIDE COMMUNITY HOSPITAL WITH A VERY LONG NAME FOR WRAPPING', 'MACON', 'GA', 0.1275, 4300000),
+  hosp(5, '110005', 'SAVANNAH BAY HOSPITAL', 'SAVANNAH', 'GA', 0.0814, 3900000),
+  hosp(6, '110006', 'NORTH FORK MEMORIAL', 'ROME', 'GA', 0.0312, 800000),
+], 2932)
+const outlierNote = 'Unusual for this file: check the hospital’s cost report.'
+export const staffOutliers = staffPage([
+  hosp(null, '050001', 'FIXTURE FOUNDATION HOSPITAL - NORTH', 'OAKLAND', 'CA', 0.4327, 61000000, [], null, null, outlierNote),
+  hosp(null, '050002', 'FIXTURE FOUNDATION HOSPITAL - SOUTH', 'FRESNO', 'CA', 0.2959, 33000000, [], null, null, outlierNote),
+])
+const home = (rank: number, ccn: string, name: string, state: string, share: number, trend: number[], turnover: number | null, stars: number | null, chain: [number, string] | null, owners: { ownerPacId: string; name: string }[] = [], pe: boolean | null = null) => ({
+  rank, ccn, name, state, certifiedBeds: 90 + rank * 6, chainId: chain?.[0] ?? null, chainName: chain?.[1] ?? null, chainFacilityCount: chain ? 12 : null, staffingRating: stars, totalNursingTurnover: turnover, administratorsLeft: 1, quarter: '2026Q2',
+  contractHours: Math.round(share * 20000), employeeHours: Math.round((1 - share) * 20000), contractShare: share,
+  trend: ['2025Q3', '2025Q4', '2026Q1', '2026Q2'].map((quarter, i) => ({ quarter, contractShare: trend[i] ?? share })), privateEquity: pe, holdingCompany: null, reit: null, flaggedOwners: owners,
+})
+export const staffHomes = staffPage([
+  home(1, '115100', 'FIXTURE NURSING CENTER LLC', 'GA', 0.412, [0.31, 0.35, 0.39, 0.412], 61.2, 2, [419, 'FIXTURE CARE GROUP'], [{ ownerPacId: '0100000002', name: 'FIXTURE CAPITAL PARTNERS' }], true),
+  home(2, '115101', 'MAGNOLIA HEALTH AND REHAB', 'GA', 0.288, [0.21, 0.24, 0.27, 0.288], 54.0, 3, null),
+  home(3, '115102', 'PINE GROVE SKILLED NURSING', 'GA', 0.166, [0.18, 0.17, 0.165, 0.166], 47.5, 4, [419, 'FIXTURE CARE GROUP']),
+  home(4, '115103', 'OAKS AT SPRING CREEK', 'GA', 0.071, [0.06, 0.07, 0.069, 0.071], 38.9, 5, null),
+  home(5, '115104', 'HERITAGE POINTE', 'GA', 0.022, [0.03, 0.025, 0.02, 0.022], null, null, null),
+], 14500)

@@ -11296,6 +11296,661 @@ namespace Nullref.NpiData.ApiClient
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NSwag", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial interface IStaffingClient
+    {
+        /// <summary>
+        /// Lists hospitals by the contract labor share of their latest cost report (contract labor over salaries plus contract labor), optionally for a state, CBSA or provider type. Reports above the outlier threshold are listed apart (outliers=true), unranked, with a note
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<HospitalStaffingModelPaginatedResponseModel> HospitalsAsync(string state, string cbsa, int? providerType, bool? outliers, int pageNumber, int pageSize, string order, string search);
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Lists hospitals by the contract labor share of their latest cost report (contract labor over salaries plus contract labor), optionally for a state, CBSA or provider type. Reports above the outlier threshold are listed apart (outliers=true), unranked, with a note
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<HospitalStaffingModelPaginatedResponseModel> HospitalsAsync(string state, string cbsa, int? providerType, bool? outliers, int pageNumber, int pageSize, string order, string search, System.Threading.CancellationToken cancellationToken);
+
+        /// <summary>
+        /// Lists nursing homes by the contract share of nurse staffing hours in the latest Payroll Based Journal quarter, with the four-quarter trend, turnover, staffing rating, chain and owner flags
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<NursingHomeStaffingModelPaginatedResponseModel> NursingHomesAsync(string state, string cbsa, int? chainId, OwnershipFlagConstants? ownerFlag, int pageNumber, int pageSize, string order, string search);
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Lists nursing homes by the contract share of nurse staffing hours in the latest Payroll Based Journal quarter, with the four-quarter trend, turnover, staffing rating, chain and owner flags
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<NursingHomeStaffingModelPaginatedResponseModel> NursingHomesAsync(string state, string cbsa, int? chainId, OwnershipFlagConstants? ownerFlag, int pageNumber, int pageSize, string order, string search, System.Threading.CancellationToken cancellationToken);
+
+        /// <summary>
+        /// Gets the medians and counts of the staffing page for the country, with one row per state, or for one state
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<StaffingSummaryModel> SummaryAsync(string state);
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Gets the medians and counts of the staffing page for the country, with one row per state, or for one state
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        System.Threading.Tasks.Task<StaffingSummaryModel> SummaryAsync(string state, System.Threading.CancellationToken cancellationToken);
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NSwag", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class StaffingClient : Nullref.NpiData.ApiClient.ClientBase, IStaffingClient
+    {
+        #pragma warning disable 8618
+        private string _baseUrl;
+        #pragma warning restore 8618
+
+        private System.Net.Http.HttpClient _httpClient;
+        private static System.Lazy<System.Text.Json.JsonSerializerOptions> _settings = new System.Lazy<System.Text.Json.JsonSerializerOptions>(CreateSerializerSettings, true);
+        private System.Text.Json.JsonSerializerOptions _instanceSettings;
+
+    #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
+        public StaffingClient(string baseUrl, System.Net.Http.HttpClient httpClient)
+    #pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
+        {
+            BaseUrl = baseUrl;
+            _httpClient = httpClient;
+            Initialize();
+        }
+
+        private static System.Text.Json.JsonSerializerOptions CreateSerializerSettings()
+        {
+            var settings = new System.Text.Json.JsonSerializerOptions();
+            UpdateJsonSerializerSettings(settings);
+            return settings;
+        }
+
+        public string BaseUrl
+        {
+            get { return _baseUrl; }
+            set
+            {
+                _baseUrl = value;
+                if (!string.IsNullOrEmpty(_baseUrl) && !_baseUrl.EndsWith("/"))
+                    _baseUrl += '/';
+            }
+        }
+
+        protected System.Text.Json.JsonSerializerOptions JsonSerializerSettings { get { return _instanceSettings ?? _settings.Value; } }
+
+        static partial void UpdateJsonSerializerSettings(System.Text.Json.JsonSerializerOptions settings);
+
+        partial void Initialize();
+
+        partial void PrepareRequest(System.Net.Http.HttpClient client, System.Net.Http.HttpRequestMessage request, string url);
+        partial void PrepareRequest(System.Net.Http.HttpClient client, System.Net.Http.HttpRequestMessage request, System.Text.StringBuilder urlBuilder);
+        partial void ProcessResponse(System.Net.Http.HttpClient client, System.Net.Http.HttpResponseMessage response);
+
+        /// <summary>
+        /// Lists hospitals by the contract labor share of their latest cost report (contract labor over salaries plus contract labor), optionally for a state, CBSA or provider type. Reports above the outlier threshold are listed apart (outliers=true), unranked, with a note
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual System.Threading.Tasks.Task<HospitalStaffingModelPaginatedResponseModel> HospitalsAsync(string state, string cbsa, int? providerType, bool? outliers, int pageNumber, int pageSize, string order, string search)
+        {
+            return HospitalsAsync(state, cbsa, providerType, outliers, pageNumber, pageSize, order, search, System.Threading.CancellationToken.None);
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Lists hospitals by the contract labor share of their latest cost report (contract labor over salaries plus contract labor), optionally for a state, CBSA or provider type. Reports above the outlier threshold are listed apart (outliers=true), unranked, with a note
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<HospitalStaffingModelPaginatedResponseModel> HospitalsAsync(string state, string cbsa, int? providerType, bool? outliers, int pageNumber, int pageSize, string order, string search, System.Threading.CancellationToken cancellationToken)
+        {
+            if (pageNumber == null)
+                throw new System.ArgumentNullException("pageNumber");
+
+            if (pageSize == null)
+                throw new System.ArgumentNullException("pageSize");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+                    if (!string.IsNullOrEmpty(_baseUrl)) urlBuilder_.Append(_baseUrl);
+                    // Operation Path: "api/v1/staffing/hospitals"
+                    urlBuilder_.Append("api/v1/staffing/hospitals");
+                    urlBuilder_.Append('?');
+                    if (state != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("State")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(state, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (cbsa != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("Cbsa")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(cbsa, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (providerType != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("ProviderType")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(providerType, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (outliers != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("Outliers")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(outliers, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Append(System.Uri.EscapeDataString("PageNumber")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(pageNumber, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    urlBuilder_.Append(System.Uri.EscapeDataString("PageSize")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(pageSize, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    if (order != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("Order")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(order, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (search != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("Search")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(search, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Length--;
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<HospitalStaffingModelPaginatedResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 422)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<UnprocessableEntityResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<UnprocessableEntityResponseModel>("Unprocessable Content", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 429)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Too Many Requests", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Error", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <summary>
+        /// Lists nursing homes by the contract share of nurse staffing hours in the latest Payroll Based Journal quarter, with the four-quarter trend, turnover, staffing rating, chain and owner flags
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual System.Threading.Tasks.Task<NursingHomeStaffingModelPaginatedResponseModel> NursingHomesAsync(string state, string cbsa, int? chainId, OwnershipFlagConstants? ownerFlag, int pageNumber, int pageSize, string order, string search)
+        {
+            return NursingHomesAsync(state, cbsa, chainId, ownerFlag, pageNumber, pageSize, order, search, System.Threading.CancellationToken.None);
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Lists nursing homes by the contract share of nurse staffing hours in the latest Payroll Based Journal quarter, with the four-quarter trend, turnover, staffing rating, chain and owner flags
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<NursingHomeStaffingModelPaginatedResponseModel> NursingHomesAsync(string state, string cbsa, int? chainId, OwnershipFlagConstants? ownerFlag, int pageNumber, int pageSize, string order, string search, System.Threading.CancellationToken cancellationToken)
+        {
+            if (pageNumber == null)
+                throw new System.ArgumentNullException("pageNumber");
+
+            if (pageSize == null)
+                throw new System.ArgumentNullException("pageSize");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+                    if (!string.IsNullOrEmpty(_baseUrl)) urlBuilder_.Append(_baseUrl);
+                    // Operation Path: "api/v1/staffing/nursing-homes"
+                    urlBuilder_.Append("api/v1/staffing/nursing-homes");
+                    urlBuilder_.Append('?');
+                    if (state != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("State")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(state, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (cbsa != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("Cbsa")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(cbsa, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (chainId != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("ChainId")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(chainId, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (ownerFlag != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("OwnerFlag")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(ownerFlag, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Append(System.Uri.EscapeDataString("PageNumber")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(pageNumber, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    urlBuilder_.Append(System.Uri.EscapeDataString("PageSize")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(pageSize, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    if (order != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("Order")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(order, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (search != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("Search")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(search, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Length--;
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<NursingHomeStaffingModelPaginatedResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 422)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<UnprocessableEntityResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<UnprocessableEntityResponseModel>("Unprocessable Content", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 429)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Too Many Requests", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Error", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <summary>
+        /// Gets the medians and counts of the staffing page for the country, with one row per state, or for one state
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual System.Threading.Tasks.Task<StaffingSummaryModel> SummaryAsync(string state)
+        {
+            return SummaryAsync(state, System.Threading.CancellationToken.None);
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Gets the medians and counts of the staffing page for the country, with one row per state, or for one state
+        /// </summary>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<StaffingSummaryModel> SummaryAsync(string state, System.Threading.CancellationToken cancellationToken)
+        {
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+                    if (!string.IsNullOrEmpty(_baseUrl)) urlBuilder_.Append(_baseUrl);
+                    // Operation Path: "api/v1/staffing/summary"
+                    urlBuilder_.Append("api/v1/staffing/summary");
+                    urlBuilder_.Append('?');
+                    if (state != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("State")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(state, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Length--;
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<StaffingSummaryModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        if (status_ == 404)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Not Found", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 422)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<UnprocessableEntityResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<UnprocessableEntityResponseModel>("Unprocessable Content", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        if (status_ == 429)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Too Many Requests", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                        else
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<ValidationResponseModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            throw new ApiException<ValidationResponseModel>("Error", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        protected struct ObjectResponseResult<T>
+        {
+            public ObjectResponseResult(T responseObject, string responseText)
+            {
+                this.Object = responseObject;
+                this.Text = responseText;
+            }
+
+            public T Object { get; }
+
+            public string Text { get; }
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        private static System.Threading.Tasks.Task<string> ReadAsStringAsync(System.Net.Http.HttpContent content, System.Threading.CancellationToken cancellationToken)
+        {
+    #if NET5_0_OR_GREATER
+            return content.ReadAsStringAsync(cancellationToken);
+    #else
+            return content.ReadAsStringAsync();
+    #endif
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        private static System.Threading.Tasks.Task<System.IO.Stream> ReadAsStreamAsync(System.Net.Http.HttpContent content, System.Threading.CancellationToken cancellationToken)
+        {
+    #if NET5_0_OR_GREATER
+            return content.ReadAsStreamAsync(cancellationToken);
+    #else
+            return content.ReadAsStreamAsync();
+    #endif
+        }
+
+        public bool ReadResponseAsString { get; set; }
+
+        protected virtual async System.Threading.Tasks.Task<ObjectResponseResult<T>> ReadObjectResponseAsync<T>(System.Net.Http.HttpResponseMessage response, System.Collections.Generic.IReadOnlyDictionary<string, System.Collections.Generic.IEnumerable<string>> headers, System.Threading.CancellationToken cancellationToken)
+        {
+            if (response == null || response.Content == null)
+            {
+                return new ObjectResponseResult<T>(default(T), string.Empty);
+            }
+
+            if (ReadResponseAsString)
+            {
+                var responseText = await ReadAsStringAsync(response.Content, cancellationToken).ConfigureAwait(false);
+                try
+                {
+                    var typedBody = System.Text.Json.JsonSerializer.Deserialize<T>(responseText, JsonSerializerSettings);
+                    return new ObjectResponseResult<T>(typedBody, responseText);
+                }
+                catch (System.Text.Json.JsonException exception)
+                {
+                    var message = "Could not deserialize the response body string as " + typeof(T).FullName + ".";
+                    throw new ApiException(message, (int)response.StatusCode, responseText, headers, exception);
+                }
+            }
+            else
+            {
+                try
+                {
+                    using (var responseStream = await ReadAsStreamAsync(response.Content, cancellationToken).ConfigureAwait(false))
+                    {
+                        var typedBody = await System.Text.Json.JsonSerializer.DeserializeAsync<T>(responseStream, JsonSerializerSettings, cancellationToken).ConfigureAwait(false);
+                        return new ObjectResponseResult<T>(typedBody, string.Empty);
+                    }
+                }
+                catch (System.Text.Json.JsonException exception)
+                {
+                    var message = "Could not deserialize the response body stream as " + typeof(T).FullName + ".";
+                    throw new ApiException(message, (int)response.StatusCode, string.Empty, headers, exception);
+                }
+            }
+        }
+
+        private string ConvertToString(object value, System.Globalization.CultureInfo cultureInfo)
+        {
+            if (value == null)
+            {
+                return "";
+            }
+
+            if (value is System.Enum)
+            {
+                var name = System.Enum.GetName(value.GetType(), value);
+                if (name != null)
+                {
+                    var field_ = System.Reflection.IntrospectionExtensions.GetTypeInfo(value.GetType()).GetDeclaredField(name);
+                    if (field_ != null)
+                    {
+                        var attribute = System.Reflection.CustomAttributeExtensions.GetCustomAttribute(field_, typeof(System.Runtime.Serialization.EnumMemberAttribute)) 
+                            as System.Runtime.Serialization.EnumMemberAttribute;
+                        if (attribute != null)
+                        {
+                            return attribute.Value != null ? attribute.Value : name;
+                        }
+                    }
+
+                    var converted = System.Convert.ToString(System.Convert.ChangeType(value, System.Enum.GetUnderlyingType(value.GetType()), cultureInfo));
+                    return converted == null ? string.Empty : converted;
+                }
+            }
+            else if (value is bool) 
+            {
+                return System.Convert.ToString((bool)value, cultureInfo).ToLowerInvariant();
+            }
+            else if (value is byte[])
+            {
+                return System.Convert.ToBase64String((byte[]) value);
+            }
+            else if (value is string[])
+            {
+                return string.Join(",", (string[])value);
+            }
+            else if (value.GetType().IsArray)
+            {
+                var valueArray = (System.Array)value;
+                var valueTextArray = new string[valueArray.Length];
+                for (var i = 0; i < valueArray.Length; i++)
+                {
+                    valueTextArray[i] = ConvertToString(valueArray.GetValue(i), cultureInfo);
+                }
+                return string.Join(",", valueTextArray);
+            }
+
+            var result = System.Convert.ToString(value, cultureInfo);
+            return result == null ? "" : result;
+        }
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NSwag", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial interface ITaxonomyClient
     {
         /// <summary>
@@ -13087,6 +13742,125 @@ namespace Nullref.NpiData.ApiClient
 
         [System.Runtime.Serialization.EnumMember(Value = @"Unhealthy")]
         Unhealthy = 3,
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class HospitalStaffingModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("rank")]
+        public int? Rank { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("ccn")]
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.StringLength(6, MinimumLength = 1)]
+        public string Ccn { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        [System.ComponentModel.DataAnnotations.StringLength(200)]
+        public string Name { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("city")]
+        [System.ComponentModel.DataAnnotations.StringLength(40)]
+        public string City { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("state")]
+        [System.ComponentModel.DataAnnotations.StringLength(2)]
+        public string State { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("providerTypeCode")]
+        public int? ProviderTypeCode { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("typeOfControl")]
+        [System.ComponentModel.DataAnnotations.StringLength(60)]
+        public string TypeOfControl { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("fiscalYearEnd")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        public NodaTime.LocalDate FiscalYearEnd { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("beds")]
+        public int? Beds { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("fteEmployees")]
+        public decimal? FteEmployees { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("internResidentFte")]
+        public decimal? InternResidentFte { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("totalSalaries")]
+        public long? TotalSalaries { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("contractLabor")]
+        public long ContractLabor { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("contractLaborShare")]
+        public decimal ContractLaborShare { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("starRating")]
+        [System.ComponentModel.DataAnnotations.Range(1, 5)]
+        public int? StarRating { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("privateEquity")]
+        public bool? PrivateEquity { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("holdingCompany")]
+        public bool? HoldingCompany { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("flaggedOwners")]
+        [System.ComponentModel.DataAnnotations.Required]
+        public System.Collections.ObjectModel.Collection<StaffingOwnerModel> FlaggedOwners { get; set; } = new System.Collections.ObjectModel.Collection<StaffingOwnerModel>();
+
+        [System.Text.Json.Serialization.JsonPropertyName("isOutlier")]
+        public bool IsOutlier { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("note")]
+        [System.ComponentModel.DataAnnotations.StringLength(200)]
+        public string Note { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class HospitalStaffingModelPaginatedResponseModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("items")]
+        [System.ComponentModel.DataAnnotations.Required]
+        public System.Collections.ObjectModel.Collection<HospitalStaffingModel> Items { get; set; } = new System.Collections.ObjectModel.Collection<HospitalStaffingModel>();
+
+        [System.Text.Json.Serialization.JsonPropertyName("search")]
+        [System.ComponentModel.DataAnnotations.StringLength(100)]
+        public string Search { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("order")]
+        [System.ComponentModel.DataAnnotations.StringLength(100)]
+        public string Order { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("totalItems")]
+        public int TotalItems { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("pageNumber")]
+        public int PageNumber { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("pageSize")]
+        public int PageSize { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("totalPages")]
+        public int TotalPages { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("sortableFields")]
+        [System.ComponentModel.DataAnnotations.Required]
+        public System.Collections.ObjectModel.Collection<string> SortableFields { get; set; } = new System.Collections.ObjectModel.Collection<string>();
+
+        [System.Text.Json.Serialization.JsonPropertyName("noCount")]
+        public bool NoCount { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("noCountLookAhead")]
+        public int NoCountLookAhead { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("isLastPage")]
+        public bool IsLastPage { get; set; }
 
     }
 
@@ -14973,6 +15747,139 @@ namespace Nullref.NpiData.ApiClient
 
         [System.Runtime.Serialization.EnumMember(Value = @"Organization")]
         Organization = 2,
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class NursingHomeShareQuarterModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("quarter")]
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.StringLength(6, MinimumLength = 1)]
+        public string Quarter { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("contractShare")]
+        public decimal ContractShare { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class NursingHomeStaffingModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("rank")]
+        public int? Rank { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("ccn")]
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.StringLength(6, MinimumLength = 1)]
+        public string Ccn { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        [System.ComponentModel.DataAnnotations.StringLength(70)]
+        public string Name { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("state")]
+        [System.ComponentModel.DataAnnotations.StringLength(2)]
+        public string State { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("certifiedBeds")]
+        public int? CertifiedBeds { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("chainId")]
+        public int? ChainId { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("chainName")]
+        [System.ComponentModel.DataAnnotations.StringLength(100)]
+        public string ChainName { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("chainFacilityCount")]
+        public int? ChainFacilityCount { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("staffingRating")]
+        [System.ComponentModel.DataAnnotations.Range(1, 5)]
+        public int? StaffingRating { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("totalNursingTurnover")]
+        public decimal? TotalNursingTurnover { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("administratorsLeft")]
+        public int? AdministratorsLeft { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("quarter")]
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.StringLength(6, MinimumLength = 1)]
+        public string Quarter { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("contractHours")]
+        public decimal ContractHours { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("employeeHours")]
+        public decimal EmployeeHours { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("contractShare")]
+        public decimal ContractShare { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("trend")]
+        [System.ComponentModel.DataAnnotations.Required]
+        public System.Collections.ObjectModel.Collection<NursingHomeShareQuarterModel> Trend { get; set; } = new System.Collections.ObjectModel.Collection<NursingHomeShareQuarterModel>();
+
+        [System.Text.Json.Serialization.JsonPropertyName("privateEquity")]
+        public bool? PrivateEquity { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("holdingCompany")]
+        public bool? HoldingCompany { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("reit")]
+        public bool? Reit { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("flaggedOwners")]
+        [System.ComponentModel.DataAnnotations.Required]
+        public System.Collections.ObjectModel.Collection<StaffingOwnerModel> FlaggedOwners { get; set; } = new System.Collections.ObjectModel.Collection<StaffingOwnerModel>();
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class NursingHomeStaffingModelPaginatedResponseModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("items")]
+        [System.ComponentModel.DataAnnotations.Required]
+        public System.Collections.ObjectModel.Collection<NursingHomeStaffingModel> Items { get; set; } = new System.Collections.ObjectModel.Collection<NursingHomeStaffingModel>();
+
+        [System.Text.Json.Serialization.JsonPropertyName("search")]
+        [System.ComponentModel.DataAnnotations.StringLength(100)]
+        public string Search { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("order")]
+        [System.ComponentModel.DataAnnotations.StringLength(100)]
+        public string Order { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("totalItems")]
+        public int TotalItems { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("pageNumber")]
+        public int PageNumber { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("pageSize")]
+        public int PageSize { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("totalPages")]
+        public int TotalPages { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("sortableFields")]
+        [System.ComponentModel.DataAnnotations.Required]
+        public System.Collections.ObjectModel.Collection<string> SortableFields { get; set; } = new System.Collections.ObjectModel.Collection<string>();
+
+        [System.Text.Json.Serialization.JsonPropertyName("noCount")]
+        public bool NoCount { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("noCountLookAhead")]
+        public int NoCountLookAhead { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("isLastPage")]
+        public bool IsLastPage { get; set; }
 
     }
 
@@ -17095,6 +18002,121 @@ namespace Nullref.NpiData.ApiClient
         [System.Text.Json.Serialization.JsonPropertyName("matchedShare")]
         [System.ComponentModel.DataAnnotations.Range(0D, 1D)]
         public double? MatchedShare { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class StaffingHospitalSummaryModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("reportCount")]
+        public int ReportCount { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("medianContractLaborShare")]
+        public decimal? MedianContractLaborShare { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("aboveTwentyPercentCount")]
+        public int AboveTwentyPercentCount { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("outlierCount")]
+        public int OutlierCount { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("totalContractLabor")]
+        public long TotalContractLabor { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("fileYear")]
+        public int? FileYear { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("latestFiscalYearEnd")]
+        public NodaTime.LocalDate? LatestFiscalYearEnd { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class StaffingNursingHomeSummaryModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("homeCount")]
+        public int HomeCount { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("medianContractShare")]
+        public decimal? MedianContractShare { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("aboveTwentyPercentCount")]
+        public int AboveTwentyPercentCount { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("medianTotalNursingTurnover")]
+        public decimal? MedianTotalNursingTurnover { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("quarter")]
+        [System.ComponentModel.DataAnnotations.StringLength(6)]
+        public string Quarter { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("processingDate")]
+        public NodaTime.LocalDate? ProcessingDate { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class StaffingOwnerModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("ownerPacId")]
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.StringLength(10, MinimumLength = 1)]
+        public string OwnerPacId { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        [System.ComponentModel.DataAnnotations.StringLength(150)]
+        public string Name { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class StaffingStateModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("state")]
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.StringLength(2, MinimumLength = 1)]
+        public string State { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("hospitalCount")]
+        public int HospitalCount { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("hospitalMedianContractShare")]
+        public decimal? HospitalMedianContractShare { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("nursingHomeCount")]
+        public int NursingHomeCount { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("nursingHomeMedianContractShare")]
+        public decimal? NursingHomeMedianContractShare { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("nursingHomeMedianTurnover")]
+        public decimal? NursingHomeMedianTurnover { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class StaffingSummaryModel
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("state")]
+        [System.ComponentModel.DataAnnotations.StringLength(2)]
+        public string State { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("hospitals")]
+        [System.ComponentModel.DataAnnotations.Required]
+        public StaffingHospitalSummaryModel Hospitals { get; set; } = new StaffingHospitalSummaryModel();
+
+        [System.Text.Json.Serialization.JsonPropertyName("nursingHomes")]
+        [System.ComponentModel.DataAnnotations.Required]
+        public StaffingNursingHomeSummaryModel NursingHomes { get; set; } = new StaffingNursingHomeSummaryModel();
+
+        [System.Text.Json.Serialization.JsonPropertyName("states")]
+        [System.ComponentModel.DataAnnotations.Required]
+        public System.Collections.ObjectModel.Collection<StaffingStateModel> States { get; set; } = new System.Collections.ObjectModel.Collection<StaffingStateModel>();
 
     }
 

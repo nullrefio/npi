@@ -55,6 +55,11 @@ export type OwnershipSummary = Schemas['OwnershipSummaryModel']
 export type OwnerListItem = Schemas['OwnerListModel']
 export type OwnerPage = Schemas['OwnerListModelPaginatedResponseModel']
 export type OwnerDetail = Schemas['OwnerModel']
+export type StaffingSummary = Schemas['StaffingSummaryModel']
+export type HospitalStaffing = Schemas['HospitalStaffingModel']
+export type HospitalStaffingPage = Schemas['HospitalStaffingModelPaginatedResponseModel']
+export type NursingHomeStaffing = Schemas['NursingHomeStaffingModel']
+export type NursingHomeStaffingPage = Schemas['NursingHomeStaffingModelPaginatedResponseModel']
 export type FacilityList = Schemas['FacilityListModel']
 export type FacilityPage = Schemas['FacilityListModelPaginatedResponseModel']
 export type Supplier = Schemas['MedicalEquipmentSupplierModel']
@@ -306,6 +311,36 @@ export const fetchOwners = (f: OwnershipFilters & { pageNumber: number; pageSize
   const q = ownershipQuery(f, new URLSearchParams({ pageNumber: String(f.pageNumber), pageSize: String(f.pageSize) }))
   return request<OwnerPage>(`/ownership/owners?${q.toString()}`)
 }
+
+export interface StaffingFilters {
+  state?: string
+  order?: string
+  ownerFlag?: string
+  chainId?: number
+  outliers?: boolean
+}
+
+const staffingQuery = (f: StaffingFilters, page: number, pageSize: number) => {
+  const q = new URLSearchParams({ pageNumber: String(page), pageSize: String(pageSize) })
+  if (f.state) q.set('state', f.state)
+  if (f.order) q.set('order', f.order)
+  if (f.ownerFlag) q.set('ownerFlag', f.ownerFlag)
+  if (f.chainId) q.set('chainId', String(f.chainId))
+  if (f.outliers) q.set('outliers', 'true')
+  return q.toString()
+}
+
+/** Medians and counts of the staffing page, for the country (with one row per state) or one state. */
+export const fetchStaffingSummary = (state: string) =>
+  request<StaffingSummary>(`/staffing/summary${state ? `?state=${encodeURIComponent(state)}` : ''}`)
+
+/** Hospitals by the contract labor share of their latest cost report; `outliers` lists the reports above the outlier threshold instead. */
+export const fetchStaffingHospitals = (f: StaffingFilters, page: number, pageSize: number) =>
+  request<HospitalStaffingPage>(`/staffing/hospitals?${staffingQuery(f, page, pageSize)}`)
+
+/** Nursing homes by the contract share of nursing hours in the latest quarter. */
+export const fetchStaffingNursingHomes = (f: StaffingFilters, page: number, pageSize: number) =>
+  request<NursingHomeStaffingPage>(`/staffing/nursing-homes?${staffingQuery(f, page, pageSize)}`)
 
 export const fetchOwner = (pacId: string) => request<OwnerDetail>(`/ownership/owner/${encodeURIComponent(pacId)}`)
 

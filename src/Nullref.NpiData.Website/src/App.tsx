@@ -13,6 +13,7 @@ const OrganizationPage = lazy(() => import('./pages/OrganizationPage'))
 const OrganizationsPage = lazy(() => import('./pages/OrganizationsPage'))
 const MarketPage = lazy(() => import('./pages/MarketPage'))
 const OwnershipPage = lazy(() => import('./pages/OwnershipPage'))
+const StaffingDemandPage = lazy(() => import('./pages/StaffingDemandPage'))
 const OwnerPage = lazy(() => import('./pages/OwnerPage'))
 const EquipmentSuppliersPage = lazy(() => import('./pages/EquipmentSuppliersPage'))
 const EquipmentSupplierPage = lazy(() => import('./pages/EquipmentSupplierPage'))
@@ -62,6 +63,7 @@ export function App() {
             <Route path="/market/:slug/county/:fips" element={<MarketPage />} />
             <Route path="/market/:slug/:state" element={<MarketPage />} />
             <Route path="/ownership" element={<OwnershipPage />} />
+            <Route path="/staffing-demand" element={<StaffingDemandPage />} />
             <Route path="/owner/:pacId" element={<OwnerPage />} />
             <Route path="/equipment-suppliers" element={<EquipmentSuppliersPage />} />
             <Route path="/equipment-suppliers/:id" element={<EquipmentSupplierPage />} />

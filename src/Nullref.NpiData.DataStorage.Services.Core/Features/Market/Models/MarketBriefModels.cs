@@ -320,6 +320,7 @@ public class MarketMetricCountyModel : AbstractValidatableModel, IModel
 [ReadOnly(true)]
 public class MarketMetricModel : AbstractValidatableModel, IModel
 {
+    [EnumDataType(typeof(MarketMetricConstants))]
     [Required]
     public MarketMetricConstants Metric { get; internal set; }
 
@@ -346,6 +347,7 @@ public class MarketMetricModel : AbstractValidatableModel, IModel
 
     public List<MarketMetricCountyModel> Counties { get; internal set; } = [];
 
+    [LocalDateTimeRange]
     public LocalDateTime? AsOf { get; internal set; }
 
     [Required]

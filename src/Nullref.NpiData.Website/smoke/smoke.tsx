@@ -17,6 +17,7 @@ import OrganizationsPage from '../src/pages/OrganizationsPage'
 import MarketPage from '../src/pages/MarketPage'
 import { marketBrief } from '../src/test/marketFixture'
 import OwnershipPage from '../src/pages/OwnershipPage'
+import StaffingDemandPage from '../src/pages/StaffingDemandPage'
 import OwnerPage from '../src/pages/OwnerPage'
 import AboutPage from '../src/pages/AboutPage'
 import ChangesPage from '../src/pages/ChangesPage'
@@ -132,6 +133,7 @@ function render(url: string, seed?: (c: QueryClient) => void): string {
           <Route path="/market/:slug/county/:fips" element={<MarketPage />} />
           <Route path="/market/:slug/:state" element={<MarketPage />} />
           <Route path="/ownership" element={<OwnershipPage />} />
+          <Route path="/staffing-demand" element={<StaffingDemandPage />} />
           <Route path="/owner/:pacId" element={<OwnerPage />} />
           <Route path="/shortage-areas/:fips?" element={<ShortageMapPage />} />
           <Route path="/price/:hcpcsCode?" element={<PricePage />} />
@@ -238,6 +240,36 @@ check('/owner/bad', render('/owner/bad'), 20)
   for (const text of ['Fixture Health Holdings', 'CMS lists', 'Peachtree General Hospital'])
     if (!html.includes(text)) failures.push(`/owner/0100000001: missing "${text}"`)
 }
+const staffSummary = {
+  state: null,
+  hospitals: { reportCount: 10, medianContractLaborShare: 0.035, aboveTwentyPercentCount: 2, outlierCount: 1, totalContractLabor: 5000000, fileYear: 2024, latestFiscalYearEnd: '2025-06-30' },
+  nursingHomes: { homeCount: 8, medianContractShare: 0.07, aboveTwentyPercentCount: 1, medianTotalNursingTurnover: 48, quarter: '2026Q2', processingDate: '2026-10-01' },
+  states: [{ state: 'GA', hospitalCount: 9, hospitalMedianContractShare: 0.06, nursingHomeCount: 8, nursingHomeMedianContractShare: 0.1, nursingHomeMedianTurnover: 50 }],
+}
+const staffPage = (items: unknown[]) => ({ items, totalItems: items.length, pageNumber: 1, pageSize: 25, totalPages: 1, sortableFields: [], noCount: false, noCountLookAhead: 0, isLastPage: true })
+const staffHospital = (over: object) => ({ rank: 1, ccn: '110001', name: 'PEACHTREE GENERAL HOSPITAL', city: 'ATLANTA', state: 'GA', typeOfControl: 'Voluntary nonprofit, Other', fiscalYearEnd: '2025-06-30', beds: 100, contractLabor: 25000000, contractLaborShare: 0.2487, starRating: 4, privateEquity: true, holdingCompany: false, flaggedOwners: [{ ownerPacId: '0100000002', name: 'FIXTURE CAPITAL PARTNERS' }], isOutlier: false, note: null, ...over })
+const staffHome = { rank: 1, ccn: '115100', name: 'FIXTURE NURSING CENTER', state: 'GA', certifiedBeds: 90, chainId: 419, chainName: 'FIXTURE CARE GROUP', staffingRating: 3, totalNursingTurnover: 44.9, quarter: '2026Q2', contractHours: 40, employeeHours: 60, contractShare: 0.4, trend: [{ quarter: '2025Q3', contractShare: 0.2 }, { quarter: '2026Q2', contractShare: 0.4 }], privateEquity: null, holdingCompany: null, reit: null, flaggedOwners: [] }
+check('/staffing-demand (loading)', render('/staffing-demand'), 200)
+{
+  const html = render('/staffing-demand', (c) => {
+    c.setQueryData(queryKeys.staffingSummary(''), staffSummary)
+    c.setQueryData(queryKeys.staffingHospitals({ state: '', order: '', ownerFlag: '', chainId: 0 }, 1, 25), staffPage([staffHospital({})]))
+    c.setQueryData(queryKeys.staffingHospitals({ state: '', order: '', outliers: true }, 1, 50), staffPage([staffHospital({ rank: null, ccn: '050001', name: 'KAISER FIXTURE', contractLaborShare: 0.43, isOutlier: true, note: 'Unusual for this file: check the hospital’s cost report.' })]))
+  })
+  check('/staffing-demand', html, 800)
+  for (const text of ['Contract labor in hospitals and nursing homes', 'Peachtree General Hospital', 'listed apart', 'check the hospital’s cost report', 'Export CSV', 'says nothing about the quality of care'])
+    if (!html.includes(text)) failures.push(`/staffing-demand: missing "${text}"`)
+}
+{
+  const html = render('/staffing-demand?tab=nursing-homes', (c) => {
+    c.setQueryData(queryKeys.staffingSummary(''), staffSummary)
+    c.setQueryData(queryKeys.staffingNursingHomes({ state: '', order: '', ownerFlag: '', chainId: 0 }, 1, 25), staffPage([staffHome]))
+  })
+  check('/staffing-demand (nursing homes)', html, 800)
+  for (const text of ['Fixture Nursing Center', 'Q3 2025 20.0% to Q2 2026 40.0%', 'Median nursing staff turnover'])
+    if (!html.includes(text)) failures.push(`/staffing-demand nursing homes: missing "${text}"`)
+}
+check('/staffing-demand (bad parameters)', render('/staffing-demand?tab=x&state=zz9&sort=q&owner=z&chain=-1&page=-3'), 200)
 check('/shortage-areas (loading)', render('/shortage-areas'))
 check('/shortage-areas', render('/shortage-areas', seedShortage), 600)
 check('/shortage-areas (layers and view)', render('/shortage-areas?discipline=Dental&lng=-98.5&lat=39.8&zoom=3.5', seedShortage), 600)

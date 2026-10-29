@@ -24,6 +24,9 @@ import {
   fetchOwners,
   fetchOwnershipPoints,
   fetchOwnershipSummary,
+  fetchStaffingHospitals,
+  fetchStaffingNursingHomes,
+  fetchStaffingSummary,
   fetchOrganizationClinicians,
   fetchOrganizationLeaderboard,
   fetchMapPoints,
@@ -61,6 +64,7 @@ import type {
   OrganizationCliniciansRequest,
   OrganizationLeaderboardRequest,
   OwnershipFilters,
+  StaffingFilters,
   SupplierSearch,
 } from './api'
 import type { SearchState } from './searchParams'
@@ -87,6 +91,9 @@ export const queryKeys = {
   owners: (f: OwnershipFilters, page: number) => ['ownership', 'owners', f, page] as const,
   owner: (pac: string) => ['ownership', 'owner', pac] as const,
   ownershipPoints: (f: OwnershipFilters) => ['map-point', 'ownership', f] as const,
+  staffingSummary: (state: string) => ['staffing', 'summary', state] as const,
+  staffingHospitals: (f: StaffingFilters, page: number, pageSize: number) => ['staffing', 'hospitals', f, page, pageSize] as const,
+  staffingNursingHomes: (f: StaffingFilters, page: number, pageSize: number) => ['staffing', 'nursing-homes', f, page, pageSize] as const,
   facilities: (search: string, only340B = false) => ['facility', 'search', search, only340B] as const,
   facilitiesByOwner: (pac: string) => ['facility', 'owner', pac] as const,
   mapPoints: (layer: string) => ['map-point', layer] as const,
@@ -226,6 +233,25 @@ export const useOwners = (f: OwnershipFilters, page: number, pageSize: number) =
     queryKey: queryKeys.owners(f, page),
     queryFn: () => fetchOwners({ ...f, pageNumber: page, pageSize }),
     placeholderData: keepPreviousData,
+  })
+
+export const useStaffingSummary = (state: string) =>
+  useQuery({ queryKey: queryKeys.staffingSummary(state), queryFn: () => fetchStaffingSummary(state), placeholderData: keepPreviousData })
+
+export const useStaffingHospitals = (f: StaffingFilters, page: number, pageSize: number, enabled = true) =>
+  useQuery({
+    queryKey: queryKeys.staffingHospitals(f, page, pageSize),
+    queryFn: () => fetchStaffingHospitals(f, page, pageSize),
+    placeholderData: keepPreviousData,
+    enabled,
+  })
+
+export const useStaffingNursingHomes = (f: StaffingFilters, page: number, pageSize: number, enabled = true) =>
+  useQuery({
+    queryKey: queryKeys.staffingNursingHomes(f, page, pageSize),
+    queryFn: () => fetchStaffingNursingHomes(f, page, pageSize),
+    placeholderData: keepPreviousData,
+    enabled,
   })
 
 export const useOwner = (pac: string) =>

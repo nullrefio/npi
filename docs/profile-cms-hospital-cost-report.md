@@ -33,8 +33,20 @@ Salaries and contract labor are often empty, so the contract labor share (contra
 
 ## Contract labor share (over the 2,984 reports where both figures are stated)
 
-Median 3.5%, 90th percentile 11.7%, 99th percentile 31.5%; two reports are above 50%. This is a description of the file, not a ranking: the facility page shows a hospital's own share and
-nothing about other hospitals (G6 does not rank; the outlier rule belongs to a later package).
+Median 3.5%, 90th percentile 11.7%, 98th percentile about 25%, 99th percentile 31.5%; two reports are above 50% (both state almost no salaries). Of the 2,984 reports, 90 are above 20% (the
+headline row of the staffing page) and 52 are above 25%.
+
+## Outlier rule (staffing demand page, R4)
+
+`StaffingDemandService.OutlierShare = 0.25`. A report with a contract labor share **above 25%** is listed apart from the ranking, with the note "Unusual for this file: check the hospital's
+cost report", and has no rank. The threshold is a documented constant set from the distribution above (about the 98th percentile), not a judgment of any hospital:
+
+- It flags 34 of the 35 Kaiser Foundation Hospital rows (names starting `KAISER` or `KFH`; 26.0% to 43.3%). Their cost reports state salaries and the contracted medical group differently from
+  other hospitals, so the share is not comparable with other rows. The Hawaii row (2.8%) is below the threshold and is ranked normally.
+- It spares large teaching hospitals whose share is high but plausible (for example University Hospital at Syracuse, 21.9%; Johns Hopkins, 15.0%).
+- The 18 other reports above 25% include two at 100% (no salaries stated) and small rural or specialty hospitals. They too are shown as "check the cost report", not as a ranking.
+
+Verified against the real 2024 file with the same formula and the latest report per CCN (fiscal year end, then record number): 2,984 reports, 52 outliers, 2,932 ranked.
 
 ## Limits
 

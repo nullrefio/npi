@@ -283,8 +283,17 @@ export default function AboutPage() {
         resident full-time equivalents, and contract labor for direct patient care. Nursing home pages show the nurse
         hours reported each quarter to CMS through the Payroll Based Journal, split into employee and contract hours,
         with turnover and the staffing star rating from Care Compare. All of it is self-reported to CMS and is shown as
-        facts for one facility. This site does not rank facilities or compare them with each other, and contract labor
-        in a cost report can include contracted physician groups.
+        facts for one facility. Contract labor in a cost report can include contracted physician groups.
+      </p>
+      <p>
+        The <Link to="/staffing-demand">contract labor page</Link> lists hospitals by the share of salaries plus contract
+        labor that is contract labor, and nursing homes by the share of nurse hours that are contract hours in the latest
+        quarter, using CMS&rsquo;s own terms. A share is a fact about a file, not a judgment of the facility and not a
+        statement about the quality of care; hospitals file for different fiscal years, so shares are not for the same
+        months. A cost report with a share above 25% is listed apart, unranked, because that is unusual for the file and
+        often reflects how the hospital states salaries and contracted groups. Each facility links to its page, and the
+        organization owners CMS marks as private equity, holding company or REIT link to their owner page; a flag CMS
+        leaves empty is shown as &ldquo;not published&rdquo;.
       </p>
 
       <h2 id="charts">Charts and maps</h2>

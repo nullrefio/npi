@@ -4392,6 +4392,242 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staffing/hospitals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists hospitals by the contract labor share of their latest cost report (contract labor over salaries plus contract labor), optionally for a state, CBSA or provider type. Reports above the outlier threshold are listed apart (outliers=true), unranked, with a note */
+        get: {
+            parameters: {
+                query: {
+                    State?: string;
+                    Cbsa?: string;
+                    ProviderType?: number;
+                    Outliers?: boolean;
+                    PageNumber: number;
+                    PageSize: number;
+                    Order?: string;
+                    Search?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HospitalStaffingModelPaginatedResponseModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staffing/nursing-homes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists nursing homes by the contract share of nurse staffing hours in the latest Payroll Based Journal quarter, with the four-quarter trend, turnover, staffing rating, chain and owner flags */
+        get: {
+            parameters: {
+                query: {
+                    State?: string;
+                    Cbsa?: string;
+                    ChainId?: number;
+                    OwnerFlag?: components["schemas"]["OwnershipFlagConstants"];
+                    PageNumber: number;
+                    PageSize: number;
+                    Order?: string;
+                    Search?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NursingHomeStaffingModelPaginatedResponseModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staffing/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets the medians and counts of the staffing page for the country, with one row per state, or for one state */
+        get: {
+            parameters: {
+                query?: {
+                    State?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StaffingSummaryModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/taxonomy": {
         parameters: {
             query?: never;
@@ -4991,6 +5227,59 @@ export interface components {
         };
         /** @enum {string} */
         HealthStatusConstants: "Unknown" | "Healthy" | "Degraded" | "Unhealthy";
+        HospitalStaffingModel: {
+            /** Format: int32 */
+            readonly rank?: number | null;
+            readonly ccn: string;
+            readonly name?: string | null;
+            readonly city?: string | null;
+            readonly state?: string | null;
+            /** Format: int32 */
+            readonly providerTypeCode?: number | null;
+            readonly typeOfControl?: string | null;
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly fiscalYearEnd: string;
+            /** Format: int32 */
+            readonly beds?: number | null;
+            /** Format: decimal */
+            readonly fteEmployees?: number | null;
+            /** Format: decimal */
+            readonly internResidentFte?: number | null;
+            /** Format: int64 */
+            readonly totalSalaries?: number | null;
+            /** Format: int64 */
+            readonly contractLabor: number;
+            /** Format: decimal */
+            readonly contractLaborShare: number;
+            /** Format: int32 */
+            readonly starRating?: number | null;
+            readonly privateEquity?: boolean | null;
+            readonly holdingCompany?: boolean | null;
+            readonly flaggedOwners: components["schemas"]["StaffingOwnerModel"][];
+            readonly isOutlier: boolean;
+            readonly note?: string | null;
+        };
+        HospitalStaffingModelPaginatedResponseModel: {
+            items: components["schemas"]["HospitalStaffingModel"][];
+            search?: string | null;
+            order?: string | null;
+            /** Format: int32 */
+            totalItems: number;
+            /** Format: int32 */
+            pageNumber: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            readonly totalPages: number;
+            sortableFields: string[];
+            noCount: boolean;
+            /** Format: int32 */
+            noCountLookAhead: number;
+            isLastPage: boolean;
+        };
         /** @enum {string} */
         HpsaDesignationTypeConstants: "Geographic" | "Population" | "Facility";
         /** @enum {string} */
@@ -5657,6 +5946,61 @@ export interface components {
         };
         /** @enum {string} */
         NpiEntityTypeConstants: "Unknown" | "Individual" | "Organization";
+        NursingHomeShareQuarterModel: {
+            readonly quarter: string;
+            /** Format: decimal */
+            readonly contractShare: number;
+        };
+        NursingHomeStaffingModel: {
+            /** Format: int32 */
+            readonly rank?: number | null;
+            readonly ccn: string;
+            readonly name?: string | null;
+            readonly state?: string | null;
+            /** Format: int32 */
+            readonly certifiedBeds?: number | null;
+            /** Format: int32 */
+            readonly chainId?: number | null;
+            readonly chainName?: string | null;
+            /** Format: int32 */
+            readonly chainFacilityCount?: number | null;
+            /** Format: int32 */
+            readonly staffingRating?: number | null;
+            /** Format: decimal */
+            readonly totalNursingTurnover?: number | null;
+            /** Format: int32 */
+            readonly administratorsLeft?: number | null;
+            readonly quarter: string;
+            /** Format: decimal */
+            readonly contractHours: number;
+            /** Format: decimal */
+            readonly employeeHours: number;
+            /** Format: decimal */
+            readonly contractShare: number;
+            readonly trend: components["schemas"]["NursingHomeShareQuarterModel"][];
+            readonly privateEquity?: boolean | null;
+            readonly holdingCompany?: boolean | null;
+            readonly reit?: boolean | null;
+            readonly flaggedOwners: components["schemas"]["StaffingOwnerModel"][];
+        };
+        NursingHomeStaffingModelPaginatedResponseModel: {
+            items: components["schemas"]["NursingHomeStaffingModel"][];
+            search?: string | null;
+            order?: string | null;
+            /** Format: int32 */
+            totalItems: number;
+            /** Format: int32 */
+            pageNumber: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            readonly totalPages: number;
+            sortableFields: string[];
+            noCount: boolean;
+            /** Format: int32 */
+            noCountLookAhead: number;
+            isLastPage: boolean;
+        };
         NursingHomeStaffingQuarterModel: {
             readonly quarter: string;
             /** Format: int32 */
@@ -6378,6 +6722,64 @@ export interface components {
             readonly unmatched?: number | null;
             /** Format: double */
             readonly matchedShare?: number | null;
+        };
+        StaffingHospitalSummaryModel: {
+            /** Format: int32 */
+            readonly reportCount: number;
+            /** Format: decimal */
+            readonly medianContractLaborShare?: number | null;
+            /** Format: int32 */
+            readonly aboveTwentyPercentCount: number;
+            /** Format: int32 */
+            readonly outlierCount: number;
+            /** Format: int64 */
+            readonly totalContractLabor: number;
+            /** Format: int32 */
+            readonly fileYear?: number | null;
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly latestFiscalYearEnd?: string | null;
+        };
+        StaffingNursingHomeSummaryModel: {
+            /** Format: int32 */
+            readonly homeCount: number;
+            /** Format: decimal */
+            readonly medianContractShare?: number | null;
+            /** Format: int32 */
+            readonly aboveTwentyPercentCount: number;
+            /** Format: decimal */
+            readonly medianTotalNursingTurnover?: number | null;
+            readonly quarter?: string | null;
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly processingDate?: string | null;
+        };
+        StaffingOwnerModel: {
+            readonly ownerPacId: string;
+            readonly name?: string | null;
+        };
+        StaffingStateModel: {
+            readonly state: string;
+            /** Format: int32 */
+            readonly hospitalCount: number;
+            /** Format: decimal */
+            readonly hospitalMedianContractShare?: number | null;
+            /** Format: int32 */
+            readonly nursingHomeCount: number;
+            /** Format: decimal */
+            readonly nursingHomeMedianContractShare?: number | null;
+            /** Format: decimal */
+            readonly nursingHomeMedianTurnover?: number | null;
+        };
+        StaffingSummaryModel: {
+            readonly state?: string | null;
+            readonly hospitals: components["schemas"]["StaffingHospitalSummaryModel"];
+            readonly nursingHomes: components["schemas"]["StaffingNursingHomeSummaryModel"];
+            readonly states: components["schemas"]["StaffingStateModel"][];
         };
         StateExclusionCoverageModel: {
             readonly stateCode: string;

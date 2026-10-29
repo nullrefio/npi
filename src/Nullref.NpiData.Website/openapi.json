@@ -5618,6 +5618,345 @@
         }
       }
     },
+    "/api/v1/staffing/hospitals": {
+      "get": {
+        "tags": [
+          "Staffing"
+        ],
+        "summary": "Lists hospitals by the contract labor share of their latest cost report (contract labor over salaries plus contract labor), optionally for a state, CBSA or provider type. Reports above the outlier threshold are listed apart (outliers=true), unranked, with a note",
+        "parameters": [
+          {
+            "name": "State",
+            "in": "query",
+            "schema": {
+              "maxLength": 2,
+              "type": "string"
+            }
+          },
+          {
+            "name": "Cbsa",
+            "in": "query",
+            "schema": {
+              "maxLength": 5,
+              "type": "string"
+            }
+          },
+          {
+            "name": "ProviderType",
+            "in": "query",
+            "schema": {
+              "maximum": 99,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Outliers",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          },
+          {
+            "name": "Order",
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "Search",
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HospitalStaffingModelPaginatedResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staffing/nursing-homes": {
+      "get": {
+        "tags": [
+          "Staffing"
+        ],
+        "summary": "Lists nursing homes by the contract share of nurse staffing hours in the latest Payroll Based Journal quarter, with the four-quarter trend, turnover, staffing rating, chain and owner flags",
+        "parameters": [
+          {
+            "name": "State",
+            "in": "query",
+            "schema": {
+              "maxLength": 2,
+              "type": "string"
+            }
+          },
+          {
+            "name": "Cbsa",
+            "in": "query",
+            "schema": {
+              "maxLength": 5,
+              "type": "string"
+            }
+          },
+          {
+            "name": "ChainId",
+            "in": "query",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "OwnerFlag",
+            "in": "query",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/OwnershipFlagConstants"
+                }
+              ]
+            }
+          },
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          },
+          {
+            "name": "Order",
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "Search",
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NursingHomeStaffingModelPaginatedResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staffing/summary": {
+      "get": {
+        "tags": [
+          "Staffing"
+        ],
+        "summary": "Gets the medians and counts of the staffing page for the country, with one row per state, or for one state",
+        "parameters": [
+          {
+            "name": "State",
+            "in": "query",
+            "schema": {
+              "maxLength": 2,
+              "type": "string",
+              "displayName": "State",
+              "description": "",
+              "allowSort": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffingSummaryModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/taxonomy": {
       "get": {
         "tags": [
@@ -7959,6 +8298,264 @@
           "Unhealthy"
         ],
         "type": "string"
+      },
+      "HospitalStaffingModel": {
+        "required": [
+          "ccn",
+          "contractLabor",
+          "contractLaborShare",
+          "fiscalYearEnd",
+          "flaggedOwners",
+          "isOutlier"
+        ],
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Rank",
+            "description": "",
+            "allowSort": false
+          },
+          "ccn": {
+            "maxLength": 6,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Ccn",
+            "description": "",
+            "allowSort": true
+          },
+          "name": {
+            "maxLength": 200,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Name",
+            "description": "",
+            "allowSort": true
+          },
+          "city": {
+            "maxLength": 40,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "City",
+            "description": "",
+            "allowSort": false
+          },
+          "state": {
+            "maxLength": 2,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "State",
+            "description": "",
+            "allowSort": false
+          },
+          "providerTypeCode": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Provider Type Code",
+            "description": "",
+            "allowSort": false
+          },
+          "typeOfControl": {
+            "maxLength": 60,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Type Of Control",
+            "description": "",
+            "allowSort": false
+          },
+          "fiscalYearEnd": {
+            "type": "string",
+            "format": "date",
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Fiscal Year End",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "beds": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Beds",
+            "description": "",
+            "allowSort": false
+          },
+          "fteEmployees": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Fte Employees",
+            "description": "",
+            "allowSort": false
+          },
+          "internResidentFte": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Intern Resident Fte",
+            "description": "",
+            "allowSort": false
+          },
+          "totalSalaries": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Total Salaries",
+            "description": "",
+            "allowSort": false
+          },
+          "contractLabor": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "displayName": "Contract Labor",
+            "description": "",
+            "allowSort": true
+          },
+          "contractLaborShare": {
+            "type": "number",
+            "format": "decimal",
+            "readOnly": true,
+            "displayName": "Contract Labor Share",
+            "description": "",
+            "allowSort": true
+          },
+          "starRating": {
+            "maximum": 5,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Star Rating",
+            "description": "",
+            "allowSort": false
+          },
+          "privateEquity": {
+            "type": "boolean",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Private Equity",
+            "description": "",
+            "allowSort": false
+          },
+          "holdingCompany": {
+            "type": "boolean",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Holding Company",
+            "description": "",
+            "allowSort": false
+          },
+          "flaggedOwners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffingOwnerModel"
+            },
+            "readOnly": true,
+            "displayName": "Flagged Owners",
+            "description": "",
+            "allowSort": false
+          },
+          "isOutlier": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Is Outlier",
+            "description": "",
+            "allowSort": false
+          },
+          "note": {
+            "maxLength": 200,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Note",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "HospitalStaffingModelPaginatedResponseModel": {
+        "required": [
+          "isLastPage",
+          "items",
+          "noCount",
+          "noCountLookAhead",
+          "pageNumber",
+          "pageSize",
+          "sortableFields",
+          "totalItems",
+          "totalPages"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HospitalStaffingModel"
+            }
+          },
+          "search": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "order": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          },
+          "sortableFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "noCount": {
+            "type": "boolean"
+          },
+          "noCountLookAhead": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isLastPage": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
       },
       "HpsaDesignationTypeConstants": {
         "enum": [
@@ -11721,6 +12318,292 @@
           "Organization"
         ],
         "type": "string"
+      },
+      "NursingHomeShareQuarterModel": {
+        "required": [
+          "contractShare",
+          "quarter"
+        ],
+        "type": "object",
+        "properties": {
+          "quarter": {
+            "maxLength": 6,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Quarter",
+            "description": "",
+            "allowSort": false
+          },
+          "contractShare": {
+            "type": "number",
+            "format": "decimal",
+            "readOnly": true,
+            "displayName": "Contract Share",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "NursingHomeStaffingModel": {
+        "required": [
+          "ccn",
+          "contractHours",
+          "contractShare",
+          "employeeHours",
+          "flaggedOwners",
+          "quarter",
+          "trend"
+        ],
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Rank",
+            "description": "",
+            "allowSort": false
+          },
+          "ccn": {
+            "maxLength": 6,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Ccn",
+            "description": "",
+            "allowSort": true
+          },
+          "name": {
+            "maxLength": 70,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Name",
+            "description": "",
+            "allowSort": true
+          },
+          "state": {
+            "maxLength": 2,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "State",
+            "description": "",
+            "allowSort": false
+          },
+          "certifiedBeds": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Certified Beds",
+            "description": "",
+            "allowSort": false
+          },
+          "chainId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Chain Id",
+            "description": "",
+            "allowSort": false
+          },
+          "chainName": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Chain Name",
+            "description": "",
+            "allowSort": false
+          },
+          "chainFacilityCount": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Chain Facility Count",
+            "description": "",
+            "allowSort": false
+          },
+          "staffingRating": {
+            "maximum": 5,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Staffing Rating",
+            "description": "",
+            "allowSort": false
+          },
+          "totalNursingTurnover": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Total Nursing Turnover",
+            "description": "",
+            "allowSort": true
+          },
+          "administratorsLeft": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Administrators Left",
+            "description": "",
+            "allowSort": false
+          },
+          "quarter": {
+            "maxLength": 6,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Quarter",
+            "description": "",
+            "allowSort": false
+          },
+          "contractHours": {
+            "type": "number",
+            "format": "decimal",
+            "readOnly": true,
+            "displayName": "Contract Hours",
+            "description": "",
+            "allowSort": false
+          },
+          "employeeHours": {
+            "type": "number",
+            "format": "decimal",
+            "readOnly": true,
+            "displayName": "Employee Hours",
+            "description": "",
+            "allowSort": false
+          },
+          "contractShare": {
+            "type": "number",
+            "format": "decimal",
+            "readOnly": true,
+            "displayName": "Contract Share",
+            "description": "",
+            "allowSort": true
+          },
+          "trend": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NursingHomeShareQuarterModel"
+            },
+            "readOnly": true,
+            "displayName": "Trend",
+            "description": "",
+            "allowSort": false
+          },
+          "privateEquity": {
+            "type": "boolean",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Private Equity",
+            "description": "",
+            "allowSort": false
+          },
+          "holdingCompany": {
+            "type": "boolean",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Holding Company",
+            "description": "",
+            "allowSort": false
+          },
+          "reit": {
+            "type": "boolean",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Reit",
+            "description": "",
+            "allowSort": false
+          },
+          "flaggedOwners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffingOwnerModel"
+            },
+            "readOnly": true,
+            "displayName": "Flagged Owners",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "NursingHomeStaffingModelPaginatedResponseModel": {
+        "required": [
+          "isLastPage",
+          "items",
+          "noCount",
+          "noCountLookAhead",
+          "pageNumber",
+          "pageSize",
+          "sortableFields",
+          "totalItems",
+          "totalPages"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NursingHomeStaffingModel"
+            }
+          },
+          "search": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "order": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          },
+          "sortableFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "noCount": {
+            "type": "boolean"
+          },
+          "noCountLookAhead": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isLastPage": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
       },
       "NursingHomeStaffingQuarterModel": {
         "required": [
@@ -16008,6 +16891,285 @@
             "nullable": true,
             "readOnly": true,
             "displayName": "Matched Share",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "StaffingHospitalSummaryModel": {
+        "required": [
+          "aboveTwentyPercentCount",
+          "outlierCount",
+          "reportCount",
+          "totalContractLabor"
+        ],
+        "type": "object",
+        "properties": {
+          "reportCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Report Count",
+            "description": "",
+            "allowSort": false
+          },
+          "medianContractLaborShare": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Median Contract Labor Share",
+            "description": "",
+            "allowSort": false
+          },
+          "aboveTwentyPercentCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Above Twenty Percent Count",
+            "description": "",
+            "allowSort": false
+          },
+          "outlierCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Outlier Count",
+            "description": "",
+            "allowSort": false
+          },
+          "totalContractLabor": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true,
+            "displayName": "Total Contract Labor",
+            "description": "",
+            "allowSort": false
+          },
+          "fileYear": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "File Year",
+            "description": "",
+            "allowSort": false
+          },
+          "latestFiscalYearEnd": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Latest Fiscal Year End",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          }
+        },
+        "additionalProperties": false
+      },
+      "StaffingNursingHomeSummaryModel": {
+        "required": [
+          "aboveTwentyPercentCount",
+          "homeCount"
+        ],
+        "type": "object",
+        "properties": {
+          "homeCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Home Count",
+            "description": "",
+            "allowSort": false
+          },
+          "medianContractShare": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Median Contract Share",
+            "description": "",
+            "allowSort": false
+          },
+          "aboveTwentyPercentCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Above Twenty Percent Count",
+            "description": "",
+            "allowSort": false
+          },
+          "medianTotalNursingTurnover": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Median Total Nursing Turnover",
+            "description": "",
+            "allowSort": false
+          },
+          "quarter": {
+            "maxLength": 6,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Quarter",
+            "description": "",
+            "allowSort": false
+          },
+          "processingDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Processing Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          }
+        },
+        "additionalProperties": false
+      },
+      "StaffingOwnerModel": {
+        "required": [
+          "ownerPacId"
+        ],
+        "type": "object",
+        "properties": {
+          "ownerPacId": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Owner Pac Id",
+            "description": "",
+            "allowSort": false
+          },
+          "name": {
+            "maxLength": 150,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Name",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "StaffingStateModel": {
+        "required": [
+          "hospitalCount",
+          "nursingHomeCount",
+          "state"
+        ],
+        "type": "object",
+        "properties": {
+          "state": {
+            "maxLength": 2,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "State",
+            "description": "",
+            "allowSort": false
+          },
+          "hospitalCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Hospital Count",
+            "description": "",
+            "allowSort": false
+          },
+          "hospitalMedianContractShare": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Hospital Median Contract Share",
+            "description": "",
+            "allowSort": false
+          },
+          "nursingHomeCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Nursing Home Count",
+            "description": "",
+            "allowSort": false
+          },
+          "nursingHomeMedianContractShare": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Nursing Home Median Contract Share",
+            "description": "",
+            "allowSort": false
+          },
+          "nursingHomeMedianTurnover": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Nursing Home Median Turnover",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "StaffingSummaryModel": {
+        "required": [
+          "hospitals",
+          "nursingHomes",
+          "states"
+        ],
+        "type": "object",
+        "properties": {
+          "state": {
+            "maxLength": 2,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "State",
+            "description": "",
+            "allowSort": false
+          },
+          "hospitals": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StaffingHospitalSummaryModel"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "Hospitals",
+            "description": "",
+            "allowSort": false
+          },
+          "nursingHomes": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StaffingNursingHomeSummaryModel"
+              }
+            ],
+            "readOnly": true,
+            "displayName": "Nursing Homes",
+            "description": "",
+            "allowSort": false
+          },
+          "states": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffingStateModel"
+            },
+            "readOnly": true,
+            "displayName": "States",
             "description": "",
             "allowSort": false
           }
