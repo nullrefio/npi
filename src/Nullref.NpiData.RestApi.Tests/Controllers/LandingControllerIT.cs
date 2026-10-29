@@ -41,6 +41,18 @@ public class LandingControllerIT(CustomWebApplicationFactory factory, ITestOutpu
     }
 
     [Fact]
+    public async Task Insights_AreAnonymous_AndUnknownScopesAre404()
+    {
+        Assert.Equal(HttpStatusCode.OK, (await _client.GetAsync($"{DomainPath}/specialty/family-medicine/insights")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await _client.GetAsync($"{DomainPath}/specialty/family-medicine/insights?state=GA")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await _client.GetAsync($"{DomainPath}/location/ga/area-insights")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await _client.GetAsync($"{DomainPath}/insights")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await _client.GetAsync($"{DomainPath}/county/13121/county-insights")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync($"{DomainPath}/specialty/underwater-basket-weaving/insights")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync($"{DomainPath}/county/abc/county-insights")).StatusCode);
+    }
+
+    [Fact]
     public async Task UnknownOrMalformedValues_Are404()
     {
         Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync($"{DomainPath}/specialty/underwater-basket-weaving")).StatusCode);

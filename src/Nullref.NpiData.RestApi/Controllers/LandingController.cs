@@ -21,6 +21,29 @@ public class LandingController(ILoggerFactory loggerFactory, IMediator mediator)
     /// <summary>A city slug within a state.</summary>
     private const string CityPath = "{city:regex(^[[a-z0-9-]]{{1,80}}$)}";
 
+    /// <summary>A five digit county FIPS code.</summary>
+    private const string FipsPath = "{fips:regex(^[[0-9]]{{5}}$)}";
+
+    [SwaggerOperation(Summary = "The charts of a specialty page: county rates, years since graduation, registrations per month, billing organizations and top areas, nationwide or for one state. Cached a day.")]
+    [HttpGet($"specialty/{SlugPath}/insights")]
+    public async Task<ActionResult<LandingSpecialtyInsightsModel>> GetSpecialtyInsights([Required, FromRoute] string slug, [FromQuery] string? state = null)
+        => Ok(await _mediator.Send(new SpecialtyInsightsLandingQuery(slug, state ?? string.Empty)));
+
+    [SwaggerOperation(Summary = "The charts of a location page: the largest specialties, registrations per month and, for a state, county rates. Cached a day.")]
+    [HttpGet($"location/{StatePath}/area-insights")]
+    public async Task<ActionResult<LandingLocationInsightsModel>> GetLocationInsights([Required, FromRoute] string state, [FromQuery] string? city = null)
+        => Ok(await _mediator.Send(new LocationInsightsLandingQuery(state, city ?? string.Empty)));
+
+    [SwaggerOperation(Summary = "The charts of the home page: registrations per month, county rates and the largest specialties for the whole registry. Cached a day.")]
+    [HttpGet("insights")]
+    public async Task<ActionResult<LandingLocationInsightsModel>> GetRegistryInsights()
+        => Ok(await _mediator.Send(new RegistryInsightsLandingQuery()));
+
+    [SwaggerOperation(Summary = "The ten largest specialties of one county, for the shortage map's county panel. Cached a day.")]
+    [HttpGet($"county/{FipsPath}/county-insights")]
+    public async Task<ActionResult<LandingCountyInsightsModel>> GetCountyInsights([Required, FromRoute] string fips)
+        => Ok(await _mediator.Send(new CountyInsightsLandingQuery(fips)));
+
     [SwaggerOperation(Summary = "Lists every specialty that has providers, with the national count")]
     [HttpGet("specialty")]
     public async Task<ActionResult<ListItemsModel<LandingSpecialtyCountModel>>> GetSpecialties()

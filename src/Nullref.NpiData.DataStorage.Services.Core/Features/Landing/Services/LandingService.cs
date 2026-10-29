@@ -34,6 +34,22 @@ public interface ILandingService
     [QueryMethod("LocationCity")]
     Task<LandingLocationCityPageModel> GetLocationCity(string state, string city);
 
+    /// <summary>The charts of a specialty page, nationally or for one state (empty <paramref name="state"/> is the country): county rates, graduation bands, registrations, billing organizations and the top areas.</summary>
+    [QueryMethod("SpecialtyInsights")]
+    Task<LandingSpecialtyInsightsModel> GetSpecialtyInsights(string slug, string? state);
+
+    /// <summary>The charts of a location page: a state, or one city of it (the registrations and county rates stay at state level).</summary>
+    [QueryMethod("LocationInsights")]
+    Task<LandingLocationInsightsModel> GetLocationInsights(string state, string? city);
+
+    /// <summary>The charts of the home page: the whole country.</summary>
+    [QueryMethod("RegistryInsights")]
+    Task<LandingLocationInsightsModel> GetRegistryInsights();
+
+    /// <summary>The largest fields of one county, for the shortage map's county panel.</summary>
+    [QueryMethod("CountyInsights")]
+    Task<LandingCountyInsightsModel> GetCountyInsights(string countyFips);
+
     /// <summary>Every taxonomy code with its landing slug. Internal use (no CQRS attribute): the sitemap builds its specialty URLs from it.</summary>
     Task<IReadOnlyDictionary<string, string>> SlugsByCode();
 }
@@ -44,7 +60,7 @@ public interface ILandingService
 /// website can mark thin pages <c>noindex</c>. The same rule keeps them out of the sitemap.
 /// </summary>
 [ScopedLifetime]
-public class LandingService : ServiceBase, ILandingService
+public partial class LandingService : ServiceBase, ILandingService
 {
     private const int TopStatesCount = 10;
     private const int TopCitiesCount = 10;

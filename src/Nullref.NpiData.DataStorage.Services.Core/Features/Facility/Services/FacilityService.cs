@@ -14,6 +14,10 @@ public interface IFacilityService
     /// <summary>One facility by its six character CCN, with the number of affiliated providers.</summary>
     [QueryMethod("Find")]
     Task<FacilityModel> Get(string ccn);
+
+    /// <summary>The primary specialties of the clinicians affiliated with a facility (CMS Doctors and Clinicians), the largest twelve and the rest together.</summary>
+    [QueryMethod("ClinicianSpecialties")]
+    Task<FacilityClinicianSpecialtiesModel> GetClinicianSpecialties(string ccn);
 }
 
 /// <summary>Read-only access to the facility lookup (hospitals from CMS Hospital General Information).</summary>
@@ -59,6 +63,49 @@ public class FacilityService : ServiceBase, IFacilityService
             .Mapper(query, x => x.ToListModel())
             .ApplySort()
             .ToPagedModel(cacher);
+    }
+
+    internal const int ClinicianSpecialtyCount = 12;
+
+    public async Task<FacilityClinicianSpecialtiesModel> GetClinicianSpecialties(string ccn)
+    {
+        ccn = (ccn ?? string.Empty).Trim().ToUpperInvariant();
+        if (ccn.Length != DbEntity.Facility.MaxLengthValues.Ccn || !ccn.All(char.IsAsciiLetterOrDigit))
+            throw new RequestValidationException(nameof(ccn), "The CCN must be 6 letters or digits.");
+
+        var key = $"facility-clinician-specialties:{ccn}";
+        if (_localCache.TryGet(key, out FacilityClinicianSpecialtiesModel? cached) && cached is not null)
+            return cached;
+
+        // One row per affiliated clinician: active individuals by primary taxonomy. A clinician affiliated twice counts once.
+        var rows = await (
+            from a in _context.ProviderFacilityAffiliation.AsNoTracking()
+            join p in _context.Provider.AsNoTracking() on a.ProviderId equals p.Id
+            join t in _context.ProviderTaxonomy.AsNoTracking() on p.Id equals t.ProviderId
+            where a.FacilityCcn == ccn && t.IsPrimary
+                && p.EntityType == NpiEntityTypeConstants.Individual
+                && (p.DeactivationDate == null || p.ReactivationDate > p.DeactivationDate)
+            select new { p.Id, t.TaxonomyCode })
+            .Distinct()
+            .ToListAsync();
+        var perCode = rows.GroupBy(x => x.TaxonomyCode).Select(g => new { Code = g.Key, Count = g.Select(x => x.Id).Distinct().Count() })
+            .OrderByDescending(x => x.Count).ThenBy(x => x.Code, StringComparer.Ordinal).ToList();
+        var top = perCode.Take(ClinicianSpecialtyCount).ToList();
+        var codes = top.Select(x => x.Code).ToList();
+        var names = await _context.Taxonomy.AsNoTracking().Where(x => codes.Contains(x.Code)).Select(x => new { x.Code, x.DisplayName }).ToListAsync();
+        var model = new FacilityClinicianSpecialtiesModel
+        {
+            Total = rows.Select(x => x.Id).Distinct().Count(),
+            Items = top.Select(x => new FacilitySpecialtyCountModel
+            {
+                TaxonomyCode = x.Code,
+                Name = names.FirstOrDefault(n => string.Equals(n.Code, x.Code, StringComparison.OrdinalIgnoreCase))?.DisplayName ?? x.Code,
+                Count = x.Count,
+            }).ToList(),
+            OtherCount = perCode.Skip(ClinicianSpecialtyCount).Sum(x => x.Count),
+        };
+        _localCache.GetOrAdd(key, model, TimeSpan.FromHours(1));
+        return model;
     }
 
     public async Task<FacilityModel> Get(string ccn)

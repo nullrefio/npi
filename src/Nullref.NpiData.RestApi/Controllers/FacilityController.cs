@@ -20,6 +20,11 @@ public class FacilityController(ILoggerFactory loggerFactory, IMediator mediator
     public async Task<ActionResult<PaginatedResponseModel<FacilityListModel>>> Get([Required, FromQuery] FacilityListQueryModel query)
         => Ok(await _mediator.Send(new GetFacilityQuery(query)));
 
+    [SwaggerOperation(Summary = "The primary specialties of the clinicians affiliated with a facility, the largest twelve and the rest together")]
+    [HttpGet($"{CcnPath}/clinician-specialties")]
+    public async Task<ActionResult<FacilityClinicianSpecialtiesModel>> GetClinicianSpecialties([Required, FromRoute] string ccn)
+        => Ok(await _mediator.Send(new ClinicianSpecialtiesFacilityQuery(ccn)));
+
     [SwaggerOperation(Summary = "Gets one facility by its CMS Certification Number, with the number of affiliated providers")]
     [HttpGet(CcnPath)]
     public async Task<ActionResult<FacilityModel>> GetFacility([Required, FromRoute] string ccn)

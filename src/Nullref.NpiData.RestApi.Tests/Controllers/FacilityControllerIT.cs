@@ -10,6 +10,13 @@ public class FacilityControllerIT(CustomWebApplicationFactory factory, ITestOutp
     private record FacilityDto(string Ccn, string Name, string FacilityType, string? State, int? OverallStarRating, int AffiliatedProviderCount);
 
     [Fact]
+    public async Task ClinicianSpecialties_AreAnonymous_AndABadCcnIs404()
+    {
+        Assert.Equal(HttpStatusCode.OK, (await _client.GetAsync($"{DomainPath}/{MockEnrichment.PeachtreeGeneralCcn}/clinician-specialties")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync($"{DomainPath}/12/clinician-specialties")).StatusCode);
+    }
+
+    [Fact]
     public async Task Get_ReturnsPageOrderedByName()
     {
         var page = await ReadOk<PagedResponse<FacilityDto>>(await _client.GetAsync(DomainPath));

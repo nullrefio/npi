@@ -33,6 +33,8 @@ public class ProviderController(ILoggerFactory loggerFactory, IMediator mediator
 
     internal const string ChangesQueryPath = "changes/query";
 
+    internal const string ChangesWeeklyPath = "changes/weekly";
+
     internal const string HistoryPath = NpiPath + "/history";
     internal const string VerifyBatchPath = "verify-batch";
 
@@ -76,6 +78,11 @@ public class ProviderController(ILoggerFactory loggerFactory, IMediator mediator
     [HttpGet(ChangesPath)]
     public async Task<ActionResult<ProviderChangeFeedModel>> GetChanges([Required, FromQuery] ProviderChangeFeedQueryModel query)
         => Ok(await _mediator.Send(new FeedProviderChangeQuery(query)));
+
+    [SwaggerOperation(Summary = "Detected changes per week for the last 26 complete weeks, in three groups: registry, Medicare, and exclusions and licenses")]
+    [HttpGet(ChangesWeeklyPath)]
+    public async Task<ActionResult<ProviderChangeWeeklyModel>> GetChangesWeekly()
+        => Ok(await _mediator.Send(new WeeklyProviderChangeQuery()));
 
     [SwaggerOperation(Summary = "The watch list: the changes for up to 5,000 NPIs, with the same cursor as the feed. Limited separately from normal browsing.")]
     [EnableRateLimiting(RateLimiterInstaller.BulkPolicy)]

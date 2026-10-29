@@ -305,6 +305,80 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facility/{ccn}/clinician-specialties": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The primary specialties of the clinicians affiliated with a facility, the largest twelve and the rest together */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ccn: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FacilityClinicianSpecialtiesModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facility/{ccn}": {
         parameters: {
             query?: never;
@@ -1052,6 +1126,304 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["ImportRunModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/landing/specialty/{slug}/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The charts of a specialty page: county rates, years since graduation, registrations per month, billing organizations and top areas, nationwide or for one state. Cached a day. */
+        get: {
+            parameters: {
+                query?: {
+                    state?: string;
+                };
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LandingSpecialtyInsightsModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/landing/location/{state}/area-insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The charts of a location page: the largest specialties, registrations per month and, for a state, county rates. Cached a day. */
+        get: {
+            parameters: {
+                query?: {
+                    city?: string;
+                };
+                header?: never;
+                path: {
+                    state: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LandingLocationInsightsModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/landing/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The charts of the home page: registrations per month, county rates and the largest specialties for the whole registry. Cached a day. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LandingLocationInsightsModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/landing/county/{fips}/county-insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The ten largest specialties of one county, for the shortage map's county panel. Cached a day. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    fips: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LandingCountyInsightsModel"];
                     };
                 };
                 /** @description Not Found */
@@ -2819,6 +3191,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/provider/changes/weekly": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detected changes per week for the last 26 complete weeks, in three groups: registry, Medicare, and exclusions and licenses */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProviderChangeWeeklyModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Unprocessable Content */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UnprocessableEntityResponseModel"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationResponseModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/provider/{npi}/history": {
         parameters: {
             query?: never;
@@ -3970,6 +4414,13 @@ export interface components {
             /** Format: int32 */
             readonly contractPharmacyCount?: number | null;
         };
+        FacilityClinicianSpecialtiesModel: {
+            /** Format: int32 */
+            readonly total: number;
+            readonly items?: components["schemas"]["FacilitySpecialtyCountModel"][] | null;
+            /** Format: int32 */
+            readonly otherCount: number;
+        };
         FacilityCostReportModel: {
             /** Format: int32 */
             readonly fileYear: number;
@@ -4123,6 +4574,12 @@ export interface components {
             readonly isNonProfit?: boolean | null;
             /** Format: int32 */
             readonly otherEnrollmentCount: number;
+        };
+        FacilitySpecialtyCountModel: {
+            readonly taxonomyCode: string;
+            readonly name: string;
+            /** Format: int32 */
+            readonly count: number;
         };
         /** @enum {string} */
         FacilityTypeConstants: "Unknown" | "Hospital" | "InpatientRehab" | "LongTermCare" | "Hospice" | "HomeHealth" | "Dialysis" | "SkilledNursing" | "Other" | "FederallyQualifiedHealthCenter" | "RuralHealthClinic";
@@ -4338,6 +4795,46 @@ export interface components {
             readonly paymentCount: number;
             readonly topNatureOfPayment?: string | null;
         };
+        InsightBarModel: {
+            readonly label: string;
+            readonly code?: string | null;
+            /** Format: int32 */
+            readonly value: number;
+        };
+        InsightCountyRateModel: {
+            readonly countyFips: string;
+            /** Format: int32 */
+            readonly providerCount: number;
+            /** Format: decimal */
+            readonly per100k?: number | null;
+        };
+        InsightGraduationBandsModel: {
+            /** Format: int32 */
+            readonly providerCount: number;
+            /** Format: int32 */
+            readonly knownGraduationYearCount: number;
+            /** Format: int32 */
+            readonly years0To9: number;
+            /** Format: int32 */
+            readonly years10To19: number;
+            /** Format: int32 */
+            readonly years20To29: number;
+            /** Format: int32 */
+            readonly years30To39: number;
+            /** Format: int32 */
+            readonly years40Plus: number;
+        };
+        InsightMonthModel: {
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly month: string;
+            /** Format: int32 */
+            readonly individuals: number;
+            /** Format: int32 */
+            readonly organizations: number;
+        };
         LandingCityCountModel: {
             readonly citySlug: string;
             readonly cityName: string;
@@ -4355,10 +4852,30 @@ export interface components {
             /** Format: int32 */
             readonly providerCount: number;
         };
+        LandingCountyInsightsModel: {
+            readonly countyFips: string;
+            readonly topSpecialties?: components["schemas"]["InsightBarModel"][] | null;
+            /** @example 2018-01-09T14:04:06Z */
+            readonly supplyComputed?: string | null;
+        };
         LandingLocationCityPageModel: {
             readonly city: components["schemas"]["LandingCityModel"];
             readonly specialties: components["schemas"]["LandingSpecialtyCountModel"][];
             readonly isIndexable: boolean;
+        };
+        LandingLocationInsightsModel: {
+            readonly scope: string;
+            readonly topSpecialties?: components["schemas"]["InsightBarModel"][] | null;
+            readonly registrations?: components["schemas"]["InsightMonthModel"][] | null;
+            readonly counties?: components["schemas"]["InsightCountyRateModel"][] | null;
+            /** @example 2018-01-09T14:04:06Z */
+            readonly supplyComputed?: string | null;
+            /** @example 2018-01-09T14:04:06Z */
+            readonly registrationsComputed?: string | null;
+            /** @example 2018-01-09T14:04:06Z */
+            readonly specialtiesComputed?: string | null;
+            /** Format: int32 */
+            readonly populationYear?: number | null;
         };
         LandingLocationStatePageModel: {
             readonly state: string;
@@ -4386,6 +4903,23 @@ export interface components {
             items: components["schemas"]["LandingSpecialtyCountModel"][];
             search?: string | null;
             order?: string | null;
+        };
+        LandingSpecialtyInsightsModel: {
+            readonly slug: string;
+            readonly state?: string | null;
+            readonly counties?: components["schemas"]["InsightCountyRateModel"][] | null;
+            readonly graduationBands?: components["schemas"]["InsightGraduationBandsModel"] | null;
+            readonly registrations?: components["schemas"]["InsightMonthModel"][] | null;
+            readonly billingOrganizations?: components["schemas"]["InsightBarModel"][] | null;
+            readonly topAreas?: components["schemas"]["InsightBarModel"][] | null;
+            /** @example 2018-01-09T14:04:06Z */
+            readonly supplyComputed?: string | null;
+            /** @example 2018-01-09T14:04:06Z */
+            readonly registrationsComputed?: string | null;
+            /** @example 2018-01-09T14:04:06Z */
+            readonly billingComputed?: string | null;
+            /** Format: int32 */
+            readonly populationYear?: number | null;
         };
         LandingSpecialtyModel: {
             readonly slug: string;
@@ -4921,6 +5455,25 @@ export interface components {
             changeTypeFilter?: components["schemas"]["ProviderChangeTypeConstants"][] | null;
             /** Format: int32 */
             limit: number;
+        };
+        ProviderChangeWeekModel: {
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly weekStart: string;
+            /** Format: int32 */
+            readonly registry: number;
+            /** Format: int32 */
+            readonly medicare: number;
+            /** Format: int32 */
+            readonly exclusionsAndLicenses: number;
+        };
+        ProviderChangeWeeklyModel: {
+            readonly hasRows: boolean;
+            readonly weeks?: components["schemas"]["ProviderChangeWeekModel"][] | null;
+            /** @example 2018-01-09T14:04:06Z */
+            readonly latestDetected?: string | null;
         };
         ProviderEndpointModel: {
             readonly endpointType: string;

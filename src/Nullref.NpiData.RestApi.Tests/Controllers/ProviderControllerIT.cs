@@ -407,6 +407,10 @@ public class ProviderControllerIT(CustomWebApplicationFactory factory, ITestOutp
     private record ChangeDto(long Sequence, string Npi, string ChangeType, string Summary);
 
     [Fact]
+    public async Task GetWeeklyChanges_WithoutCredentials_ReturnsAnEmptyChartWhenNothingWasDetected()
+        => Assert.Equal(HttpStatusCode.OK, (await _client.GetAsync($"{DomainPath}/changes/weekly")).StatusCode);
+
+    [Fact]
     public async Task GetChanges_NoChangesYet_IsAnEmptyFeedThatKeepsTheCursor()
     {
         var feed = await ReadOk<ChangeFeedDto>(await _client.GetAsync($"{DomainPath}/{ProviderController.ChangesPath}?afterSequence=7&limit=10&changeTypeFilter=Deactivated&stateFilter=GA"));

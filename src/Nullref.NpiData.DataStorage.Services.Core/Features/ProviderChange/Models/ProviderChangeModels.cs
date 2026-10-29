@@ -190,3 +190,39 @@ internal static class ProviderChangeValidation
             yield return new ValidationResult("A state is a two letter code.", [nameof(ProviderChangeFeedQueryModel.StateFilter)]);
     }
 }
+
+/// <summary>The detected changes of one week, in three groups.</summary>
+[ReadOnly(true)]
+public class ProviderChangeWeekModel : AbstractValidatableModel, IModel
+{
+    /// <summary>The Monday of the week.</summary>
+    [Required]
+    [LocalDateRange]
+    public LocalDate WeekStart { get; internal set; }
+
+    /// <summary>New, deactivated and reactivated NPIs, and changes to names, addresses, taxonomies and credentials.</summary>
+    [Required]
+    public int Registry { get; internal set; }
+
+    /// <summary>Medicare revocations, opt-outs and pending enrollments.</summary>
+    [Required]
+    public int Medicare { get; internal set; }
+
+    /// <summary>Exclusions added or removed and license status changes.</summary>
+    [Required]
+    public int ExclusionsAndLicenses { get; internal set; }
+}
+
+/// <summary>The last 26 complete weeks of detected changes. <see cref="HasRows"/> is false until the weekly feed has produced its first change.</summary>
+[ReadOnly(true)]
+public class ProviderChangeWeeklyModel : AbstractValidatableModel, IModel
+{
+    [Required]
+    public bool HasRows { get; internal set; }
+
+    public List<ProviderChangeWeekModel> Weeks { get; internal set; } = [];
+
+    /// <summary>When the newest change was detected; null with no rows.</summary>
+    [LocalDateTimeRange]
+    public LocalDateTime? LatestDetected { get; internal set; }
+}

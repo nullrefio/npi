@@ -347,6 +347,77 @@
         }
       }
     },
+    "/api/v1/facility/{ccn}/clinician-specialties": {
+      "get": {
+        "tags": [
+          "Facility"
+        ],
+        "summary": "The primary specialties of the clinicians affiliated with a facility, the largest twelve and the rest together",
+        "parameters": [
+          {
+            "name": "ccn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-z]{6}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FacilityClinicianSpecialtiesModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facility/{ccn}": {
       "get": {
         "tags": [
@@ -1082,6 +1153,293 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ImportRunModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/landing/specialty/{slug}/insights": {
+      "get": {
+        "tags": [
+          "Landing"
+        ],
+        "summary": "The charts of a specialty page: county rates, years since graduation, registrations per month, billing organizations and top areas, nationwide or for one state. Cached a day.",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9-]{1,80}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandingSpecialtyInsightsModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/landing/location/{state}/area-insights": {
+      "get": {
+        "tags": [
+          "Landing"
+        ],
+        "summary": "The charts of a location page: the largest specialties, registrations per month and, for a state, county rates. Cached a day.",
+        "parameters": [
+          {
+            "name": "state",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z]{2}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandingLocationInsightsModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/landing/insights": {
+      "get": {
+        "tags": [
+          "Landing"
+        ],
+        "summary": "The charts of the home page: registrations per month, county rates and the largest specialties for the whole registry. Cached a day.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandingLocationInsightsModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/landing/county/{fips}/county-insights": {
+      "get": {
+        "tags": [
+          "Landing"
+        ],
+        "summary": "The ten largest specialties of one county, for the shortage map's county panel. Cached a day.",
+        "parameters": [
+          {
+            "name": "fips",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9]{5}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandingCountyInsightsModel"
                 }
               }
             }
@@ -3471,6 +3829,66 @@
         }
       }
     },
+    "/api/v1/provider/changes/weekly": {
+      "get": {
+        "tags": [
+          "Provider"
+        ],
+        "summary": "Detected changes per week for the last 26 complete weeks, in three groups: registry, Medicare, and exclusions and licenses",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderChangeWeeklyModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableEntityResponseModel"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResponseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/provider/{npi}/history": {
       "get": {
         "tags": [
@@ -5556,6 +5974,43 @@
         },
         "additionalProperties": false
       },
+      "FacilityClinicianSpecialtiesModel": {
+        "required": [
+          "otherCount",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Total",
+            "description": "",
+            "allowSort": false
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FacilitySpecialtyCountModel"
+            },
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Items",
+            "description": "",
+            "allowSort": false
+          },
+          "otherCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Other Count",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
       "FacilityCostReportModel": {
         "required": [
           "fileYear",
@@ -6444,6 +6899,43 @@
             "format": "int32",
             "readOnly": true,
             "displayName": "Other Enrollment Count",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "FacilitySpecialtyCountModel": {
+        "required": [
+          "count",
+          "name",
+          "taxonomyCode"
+        ],
+        "type": "object",
+        "properties": {
+          "taxonomyCode": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Taxonomy Code",
+            "description": "",
+            "allowSort": false
+          },
+          "name": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Name",
+            "description": "",
+            "allowSort": false
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Count",
             "description": "",
             "allowSort": false
           }
@@ -7624,6 +8116,186 @@
         },
         "additionalProperties": false
       },
+      "InsightBarModel": {
+        "required": [
+          "label",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "label": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Label",
+            "description": "",
+            "allowSort": false
+          },
+          "code": {
+            "maxLength": 300,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Code",
+            "description": "",
+            "allowSort": false
+          },
+          "value": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Value",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "InsightCountyRateModel": {
+        "required": [
+          "countyFips",
+          "providerCount"
+        ],
+        "type": "object",
+        "properties": {
+          "countyFips": {
+            "maxLength": 5,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "County Fips",
+            "description": "",
+            "allowSort": false
+          },
+          "providerCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Provider Count",
+            "description": "",
+            "allowSort": false
+          },
+          "per100k": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Per100k",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "InsightGraduationBandsModel": {
+        "required": [
+          "knownGraduationYearCount",
+          "providerCount",
+          "years0To9",
+          "years10To19",
+          "years20To29",
+          "years30To39",
+          "years40Plus"
+        ],
+        "type": "object",
+        "properties": {
+          "providerCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Provider Count",
+            "description": "",
+            "allowSort": false
+          },
+          "knownGraduationYearCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Known Graduation Year Count",
+            "description": "",
+            "allowSort": false
+          },
+          "years0To9": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Years0To9",
+            "description": "",
+            "allowSort": false
+          },
+          "years10To19": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Years10To19",
+            "description": "",
+            "allowSort": false
+          },
+          "years20To29": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Years20To29",
+            "description": "",
+            "allowSort": false
+          },
+          "years30To39": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Years30To39",
+            "description": "",
+            "allowSort": false
+          },
+          "years40Plus": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Years40Plus",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "InsightMonthModel": {
+        "required": [
+          "individuals",
+          "month",
+          "organizations"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date",
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Month",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "individuals": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Individuals",
+            "description": "",
+            "allowSort": false
+          },
+          "organizations": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Organizations",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
       "LandingCityCountModel": {
         "required": [
           "cityName",
@@ -7744,6 +8416,45 @@
         },
         "additionalProperties": false
       },
+      "LandingCountyInsightsModel": {
+        "required": [
+          "countyFips"
+        ],
+        "type": "object",
+        "properties": {
+          "countyFips": {
+            "maxLength": 5,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "County Fips",
+            "description": "",
+            "allowSort": false
+          },
+          "topSpecialties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightBarModel"
+            },
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Top Specialties",
+            "description": "",
+            "allowSort": false
+          },
+          "supplyComputed": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09T14:04:06Z",
+            "displayName": "Supply Computed",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDateTime"
+          }
+        },
+        "additionalProperties": false
+      },
       "LandingLocationCityPageModel": {
         "required": [
           "city",
@@ -7777,6 +8488,96 @@
             "type": "boolean",
             "readOnly": true,
             "displayName": "Is Indexable",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "LandingLocationInsightsModel": {
+        "required": [
+          "scope"
+        ],
+        "type": "object",
+        "properties": {
+          "scope": {
+            "maxLength": 10,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Scope",
+            "description": "",
+            "allowSort": false
+          },
+          "topSpecialties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightBarModel"
+            },
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Top Specialties",
+            "description": "",
+            "allowSort": false
+          },
+          "registrations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightMonthModel"
+            },
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Registrations",
+            "description": "",
+            "allowSort": false
+          },
+          "counties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightCountyRateModel"
+            },
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Counties",
+            "description": "",
+            "allowSort": false
+          },
+          "supplyComputed": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09T14:04:06Z",
+            "displayName": "Supply Computed",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDateTime"
+          },
+          "registrationsComputed": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09T14:04:06Z",
+            "displayName": "Registrations Computed",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDateTime"
+          },
+          "specialtiesComputed": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09T14:04:06Z",
+            "displayName": "Specialties Computed",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDateTime"
+          },
+          "populationYear": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Population Year",
             "description": "",
             "allowSort": false
           }
@@ -7957,6 +8758,128 @@
             "maxLength": 100,
             "type": "string",
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LandingSpecialtyInsightsModel": {
+        "required": [
+          "slug"
+        ],
+        "type": "object",
+        "properties": {
+          "slug": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string",
+            "readOnly": true,
+            "displayName": "Slug",
+            "description": "",
+            "allowSort": false
+          },
+          "state": {
+            "maxLength": 2,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "State",
+            "description": "",
+            "allowSort": false
+          },
+          "counties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightCountyRateModel"
+            },
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Counties",
+            "description": "",
+            "allowSort": false
+          },
+          "graduationBands": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InsightGraduationBandsModel"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Graduation Bands",
+            "description": "",
+            "allowSort": false
+          },
+          "registrations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightMonthModel"
+            },
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Registrations",
+            "description": "",
+            "allowSort": false
+          },
+          "billingOrganizations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightBarModel"
+            },
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Billing Organizations",
+            "description": "",
+            "allowSort": false
+          },
+          "topAreas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightBarModel"
+            },
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Top Areas",
+            "description": "",
+            "allowSort": false
+          },
+          "supplyComputed": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09T14:04:06Z",
+            "displayName": "Supply Computed",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDateTime"
+          },
+          "registrationsComputed": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09T14:04:06Z",
+            "displayName": "Registrations Computed",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDateTime"
+          },
+          "billingComputed": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09T14:04:06Z",
+            "displayName": "Billing Computed",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDateTime"
+          },
+          "populationYear": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Population Year",
+            "description": "",
+            "allowSort": false
           }
         },
         "additionalProperties": false
@@ -10990,6 +11913,89 @@
             "displayName": "Limit",
             "description": "",
             "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProviderChangeWeekModel": {
+        "required": [
+          "exclusionsAndLicenses",
+          "medicare",
+          "registry",
+          "weekStart"
+        ],
+        "type": "object",
+        "properties": {
+          "weekStart": {
+            "type": "string",
+            "format": "date",
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Week Start",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "registry": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Registry",
+            "description": "",
+            "allowSort": false
+          },
+          "medicare": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Medicare",
+            "description": "",
+            "allowSort": false
+          },
+          "exclusionsAndLicenses": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Exclusions And Licenses",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProviderChangeWeeklyModel": {
+        "required": [
+          "hasRows"
+        ],
+        "type": "object",
+        "properties": {
+          "hasRows": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Has Rows",
+            "description": "",
+            "allowSort": false
+          },
+          "weeks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProviderChangeWeekModel"
+            },
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Weeks",
+            "description": "",
+            "allowSort": false
+          },
+          "latestDetected": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09T14:04:06Z",
+            "displayName": "Latest Detected",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDateTime"
           }
         },
         "additionalProperties": false
