@@ -37,6 +37,16 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
 
     public const int MaxSearchTokens = 5;
 
+    /// <summary>Recruiter signal limits (executive release, V6). The windows and percentiles are fixed lists so each choice is a documented, testable preset.</summary>
+    public const int MinLicenseStateCountLowest = 2;
+    public const int MinLicenseStateCountHighest = 15;
+    public const int MinBillingOrganizationCountLowest = 2;
+    public const int MinBillingOrganizationCountHighest = 10;
+    public const int MaxGroupSizeHighest = 1000;
+    public static readonly int[] OutOfStateLicenseDays = [30, 90, 180, 365];
+    public static readonly int[] MedicareVolumePercentiles = [50, 75, 90];
+    public static readonly int[] PracticeAddressChangedDays = [30, 90, 180];
+
     /// <summary>NPPES has six endpoint types.</summary>
     public const int MaxEndpointTypeFilterItems = 10;
 
@@ -211,6 +221,33 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
     /// </summary>
     public List<string>? MedicareSpecialtyFilter { get; set; }
 
+    /// <summary>
+    /// Recruiter signal: providers whose NPPES license fields name at least this many states (2 to 15). A dated fact from a named source, not a prediction.
+    /// Ignored unless <c>Features:RecruiterSignals</c> is on.
+    /// </summary>
+    public int? MinLicenseStateCount { get; set; }
+
+    /// <summary>
+    /// Recruiter signal: providers with a state board license issued in a state other than the practice state within this many days (30, 90, 180 or 365), among states
+    /// whose board file is loaded. Ignored unless <c>Features:RecruiterSignals</c> is on.
+    /// </summary>
+    public int? OutOfStateLicenseWithinDays { get; set; }
+
+    /// <summary>Recruiter signal: providers who bill Medicare through at least this many organizations (2 to 10). Billing is not employment. Ignored unless <c>Features:RecruiterSignals</c> is on.</summary>
+    public int? MinBillingOrganizationCount { get; set; }
+
+    /// <summary>Recruiter signal: providers whose largest listed group has at most this many members (1 to 1,000; 1 means solo). Ignored unless <c>Features:RecruiterSignals</c> is on.</summary>
+    public int? MaxGroupSize { get; set; }
+
+    /// <summary>Recruiter signal: providers at or above this Medicare volume percentile (50, 75 or 90) within their primary taxonomy and practice state. Ignored unless <c>Features:RecruiterSignals</c> is on.</summary>
+    public int? MinMedicareVolumePercentile { get; set; }
+
+    /// <summary>
+    /// Recruiter signal: providers whose practice address changed in the NPPES record within this many days (30, 90 or 180). Applied only when the change feed has at
+    /// least 90 days of history and <c>Features:RecruiterSignals</c> is on.
+    /// </summary>
+    public int? PracticeAddressChangedWithinDays { get; set; }
+
     /// <summary>NPPES endpoint types (DIRECT, CONNECT, SOAP, FHIR, REST, OTHERS): providers with an endpoint of any of them.</summary>
     public List<string>? EndpointTypeFilter { get; set; }
 
@@ -272,6 +309,24 @@ public class ProviderListQueryModel : PagingCriteriaModel, IValidatableObject, I
 
         if (!string.IsNullOrWhiteSpace(ReassignsToNpi) && !NpiValidator.IsTenDigits(ReassignsToNpi.Trim()))
             yield return new ValidationResult("The organization NPI must be 10 digits.", [nameof(ReassignsToNpi)]);
+
+        if (MinLicenseStateCount is { } licenseStates && (licenseStates < MinLicenseStateCountLowest || licenseStates > MinLicenseStateCountHighest))
+            yield return new ValidationResult($"The minimum number of license states must be between {MinLicenseStateCountLowest} and {MinLicenseStateCountHighest}.", [nameof(MinLicenseStateCount)]);
+
+        if (OutOfStateLicenseWithinDays is { } outOfState && !OutOfStateLicenseDays.Contains(outOfState))
+            yield return new ValidationResult($"The out-of-state license window must be one of {string.Join(", ", OutOfStateLicenseDays)} days.", [nameof(OutOfStateLicenseWithinDays)]);
+
+        if (MinBillingOrganizationCount is { } organizations && (organizations < MinBillingOrganizationCountLowest || organizations > MinBillingOrganizationCountHighest))
+            yield return new ValidationResult($"The minimum number of billing organizations must be between {MinBillingOrganizationCountLowest} and {MinBillingOrganizationCountHighest}.", [nameof(MinBillingOrganizationCount)]);
+
+        if (MaxGroupSize is { } groupSize && (groupSize < 1 || groupSize > MaxGroupSizeHighest))
+            yield return new ValidationResult($"The largest group size must be between 1 and {MaxGroupSizeHighest}.", [nameof(MaxGroupSize)]);
+
+        if (MinMedicareVolumePercentile is { } percentile && !MedicareVolumePercentiles.Contains(percentile))
+            yield return new ValidationResult($"The Medicare volume percentile must be one of {string.Join(", ", MedicareVolumePercentiles)}.", [nameof(MinMedicareVolumePercentile)]);
+
+        if (PracticeAddressChangedWithinDays is { } moved && !PracticeAddressChangedDays.Contains(moved))
+            yield return new ValidationResult($"The practice address change window must be one of {string.Join(", ", PracticeAddressChangedDays)} days.", [nameof(PracticeAddressChangedWithinDays)]);
 
         if (MedicareSpecialtyFilter is { Count: > MaxMedicareSpecialtyFilterItems })
             yield return new ValidationResult($"{nameof(MedicareSpecialtyFilter)} can have at most {MaxMedicareSpecialtyFilterItems} entries.", [nameof(MedicareSpecialtyFilter)]);

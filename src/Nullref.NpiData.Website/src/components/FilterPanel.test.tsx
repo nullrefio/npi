@@ -6,9 +6,11 @@ import { describe, expect, it, vi } from 'vitest'
 import { EMPTY_SEARCH } from '../lib/searchParams'
 import { FilterPanel } from './FilterPanel'
 
-function setup(onSubmit = vi.fn(), value = EMPTY_SEARCH, errors?: Record<string, string[]>) {
+function setup(onSubmit = vi.fn(), value = EMPTY_SEARCH, errors?: Record<string, string[]>, features?: Record<string, unknown>) {
+  const client = new QueryClient()
+  if (features) client.setQueryData(['feature'], features)
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={client}>
       <MemoryRouter>
         <FilterPanel value={value} errors={errors} onSubmit={onSubmit} onReset={vi.fn()} />
       </MemoryRouter>
@@ -150,5 +152,32 @@ describe('FilterPanel Medicare billing filters (G3)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Clear all' }))
     expect(screen.getByLabelText('Bills Medicare through (organization NPI)')).toHaveValue('')
     expect(screen.getByLabelText('Medicare specialty codes')).toHaveValue('')
+  })
+
+  describe('recruiter signals (executive release V6)', () => {
+    const on = { bulkVerify: false, exclusionBanner: false, recruiterSignals: true, changeHistoryStart: '2026-01-01' }
+    it('shows no presets and no signal filters while the switch is off', () => {
+      setup()
+      expect(screen.queryByRole('group', { name: 'Search presets' })).toBeNull()
+      expect(screen.queryByText('Licenses and billing')).toBeNull()
+      setup(vi.fn(), EMPTY_SEARCH, undefined, { ...on, recruiterSignals: false })
+      expect(screen.queryByRole('group', { name: 'Search presets' })).toBeNull()
+    })
+    it('shows presets and the filters with the switch on, and a preset keeps the other filters', async () => {
+      const onSubmit = setup(vi.fn(), { ...EMPTY_SEARCH, stateFilter: ['TX'] }, undefined, on)
+      await userEvent.click(screen.getByRole('button', { name: 'Licensed in 3 or more states' }))
+      expect(onSubmit).toHaveBeenCalledWith({ ...EMPTY_SEARCH, stateFilter: ['TX'], minLicenseStateCount: '3' })
+      expect(screen.getByText('Licenses and billing')).toBeInTheDocument()
+    })
+    it('offers recently moved only when the change feed reaches back 90 days', () => {
+      setup(vi.fn(), { ...EMPTY_SEARCH, maxGroupSize: '1' }, undefined, { ...on, changeHistoryStart: '2026-10-20' })
+      expect(screen.queryByLabelText('Practice address changed')).toBeNull()
+    })
+    it('submits a chosen signal filter', async () => {
+      const onSubmit = setup(vi.fn(), { ...EMPTY_SEARCH, maxGroupSize: '1' }, undefined, on)
+      await userEvent.selectOptions(screen.getByLabelText('Bills Medicare through at least'), '3')
+      await userEvent.click(screen.getByRole('button', { name: 'Search' }))
+      expect(onSubmit).toHaveBeenCalledWith({ ...EMPTY_SEARCH, maxGroupSize: '1', minBillingOrganizationCount: '3' })
+    })
   })
 })

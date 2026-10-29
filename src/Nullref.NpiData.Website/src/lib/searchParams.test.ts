@@ -4,6 +4,7 @@ import {
   withFilters, withPage, withPageSize, withSort,
 } from './searchParams'
 import type { SearchState } from './searchParams'
+import { withoutSignals } from './searchParams'
 
 const full: SearchState = {
   search: 'smith', lastName: 'SMITH', firstName: 'JANE', organizationName: 'Clinic',
@@ -14,6 +15,7 @@ const full: SearchState = {
   status: 'All', exclusionStatus: 'ExcludedOnly', enumerationDateFrom: '2001-01-01', enumerationDateTo: '2020-12-31',
   graduationYearFrom: '1990', graduationYearTo: '2010', medicalSchool: 'Emory', groupPacId: '2222222222',
   facilityCcnFilter: ['110001', '15A001'], countyFipsFilter: ['13121', '48201'], offersTelehealth: true, acceptsMedicareAssignment: true, medicareEnrolled: true, medicareOptedOut: true, isOpioidTreatmentProgram: true, inUnderservedCounty: true, canOrderAndRefer: true, prescribesInPartD: true, performsHcpcsFilter: ['27447', '99214'], reassignsToNpi: '1234567893', medicareSpecialtyFilter: ['14-08', '65'], inShortageCountyFilter: ['PrimaryCare', 'Dental'],
+  minLicenseStateCount: '3', outOfStateLicenseWithinDays: '90', minBillingOrganizationCount: '2', maxGroupSize: '10', minMedicareVolumePercentile: '75', practiceAddressChangedWithinDays: '30',
   lastUpdateDateFrom: '2021-01-01', lastUpdateDateTo: '2022-01-01', pageNumber: 3, pageSize: 50,
   order: 'LastName,Desc',
 }
@@ -219,5 +221,16 @@ describe('searchParams', () => {
       'County with a primary care shortage designation',
     ])
     expect(withFilters(s, chips[0].remove).inShortageCountyFilter).toEqual(['PrimaryCare'])
+  })
+
+  it('withoutSignals drops the six recruiter filters and keeps the rest, and they show as chips when set', () => {
+    const kept = withoutSignals(full)
+    expect(kept.minLicenseStateCount).toBe('')
+    expect(kept.practiceAddressChangedWithinDays).toBe('')
+    expect(kept.lastName).toBe('SMITH')
+    const labels = activeFilters(full).map((c) => c.label)
+    expect(labels).toContain('Licensed in 3 or more states')
+    expect(labels).toContain('Medicare volume at or above the 75th percentile of its specialty and state')
+    expect(hasCriterion({ ...EMPTY_SEARCH, maxGroupSize: '1' })).toBe(true)
   })
 })

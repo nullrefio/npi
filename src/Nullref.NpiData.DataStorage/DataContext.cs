@@ -54,6 +54,7 @@ public class DataContext : Nullref.EFCore.Extensions.ContextBase
     public virtual DbSet<ProviderBillingOrganization> ProviderBillingOrganization { get; protected set; } = null!;
     public virtual DbSet<MarketSupply> MarketSupply { get; protected set; } = null!;
     public virtual DbSet<RegistrationMonth> RegistrationMonth { get; protected set; } = null!;
+    public virtual DbSet<ProviderSignal> ProviderSignal { get; protected set; } = null!;
     public virtual DbSet<HospitalCostReport> HospitalCostReport { get; protected set; } = null!;
     public virtual DbSet<NursingHomeStaffing> NursingHomeStaffing { get; protected set; } = null!;
     public virtual DbSet<NursingHomeProfile> NursingHomeProfile { get; protected set; } = null!;

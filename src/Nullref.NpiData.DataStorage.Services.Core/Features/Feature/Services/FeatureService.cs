@@ -6,12 +6,12 @@ namespace Nullref.NpiData.DataStorage.Services.Core.Features.Feature.Services;
 
 public interface IFeatureService
 {
-    /// <summary>The release switches (<c>Features</c> section). Both are off unless configured.</summary>
+    /// <summary>The release switches (<c>Features</c> section), all off unless configured, and the start of the change history.</summary>
     [QueryMethod]
     Task<FeatureFlagsModel> Get();
 }
 
-/// <summary>Reports the <see cref="FeatureSettings"/> read at startup. No database access.</summary>
+/// <summary>Reports the <see cref="FeatureSettings"/> read at startup, and the date of the oldest change in the change feed (one aggregate query).</summary>
 [ScopedLifetime]
 public class FeatureService : ServiceBase, IFeatureService
 {
@@ -23,6 +23,15 @@ public class FeatureService : ServiceBase, IFeatureService
         _settings = settings.ThrowIfArgumentNull();
     }
 
-    public Task<FeatureFlagsModel> Get()
-        => Task.FromResult(new FeatureFlagsModel { BulkVerify = _settings.BulkVerify, ExclusionBanner = _settings.ExclusionBanner });
+    public async Task<FeatureFlagsModel> Get()
+    {
+        var oldest = await _context.ProviderChange.AsNoTracking().MinAsync(x => (DateTime?)x.DetectedTimestamp);
+        return new FeatureFlagsModel
+        {
+            BulkVerify = _settings.BulkVerify,
+            ExclusionBanner = _settings.ExclusionBanner,
+            RecruiterSignals = _settings.RecruiterSignals,
+            ChangeHistoryStart = oldest?.ToLocalDate(),
+        };
+    }
 }

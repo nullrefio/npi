@@ -2879,6 +2879,12 @@ export interface paths {
                     IncludeSecondaryLocations: boolean;
                     ReassignsToNpi?: string;
                     MedicareSpecialtyFilter?: string[];
+                    MinLicenseStateCount?: number;
+                    OutOfStateLicenseWithinDays?: number;
+                    MinBillingOrganizationCount?: number;
+                    MaxGroupSize?: number;
+                    MinMedicareVolumePercentile?: number;
+                    PracticeAddressChangedWithinDays?: number;
                     EndpointTypeFilter?: string[];
                     AuthorizedOfficialLastName?: string;
                     GraduationYearFrom?: number;
@@ -3391,6 +3397,12 @@ export interface paths {
                     IncludeSecondaryLocations: boolean;
                     ReassignsToNpi?: string;
                     MedicareSpecialtyFilter?: string[];
+                    MinLicenseStateCount?: number;
+                    OutOfStateLicenseWithinDays?: number;
+                    MinBillingOrganizationCount?: number;
+                    MaxGroupSize?: number;
+                    MinMedicareVolumePercentile?: number;
+                    PracticeAddressChangedWithinDays?: number;
                     EndpointTypeFilter?: string[];
                     AuthorizedOfficialLastName?: string;
                     GraduationYearFrom?: number;
@@ -4586,6 +4598,12 @@ export interface components {
         FeatureFlagsModel: {
             readonly bulkVerify: boolean;
             readonly exclusionBanner: boolean;
+            readonly recruiterSignals: boolean;
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly changeHistoryStart?: string | null;
         };
         FeeScheduleCodeModel: {
             readonly hcpcsCode: string;
@@ -5643,6 +5661,7 @@ export interface components {
             readonly shortageAreas?: components["schemas"]["ShortageAreaModel"][] | null;
             readonly areaContext?: components["schemas"]["ProviderAreaContextModel"] | null;
             readonly medicare?: components["schemas"]["MedicareStatusModel"] | null;
+            readonly signals?: components["schemas"]["ProviderSignalModel"] | null;
             readonly isExcluded: boolean;
             readonly addressSuppressed: boolean;
             readonly exclusions: components["schemas"]["ProviderExclusionModel"][];
@@ -5694,6 +5713,18 @@ export interface components {
         ProviderSearchAddressConstants: "Unknown" | "PracticeLocation" | "Mailing" | "Any";
         /** @enum {string} */
         ProviderSexConstants: "Unknown" | "Male" | "Female" | "NotSpecified";
+        ProviderSignalModel: {
+            /** Format: int32 */
+            readonly licenseStateCount: number;
+            readonly latestOutOfStateLicenseState?: string | null;
+            /**
+             * Format: date
+             * @example 2018-01-09
+             */
+            readonly latestOutOfStateLicenseIssueDate?: string | null;
+            /** Format: int32 */
+            readonly billingOrganizationCount: number;
+        };
         /** @enum {string} */
         ProviderStatusFilterConstants: "Unknown" | "Active" | "Deactivated" | "All";
         ProviderTaxonomyModel: {

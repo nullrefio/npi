@@ -69,6 +69,7 @@ rates and maximum lengths from a scan of all 9,551,447 rows, is in `docs/npi-pro
 | `AreaProviderSupply` | `Entity/AreaProviderSupply.cs` | up to about 40 k | Computed: active providers per county and taxonomy group, and per 100,000 people (W7.2) |
 | `ProviderBillingOrganization` | `Entity/ProviderBillingOrganization.cs` | expected about 3.5 to 3.9 M; not measured (no full database yet) | Computed: the organization(s) each individual provider bills Medicare through, from the PPEF reassignments (executive phase 1, G1) |
 | `MarketSupply` | `Entity/MarketSupply.cs` | expected a few hundred thousand; not measured | Computed: active individual providers per county and primary taxonomy code, with graduation-year bands, new-registration windows and billing counts (G1) |
+| `ProviderSignal` | `Entity/ProviderSignal.cs` | expected up to about 3 M; not measured | Computed: per-provider recruiter signals, license states, billing organizations, group size, volume percentile (R1) |
 | `RegistrationMonth` | `Entity/RegistrationMonth.cs` | expected up to about 2 M; not measured | Computed: NPI registrations per month for 120 months by taxonomy, state and entity type (G1) |
 | `OccupationWage` | `Entity/OccupationWage.cs` | up to about 150 k | BLS OEWS wages per metro or nonmetro area and SOC occupation (W7.3) |
 | `HealthCenterSite` | `Entity/HealthCenterSite.cs` | about 15 k | HRSA health center service delivery and look-alike sites, a lookup never linked to a person (X7.1) |
@@ -384,6 +385,10 @@ Three tables, replaced one **year** at a time in one transaction (the newest two
 ### `RegistrationMonth` (computed by `recompute-landing`, executive phase 1 G1)
 
 `TaxonomyCode` varchar(10) and `State` char(2), both **empty-string-allowed** (empty code is all specialties, empty state is the whole country, foreign addresses included), `EntityType`, `Month` (the first day, UTC), `Count`, `ComputedFromRunId`, `ComputedTimestamp`. Composite non-unique index `(taxonomy_code, state, entity_type, month)`. Counts every NPI by `EnumerationDate` month for the last 120 months (the compute month and the 119 before it), by the **current** primary taxonomy and practice state, **including NPIs deactivated since**: a registration happened either way, and the charts say so. A provider without a primary taxonomy counts only in the all-specialty rows; one outside the states and territories only in the national rows. A new NPI is a new registration, not proof of a new graduate or a new clinician in the market.
+
+### `ProviderSignal` (computed by `recompute-signals`, executive release V1.4)
+
+`ProviderId` (unique), `LicenseStateCount` smallint (indexed), `LatestOutOfStateLicenseIssueDate` timestamp? (indexed) and `LatestOutOfStateLicenseState` char(2)?, `BillingOrganizationCount` smallint (indexed), `LargestGroupSize` int? (indexed), `MedicareVolumePercentile` smallint? 0 to 99 (indexed; null in a group under 5), `ComputedFromRunId`, `ComputedTimestamp`. A row exists only when at least one signal is non-null; a missing row means nothing is known. Replaced in one transaction. Expected up to about 3 M rows; not measured.
 
 ### `LandingCity` (computed by `recompute-landing`, plan W9)
 

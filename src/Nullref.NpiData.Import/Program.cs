@@ -130,6 +130,8 @@ public class Program
                 return await RecomputeBillingOrganizations(configuration);
             case "recompute-market":
                 return await RecomputeMarket(configuration);
+            case "recompute-signals":
+                return await RecomputeSignals(configuration);
             case "fetch-acs":
                 return await FetchAcs(configuration);
             case "fetch-va":
@@ -174,6 +176,7 @@ public class Program
                       recompute-supply recompute the active providers per county and field (area_provider_supply) from the data already loaded;
                       recompute-landing recompute the landing page tables (landing_city, landing_specialty_area) and the registrations per month (registration_month) from the data already loaded;
                       recompute-billing-orgs recompute the organizations each clinician bills Medicare through (provider_billing_organization) from the PPEF reassignments already loaded;
+                      recompute-signals recompute the dated recruiter facts per provider (provider_signal) from the data already loaded;
                       recompute-market recompute the supply per county and field with age bands and new registrations (market_supply) from the data already loaded;
                                        it also runs after every NPPES import and after a Census ACS or ZIP-to-county load
                       fetch-acs        download the ACS 5-year data profile for every county and ZCTA from the Census API into acs_<year>.csv
@@ -445,6 +448,23 @@ public class Program
         await connection.OpenAsync();
         var result = await BillingOrganizations.Recompute(connection, null, DateTime.UtcNow, CancellationToken.None);
         Console.WriteLine($"BILLING_ORG_ROWS={result.Rows} REASSIGNMENTS={result.Reassignments} UNRESOLVED_INDIVIDUAL={result.UnresolvedIndividual} UNRESOLVED_RECEIVING={result.UnresolvedReceiving} GIVING_IS_ORGANIZATION={result.GivingIsOrganization} RECEIVING_IS_INDIVIDUAL={result.ReceivingIsIndividual} SAME_PAIR={result.SamePair}");
+        return 0;
+    }
+
+    /// <summary><c>recompute-signals</c>: rebuilds <c>provider_signal</c> from the loaded licenses, billing organizations, groups and utilization.</summary>
+    private static async Task<int> RecomputeSignals(IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("Default");
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            Log.Fatal("ConnectionStrings:Default is not configured. Set ConnectionStrings__Default.");
+            return 2;
+        }
+
+        await using var connection = new Npgsql.NpgsqlConnection(connectionString);
+        await connection.OpenAsync();
+        var rows = await ProviderSignals.Recompute(connection, null, DateTime.UtcNow, CancellationToken.None);
+        Console.WriteLine($"SIGNAL_ROWS={rows}");
         return 0;
     }
 

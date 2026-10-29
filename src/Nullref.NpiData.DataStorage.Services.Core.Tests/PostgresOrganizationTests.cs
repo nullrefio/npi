@@ -30,7 +30,7 @@ public class PostgresOrganizationTests
 
         var configuration = new ServiceConfiguration(context, NullLoggerFactory.Instance, new UserContextModel(), new NoCacheProvider(), new DateService());
         var taxonomy = new TaxonomyService(configuration);
-        var providers = new ProviderService(configuration, taxonomy, new FakeZipGeolocation(), new AreaService(configuration), new FeeScheduleService(configuration));
+        var providers = new ProviderService(configuration, taxonomy, new FakeZipGeolocation(), new AreaService(configuration), new FeeScheduleService(configuration), new FeatureSettings());
         var service = new OrganizationService(configuration, taxonomy, providers);
 
         var model = await service.Get(MockNpis.GeneralHospital);

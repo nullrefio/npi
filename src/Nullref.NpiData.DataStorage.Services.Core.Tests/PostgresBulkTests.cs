@@ -60,7 +60,7 @@ public class PostgresBulkTests(ITestOutputHelper output)
         context.Database.SetCommandTimeout(TimeSpan.FromSeconds(60));
         context.ChangeTracker.Clear();
         var configuration = new ServiceConfiguration(context, NullLoggerFactory.Instance, new UserContextModel(), new NoCacheProvider(), new DateService());
-        var providers = new ProviderService(configuration, new TaxonomyService(configuration), new FakeZipGeolocation(), new AreaService(configuration), new FeeScheduleService(configuration));
+        var providers = new ProviderService(configuration, new TaxonomyService(configuration), new FakeZipGeolocation(), new AreaService(configuration), new FeeScheduleService(configuration), new FeatureSettings());
         var features = FeatureSettings.From(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Features:BulkVerify"] = "true" }).Build());
         var service = new ProviderBulkService(configuration, providers, features);
 

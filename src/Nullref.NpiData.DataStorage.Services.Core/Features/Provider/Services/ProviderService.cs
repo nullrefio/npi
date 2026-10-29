@@ -4,10 +4,12 @@ using Nullref.Analyzers.CommandQueryGenerator;
 using Nullref.Common.ModelBases.Exceptions;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Area.Models;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Area.Services;
+using Nullref.NpiData.DataStorage.Services.Core.Features.Feature.Models;
 using Nullref.NpiData.DataStorage.Services.Core.Features.FeeSchedule.Services;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Provider.Models;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Provider.Utilities;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Taxonomy.Services;
+using Nullref.NpiData.Infrastructure;
 using Nullref.NpiData.Infrastructure.Geolocation;
 
 namespace Nullref.NpiData.DataStorage.Services.Core.Features.Provider.Services;
@@ -64,10 +66,12 @@ public class ProviderService : ServiceBase, IProviderService
     private readonly IZipGeolocationService _geolocation;
     private readonly IAreaService _areaService;
     private readonly IFeeScheduleService _feeScheduleService;
+    private readonly FeatureSettings _features;
 
-    public ProviderService(IServiceConfiguration serviceConfiguration, ITaxonomyService taxonomyService, IZipGeolocationService geolocation, IAreaService areaService, IFeeScheduleService feeScheduleService)
+    public ProviderService(IServiceConfiguration serviceConfiguration, ITaxonomyService taxonomyService, IZipGeolocationService geolocation, IAreaService areaService, IFeeScheduleService feeScheduleService, FeatureSettings features)
         : base(serviceConfiguration)
     {
+        _features = features.ThrowIfArgumentNull();
         _taxonomyService = taxonomyService;
         _geolocation = geolocation;
         _areaService = areaService;
@@ -458,6 +462,7 @@ public class ProviderService : ServiceBase, IProviderService
         await AttachMedicareRates([provider], [model]);
         await AttachStateLicenses([provider], [model]);
         await AttachMedicarePpef([provider], [model]);
+        await AttachSignals([provider], [model]);
         await ApplySuppressions([model], x => x.Npi, (x, flags) => x.ApplySuppression(flags));
         return model;
     }
@@ -482,8 +487,34 @@ public class ProviderService : ServiceBase, IProviderService
         await AttachMedicareRates(providers, items);
         await AttachStateLicenses(providers, items);
         await AttachMedicarePpef(providers, items);
+        await AttachSignals(providers, items);
         await ApplySuppressions(items, x => x.Npi, (x, flags) => x.ApplySuppression(flags));
         return new ListItemsModel<ProviderModel> { Items = items };
+    }
+
+    /// <summary>
+    /// Sets <see cref="ProviderModel.Signals"/> from <c>provider_signal</c> in one query, only while <c>Features:RecruiterSignals</c> is on. A provider without a
+    /// signal row keeps <c>null</c>.
+    /// </summary>
+    private async Task AttachSignals(IReadOnlyList<DbEntity.Provider> providers, IReadOnlyList<ProviderModel> models)
+    {
+        if (!_features.RecruiterSignals || providers.Count == 0)
+            return;
+
+        var ids = providers.Select(x => x.Id).ToList();
+        var rows = (await _context.ProviderSignal.AsNoTracking().Where(x => ids.Contains(x.ProviderId)).ToListAsync()).ToDictionary(x => x.ProviderId);
+        for (var i = 0; i < providers.Count; i++)
+        {
+            if (!rows.TryGetValue(providers[i].Id, out var row))
+                continue;
+            models[i].Signals = new ProviderSignalModel
+            {
+                LicenseStateCount = row.LicenseStateCount,
+                LatestOutOfStateLicenseState = row.LatestOutOfStateLicenseState,
+                LatestOutOfStateLicenseIssueDate = row.LatestOutOfStateLicenseIssueDate?.ToLocalDate(),
+                BillingOrganizationCount = row.BillingOrganizationCount,
+            };
+        }
     }
 
     /// <summary>The most enrollment locations one clinician's page lists (an organization can have thousands; a clinician rarely more than a handful).</summary>
@@ -940,6 +971,18 @@ public class ProviderService : ServiceBase, IProviderService
                 || _context.MedicareEnrollmentSpecialty.Any(s => s.EnrollmentId == e.EnrollmentId && typeCodes.Contains(s.ProviderTypeCode))));
         }
 
+        // Recruiter signals (executive release, V6): dated facts from ProviderSignal in one EXISTS, only when the release switch is on. The export and bulk paths
+        // share this query, so they ignore the filters with the switch off as well.
+        if (_features.RecruiterSignals)
+        {
+            source = WhereRecruiterSignals(source, query);
+            if (query.PracticeAddressChangedWithinDays is { } movedDays && await HasChangeHistory(RecentlyMovedMinimumHistoryDays))
+            {
+                var since = _serviceConfiguration.DateService.CurrentDate.AddDays(-movedDays);
+                source = source.Where(x => _context.ProviderChange.Any(c => c.ProviderId == x.Id && c.ChangeType == ProviderChangeTypeConstants.PracticeAddressChanged && c.DetectedTimestamp >= since));
+            }
+        }
+
         if (query.CanOrderAndRefer == true)
         {
             source = source.Where(x => x.OrderReferring != null
@@ -985,6 +1028,54 @@ public class ProviderService : ServiceBase, IProviderService
     /// one row. A clinician CMS does not know has no row and never matches any of them. <c>OffersTelehealth</c> and
     /// <c>AcceptsMedicareAssignment</c> only filter when <c>true</c>: CMS publishes no "no", so absence is not a match for "false".
     /// </summary>
+    /// <summary>The "recently moved" filter needs the change feed to reach back this far; a shorter feed would make every provider look as if they had not moved.</summary>
+    public const int RecentlyMovedMinimumHistoryDays = FeatureFlagsModel.ChangeHistoryDaysForRecentlyMoved;
+
+    private async Task<bool> HasChangeHistory(int days)
+    {
+        var cutoff = _serviceConfiguration.DateService.CurrentDate.AddDays(-days);
+        return await _context.ProviderChange.AsNoTracking().AnyAsync(x => x.DetectedTimestamp <= cutoff);
+    }
+
+    /// <summary>All supplied signal filters ANDed on one <c>provider_signal</c> row, so a provider must satisfy every one of them on the same facts.</summary>
+    private IQueryable<DbEntity.Provider> WhereRecruiterSignals(IQueryable<DbEntity.Provider> source, ProviderListQueryModel query)
+    {
+        if (query.MinLicenseStateCount is null && query.OutOfStateLicenseWithinDays is null && query.MinBillingOrganizationCount is null
+            && query.MaxGroupSize is null && query.MinMedicareVolumePercentile is null)
+        {
+            return source;
+        }
+
+        IQueryable<DbEntity.ProviderSignal> signals = _context.ProviderSignal;
+        if (query.MinLicenseStateCount is { } licenseStates)
+        {
+            signals = signals.Where(s => s.LicenseStateCount >= licenseStates);
+        }
+
+        if (query.OutOfStateLicenseWithinDays is { } days)
+        {
+            var since = _serviceConfiguration.DateService.CurrentDate.AddDays(-days);
+            signals = signals.Where(s => s.LatestOutOfStateLicenseIssueDate != null && s.LatestOutOfStateLicenseIssueDate >= since);
+        }
+
+        if (query.MinBillingOrganizationCount is { } organizations)
+        {
+            signals = signals.Where(s => s.BillingOrganizationCount >= organizations);
+        }
+
+        if (query.MaxGroupSize is { } groupSize)
+        {
+            signals = signals.Where(s => s.LargestGroupSize != null && s.LargestGroupSize <= groupSize);
+        }
+
+        if (query.MinMedicareVolumePercentile is { } percentile)
+        {
+            signals = signals.Where(s => s.MedicareVolumePercentile != null && s.MedicareVolumePercentile >= percentile);
+        }
+
+        return source.Where(x => signals.Any(s => s.ProviderId == x.Id));
+    }
+
     private IQueryable<DbEntity.Provider> WhereEnrichment(IQueryable<DbEntity.Provider> source, ProviderListQueryModel query)
     {
         // All the filters on the clinician profile narrow one profile query, used as a single EXISTS.

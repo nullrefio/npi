@@ -43,7 +43,7 @@ public class PostgresDistanceTests(ITestOutputHelper output)
         context.ChangeTracker.Clear();
 
         var configuration = new ServiceConfiguration(context, NullLoggerFactory.Instance, new UserContextModel(), new NoCacheProvider(), new DateService());
-        var service = new ProviderService(configuration, new TaxonomyService(configuration), new FakeZipGeolocation(), new AreaService(configuration), new FeeScheduleService(configuration));
+        var service = new ProviderService(configuration, new TaxonomyService(configuration), new FakeZipGeolocation(), new AreaService(configuration), new FeeScheduleService(configuration), new FeatureSettings());
 
         var all = await service.Get(new ProviderListQueryModel { NearPostalCode = "30303", RadiusMiles = 25, Status = ProviderStatusFilterConstants.All, PageSize = 100 });
         var one = await service.Get(new ProviderListQueryModel { NearPostalCode = "30303", RadiusMiles = 25, Status = ProviderStatusFilterConstants.All, PageSize = 2, PageNumber = 1 });

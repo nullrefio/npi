@@ -6,7 +6,7 @@ import { FilterPanel } from '../components/FilterPanel'
 import { Pager } from '../components/Pager'
 import { ResultsList } from '../components/ResultsList'
 import { SkeletonRows } from '../components/Skeleton'
-import { useProviderSearch } from '../lib/queries'
+import { useFeatures, useProviderSearch } from '../lib/queries'
 import {
   MAX_DEEP_PAGE_ITEMS,
   PAGE_SIZES,
@@ -19,13 +19,17 @@ import {
   withPage,
   withPageSize,
   withSort,
+  withoutSignals,
 } from '../lib/searchParams'
 import type { SearchState } from '../lib/searchParams'
 import { useDocumentMeta } from '../lib/useDocumentMeta'
 
 export default function SearchPage() {
   const [params, setParams] = useSearchParams()
-  const state = parseSearchParams(params)
+  const features = useFeatures()
+  // Until the release switch is on the six recruiter signal filters do not exist, even in a shared URL.
+  const parsed = parseSearchParams(params)
+  const state = features.data?.recruiterSignals ? parsed : withoutSignals(parsed)
   const [filtersOpen, setFiltersOpen] = useState(false)
   const query = useProviderSearch(state)
   useDocumentMeta('Search providers | NPI Data', undefined, { noindex: true })

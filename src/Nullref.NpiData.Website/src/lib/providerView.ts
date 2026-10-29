@@ -162,6 +162,8 @@ export interface ProviderView {
   /** Entries of the loaded state Medicaid lists that name this NPI and are current. Empty never means "not on a state list": only some states' lists are loaded. */
   currentStateMedicaidExclusions: StateMedicaidExclusionView[]
   medicare: MedicareView
+  /** The "Licenses and billing" lines (executive release V6); empty while the release switch is off or when no fact exists. Counts and dates, never a score. */
+  signals: string[]
   /** Medicare utilization and Part D (not the practice address, which is `practice`). */
   activity: ActivityView
   /** HRSA shortage designations in the practice ZIP's county. `found` false shows nothing at all: no data, and no designation, say nothing about the area. */
@@ -524,6 +526,7 @@ export function providerView(p: Provider, now: Date = new Date()): ProviderView 
     }))
 
   const medicare = medicareView(p)
+  const signals = signalLines(p.signals)
   const activity = activityView(p)
   const shortage = shortageView(p)
   const payments = paymentsView(p)
@@ -635,6 +638,7 @@ export function providerView(p: Provider, now: Date = new Date()): ProviderView 
     currentSamExclusions,
     currentStateMedicaidExclusions,
     medicare,
+    signals,
     activity,
     shortage,
     area: areaView(p),
@@ -687,6 +691,21 @@ function medicareBillingView(m: NonNullable<Provider['medicare']>): MedicareBill
     })
   if (locations.length > 0) rows.push({ label: 'Enrollment locations', value: locations.join('; ') })
   return { billsThrough, specialties, locations, sources, rows }
+}
+
+/**
+ * The facts under "Licenses and billing". The API sends them only while the recruiter signal switch is on. Billing is where Medicare payments go, not
+ * who employs the clinician; a missing fact is left out, never shown as zero.
+ */
+export function signalLines(s: Provider['signals']): string[] {
+  if (!s) return []
+  const lines: string[] = []
+  if (s.licenseStateCount > 0) lines.push(`Licensed in ${s.licenseStateCount} ${s.licenseStateCount === 1 ? 'state' : 'states'}`)
+  if (s.latestOutOfStateLicenseState && s.latestOutOfStateLicenseIssueDate)
+    lines.push(`Most recent license outside the practice state: ${s.latestOutOfStateLicenseState}, issued ${formatDate(s.latestOutOfStateLicenseIssueDate)}`)
+  if (s.billingOrganizationCount > 0)
+    lines.push(`Bills Medicare through ${s.billingOrganizationCount} ${s.billingOrganizationCount === 1 ? 'organization' : 'organizations'} (where payments go, not who employs)`)
+  return lines
 }
 
 function medicareView(p: Provider): MedicareView {

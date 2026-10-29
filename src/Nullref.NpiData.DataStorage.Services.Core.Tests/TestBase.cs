@@ -42,7 +42,7 @@ public abstract class TestBase : IDisposable
         => (T)Activator.CreateInstance(typeof(T), new object[] { serviceConfiguration }.Concat(ctorArgs).ToArray())!;
 
     /// <summary>The provider service with its real taxonomy service.</summary>
-    protected ProviderService ProviderService() => GetService<ProviderService>(GetService<TaxonomyService>(), Geolocation, GetService<AreaService>(), GetService<FeeScheduleService>());
+    protected ProviderService ProviderService() => GetService<ProviderService>(GetService<TaxonomyService>(), Geolocation, GetService<AreaService>(), GetService<FeeScheduleService>(), new FeatureSettings());
 
     /// <summary>The fake gateway the provider service resolves ZIP codes through; tests set what it answers.</summary>
     protected FakeZipGeolocation Geolocation { get; } = new();

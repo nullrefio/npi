@@ -482,6 +482,20 @@ function Detail({ p }: { p: Provider }) {
             )}
           </Panel>
 
+          {features.data?.recruiterSignals && view.signals.length > 0 ? (
+            <Panel title="Licenses and billing" color="var(--color-sky)" className="span-2">
+              <ul className="plain-list">
+                {view.signals.map((l) => (
+                  <li key={l}>{l}</li>
+                ))}
+              </ul>
+              <p className="muted fine">
+                Counted from state board files and CMS Medicare reassignments. A file that does not list this provider
+                says nothing about them.
+              </p>
+            </Panel>
+          ) : null}
+
           <Panel title="Medicare" color="var(--color-accent)" className="span-2">
             {view.medicare.found ? (
               <>

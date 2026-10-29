@@ -4304,6 +4304,100 @@ namespace Nullref.NpiData.DataStorage.Migrations.Migrations
                     b.HasAnnotation("PrimaryKeyClustered", false);
                 });
 
+            modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderSignal", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<short>("BillingOrganizationCount")
+                        .HasColumnType("smallint")
+                        .HasColumnName("billing_organization_count");
+
+                    b.Property<Guid?>("ComputedFromRunId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("computed_from_run_id");
+
+                    b.Property<DateTime>("ComputedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("computed_timestamp");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("created_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_timestamp");
+
+                    b.Property<int?>("LargestGroupSize")
+                        .HasColumnType("integer")
+                        .HasColumnName("largest_group_size");
+
+                    b.Property<DateTime?>("LatestOutOfStateLicenseIssueDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("latest_out_of_state_license_issue_date");
+
+                    b.Property<string>("LatestOutOfStateLicenseState")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("latest_out_of_state_license_state")
+                        .UseCollation("ci_collation");
+
+                    b.Property<short>("LicenseStateCount")
+                        .HasColumnType("smallint")
+                        .HasColumnName("license_state_count");
+
+                    b.Property<short?>("MedicareVolumePercentile")
+                        .HasColumnType("smallint")
+                        .HasColumnName("medicare_volume_percentile");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("modified_by")
+                        .UseCollation("ci_collation");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_timestamp");
+
+                    b.Property<Guid>("ProviderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("provider_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_provider_signal");
+
+                    b.HasIndex("BillingOrganizationCount")
+                        .HasDatabaseName("ix_provider_signal_billing_organization_count");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("IX_ProviderSignal_Id");
+
+                    b.HasIndex("LargestGroupSize")
+                        .HasDatabaseName("ix_provider_signal_largest_group_size");
+
+                    b.HasIndex("LatestOutOfStateLicenseIssueDate")
+                        .HasDatabaseName("ix_provider_signal_latest_out_of_state_license_issue_date");
+
+                    b.HasIndex("LicenseStateCount")
+                        .HasDatabaseName("ix_provider_signal_license_state_count");
+
+                    b.HasIndex("MedicareVolumePercentile")
+                        .HasDatabaseName("ix_provider_signal_medicare_volume_percentile");
+
+                    b.HasIndex("ProviderId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_provider_signal_provider_id");
+
+                    b.ToTable("provider_signal", (string)null);
+
+                    b.HasAnnotation("PrimaryKeyClustered", false);
+                });
+
             modelBuilder.Entity("Nullref.NpiData.DataStorage.Entity.ProviderStateMedicaidExclusion", b =>
                 {
                     b.Property<Guid>("Id")

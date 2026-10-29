@@ -15,6 +15,7 @@ public class FeatureServiceTests(ITestOutputHelper outputHelper) : TestBase(outp
 
         Assert.False(settings.BulkVerify);
         Assert.False(settings.ExclusionBanner);
+        Assert.False(settings.RecruiterSignals);
     }
 
     [Fact]
@@ -24,5 +25,15 @@ public class FeatureServiceTests(ITestOutputHelper outputHelper) : TestBase(outp
 
         Assert.True(model.ExclusionBanner);
         Assert.False(model.BulkVerify);
+    }
+
+    [Fact]
+    public async Task Get_RecruiterSignals_FollowsItsOwnSwitch_AndHasNoHistoryStartOnAnEmptyFeed()
+    {
+        var model = await GetService<FeatureService>(Read(("Features:RecruiterSignals", "true"))).Get();
+
+        Assert.True(model.RecruiterSignals);
+        Assert.False(model.ExclusionBanner);
+        Assert.Null(model.ChangeHistoryStart);
     }
 }

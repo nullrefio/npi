@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Provider } from './api'
-import { providerView } from './providerView'
+import { providerView, signalLines } from './providerView'
 
 const person = {
   npi: '1508836339',
@@ -642,5 +642,24 @@ describe('providerView address suppression (W-D9)', () => {
     const v = providerView(person as Provider, now)
     expect(v.secondaryLocations).toEqual([])
     expect(v.endpoints).toEqual([])
+  })
+})
+
+describe('providerView signals (executive release V6)', () => {
+  it('has no lines without a signals section', () => {
+    expect(providerView(person, new Date(2026, 9, 3)).signals).toEqual([])
+    expect(signalLines(null)).toEqual([])
+  })
+  it('states each count and date, and leaves a missing fact out', () => {
+    expect(signalLines({ licenseStateCount: 3, latestOutOfStateLicenseState: 'WA', latestOutOfStateLicenseIssueDate: '2026-10-09', billingOrganizationCount: 2 })).toEqual([
+      'Licensed in 3 states',
+      'Most recent license outside the practice state: WA, issued Oct 9, 2026',
+      'Bills Medicare through 2 organizations (where payments go, not who employs)',
+    ])
+    expect(signalLines({ licenseStateCount: 1, billingOrganizationCount: 0 })).toEqual(['Licensed in 1 state'])
+  })
+  it('reaches the view from the provider', () => {
+    const v = providerView({ ...person, signals: { licenseStateCount: 2, billingOrganizationCount: 1 } } as unknown as Provider, new Date(2026, 9, 3))
+    expect(v.signals).toHaveLength(2)
   })
 })

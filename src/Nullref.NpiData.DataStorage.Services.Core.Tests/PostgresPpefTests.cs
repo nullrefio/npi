@@ -27,7 +27,7 @@ public class PostgresPpefTests
         context.ChangeTracker.Clear();
 
         var configuration = new ServiceConfiguration(context, NullLoggerFactory.Instance, new UserContextModel(), new NoCacheProvider(), new DateService());
-        var providers = new ProviderService(configuration, new TaxonomyService(configuration), new FakeZipGeolocation(), new AreaService(configuration), new FeeScheduleService(configuration));
+        var providers = new ProviderService(configuration, new TaxonomyService(configuration), new FakeZipGeolocation(), new AreaService(configuration), new FeeScheduleService(configuration), new FeatureSettings());
 
         var jane = (await providers.Get(MockNpis.SmithJane)).Medicare!;
         Assert.Equal(MockNpis.GeneralHospital, Assert.Single(jane.BillsThrough).OrganizationNpi);

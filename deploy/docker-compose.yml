@@ -69,6 +69,7 @@ services:
       # Unreleased features (plan W-D8). Off until the legal review outcome is recorded in src/AGENTS.md.
       Features__BulkVerify: ${FEATURE_BULK_VERIFY:-false}
       Features__ExclusionBanner: ${FEATURE_EXCLUSION_BANNER:-false}
+      Features__RecruiterSignals: ${FEATURE_RECRUITER_SIGNALS:-false}
       # Request logs (they carry the client IP) go to the 30-day file sink, not to docker's own log, which has no age limit.
       # Index 0 of Serilog:WriteTo is the Console sink in appsettings.json.
       Serilog__WriteTo__0__Args__restrictedToMinimumLevel: Warning

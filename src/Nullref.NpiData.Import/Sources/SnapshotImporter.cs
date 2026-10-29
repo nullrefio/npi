@@ -212,6 +212,15 @@ public sealed class SnapshotImporter(string connectionString, ILoggerFactory log
                 else if (options.Limit is null && source.Kind is ImportFileKindConstants.CmsClinicians or ImportFileKindConstants.CensusZctaCounty)
                 {
                     await DerivedTables.RecomputeMarket(connection, run.Id, timeProvider.GetUtcNow().UtcDateTime, _logger, cancellationToken);
+                    if (source.Kind is ImportFileKindConstants.CmsClinicians)
+                    {
+                        await DerivedTables.RecomputeSignals(connection, run.Id, timeProvider.GetUtcNow().UtcDateTime, _logger, cancellationToken);
+                    }
+                }
+                else if (options.Limit is null && source.Kind is ImportFileKindConstants.CmsUtilizationByProvider or ImportFileKindConstants.StateBoardTx or ImportFileKindConstants.StateBoardCa or ImportFileKindConstants.StateBoardWa or ImportFileKindConstants.StateBoardDe)
+                {
+                    // the volume percentile reads the practice summary and the license signal reads the board files
+                    await DerivedTables.RecomputeSignals(connection, run.Id, timeProvider.GetUtcNow().UtcDateTime, _logger, cancellationToken);
                 }
 
                 run.Status = ImportRunStatusConstants.Succeeded;

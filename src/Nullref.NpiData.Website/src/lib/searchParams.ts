@@ -16,6 +16,19 @@ export type Hpsa = 'PrimaryCare' | 'MentalHealth' | 'Dental'
 export const RADIUS_MILES = [5, 10, 25, 50, 100] as const
 export const DEFAULT_RADIUS_MILES = 25
 
+/**
+ * Recruiter signal filters (executive release V6), shown only while the release switch is on. Each is a count or a window of days; the API
+ * refuses values off these lists. They are strings in the state like the other numeric text filters, so a half typed value survives.
+ */
+export const SIGNAL_LICENSE_STATES = [2, 3, 4, 5] as const
+export const SIGNAL_OUT_OF_STATE_DAYS = [30, 90, 180, 365] as const
+export const SIGNAL_BILLING_ORGANIZATIONS = [2, 3, 4, 5] as const
+export const SIGNAL_GROUP_SIZES = [1, 2, 5, 10, 50] as const
+export const SIGNAL_VOLUME_PERCENTILES = [50, 75, 90] as const
+export const SIGNAL_MOVED_DAYS = [30, 90, 180] as const
+/** The recently moved filter waits until the change feed reaches back this many days (the API ignores it before). */
+export const MOVED_MINIMUM_HISTORY_DAYS = 90
+
 export const PAGE_SIZES = [25, 50, 100] as const
 export const DEFAULT_PAGE_SIZE = 25
 export const MAX_DEEP_PAGE_ITEMS = 10_000
@@ -51,6 +64,13 @@ export interface SearchState {
   groupPacId: string
   /** NPI of an organization (ten digits): providers who reassign their Medicare billing to it (PPEF). Billing, not employment. */
   reassignsToNpi: string
+  /** Executive release V6, URL keys of the API's names; empty when not set. Only offered while the release switch is on. */
+  minLicenseStateCount: string
+  outOfStateLicenseWithinDays: string
+  minBillingOrganizationCount: string
+  maxGroupSize: string
+  minMedicareVolumePercentile: string
+  practiceAddressChangedWithinDays: string
   facilityCcnFilter: string[]
   /** County FIPS codes (five digits, at most 20): providers whose practice ZIP maps to one of them. URL-only, reached from the shortage map. */
   countyFipsFilter: string[]
@@ -109,6 +129,12 @@ export const EMPTY_SEARCH: SearchState = {
   medicalSchool: '',
   groupPacId: '',
   reassignsToNpi: '',
+  minLicenseStateCount: '',
+  outOfStateLicenseWithinDays: '',
+  minBillingOrganizationCount: '',
+  maxGroupSize: '',
+  minMedicareVolumePercentile: '',
+  practiceAddressChangedWithinDays: '',
   facilityCcnFilter: [],
   countyFipsFilter: [],
   endpointTypeFilter: [],
@@ -152,6 +178,12 @@ const TEXT_KEYS = [
   'medicalSchool',
   'groupPacId',
   'reassignsToNpi',
+  'minLicenseStateCount',
+  'outOfStateLicenseWithinDays',
+  'minBillingOrganizationCount',
+  'maxGroupSize',
+  'minMedicareVolumePercentile',
+  'practiceAddressChangedWithinDays',
   'enumerationDateFrom',
   'enumerationDateTo',
   'lastUpdateDateFrom',
@@ -222,6 +254,15 @@ function onlyAllowed<T extends string>(values: string[], allowed: readonly T[]):
   return values.filter((v): v is T => (allowed as readonly string[]).includes(v))
 }
 
+/** A whole number inside the API's range as text, else empty (a hand edited URL cannot send the API a 422 from here). */
+function intInRange(value: string, lowest: number, highest: number): string {
+  return /^\d{1,4}$/.test(value) && Number(value) >= lowest && Number(value) <= highest ? String(Number(value)) : ''
+}
+
+function intOneOf(value: string, allowed: readonly number[]): string {
+  return /^\d{1,4}$/.test(value) && allowed.includes(Number(value)) ? String(Number(value)) : ''
+}
+
 export function parseSearchParams(params: URLSearchParams): SearchState {
   const state: SearchState = { ...EMPTY_SEARCH }
   const mutable = state as unknown as Record<string, unknown>
@@ -260,6 +301,12 @@ export function parseSearchParams(params: URLSearchParams): SearchState {
     ...new Set(state.medicareSpecialtyFilter.map((s) => s.toUpperCase()).filter((c) => /^[A-Z0-9-]{1,10}$/.test(c))),
   ].slice(0, MAX_MEDICARE_SPECIALTIES)
   if (!/^\d{10}$/.test(state.reassignsToNpi)) state.reassignsToNpi = ''
+  state.minLicenseStateCount = intInRange(state.minLicenseStateCount, 2, 15)
+  state.outOfStateLicenseWithinDays = intOneOf(state.outOfStateLicenseWithinDays, SIGNAL_OUT_OF_STATE_DAYS)
+  state.minBillingOrganizationCount = intInRange(state.minBillingOrganizationCount, 2, 10)
+  state.maxGroupSize = intInRange(state.maxGroupSize, 1, 1000)
+  state.minMedicareVolumePercentile = intOneOf(state.minMedicareVolumePercentile, SIGNAL_VOLUME_PERCENTILES)
+  state.practiceAddressChangedWithinDays = intOneOf(state.practiceAddressChangedWithinDays, SIGNAL_MOVED_DAYS)
   if (!state.nearPostalCode || !/^\d{1,3}$/.test(state.radiusMiles)) state.radiusMiles = ''
   state.addressType = oneOf(params.get('addressType'), ADDRESS_TYPES, 'PracticeLocation')
   state.status = oneOf(params.get('status'), STATUSES, 'Active')
@@ -331,6 +378,19 @@ export function hasAnyFilter(state: SearchState): boolean {
     state.includeSecondaryLocations ||
     state.primaryTaxonomyOnly
   )
+}
+
+/** The state without the six recruiter signal filters, for a page whose release switch is off (a shared URL may still carry them). */
+export function withoutSignals(state: SearchState): SearchState {
+  return {
+    ...state,
+    minLicenseStateCount: '',
+    outOfStateLicenseWithinDays: '',
+    minBillingOrganizationCount: '',
+    maxGroupSize: '',
+    minMedicareVolumePercentile: '',
+    practiceAddressChangedWithinDays: '',
+  }
 }
 
 /** Every filter removed, so the search lists everyone. Page size and sort order are kept; the page resets. */
@@ -472,6 +532,18 @@ export function activeFilters(state: SearchState): ActiveFilter[] {
       label: 'Can order and refer',
       remove: { canOrderAndRefer: false },
     })
+  const signals: [keyof SearchState, (v: string) => string][] = [
+    ['minLicenseStateCount', (v) => `Licensed in ${v} or more states`],
+    ['outOfStateLicenseWithinDays', (v) => `License issued outside the practice state in the last ${v} days`],
+    ['minBillingOrganizationCount', (v) => `Bills Medicare through ${v} or more organizations`],
+    ['maxGroupSize', (v) => (v === '1' ? 'Listed with no group (solo)' : `Largest group ${v} or fewer`)],
+    ['minMedicareVolumePercentile', (v) => `Medicare volume at or above the ${v}th percentile of its specialty and state`],
+    ['practiceAddressChangedWithinDays', (v) => `Practice address changed in the last ${v} days`],
+  ]
+  for (const [key, label] of signals) {
+    const v = state[key] as string
+    if (v) chips.push({ key, label: label(v), remove: { [key]: '' } })
+  }
   if (state.performsHcpcsFilter.length > 0)
     chips.push({
       key: 'performsHcpcsFilter',

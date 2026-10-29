@@ -1,11 +1,19 @@
 import { useState } from 'react'
 import type { CSSProperties, FormEvent, ReactNode } from 'react'
 import { STATES } from '../lib/states'
+import { useFeatures } from '../lib/queries'
+import { SEARCH_PRESETS, hasMovedHistory, isPresetApplied, togglePreset } from '../lib/searchPresets'
 import {
   DEFAULT_RADIUS_MILES,
   ENDPOINT_TYPES,
   HPSA_DISCIPLINES,
   RADIUS_MILES,
+  SIGNAL_BILLING_ORGANIZATIONS,
+  SIGNAL_GROUP_SIZES,
+  SIGNAL_LICENSE_STATES,
+  SIGNAL_MOVED_DAYS,
+  SIGNAL_OUT_OF_STATE_DAYS,
+  SIGNAL_VOLUME_PERCENTILES,
   clearedFilters,
   hasAnyFilter,
 } from '../lib/searchParams'
@@ -36,7 +44,7 @@ function toggle<T>(list: T[], item: T): T[] {
   return list.includes(item) ? list.filter((x) => x !== item) : [...list, item]
 }
 
-type SectionKey = 'name' | 'provider' | 'location' | 'clinician' | 'license' | 'status'
+type SectionKey = 'name' | 'provider' | 'location' | 'clinician' | 'license' | 'signals' | 'status'
 
 /** How many filters in each section are set, so a collapsed section still shows it is doing something. */
 function sectionCounts(d: SearchState): Record<SectionKey, number> {
@@ -81,6 +89,14 @@ function sectionCounts(d: SearchState): Record<SectionKey, number> {
       d.medicareSpecialtyFilter.length > 0,
     ),
     license: n(!!d.licenseStateCode, !!d.licenseNumber, !!d.authorizedOfficialLastName),
+    signals: n(
+      !!d.minLicenseStateCount,
+      !!d.outOfStateLicenseWithinDays,
+      !!d.minBillingOrganizationCount,
+      !!d.maxGroupSize,
+      !!d.minMedicareVolumePercentile,
+      !!d.practiceAddressChangedWithinDays,
+    ),
     status: n(
       d.status !== 'Active',
       d.exclusionStatus !== 'Any',
@@ -142,12 +158,16 @@ export function FilterPanel({ value, errors = {}, onSubmit, onReset }: Props) {
       location: c.location > 0,
       clinician: c.clinician > 0,
       license: c.license > 0,
+      signals: c.signals > 0,
       status: c.status > 0,
     }
   })
   const toggleSection = (id: SectionKey, open: boolean) =>
     setOpenSections((o) => (o[id] === open ? o : { ...o, [id]: open }))
   const counts = sectionCounts(draft)
+  const features = useFeatures()
+  const signalsOn = features.data?.recruiterSignals === true
+  const movedOn = signalsOn && hasMovedHistory(features.data?.changeHistoryStart, new Date())
   const set = <K extends keyof SearchState>(key: K, v: SearchState[K]) =>
     // Emptying the last name disables the first name box, so it is cleared with it.
     setDraft((d) => ({ ...d, [key]: v, ...(key === 'lastName' && !String(v).trim() ? { firstName: '' } : {}) }))
@@ -189,6 +209,27 @@ export function FilterPanel({ value, errors = {}, onSubmit, onReset }: Props) {
     </div>
   )
 
+  /** A choice of whole numbers, with "Any" for none. `suffix` completes each option ("30 days"). */
+  const choice = (
+    key: keyof SearchState & string,
+    label: string,
+    values: readonly number[],
+    option: (n: number) => string,
+  ) => (
+    <div className="field">
+      <label htmlFor={`f-${key}`}>{label}</label>
+      <select id={`f-${key}`} value={draft[key] as string} onChange={(e) => set(key, e.target.value as never)}>
+        <option value="">Any</option>
+        {values.map((n) => (
+          <option key={n} value={String(n)}>
+            {option(n)}
+          </option>
+        ))}
+      </select>
+      {err(key)}
+    </div>
+  )
+
   return (
     <form className="filters card" onSubmit={submit} aria-label="Search filters">
       <div className="filters-top">
@@ -202,6 +243,25 @@ export function FilterPanel({ value, errors = {}, onSubmit, onReset }: Props) {
           Clear all
         </button>
       </div>
+      {signalsOn ? (
+        <div className="chips" role="group" aria-label="Search presets">
+          {SEARCH_PRESETS.map((preset) => {
+            const now = new Date()
+            const applied = isPresetApplied(draft, preset, now)
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                className={applied ? 'chip is-on' : 'chip'}
+                aria-pressed={applied}
+                onClick={() => onSubmit({ ...draft, ...togglePreset(draft, preset, now) })}
+              >
+                {preset.name}
+              </button>
+            )
+          })}
+        </div>
+      ) : null}
       <div className="filters-scroll">
         <Section
           id="name"
@@ -541,6 +601,29 @@ export function FilterPanel({ value, errors = {}, onSubmit, onReset }: Props) {
           {text('licenseNumber', 'License number')}
           {text('authorizedOfficialLastName', 'Authorized official last name')}
         </Section>
+        {signalsOn ? (
+          <Section
+            id="signals"
+            title="Licenses and billing"
+            color="var(--color-violet)"
+            count={counts.signals}
+            open={openSections.signals}
+            onToggle={toggleSection}
+          >
+            {choice('minLicenseStateCount', 'Licensed in at least', SIGNAL_LICENSE_STATES, (n) => `${n} states`)}
+            {choice('outOfStateLicenseWithinDays', 'License issued outside the practice state', SIGNAL_OUT_OF_STATE_DAYS, (n) => `in the last ${n} days`)}
+            {choice('minBillingOrganizationCount', 'Bills Medicare through at least', SIGNAL_BILLING_ORGANIZATIONS, (n) => `${n} organizations`)}
+            {choice('maxGroupSize', 'Largest group listed', SIGNAL_GROUP_SIZES, (n) => (n === 1 ? 'solo (1)' : `${n} or fewer`))}
+            {choice('minMedicareVolumePercentile', 'Medicare volume at or above', SIGNAL_VOLUME_PERCENTILES, (n) => `the ${n}th percentile`)}
+            {movedOn
+              ? choice('practiceAddressChangedWithinDays', 'Practice address changed', SIGNAL_MOVED_DAYS, (n) => `in the last ${n} days`)
+              : null}
+            <p className="muted fine">
+              Counts and dates from state board files, CMS Medicare reassignments and the change feed. Billing is not
+              employment, and a provider a file does not list is never matched by these filters.
+            </p>
+          </Section>
+        ) : null}
         <Section
           id="status"
           title="Status and dates"

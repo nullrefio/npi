@@ -39,7 +39,7 @@ public class PostgresSuppressionTests
         context.ChangeTracker.Clear();
 
         var configuration = new ServiceConfiguration(context, NullLoggerFactory.Instance, new UserContextModel(), new NoCacheProvider(), new DateService());
-        var service = new ProviderService(configuration, new TaxonomyService(configuration), new FakeZipGeolocation(), new AreaService(configuration), new FeeScheduleService(configuration));
+        var service = new ProviderService(configuration, new TaxonomyService(configuration), new FakeZipGeolocation(), new AreaService(configuration), new FeeScheduleService(configuration), new FeatureSettings());
 
         var one = await service.Get(MockNpis.SmithJane);
         var many = await service.Get(new ProviderBatchQueryModel { NpiFilter = [MockNpis.SmithJane, MockNpis.SmithJohn] });

@@ -141,7 +141,12 @@ export const useFeatures = () =>
     queryFn: fetchFeatures,
     retry: false,
     staleTime: Infinity,
-    select: (f) => ({ bulkVerify: f.bulkVerify === true, exclusionBanner: f.exclusionBanner === true }),
+    select: (f) => ({
+      bulkVerify: f.bulkVerify === true,
+      exclusionBanner: f.exclusionBanner === true,
+      recruiterSignals: f.recruiterSignals === true,
+      changeHistoryStart: f.changeHistoryStart ?? null,
+    }),
   })
 
 /** The as-of date of one source. A 404 (never loaded) is an ordinary answer, so it is not retried; the section then shows no date. */

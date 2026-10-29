@@ -3372,6 +3372,54 @@
             }
           },
           {
+            "name": "MinLicenseStateCount",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "OutOfStateLicenseWithinDays",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "MinBillingOrganizationCount",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "MaxGroupSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "MinMedicareVolumePercentile",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "PracticeAddressChangedWithinDays",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
             "name": "EndpointTypeFilter",
             "in": "query",
             "schema": {
@@ -4340,6 +4388,54 @@
               "items": {
                 "type": "string"
               }
+            }
+          },
+          {
+            "name": "MinLicenseStateCount",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "OutOfStateLicenseWithinDays",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "MinBillingOrganizationCount",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "MaxGroupSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "MinMedicareVolumePercentile",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "PracticeAddressChangedWithinDays",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
             }
           },
           {
@@ -6969,7 +7065,8 @@
       "FeatureFlagsModel": {
         "required": [
           "bulkVerify",
-          "exclusionBanner"
+          "exclusionBanner",
+          "recruiterSignals"
         ],
         "type": "object",
         "properties": {
@@ -6986,6 +7083,24 @@
             "displayName": "Exclusion Banner",
             "description": "",
             "allowSort": false
+          },
+          "recruiterSignals": {
+            "type": "boolean",
+            "readOnly": true,
+            "displayName": "Recruiter Signals",
+            "description": "",
+            "allowSort": false
+          },
+          "changeHistoryStart": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Change History Start",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
           }
         },
         "additionalProperties": false
@@ -13219,6 +13334,18 @@
             "description": "",
             "allowSort": false
           },
+          "signals": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProviderSignalModel"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Signals",
+            "description": "",
+            "allowSort": false
+          },
           "isExcluded": {
             "type": "boolean",
             "readOnly": true,
@@ -13415,6 +13542,52 @@
           "NotSpecified"
         ],
         "type": "string"
+      },
+      "ProviderSignalModel": {
+        "required": [
+          "billingOrganizationCount",
+          "licenseStateCount"
+        ],
+        "type": "object",
+        "properties": {
+          "licenseStateCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "License State Count",
+            "description": "",
+            "allowSort": false
+          },
+          "latestOutOfStateLicenseState": {
+            "maxLength": 2,
+            "type": "string",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Latest Out Of State License State",
+            "description": "",
+            "allowSort": false
+          },
+          "latestOutOfStateLicenseIssueDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "readOnly": true,
+            "example": "2018-01-09",
+            "displayName": "Latest Out Of State License Issue Date",
+            "description": "",
+            "allowSort": false,
+            "specialType": "LocalDate"
+          },
+          "billingOrganizationCount": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true,
+            "displayName": "Billing Organization Count",
+            "description": "",
+            "allowSort": false
+          }
+        },
+        "additionalProperties": false
       },
       "ProviderStatusFilterConstants": {
         "enum": [

@@ -1,0 +1,41 @@
+# Status: executive release (2026-10-29)
+
+Built from `PLAN-executive-release.md` on branch `executive-release` (created from `executive-phase1`; nothing pushed or merged). Spelling is standard US. No production action was taken, no package was added, no feature flag was changed anywhere but the default-off setting below. Done in a cloud container (.NET 10, PostgreSQL 16, Chromium), not on the owner's machine.
+
+## Decisions
+
+V-D1 to V-D14 are **adopted as recommended in the plan**, as instructed. Nothing in R1 contradicted any of them. Choices R1 made inside them are listed under the package.
+
+## Summary
+
+| Package | Result | Commit |
+|---|---|---|
+| R1 ProviderSignal and recruiter signals (flagged) | Done | see `git log` |
+
+## R1 ProviderSignal and recruiter signals (V1.4 and V6)
+
+Built:
+- `ProviderSignal` entity and migration `AddProviderSignal`; `ProviderSignals.Recompute` (replaced in one transaction), the `recompute-signals` command (prints `SIGNAL_ROWS=`), hooked into `DerivedTables.RecomputeBillingAndMarket` and `SnapshotImporter` (after `CmsClinicians`, `CmsUtilizationByProvider` and the four state board loads).
+- `Features:RecruiterSignals` (default false in `appsettings.json` and compose `FEATURE_RECRUITER_SIGNALS`); `GET api/v1/feature` now also returns `ChangeHistoryStart` (oldest `provider_change` row, null when empty).
+- Six filters on `ProviderListQueryModel` with `ValidationResult` rules; `ProviderService` applies them with one EXISTS on `provider_signal` (all on the same row) and one on `provider_change` for recently moved. With the switch off every one is ignored (search only; the plan's export and bulk paths use the same base query, so they ignore them too).
+- `ProviderModel.Signals` (`ProviderSignalModel`: license state count, latest out-of-state license state and issue date, billing organization count), filled only with the switch on.
+- Website: `lib/searchPresets.ts` (7 presets), URL keys and chips in `searchParams.ts`, a gated "Licenses and billing" filter section and preset chips in `FilterPanel`, a gated "Licenses and billing" panel on the provider page. Docs: AGENTS.md files, `SCHEMA.md`, section 6a of `docs/legal-review-brief.md`, `src/AGENTS.md` status row. Contract regenerated.
+
+Choices:
+- Preset names say what the filter is ("Licensed in 3 or more states", "License issued in another state, last 180 days"), not who the person is, so "Locum-ready" and "Early career" from the plan became filter names; the filters are the plan's.
+- The Medicare volume percentile is 0 to 99 inside a (primary taxonomy, practice state) group and is null in a group under 5, so a tiny group never ranks.
+- The out-of-state line reads "Most recent license outside the practice state: WA, issued ..." because the date is the latest issue date, not the first (the plan's "Licensed in {state} since" would imply the earliest).
+- A shared URL that carries a signal filter while the switch is off drops it on the website; the API ignores it.
+- The recently moved control appears only when the change feed reaches back 90 days (`ChangeHistoryStart`).
+
+Verified (scratch PostgreSQL, in-memory and Vitest):
+- Import.Tests 558 pass (new `ProviderSignalsTests`: license counting, the out-of-state license, a license not on the board, group size, billing, percentiles 0 to 99, no rows for organizations, deactivated providers or a lone provider, idempotent replacement).
+- Services.Core.Tests: new `PostgresSignalTests` (each filter alone and combined, switch off ignoring them, the 90-day gate, the provider page signals) and `RecruiterSignalValidationTests`, `FeatureServiceTests`; the only failures are the 7 that fail on `main` (ProviderSearchTests x6, ProviderBulkTests x1).
+- RestApi.Tests 259: 256 pass, the 3 baseline `ProviderControllerIT`; `ApiSpecTest` and the generated client pass; ValidatorTests 32 pass.
+- Vitest 528: 524 pass, the 4 baseline (ExportButton, ExternalLink, SearchPage x2); new tests for presets (round trip, year arithmetic, hand edited URLs), `signalLines`, and `FilterPanel` with the switch on and off. `tsc -b` clean, `npm run build` ok, smoke 170 renders, eslint clean except the baseline `HomePage.tsx` media-has-caption.
+
+Not verified:
+- `provider_signal` row counts and recompute run time at full scale (the full database was not available); the percentile query in particular is untested at 9 M providers.
+- That each filter returns the same NPIs as hand-written SQL on the full database (the plan's "done when"); it was checked only on seeded samples.
+- Playwright and the real browser rendering of the new filter section and panel (not run); the website smoke renders do not turn the switch on.
+- The legal review of section 6a: **do not switch `FEATURE_RECRUITER_SIGNALS` on in production before counsel has seen it.**

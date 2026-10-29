@@ -182,6 +182,10 @@ public class ProviderModel : AbstractValidatableModel, IModel
     /// <summary>Medicare enrollment, order and refer, opt-out and revocation. <c>null</c> when none of the four CMS files has the NPI: no data, never "not enrolled".</summary>
     public MedicareStatusModel? Medicare { get; internal set; }
 
+    // enrichment: recruiter signals (executive release V6)
+    /// <summary>Counts and dates for the "Licenses and billing" line. <c>null</c> while <c>Features:RecruiterSignals</c> is off or when no fact exists: no data, never zero.</summary>
+    public ProviderSignalModel? Signals { get; internal set; }
+
     // enrichment: HHS-OIG exclusion list and SAM.gov exclusions
     /// <summary>True when at least one <see cref="Exclusions"/> entry is in effect (no reinstatement date) or at least one <see cref="SamExclusions"/> or <see cref="StateMedicaidExclusions"/> entry is current. Exact NPI match only.</summary>
     [Required]
