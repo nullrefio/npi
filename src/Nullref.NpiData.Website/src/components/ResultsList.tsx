@@ -150,6 +150,14 @@ export function ResultsList({ items, state, sortableFields, onSort }: Props) {
                     {phone}
                   </span>
                 ) : null}
+                {isOrg && p.billingClinicianCount != null && p.billingClinicianCount > 0 ? (
+                  <span className="result-meta">
+                    <Link to={`/organization/${p.npi}`}>
+                      {p.billingClinicianCount.toLocaleString('en-US')}{' '}
+                      {p.billingClinicianCount === 1 ? 'clinician bills' : 'clinicians bill'} Medicare through this organization
+                    </Link>
+                  </span>
+                ) : null}
                 {p.enumerationDate || p.lastUpdateDate ? (
                   <span className="result-meta result-dates">
                     {p.enumerationDate ? `NPI since ${formatDate(p.enumerationDate)}` : ''}

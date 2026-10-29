@@ -22,8 +22,8 @@ export interface LineChartProps {
 }
 
 const W = 600
-const H = 240
-const M = { top: 16, right: 96, bottom: 28, left: 44 }
+const H = 250
+const M = { top: 16, right: 96, bottom: 38, left: 64 }
 
 /** Change over time: 1 or 2 lines, a crosshair with a tooltip on hover, tap or the arrow keys, and direct labels at the line ends. */
 export function LineChart({ labels, series, unit = '', maxLabels = 8 }: LineChartProps) {

@@ -20,7 +20,7 @@ export function StackedBar100({ segments, unit = '' }: StackedBar100Props) {
   const starts = parts.map((_, i) => (total > 0 ? (parts.slice(0, i).reduce((a, x) => a + x.value, 0) / total) * 100 : 0))
   return (
     <div className="chart-wrap" ref={wrap}>
-      <svg height="36" width="100%" className="chart-svg" role="img" aria-label={`100% bar: ${parts.map((p) => `${p.label} ${formatPercent(p.value, total)}`).join(', ')}`}>
+      <svg height="36" width="100%" className="chart-svg chart-svg-px" role="img" aria-label={`100% bar: ${parts.map((p) => `${p.label} ${formatPercent(p.value, total)}`).join(', ')}`}>
         {parts.map((p, i) => {
           const pct = total > 0 ? (p.value / total) * 100 : 0
           const start = starts[i]

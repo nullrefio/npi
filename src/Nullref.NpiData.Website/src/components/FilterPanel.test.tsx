@@ -107,3 +107,48 @@ describe('FilterPanel', () => {
     expect(onSubmit).toHaveBeenCalledWith({ ...EMPTY_SEARCH, inShortageCountyFilter: ['PrimaryCare', 'Dental'] })
   })
 })
+
+describe('FilterPanel Medicare billing filters (G3)', () => {
+  it('keeps only digits in the organization NPI, says when it is not yet 10 digits, and submits it once complete', async () => {
+    const onSubmit = setup()
+    const box = screen.getByLabelText('Bills Medicare through (organization NPI)')
+    await userEvent.type(box, '10-00a000008')
+    expect(box).toHaveValue('1000000008')
+    expect(screen.queryByText('The organization NPI must be 10 digits.')).toBeNull()
+    await userEvent.clear(box)
+    await userEvent.type(box, '10000')
+    expect(screen.getByText('The organization NPI must be 10 digits.')).toBeInTheDocument()
+    await userEvent.type(box, '00008')
+    expect(screen.queryByText('The organization NPI must be 10 digits.')).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }))
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ reassignsToNpi: '1000000008' }))
+  })
+
+  it('takes Medicare specialty codes as text, upper-cases them, drops repeats and names what it ignores', async () => {
+    const onSubmit = setup()
+    const box = screen.getByLabelText('Medicare specialty codes')
+    await userEvent.type(box, '14-08, 14-08, 08, !!!')
+    expect(screen.getByText(/Not used: !!!\./)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }))
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ medicareSpecialtyFilter: ['14-08', '08'] }))
+  })
+
+  it('never sends more than 20 codes and says which ones it does not use', async () => {
+    const onSubmit = setup()
+    const codes = Array.from({ length: 22 }, (_, i) => `C${String(i).padStart(2, '0')}`)
+    await userEvent.type(screen.getByLabelText('Medicare specialty codes'), codes.join(' '))
+    expect(screen.getByText(/Not used: C20, C21\./)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }))
+    const sent = onSubmit.mock.calls[0][0].medicareSpecialtyFilter as string[]
+    expect(sent).toHaveLength(20)
+  })
+
+  it('shows the saved values and Clear all empties both', async () => {
+    setup(vi.fn(), { ...EMPTY_SEARCH, reassignsToNpi: '1000000008', medicareSpecialtyFilter: ['14-08'] })
+    expect(screen.getByLabelText('Bills Medicare through (organization NPI)')).toHaveValue('1000000008')
+    expect(screen.getByLabelText('Medicare specialty codes')).toHaveValue('14-08')
+    await userEvent.click(screen.getByRole('button', { name: 'Clear all' }))
+    expect(screen.getByLabelText('Bills Medicare through (organization NPI)')).toHaveValue('')
+    expect(screen.getByLabelText('Medicare specialty codes')).toHaveValue('')
+  })
+})

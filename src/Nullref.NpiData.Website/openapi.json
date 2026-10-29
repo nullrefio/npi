@@ -12539,6 +12539,15 @@
             "description": "",
             "allowSort": false
           },
+          "billingClinicianCount": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true,
+            "displayName": "Billing Clinician Count",
+            "description": "",
+            "allowSort": false
+          },
           "addressSuppressed": {
             "type": "boolean",
             "readOnly": true,

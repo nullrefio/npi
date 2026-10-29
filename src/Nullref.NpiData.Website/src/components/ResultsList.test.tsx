@@ -68,3 +68,40 @@ describe('ResultsList secondary locations', () => {
     expect(screen.getByText(/Matched at Seattle, WA|Matched at SEATTLE, WA/i)).toBeInTheDocument()
   })
 })
+
+describe('ResultsList billing clinicians', () => {
+  const org = (npi: string, billingClinicianCount: number | null): ProviderList =>
+    ({
+      npi,
+      displayName: 'GENERAL HOSPITAL',
+      organizationName: 'GENERAL HOSPITAL',
+      entityType: 'Organization',
+      isActive: true,
+      isExcluded: false,
+      secondaryLocationCount: 0,
+      billingClinicianCount,
+    }) as ProviderList
+
+  function renderList(items: ProviderList[]) {
+    render(
+      <MemoryRouter>
+        <ResultsList items={items} state={EMPTY_SEARCH} sortableFields={['LastName']} onSort={vi.fn()} />
+      </MemoryRouter>,
+    )
+  }
+
+  it('says how many clinicians bill Medicare through an organization and links to its page, never "employed"', () => {
+    renderList([org('1000000008', 1234)])
+    const link = screen.getByRole('link', { name: '1,234 clinicians bill Medicare through this organization' })
+    expect(link).toHaveAttribute('href', '/organization/1000000008')
+    expect(screen.queryByText(/employ/i)).toBeNull()
+  })
+  it('uses the singular for one clinician', () => {
+    renderList([org('1000000008', 1)])
+    expect(screen.getByRole('link', { name: '1 clinician bills Medicare through this organization' })).toBeInTheDocument()
+  })
+  it('shows nothing when nobody bills through the organization or for an individual', () => {
+    renderList([org('1000000008', null), { ...org('1000000009', 5), entityType: 'Individual' } as ProviderList])
+    expect(screen.queryByText(/bill.* Medicare through this organization/)).toBeNull()
+  })
+})

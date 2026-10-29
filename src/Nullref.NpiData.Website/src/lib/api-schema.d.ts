@@ -5551,6 +5551,8 @@ export interface components {
             readonly matchedLocation?: components["schemas"]["ProviderLocationModel"] | null;
             readonly isActive: boolean;
             readonly isExcluded: boolean;
+            /** Format: int32 */
+            readonly billingClinicianCount?: number | null;
             readonly addressSuppressed: boolean;
             /**
              * Format: date

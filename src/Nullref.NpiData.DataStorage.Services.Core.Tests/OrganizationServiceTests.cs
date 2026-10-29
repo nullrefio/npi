@@ -1,3 +1,4 @@
+using Nullref.NpiData.DataStorage.Services.Core.Features.Provider.Models;
 using Nullref.Common.ModelBases.Exceptions;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Organization.Models;
 using Nullref.NpiData.DataStorage.Services.Core.Features.Organization.Services;
@@ -204,5 +205,21 @@ public class OrganizationServiceTests(ITestOutputHelper outputHelper) : TestBase
         await Assert.ThrowsAsync<RequestValidationException>(() => Service().Get(new OrganizationLeaderboardQueryModel { TaxonomyCode = "207Q00000X", Group = TaxonomyGroups.PrimaryCare }));
         await Assert.ThrowsAsync<RequestValidationException>(() => Service().Get(new OrganizationLeaderboardQueryModel { PageSize = 51 }));
         await Assert.ThrowsAsync<RequestValidationException>(() => Service().Get(new OrganizationLeaderboardQueryModel { Group = "Not a field" }));
+    }
+
+    [Fact]
+    public async Task Search_OrganizationResults_CarryTheirBillingClinicianCount_InOneGroupedQuery_AndIndividualsCarryNone()
+    {
+        await Bill(MockNpis.SmithJohn, MockNpis.AcmePrimaryCare);
+
+        var found = await ProviderService().Get(new ProviderListQueryModel { EntityTypeFilter = [NpiEntityTypeConstants.Organization], PageSize = 50 });
+
+        Assert.Equal(2, found.Items.Single(x => x.Npi == MockNpis.GeneralHospital).BillingClinicianCount);
+        Assert.Equal(1, found.Items.Single(x => x.Npi == MockNpis.AcmePrimaryCare).BillingClinicianCount);
+        // an organization nobody bills through has no count (not zero: absent is not negative)
+        Assert.Null(found.Items.Single(x => x.Npi == MockNpis.MainStreetPharmacy).BillingClinicianCount);
+
+        var individuals = await ProviderService().Get(new ProviderListQueryModel { EntityTypeFilter = [NpiEntityTypeConstants.Individual], PageSize = 50 });
+        Assert.All(individuals.Items, x => Assert.Null(x.BillingClinicianCount));
     }
 }

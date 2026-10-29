@@ -15,8 +15,8 @@ export interface ColumnChartProps {
 }
 
 const W = 600
-const H = 220
-const M = { top: 16, right: 8, bottom: 28, left: 40 }
+const H = 230
+const M = { top: 16, right: 8, bottom: 38, left: 64 }
 
 /** A column histogram over ordered bands or months: one series in the primary color, one y-axis, the tallest column labeled. */
 export function ColumnChart({ items, unit = '', formatValue = formatCompact, maxLabels = 12 }: ColumnChartProps) {

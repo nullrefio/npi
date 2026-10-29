@@ -117,6 +117,7 @@ public class ProviderService : ServiceBase, IProviderService
         await FillLocations(page.Items, query, near);
 
         await MarkExcluded(page.Items);
+        await FillBillingClinicianCounts(page.Items);
         await ApplySuppressions(page.Items, x => x.Npi, (x, flags) => x.ApplySuppression(flags));
         return page;
     }
@@ -724,6 +725,34 @@ public class ProviderService : ServiceBase, IProviderService
     }
 
     /// <summary>Sets <see cref="ProviderListModel.IsExcluded"/> for a set of results: one query on their NPIs, never one per row.</summary>
+    /// <summary>
+    /// Sets <see cref="ProviderListModel.BillingClinicianCount"/> on the organizations of a page: active individuals with a <c>ProviderBillingOrganization</c> row for
+    /// the organization (the same roster as the organization page), counted in one grouped query keyed by the page's organization NPIs.
+    /// </summary>
+    private async Task FillBillingClinicianCounts(IReadOnlyCollection<ProviderListModel> items)
+    {
+        var npis = items.Where(x => x.EntityType == NpiEntityTypeConstants.Organization).Select(x => x.Npi).ToList();
+        if (npis.Count == 0)
+        {
+            return;
+        }
+
+        var organizations = await _context.Provider.AsNoTracking().Where(p => npis.Contains(p.Npi)).Select(p => new { p.Id, p.Npi }).ToListAsync();
+        var organizationIds = organizations.Select(x => x.Id).ToList();
+        var perId = await _context.ProviderBillingOrganization.AsNoTracking()
+            .Where(b => organizationIds.Contains(b.OrganizationProviderId))
+            .Join(_context.Provider.AsNoTracking().Where(p => p.EntityType == NpiEntityTypeConstants.Individual && (p.DeactivationDate == null || p.ReactivationDate > p.DeactivationDate)),
+                b => b.ProviderId, p => p.Id, (b, _) => b.OrganizationProviderId)
+            .GroupBy(id => id)
+            .Select(g => new { Id = g.Key, Count = g.Count() })
+            .ToListAsync();
+        var counts = organizations.Join(perId, o => o.Id, c => c.Id, (o, c) => new { o.Npi, c.Count }).ToDictionary(x => x.Npi, x => x.Count, StringComparer.Ordinal);
+        foreach (var item in items.Where(x => x.EntityType == NpiEntityTypeConstants.Organization))
+        {
+            item.BillingClinicianCount = counts.TryGetValue(item.Npi, out var count) ? count : null;
+        }
+    }
+
     private async Task MarkExcluded(IReadOnlyCollection<ProviderListModel> items)
     {
         var npis = items.Select(x => x.Npi).ToList();

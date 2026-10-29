@@ -14852,6 +14852,9 @@ namespace Nullref.NpiData.ApiClient
         [System.Text.Json.Serialization.JsonPropertyName("isExcluded")]
         public bool IsExcluded { get; set; }
 
+        [System.Text.Json.Serialization.JsonPropertyName("billingClinicianCount")]
+        public int? BillingClinicianCount { get; set; }
+
         [System.Text.Json.Serialization.JsonPropertyName("addressSuppressed")]
         public bool AddressSuppressed { get; set; }
 

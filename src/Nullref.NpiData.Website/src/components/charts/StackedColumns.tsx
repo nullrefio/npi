@@ -19,8 +19,8 @@ export interface StackedColumnsProps {
 }
 
 const W = 600
-const H = 240
-const M = { top: 16, right: 8, bottom: 28, left: 44 }
+const H = 250
+const M = { top: 16, right: 8, bottom: 38, left: 64 }
 
 /** Parts of a whole over time: stacked columns with at most three segments, a 2 px surface gap between segments, and a legend. */
 export function StackedColumns({ series, columns, unit = '', maxLabels = 12 }: StackedColumnsProps) {

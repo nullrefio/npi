@@ -10,8 +10,8 @@ The work ran in a cloud container (.NET 10, PostgreSQL 16, Chromium with softwar
 |---|---|---|
 | G1 Foundation tables and index | Done | `bf45c39` |
 | G2 Chart kit | Done | `7e308dc` |
-| G3 PPEF on the provider page and in search | Done (filter controls not added, see Deviations) | `a86aabb` |
-| G4 Organization pages and leaderboard | Done (one line not built, see Deviations) | `46390c2` |
+| G3 PPEF on the provider page and in search | Done | `a86aabb` |
+| G4 Organization pages and leaderboard | Done | `46390c2` |
 | G5 Ownership explorer | Done | `2b7d4e0` |
 | G6 Three CMS sources and facility sections | Done | `380fd83` |
 | G7 Charts and maps on existing pages | Done (backend commit `b527736`, website in the G7 website commit) | see `git log` |
@@ -58,14 +58,14 @@ Built:
 - About page: "Staffing and finances" and "Charts and maps" sections.
 Verified: `ExecutiveInsightsTests` (11, in memory), `LandingControllerIT`, `FacilityControllerIT` and `ProviderControllerIT` additions, vitest for `lib/insights` and every section (data, empty, error, Table toggle), 170 smoke renders, Playwright `e2e/tests/visuals.spec.ts` (mocked API from synthetic fixtures): every chart page at 1280 and 390 px in light and dark, no horizontal scroll at phone width, and an interaction test (hover a bar, Table toggle, county map canvas present, follow a link to the state page). Screenshots are in `src/Nullref.NpiData.Website/test-results/visuals/` (gitignored). County maps are captured on their own (`*-map1-*.png`) because a full-page capture clears a WebGL canvas.
 Checked by eye (and fixed from what showed): specialty national and state, home, changes, hospital and nursing home facility pages at 1280 and 390 px. Findings fixed: chart labels were about 7 px at phone width (label size now set per width in `index.css`), month labels collided and the end label was clipped on the phone line chart (fewer labels and value-only end labels through `lib/useNarrow.ts`), the graduation columns' band names collided on a phone (drawn as a bar list there, same order), an "Other" row supplied by a caller was not neutral (`BarList`), and the map frame was too tall on a phone.
-Not verified: the organization, ownership, owner, location, county-panel and shortage-map screenshots were generated and checked for horizontal scroll only, not inspected one by one for label collisions; the charts were not run against real registry data, only fixtures (the fixture rates are synthetic); software WebGL needs several seconds for the first frame, so map timing on real GPUs is unknown.
+All screenshots (every page, 1280 and 390 px, light and dark) were then inspected one by one and an automated clipped-label and overlap check now runs in the visual spec before each screenshot. Fixed: y-axis ticks clipped and the "0" overlapping the first x label at phone width (wider left and bottom margins), 100% bar percent labels drawn at about 7 px (the bar has no viewBox; `chart-svg-px`). Not verified: charts against real registry data, only fixtures; software WebGL needs several seconds for the first frame, so map timing on real GPUs is unknown. Fixture artifacts, not defects: the nursing home fixture shows hospital general information, and the hospital fixture's affiliated-provider list shows an error because that endpoint is not mocked.
 
 ## Deviations from the plan
 
 - Location insights route is `landing/location/{state}/area-insights` and the county route is `landing/county/{fips}/county-insights`: NSwag names a client method from the last path segment and two `insights` methods with the same parameter types do not compile. The query strings are as planned.
 - Extra endpoints beyond the plan: `landing/insights` (home page), `landing/county/{fips}/county-insights` (county panel), `facility/{ccn}/clinician-specialties` and `provider/changes/weekly` (the plan listed the visuals but named only two endpoints).
-- G4: the "{n} clinicians bill Medicare through this organization" line on organization search results is not built: `ProviderListModel` has no count and a per-row fetch would be N+1.
-- G3: the URL keys, chips and API filters exist, but no controls were added to the filter panel.
+- G4 (closed): `ProviderListModel.BillingClinicianCount` is filled for the page in one grouped query (`ProviderService.FillBillingClinicianCounts`), and `ResultsList` shows the line with a link to the organization page.
+- G3 (closed): the filter panel has an NPI input and a Medicare specialty code input (`MedicareSpecialtyInput`, `lib/medicareSpecialty.ts`).
 - Cache invalidation is by computed-table timestamps in the key, not by a signal after the recompute.
 - Generated query constructors reject null strings, so the optional insight filters are small query models (`LandingStateFilterQueryModel`, `LandingCityFilterQueryModel`) and the controller passes an empty string to the service.
 - `ControllerValidationTests` and `ModelValidationTests` caught `OwnerPointModel.Name` (G5) missing a `[MaxLength]`; fixed in the G7 follow-up commit.
@@ -87,7 +87,7 @@ Not verified: the organization, ownership, owner, location, county-panel and sho
 | RestApi.Tests | 259 | 256 | 3 (baseline: `ProviderControllerIT` city, firstName, organizationName) |
 | RestApi.ValidatorTests | 32 | 32 | 0 |
 | Infrastructure.Tests | 85 | 85 | 0 |
-| Website vitest | 497 | 493 | 4 (baseline: `ExportButton` cap, `ExternalLink`, `SearchPage` x2) |
+| Website vitest | 507 | 503 | 4 (baseline: `ExportButton` cap, `ExternalLink`, `SearchPage` x2) |
 | Website smoke | 170 renders | 170 | 0 |
 | Playwright `visuals` | 53 | 53 | 0 |
 

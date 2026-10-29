@@ -95,6 +95,29 @@ for (const theme of ['light', 'dark'] as const) {
             const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
             expect(overflow, 'no horizontal scroll at phone width').toBeLessThanOrEqual(1)
           }
+          // Label collisions and clipping, checked for every chart on the page (the screenshots are for the eye; this is for every label).
+          const labelProblems = await page.evaluate(() => {
+            const problems: string[] = []
+            for (const svg of Array.from(document.querySelectorAll('figure svg'))) {
+              const box = svg.getBoundingClientRect()
+              const texts = Array.from(svg.querySelectorAll('text')).filter((t) => (t.textContent ?? '').trim() && t.getBoundingClientRect().width > 0)
+              const rects = texts.map((t) => ({ text: (t.textContent ?? '').trim(), r: t.getBoundingClientRect() }))
+              for (const { text, r } of rects) {
+                if (r.left < box.left - 1 || r.right > box.right + 1 || r.top < box.top - 1 || r.bottom > box.bottom + 1) problems.push(`clipped: "${text}"`)
+              }
+              for (let i = 0; i < rects.length; i++) {
+                for (let j = i + 1; j < rects.length; j++) {
+                  const a = rects[i].r
+                  const b = rects[j].r
+                  const w = Math.min(a.right, b.right) - Math.max(a.left, b.left)
+                  const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
+                  if (w > 1 && h > 1) problems.push(`overlap: "${rects[i].text}" and "${rects[j].text}"`)
+                }
+              }
+            }
+            return problems
+          })
+          expect(labelProblems, 'no clipped or overlapping chart labels').toEqual([])
           fs.mkdirSync(SHOTS, { recursive: true })
           // A full-page capture resizes the window, which clears a WebGL canvas that does not keep its buffer; the maps are captured on their own,
           // scrolled into view and given time to draw, so the page shot may show them empty and the map shots show them painted.

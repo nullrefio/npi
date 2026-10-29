@@ -19,6 +19,7 @@ import type {
 } from '../lib/searchParams'
 import { FacilityPicker } from './FacilityPicker'
 import { HcpcsInput } from './HcpcsInput'
+import { MedicareSpecialtyInput } from './MedicareSpecialtyInput'
 import { TaxonomyPicker } from './TaxonomyPicker'
 
 interface Props {
@@ -76,6 +77,8 @@ function sectionCounts(d: SearchState): Record<SectionKey, number> {
       d.medicareOptedOut,
       d.isOpioidTreatmentProgram,
       d.canOrderAndRefer,
+      !!d.reassignsToNpi,
+      d.medicareSpecialtyFilter.length > 0,
     ),
     license: n(!!d.licenseStateCode, !!d.licenseNumber, !!d.authorizedOfficialLastName),
     status: n(
@@ -431,6 +434,35 @@ export function FilterPanel({ value, errors = {}, onSubmit, onReset }: Props) {
             onChange={(c) => set('facilityCcnFilter', c)}
           />
           {text('groupPacId', 'Group PAC ID')}
+          <div className="field">
+            <label htmlFor="f-reassignsToNpi">Bills Medicare through (organization NPI)</label>
+            <input
+              id="f-reassignsToNpi"
+              type="text"
+              inputMode="numeric"
+              maxLength={10}
+              placeholder="10 digits"
+              value={draft.reassignsToNpi}
+              onChange={(e) => set('reassignsToNpi', e.target.value.replace(/\D/g, '').slice(0, 10))}
+              aria-invalid={
+                draft.reassignsToNpi.length > 0 && draft.reassignsToNpi.length < 10 ? true : undefined
+              }
+            />
+            {draft.reassignsToNpi.length > 0 && draft.reassignsToNpi.length < 10 ? (
+              <p className="field-error" role="alert">
+                The organization NPI must be 10 digits.
+              </p>
+            ) : null}
+            {err('reassignsToNpi')}
+            <p className="muted fine">
+              Clinicians who reassign their Medicare benefits to this organization. Where a clinician bills, not who
+              employs them.
+            </p>
+          </div>
+          <MedicareSpecialtyInput
+            codes={draft.medicareSpecialtyFilter}
+            onChange={(c) => set('medicareSpecialtyFilter', c)}
+          />
           <HcpcsInput
             codes={draft.performsHcpcsFilter}
             onChange={(c) => set('performsHcpcsFilter', c)}
