@@ -1,0 +1,22 @@
+**/bin
+**/obj
+**/node_modules
+**/dist
+**/.vs
+.git
+deploy-out
+docs
+*.csv
+
+# Dev settings hold local secrets and must never go into an image
+**/appsettings.development.json
+
+# The SDK comes from the base image and the feed from deploy/local/nuget.docker.config
+**/global.json
+**/nuget.config
+
+# Not needed to build the images
+src/Nullref.NpiData.Website/e2e
+src/Nullref.NpiData.Website/smoke
+src/Nullref.NpiData.Website/playwright-report
+src/Nullref.NpiData.Website/test-results

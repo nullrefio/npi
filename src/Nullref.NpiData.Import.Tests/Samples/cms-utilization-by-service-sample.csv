@@ -1,0 +1,21 @@
+Rndrng_NPI,Rndrng_Prvdr_Last_Org_Name,HCPCS_Cd,HCPCS_Desc,Place_Of_Srvc,Tot_Benes,Tot_Srvcs
+1000000001,ONE,99201,Office visit code 99201,O,50,100.0
+1000000001,ONE,99202,Office visit code 99202,O,51,110.0
+1000000001,ONE,99203,Office visit code 99203,O,52,120.0
+1000000001,ONE,99204,Office visit code 99204,O,53,130.0
+1000000001,ONE,99205,Office visit code 99205,O,54,140.0
+1000000001,ONE,99206,Office visit code 99206,O,55,150.0
+1000000001,ONE,99207,Office visit code 99207,O,56,160.0
+1000000001,ONE,99208,Office visit code 99208,O,57,170.0
+1000000001,ONE,99209,Office visit code 99209,O,58,180.0
+1000000001,ONE,99210,Office visit code 99210,O,59,190.0
+1000000001,ONE,99211,Office visit code 99211,O,60,200.0
+1000000001,ONE,99212,Office visit code 99212,O,61,210.0
+1000000001,ONE,99213,Established patient office visit,F,100,500.0
+1000000001,ONE,99213,Established patient office visit,O,200,700.0
+1000000005,TWO,27447,Total knee arthroplasty,F,50,50.0
+1000000005,TWO,99214,Established patient office visit moderate,O,40,40.0
+1999999999,THREE,99213,Established patient office visit,O,30,30.0
+1000000016,FIVE,123,Too short,O,30,30.0
+1000000016,FIVE,99213,Established patient office visit,O,30,
+1000000001,ONE,99203,Office visit code 99203,O,70,300.0

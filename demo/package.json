@@ -1,0 +1,25 @@
+{
+  "name": "npidata-demo",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Scripted 60 second marketing video for npidata.cc (PLAN-demo-video.md)",
+  "type": "module",
+  "scripts": {
+    "capture": "node capture/run.mjs",
+    "studio": "remotion studio remotion/index.ts",
+    "render": "remotion render remotion/index.ts Main60 out/npidata-demo-60s.mp4",
+    "render:all": "node scripts/render-all.mjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.290",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "@remotion/google-fonts": "4.0.290",
+    "remotion": "4.0.290"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.12",
+    "playwright-core": "1.56.1",
+    "typescript": "5.6.3"
+  }
+}

@@ -1,0 +1,154 @@
+[
+  {
+    "cut": "Main60",
+    "scene": "s1",
+    "start": 0,
+    "maxSeconds": 4,
+    "words": 5,
+    "wordsPerSecond": 1.25
+  },
+  {
+    "cut": "Main60",
+    "scene": "s2",
+    "start": 4,
+    "maxSeconds": 9,
+    "words": 19,
+    "wordsPerSecond": 2.11
+  },
+  {
+    "cut": "Main60",
+    "scene": "s3",
+    "start": 13,
+    "maxSeconds": 11,
+    "words": 16,
+    "wordsPerSecond": 1.45
+  },
+  {
+    "cut": "Main60",
+    "scene": "s4",
+    "start": 24,
+    "maxSeconds": 4,
+    "words": 6,
+    "wordsPerSecond": 1.5
+  },
+  {
+    "cut": "Main60",
+    "scene": "s5",
+    "start": 28,
+    "maxSeconds": 8,
+    "words": 12,
+    "wordsPerSecond": 1.5
+  },
+  {
+    "cut": "Main60",
+    "scene": "s6",
+    "start": 36,
+    "maxSeconds": 7,
+    "words": 16,
+    "wordsPerSecond": 2.29
+  },
+  {
+    "cut": "Main60",
+    "scene": "s7",
+    "start": 43,
+    "maxSeconds": 8,
+    "words": 8,
+    "wordsPerSecond": 1
+  },
+  {
+    "cut": "Main60",
+    "scene": "s8",
+    "start": 51,
+    "maxSeconds": 6,
+    "words": 11,
+    "wordsPerSecond": 1.83
+  },
+  {
+    "cut": "Main60",
+    "scene": "s9",
+    "start": 57,
+    "maxSeconds": 3,
+    "words": 4,
+    "wordsPerSecond": 1.33
+  },
+  {
+    "cut": "Short30",
+    "scene": "s1",
+    "start": 0,
+    "maxSeconds": 3,
+    "words": 5,
+    "wordsPerSecond": 1.67
+  },
+  {
+    "cut": "Short30",
+    "scene": "s2",
+    "start": 3,
+    "maxSeconds": 5,
+    "words": 11,
+    "wordsPerSecond": 2.2
+  },
+  {
+    "cut": "Short30",
+    "scene": "s3",
+    "start": 8,
+    "maxSeconds": 7,
+    "words": 11,
+    "wordsPerSecond": 1.57
+  },
+  {
+    "cut": "Short30",
+    "scene": "s5",
+    "start": 15,
+    "maxSeconds": 6,
+    "words": 8,
+    "wordsPerSecond": 1.33
+  },
+  {
+    "cut": "Short30",
+    "scene": "s7",
+    "start": 21,
+    "maxSeconds": 6,
+    "words": 8,
+    "wordsPerSecond": 1.33
+  },
+  {
+    "cut": "Short30",
+    "scene": "s9",
+    "start": 27,
+    "maxSeconds": 3,
+    "words": 4,
+    "wordsPerSecond": 1.33
+  },
+  {
+    "cut": "Teaser15",
+    "scene": "s1",
+    "start": 0,
+    "maxSeconds": 2.5,
+    "words": 4,
+    "wordsPerSecond": 1.6
+  },
+  {
+    "cut": "Teaser15",
+    "scene": "s3",
+    "start": 2.5,
+    "maxSeconds": 5,
+    "words": 10,
+    "wordsPerSecond": 2
+  },
+  {
+    "cut": "Teaser15",
+    "scene": "s5",
+    "start": 7.5,
+    "maxSeconds": 4,
+    "words": 8,
+    "wordsPerSecond": 2
+  },
+  {
+    "cut": "Teaser15",
+    "scene": "s9",
+    "start": 11.5,
+    "maxSeconds": 3.5,
+    "words": 4,
+    "wordsPerSecond": 1.14
+  }
+]

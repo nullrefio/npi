@@ -1,0 +1,26 @@
+# Windows CRLF everywhere (see src/AGENTS.md, Rules). Checked-in files are normalized to LF in
+# the object store and checked out as CRLF on every platform.
+* text=auto eol=crlf
+
+# Files that must stay LF
+*.sh   text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
+*.tf   text eol=lf
+
+# Binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.webp binary
+*.ico  binary
+*.pdf  binary
+*.woff binary
+*.woff2 binary
+*.ttf  binary
+*.jar  binary
+*.nupkg binary
+*.tgz  binary
+*.gz   binary
+*.zip  binary

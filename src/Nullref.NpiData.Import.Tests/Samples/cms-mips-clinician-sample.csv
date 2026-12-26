@@ -1,0 +1,7 @@
+NPI, Org_PAC_ID, Provider Last Name, Provider First Name, source, Facility-based scoring Certification number, Facility Name, Quality_category_score, PI_category_score, IA_category_score, Cost_category_score, final_MIPS_score_without_CPB, final_MIPS_score
+1000000001,,EXAMPLE,ONE,individual,,,85.8708,,40,76.4128,87.2722,87.2722
+1000000001,0042100513,EXAMPLE,ONE,group,,,0,0,0,0,0,0
+1000000005,,EXAMPLE,TWO,individual,,,,,,,75,75
+1999999999,,EXAMPLE,UNMATCHED,individual,,,50,50,40,50,50,50
+1000000016,,EXAMPLE,BAD,individual,,,150,,,,,abc
+1000000016,,EXAMPLE,NOSOURCE,,,,10,,,,,10

@@ -1,0 +1,9 @@
+last_name,first_name,combined_name,license_no,profession_id,license_type,City,State,Zip Code,Country,issue_date,expiration_date,disciplinary_action,license_status,Count
+EXAMPLE,PAT,"EXAMPLE,PAT",C1-0024514,Medical Practice,Physician M.D.,WILMINGTON,DE,19808,United States,10/18/2021,03/31/2027,N,Active,1
+EXAMPLE,CHRIS,"EXAMPLE,CHRIS",C1-0024514,Medical Practice,Physician M.D.,WILMINGTON,DE,19808,United States,10/18/2021,03/31/2025,N,Expired,1
+EXAMPLE,CHRIS,"EXAMPLE,CHRIS",C1-0024514,Medical Practice,Physician Assistant,WILMINGTON,DE,19808,United States,10/18/2021,03/31/2027,N,Active,1
+SAMPLE,SAM,"SAMPLE,SAM",L1-0044333,Nursing,Registered Nurse,DOVER,DE,19901,United States,06/01/2015,,N,Suspended,1
+SAMPLE,ALEX,"SAMPLE,ALEX",CS-0000648,Controlled Substances,Controlled Substance Practitioner,DOVER,DE,19901,United States,,02/28/2027,N,Revoked,1
+TEST,RENE,"TEST,RENE",RS-0037427,Real Estate,Salesperson,NEWARK,DE,19711,United States,09/14/2021,04/30/2028,N,Active,1
+BAD,DATE,"BAD,DATE",C1-0000001,Medical Practice,Physician M.D.,DOVER,DE,19901,United States,not-a-date,03/31/2027,N,Active,1
+NONUM,ROW,"NONUM,ROW",,Medical Practice,Physician M.D.,DOVER,DE,19901,United States,10/18/2021,03/31/2027,N,Active,1

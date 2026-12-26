@@ -1,0 +1,15 @@
+<Project>
+  <!--
+    Copies the produced package to the local Nullref feed, like C:\code\Nullref.Common\src\Directory.Build.targets. @(NuGetPackOutput) is filled
+    by Pack itself with the real file names (NuGet normalizes 2026.0930.605 to 2026.930.605, so rebuilding the name from $(PackageVersion) can miss).
+    With the default PackageOutputPath the feed IS the output folder and the copy is a harmless duplicate.
+  -->
+  <Target Name="CopyNuGetPackageToLocalFeed"
+          AfterTargets="Pack"
+          Condition="'$(IsPackable)' != 'false' and '@(NuGetPackOutput)' != ''">
+    <Copy SourceFiles="@(NuGetPackOutput)"
+          DestinationFolder="$(LocalFeedFolder)"
+          SkipUnchangedFiles="true"
+          Condition="!$([System.String]::Copy('%(NuGetPackOutput.Identity)').EndsWith('.nuspec'))" />
+  </Target>
+</Project>

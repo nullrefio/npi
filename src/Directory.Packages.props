@@ -1,0 +1,80 @@
+<Project>
+  <PropertyGroup>
+    <!-- Enable centralized package version management -->
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- Lets a PackageVersion below also pin a transitive dependency (used for Newtonsoft.Json). -->
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Internal packages, from https://nuget.nullref.io (two are still only in C:\code\nullref-nuget, see nuget.config). Pinned to exact versions; upgrades are deliberate. -->
+    <PackageVersion Include="Nullref.Analyzers.CommandQueryGenerator" Version="2026.922.2158" />
+    <PackageVersion Include="Nullref.Common.Caching" Version="2026.1226.1927" />
+    <PackageVersion Include="Nullref.Common.DependencyInjection" Version="2026.1226.1927" />
+    <PackageVersion Include="Nullref.Common.EFFunctional" Version="2026.1226.1927" />
+    <PackageVersion Include="Nullref.Common.Logging" Version="2026.1226.1927" />
+    <PackageVersion Include="Nullref.Common.ModelBases" Version="2026.1226.1927" />
+    <PackageVersion Include="Nullref.Common.Serialization" Version="2026.1226.1927" />
+    <PackageVersion Include="Nullref.Common.SwaggerGeneration" Version="2026.1226.1927" />
+    <PackageVersion Include="Nullref.Common.SwaggerConfiguration" Version="2026.1226.1927" />
+    <PackageVersion Include="Nullref.Common.TextToQuery" Version="2026.1226.1927" />
+    <PackageVersion Include="Nullref.Geolocation.ApiGateway.ApiClient" Version="2026.914.1757" />
+    <PackageVersion Include="Nullref.EFCore.Extensions" Version="2026.1226.1927" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- EF Core packages -->
+    <PackageVersion Include="EFCore.NamingConventions" Version="10.0.1" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.5" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.5" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.5" />
+    <PackageVersion Include="Npgsql" Version="10.0.3" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Configuration packages (plain console apps that load appsettings.json without the ASP.NET Core shared framework) -->
+    <PackageVersion Include="Microsoft.Extensions.Http" Version="10.0.12" />
+    <PackageVersion Include="System.ComponentModel.Annotations" Version="5.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration" Version="10.0.12" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="10.0.12" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- ASP.NET Core / OpenAPI packages -->
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Versioning" Version="5.1.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Versioning.ApiExplorer" Version="5.1.0" />
+    <PackageVersion Include="MicroElements.Swashbuckle.NodaTime" Version="4.0.1" />
+    <PackageVersion Include="Swashbuckle.AspNetCore" Version="6.9.0" />
+    <PackageVersion Include="Swashbuckle.AspNetCore.Annotations" Version="6.9.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Logging packages -->
+    <PackageVersion Include="Serilog.AspNetCore" Version="9.0.0" />
+    <PackageVersion Include="Serilog.Extensions.Logging" Version="10.0.0" />
+    <PackageVersion Include="Serilog.Formatting.Compact" Version="3.0.0" />
+    <PackageVersion Include="Serilog.Settings.Configuration" Version="10.0.1" />
+    <PackageVersion Include="Serilog.Sinks.Console" Version="6.0.0" />
+    <PackageVersion Include="Serilog.Sinks.File" Version="7.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- CQRS: MediatR 11 (the CommandQueryGenerator emits MediatR 11 handler shapes: IRequest / Task<Unit>) -->
+    <PackageVersion Include="MediatR" Version="11.1.0" />
+    <PackageVersion Include="MediatR.Extensions.Microsoft.DependencyInjection" Version="11.1.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Other packages -->
+    <!-- Transitive pin: NodaTime.Serialization.JsonNet (via MicroElements.Swashbuckle.NodaTime) asks for 12.0.1, which has GHSA-5crp-9r3c-p9vr. -->
+    <PackageVersion Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageVersion Include="CsvHelper" Version="33.1.0" />
+    <PackageVersion Include="NodaTime" Version="3.3.4" />
+    <PackageVersion Include="NodaTime.Serialization.SystemTextJson" Version="1.3.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Test packages (the *.Tests projects) -->
+    <PackageVersion Include="coverlet.collector" Version="6.0.4" />
+    <PackageVersion Include="coverlet.msbuild" Version="6.0.4" />
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.5" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.3.0" />
+    <PackageVersion Include="Moq" Version="4.18.4" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.console" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.0" />
+  </ItemGroup>
+</Project>

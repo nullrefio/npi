@@ -1,0 +1,14 @@
+{
+  "name": "build-county-geojson",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Builds the shortage map's static county and state boundary files from the Census cartographic boundary shapefiles (plan M1).",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "mapshaper": "0.7.78"
+  }
+}

@@ -1,0 +1,6 @@
+provider_id,acceptsassignement,participationbegindate,businessname,practicename,practiceaddress1,practiceaddress2,practicecity,practicestate,practicezip9code,telephonenumber,specialitieslist,providertypelist,supplieslist,latitude,longitude,is_contracted_for_cba
+34300001,True,2026-02-04,EXAMPLE MEDICAL SUPPLY LLC,EXAMPLE MEDICAL,1 TEST ST,,ATLANTA,GA,303030001,4045550100,Certified Other|Pharmacy,PHARMACY,Canes and/or Crutches|Oxygen Equipment and/or Supplies|Canes and/or Crutches,33.7490,-84.3880,False
+34300002,False,,EXAMPLE ORTHOTICS INC,,2 TEST ST,SUITE 2,DECATUR,GA,30030,(404) 555-0101,,,Orthoses: Custom Fabricated,,,True
+34300003,,2025-01-15,EXAMPLE NO SUPPLIES,,3 TEST ST,,MACON,ga,3120,,,,,32.84,-83.63,False
+34300004,True,2025-01-15,,,4 TEST ST,,MACON,GA,31201,,,,Canes and/or Crutches,32.84,-83.63,False
+34300001,True,2026-02-04,EXAMPLE MEDICAL SUPPLY LLC,EXAMPLE MEDICAL,1 TEST ST,,ATLANTA,GA,303030001,4045550100,,,Canes and/or Crutches,33.7490,-84.3880,False

@@ -1,0 +1,5 @@
+NPI,Revocation Effective Date,Revocation Reason Code,Revocation Reason,Reenrollment Bar Expiration Date
+1000000001,03/15/2023,A,Felony conviction,03/15/2026
+1000000005,,,,
+1999999999,01/01/2020,B,Billing abuse,01/01/2025
+12345,01/01/2020,B,Billing abuse,01/01/2025

@@ -1,0 +1,9 @@
+CredentialNumber,LastName,FirstName,MiddleName,CredentialType,Status,BirthYear,CEDueDate,FirstIssueDate,LastIssueDate,ExpirationDate,ActionTaken
+RN.RN.00174894,Example,Pat,Q,Registered Nurse License,Active,,11/19/2026,06/20/2015,10/17/2025,11/19/2026,No
+RN.RN.00174894.MSL,Example,Pat,Q,Registered Nurse License,Active,,11/19/2026,06/20/2015,10/17/2025,11/19/2026,No
+NAR.NA.00174894,Example,Pat,Q,Nursing Assistant Registration,Expired,1971,,03/01/2001,03/01/2005,03/01/2007,No
+PT.PT.60123456,Sample,Lee,,Physical Therapist License,Active With Conditions,,,4/2/2012,01/15/2025,01/15/2027,Yes
+MD.MD.70070534,Sample,Kim,R,Physician And Surgeon License,Suspended,,,02/02/2019,02/02/2025,02/02/2026,Pending
+MHC.LH.70181646,Sample,Ann,,Mental Health Counselor License,Pending,,,,,,No
+ARNP.AP.70146522-NP,Sample,Dee,,Advanced Registered Nurse Practitioner License,Active,,,01/05/2020,01/05/2026,01/05/2028,No
+,Blank,Number,,Registered Nurse License,Active,,,,,,No

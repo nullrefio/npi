@@ -1,0 +1,21 @@
+<Project>
+  <PropertyGroup>
+    <!-- Disable the SDK's PackRelease behavior (forces Release for dotnet pack). -->
+    <PackRelease>false</PackRelease>
+    <!-- Packages go to the shared local feed; NUGET_FEED_DIR lets a non-Windows host pack elsewhere. -->
+    <PackageOutputPath Condition="'$(NUGET_FEED_DIR)' == ''">C:\code\nullref-nuget</PackageOutputPath>
+    <PackageOutputPath Condition="'$(NUGET_FEED_DIR)' != ''">$(NUGET_FEED_DIR)</PackageOutputPath>
+    <LocalFeedFolder Condition="'$(LocalFeedFolder)' == ''">$(PackageOutputPath)</LocalFeedFolder>
+  </PropertyGroup>
+
+  <!-- Version = UTC time rounded down to 5 minutes (yyyy.MMdd.HHmm), same scheme as Nullref.Common. -->
+  <PropertyGroup>
+    <_VersionBucketSeconds>300</_VersionBucketSeconds>
+    <_NowSeconds>$([System.DateTimeOffset]::UtcNow.ToUnixTimeSeconds())</_NowSeconds>
+    <_BucketSeconds>$([MSBuild]::Subtract($(_NowSeconds), $([MSBuild]::Modulo($(_NowSeconds), $(_VersionBucketSeconds)))))</_BucketSeconds>
+    <BuildTimestamp>$([System.DateTimeOffset]::FromUnixTimeSeconds($(_BucketSeconds)).UtcDateTime.ToString("yyyy.MMdd.HHmm"))</BuildTimestamp>
+    <Version>$(BuildTimestamp)</Version>
+    <AssemblyVersion>$(BuildTimestamp)</AssemblyVersion>
+    <FileVersion>$(BuildTimestamp)</FileVersion>
+  </PropertyGroup>
+</Project>

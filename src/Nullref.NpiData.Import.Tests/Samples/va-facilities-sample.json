@@ -1,0 +1,39 @@
+{
+  "data": [
+    {
+      "id": "vha_508",
+      "type": "va_facilities",
+      "attributes": {
+        "name": "Atlanta VA Medical Center",
+        "facilityType": "va_health_facility",
+        "classification": "VA Medical Center (VAMC)",
+        "lat": 33.7727,
+        "long": -84.3166,
+        "address": { "physical": { "address1": "1670 Clairmont Road", "city": "Decatur", "state": "GA", "zip": "30033-4004" } },
+        "phone": { "main": "404-321-6111" },
+        "services": { "health": [ { "name": "Primary Care", "serviceId": "primaryCare" }, { "name": "Mental Health Care", "serviceId": "mentalHealth" } ] }
+      }
+    },
+    {
+      "id": "vha_508GA",
+      "type": "va_facilities",
+      "attributes": {
+        "name": "Atlanta VA Medical Center, \"Annex\"",
+        "facilityType": "va_health_facility",
+        "classification": "Primary Care CBOC",
+        "lat": null,
+        "long": null,
+        "address": { "physical": { "address1": "2 Annex Way", "city": "Atlanta", "state": "GA", "zip": "30303" } },
+        "phone": { "main": "404-555-0100" },
+        "services": { "health": [] }
+      }
+    },
+    {
+      "id": "vha_999",
+      "type": "va_facilities",
+      "attributes": { "name": "Sample Clinic Without Address", "classification": "Outpatient Clinic", "lat": 45.5, "long": -122.6 }
+    },
+    { "id": "", "type": "va_facilities", "attributes": { "name": "No id" } }
+  ],
+  "meta": { "pagination": { "currentPage": 1, "perPage": 500, "totalPages": 3, "totalEntries": 1100 } }
+}

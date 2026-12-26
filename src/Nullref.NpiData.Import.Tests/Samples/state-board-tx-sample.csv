@@ -1,0 +1,8 @@
+Licensee Name,License Number,License Type,License Status,Original Issue Date,Expiration Date,Board,Public Action,Public Action Summary
+DOE JANE,0050505,Physician and Surgeon,Active,05/01/2001,06/30/2027,,N,
+DOE JOHN,70707,Physician and Surgeon,Active,03/15/2010,01/31/2026,,Y,"Board order: reprimand and fine"
+DOE ANN,11111,Physician and Surgeon,Inactive,01/01/1999,,,N,
+DOE BOB,12121,Physician and Surgeon,Active,02/02/2002,12/31/2027,Texas Medical Board,maybe,
+NO NUMBER,,Physician and Surgeon,Active,02/02/2002,12/31/2027,,N,
+DOE JANE,50505,Physician Assistant,Active,05/01/2012,01/01/2028,,N,
+DOE JANE,50505,Physician and Surgeon,Active,05/01/2001,06/30/2025,,N,

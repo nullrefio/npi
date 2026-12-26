@@ -1,0 +1,11 @@
+HPSA Name,HPSA ID,Designation Type,HPSA Discipline Class,HPSA Score,HPSA Status,Rural Status,Common State County FIPS Code,State Abbreviation
+Fulton County,1139999991,HPSA Geographic High Needs,Primary Care,17,Designated,Non-Rural,13121,GA
+Low Income - Dallas,1489999992,HPSA Population,Primary Care,12,Designated,Non-Rural,48113,TX
+Dallas Clinic,1489999993,Rural Health Clinic,Primary Care,9,Designated,Rural,48113,TX
+Old Area,1139999994,HPSA Geographic,Primary Care,10,Withdrawn,Rural,13089,GA
+Multi County,1139999995,HPSA Geographic,Mental Health,20,Proposed For Withdrawal,Partially Rural,13089,GA
+Multi County,1139999995,HPSA Geographic,Mental Health,20,Proposed For Withdrawal,Partially Rural,13121,GA
+Multi County,1139999995,HPSA Geographic,Mental Health,20,Proposed For Withdrawal,Partially Rural,13121,GA
+No County,1139999996,HPSA Geographic,Dental Health,5,Designated,Rural,,GA
+Bad Discipline,1139999997,HPSA Geographic,Veterinary,5,Designated,Rural,13121,GA
+Dental Area,1489999998,HPSA Geographic,Dental Health,14,Designated,,48113,TX

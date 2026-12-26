@@ -1,0 +1,84 @@
+# Server template for NPI Data: PostgreSQL, the migration runner, the API and the website.
+# Copy .env.example to .env in this folder, fill it in, then run:  docker compose up -d --build
+# The importer is not a service here; run it from a machine that can reach the database.
+name: npidata
+
+x-conn: &conn "Host=postgres;Port=5432;Database=npidata;Username=npidata;Password=${POSTGRES_PASSWORD}"
+
+x-build: &build
+  context: ..
+  dockerfile: deploy/local/Dockerfile
+  additional_contexts:
+    nullref-nuget: ${NULLREF_NUGET_DIR:?set NULLREF_NUGET_DIR in .env}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    ports:
+      # Reachable from the server itself only. Use an SSH tunnel to import from another machine.
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    environment:
+      POSTGRES_DB: npidata
+      POSTGRES_USER: npidata
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U npidata -d npidata"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    build:
+      <<: *build
+      target: migrate
+    environment:
+      ConnectionStrings__Default: *conn
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    build:
+      <<: *build
+      target: api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Default: *conn
+      # The API is never published; nginx in the web service sits in front of it.
+      ForwardedHeaders__Enabled: "true"
+      RateLimiting__PermitPerMinute: ${RATE_LIMIT_PER_MINUTE:-120}
+      Site__BaseUrl: ${SITE_BASE_URL:-http://localhost:8080}
+      Ops__WebhookUrl: ${OPS_WEBHOOK_URL:-}
+      Features__BulkVerify: ${FEATURE_BULK_VERIFY:-false}
+      Features__ExclusionBanner: ${FEATURE_EXCLUSION_BANNER:-false}
+      Features__RecruiterSignals: ${FEATURE_RECRUITER_SIGNALS:-false}
+      # Keeps client IPs out of Docker's log; they stay in the 30-day file log.
+      Serilog__WriteTo__0__Args__restrictedToMinimumLevel: Warning
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    volumes:
+      - ./logs:/app/logs
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/local/Dockerfile
+      target: web
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:

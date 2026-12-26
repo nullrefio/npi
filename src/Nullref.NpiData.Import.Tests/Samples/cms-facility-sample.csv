@@ -1,0 +1,7 @@
+"Facility ID","Facility Name","Address","City/Town","State","ZIP Code","County/Parish","Telephone Number","Hospital Type","Hospital Ownership","Emergency Services","Hospital overall rating","Hospital overall rating footnote"
+"110001","PEACHTREE GENERAL","1 HOSPITAL WAY","ATLANTA","GA","30342","FULTON","(404) 555-0200","Acute Care Hospitals","Voluntary non-profit - Private","Yes","4",""
+"110001","PEACHTREE GENERAL DUPLICATE","1 HOSPITAL WAY","ATLANTA","GA","30342","FULTON","(404) 555-0200","Acute Care Hospitals","Voluntary non-profit - Private","Yes","2",""
+"112002","DECATUR LTAC","2 LTAC RD","DECATUR","GA","30030","DEKALB","4045550300","Acute Care Hospitals","Proprietary","No","Not Available","5"
+"11003","PADDED CCN HOSPITAL","3 ROAD","MACON","GA","31201","BIBB","","Critical Access Hospitals","Government - Local","Yes","9",""
+"","NO CCN","","","","","","","","","","",""
+"114005","","4 ROAD","","","","","","","","","",""

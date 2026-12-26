@@ -1,0 +1,7 @@
+"NPI","Endpoint Type","Endpoint Type Description","Endpoint","Affiliation","Endpoint Description","Affiliation Legal Business Name","Use Code","Use Description","Other Use Description","Content Type","Content Description","Other Content Description","Affiliation Address Line One","Affiliation Address Line Two","Affiliation Address City","Affiliation Address State","Affiliation Address Country","Affiliation Address Postal Code"
+"1000000001","DIRECT","Direct Messaging Address","test@direct.example.org","N","","","","","","","","","9 AFFILIATE ST","","ATLANTA","GA","US","303031234"
+"1000000002","FHIR","FHIR URL","https://fhir.example.org/r4","Y","Clinic FHIR server","ACME HEALTH SYSTEM","HIE","Health Information Exchange","other text must never be read","CSV","","","7 AFFILIATE ST","","AUSTIN","TX","US","78701"
+"1000000002","FHIR","FHIR URL","https://fhir.example.org/r4","Y","duplicate listing","ACME HEALTH SYSTEM","HIE","Health Information Exchange","","","","","7 AFFILIATE ST","","AUSTIN","TX","US","78701"
+"1000000002","OTHERS","Other","www.acme-clinic.example.org","maybe","website","","OTHER","Other","","","","","","","","","",""
+"1000000001","DIRECT","Direct Messaging Address","","N","","","","","","","","","","","","","",""
+"9999999991","DIRECT","Direct Messaging Address","nobody@direct.example.org","N","","","","","","","","","","","","","",""
