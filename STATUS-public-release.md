@@ -69,5 +69,5 @@ Asked by cdavis: confirm the feed can serve the Nullref libraries, and change `n
 - Before: 118 commits on `main`; `executive-phase1`, `executive-release`, `restyle-clinical` all contained in `main`.
 - Backup of all old refs: `C:\code\npi-history-backup-2026-12-26.bundle` (verified). It contains the old history; keep private.
 - Left out of the new commit, kept on disk: `deploy/local/.env` (has a DB password), `r1.bundle` (old history).
-- Not pushed. GitHub still has the old history until a force push; old commits and PR refs can stay reachable there
-  after that, so a fresh repository is the sure way before going public.
+- Force-pushed `main` and deleted `restyle-clinical` on GitHub (approved by cdavis). PR refs 1-4 still hold old commits
+  there, so use a fresh repository before going public.
