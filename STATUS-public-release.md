@@ -71,3 +71,33 @@ Asked by cdavis: confirm the feed can serve the Nullref libraries, and change `n
 - Left out of the new commit, kept on disk: `deploy/local/.env` (has a DB password), `r1.bundle` (old history).
 - Force-pushed `main` and deleted `restyle-clinical` on GitHub (approved by cdavis). PR refs 1-4 still hold old commits
   there, so use a fresh repository before going public.
+
+## 2026-12-26: README rewritten for visitors (asked by cdavis, audience: potential employers)
+
+- Added a demo video link and thumbnail (`docs/screenshots/demo-video.png`, links to https://npidata.cc/demo/demo.mp4),
+  who it is for, a capability table, engineering highlights and "Designed and built by Chris Davis".
+- GitHub removes `target="_blank"`, so a README cannot force a new tab or pop-up.
+- `public-copy/` commit amended with it. The private original has the edit uncommitted. Nothing pushed.
+- Open: create the new public repository; preview the page there; optionally upload the MP4 in GitHub's editor for an
+  inline player.
+
+### README figures (asked by cdavis: highlight sources, raw data and database size)
+
+- 49 public datasets: `SourceCatalog` has 51 entries; not counted: NPPES weekly (same data as the full file) and the
+  Nullref geolocation service. cdavis had estimated about 26.
+- Raw files: `D:\npi` is 28-29 GB, unpacked, including a little that is not a source (`jc-market`). NPPES CSV 11 GB,
+  Open Payments general 8.6 GB, utilization by service 3.1 GB.
+- Database: `pg_database_size` = 22 GB on local PostgreSQL 17.7, 9,797,327 providers. 42 file kinds there show a
+  successful run, so a load of every catalog entry may be somewhat larger.
+
+### License (chosen by cdavis, 2026-12-26)
+
+- PolyForm Noncommercial 1.0.0, "all other rights reserved", commercial contact `cdavis@nullref.io`, holder "Chris Davis".
+- Text downloaded (approved by cdavis) from polyformproject/polyform-licenses, tag 1.0.0, unchanged below two notice lines.
+- Added to `LICENSE` and a README section, in this repo and in `public-copy/` (commit amended).
+- Note: this license lets charities, schools, health organizations and government bodies use the code free.
+
+### Commit and push (asked by cdavis, 2026-12-27)
+
+- The README rewrite, thumbnail, license and this record are committed here and pushed to `origin/main` (private repo).
+  This replaces the "uncommitted" and "not pushed" notes above for this repo. `public-copy/` is still unpublished.
