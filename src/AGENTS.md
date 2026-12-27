@@ -40,8 +40,8 @@ covers, plus MockData where it needs data.
 ## Commands
 
 `global.json` pins the .NET 10 SDK (`10.0.100`, `rollForward: latestFeature`). The Nullref.* packages come from
-`https://nuget.nullref.io/index.json`. `Nullref.Analyzers.CommandQueryGenerator` and `Nullref.Geolocation.ApiGateway.ApiClient` are not
-there yet and still come from `C:\code\nullref-nuget` (see `nuget.config`).
+`https://nuget.nullref.io/index.json`. `Nullref.Geolocation.ApiGateway.ApiClient` is not
+there yet and still comes from `C:\code\nullref-nuget` (see `nuget.config`).
 
 ```
 dotnet build NpiData.slnx

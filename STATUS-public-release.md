@@ -101,3 +101,13 @@ Asked by cdavis: confirm the feed can serve the Nullref libraries, and change `n
 
 - The README rewrite, thumbnail, license and this record are committed here and pushed to `origin/main` (private repo).
   This replaces the "uncommitted" and "not pushed" notes above for this repo. `public-copy/` is still unpublished.
+
+### Library update (asked by cdavis, 2026-12-27)
+
+- `Nullref.Common.*` (9 packages) and `Nullref.EFCore.Extensions` -> 2026.1227.1929; `Nullref.Analyzers.CommandQueryGenerator`
+  -> 2026.1227.2027, now on the web feed, so it no longer comes from the local folder. EFCore.Extensions was not named but
+  ships at the same version as Common.
+- `Nullref.Geolocation.ApiGateway.ApiClient` stays at 2026.914.1757 from `C:\code\nullref-nuget`: it is not on the web feed.
+- Verified: restore into an empty cache, build (0 errors, 6 warnings), tests 1,520 passed / 138 skipped / 0 failed, and the
+  `deploy/local/Dockerfile` build stage with `--no-cache`. `deploy/nuget.docker.config` was not build-tested.
+- Committed and pushed to `origin/main` at cdavis's request. `public-copy/` still has the old pins.

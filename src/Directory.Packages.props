@@ -6,19 +6,19 @@
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Internal packages, from https://nuget.nullref.io (two are still only in C:\code\nullref-nuget, see nuget.config). Pinned to exact versions; upgrades are deliberate. -->
-    <PackageVersion Include="Nullref.Analyzers.CommandQueryGenerator" Version="2026.922.2158" />
-    <PackageVersion Include="Nullref.Common.Caching" Version="2026.1226.1927" />
-    <PackageVersion Include="Nullref.Common.DependencyInjection" Version="2026.1226.1927" />
-    <PackageVersion Include="Nullref.Common.EFFunctional" Version="2026.1226.1927" />
-    <PackageVersion Include="Nullref.Common.Logging" Version="2026.1226.1927" />
-    <PackageVersion Include="Nullref.Common.ModelBases" Version="2026.1226.1927" />
-    <PackageVersion Include="Nullref.Common.Serialization" Version="2026.1226.1927" />
-    <PackageVersion Include="Nullref.Common.SwaggerGeneration" Version="2026.1226.1927" />
-    <PackageVersion Include="Nullref.Common.SwaggerConfiguration" Version="2026.1226.1927" />
-    <PackageVersion Include="Nullref.Common.TextToQuery" Version="2026.1226.1927" />
+    <!-- Internal packages, from https://nuget.nullref.io (one is still only in C:\code\nullref-nuget, see nuget.config). Pinned to exact versions; upgrades are deliberate. -->
+    <PackageVersion Include="Nullref.Analyzers.CommandQueryGenerator" Version="2026.1227.2027" />
+    <PackageVersion Include="Nullref.Common.Caching" Version="2026.1227.1929" />
+    <PackageVersion Include="Nullref.Common.DependencyInjection" Version="2026.1227.1929" />
+    <PackageVersion Include="Nullref.Common.EFFunctional" Version="2026.1227.1929" />
+    <PackageVersion Include="Nullref.Common.Logging" Version="2026.1227.1929" />
+    <PackageVersion Include="Nullref.Common.ModelBases" Version="2026.1227.1929" />
+    <PackageVersion Include="Nullref.Common.Serialization" Version="2026.1227.1929" />
+    <PackageVersion Include="Nullref.Common.SwaggerGeneration" Version="2026.1227.1929" />
+    <PackageVersion Include="Nullref.Common.SwaggerConfiguration" Version="2026.1227.1929" />
+    <PackageVersion Include="Nullref.Common.TextToQuery" Version="2026.1227.1929" />
     <PackageVersion Include="Nullref.Geolocation.ApiGateway.ApiClient" Version="2026.914.1757" />
-    <PackageVersion Include="Nullref.EFCore.Extensions" Version="2026.1226.1927" />
+    <PackageVersion Include="Nullref.EFCore.Extensions" Version="2026.1227.1929" />
   </ItemGroup>
   <ItemGroup>
     <!-- EF Core packages -->
