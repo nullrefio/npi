@@ -12,6 +12,8 @@
     <Product>Client library for the NPI registry lookup API</Product>
     <Description>Generated .NET client for the open Nullref.NpiData REST API (NPI provider lookup and search).</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <!-- Published to the public feed under the repo's own license (PolyForm Noncommercial). -->
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <NoWarn>$(NoWarn);CS1591;CS8981;NU1902;NU1903</NoWarn>
   </PropertyGroup>
 
@@ -21,6 +23,7 @@
     <PackageReference Include="NodaTime" />
     <PackageReference Include="NodaTime.Serialization.SystemTextJson" />
     <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
   </ItemGroup>
 
 </Project>
