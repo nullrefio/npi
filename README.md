@@ -7,14 +7,16 @@
 Search about 9.8 million National Provider Identifiers, joined with public Medicare,
 exclusion, shortage-area and state license data. Free website, open REST API, no sign-up.
 
-[**Live site**](https://npidata.cc) · [**API explorer**](https://npidata.cc/api/swagger) · [**API docs**](https://npidata.cc/documentation) · [**Data sources**](https://npidata.cc/sources)
+[**▶ Watch the 1-minute demo**](https://npidata.cc/demo/demo.mp4) · [**Live site**](https://npidata.cc) · [**API explorer**](https://npidata.cc/api/swagger) · [**API docs**](https://npidata.cc/documentation) · [**Data sources**](https://npidata.cc/sources)
 
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
 ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1)
 ![React 18](https://img.shields.io/badge/React-18-20232A)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6)
 
-[![NPI Data home page](docs/screenshots/home.png)](https://npidata.cc)
+[![Play the one-minute NPI Data demo](docs/screenshots/demo-video.png)](https://npidata.cc/demo/demo.mp4)
+
+*Click to watch: search, profile, PDF export, bulk check, shortage map and API in one minute.*
 
 </div>
 
@@ -22,11 +24,27 @@ exclusion, shortage-area and state license data. Free website, open REST API, no
 
 ## What it is
 
-The CMS NPPES registry says who a provider is. NPI Data joins it, by NPI, with other public files so one page answers the questions people actually ask. Every section names its source and date.
+Every U.S. healthcare provider has a National Provider Identifier (NPI). The official registry says who a provider is,
+but the answers people need next are spread across dozens of separate government files, in different formats and on
+different schedules: are they excluded from federal programs, are they enrolled in Medicare, where did they train,
+which hospitals do they work with, is this area short of doctors?
+
+NPI Data is a working product that brings those files together. It loads them into one database, joins them, and serves
+the result through a public website and an open REST API. Every section of a profile names its source and date, and
+missing data is never presented as a "no".
+
+**Who it is for**
+
+- **Credentialing teams:** start a file from the public record, with exclusions and license data beside the registry entry
+- **Network and workforce planners:** see supply, age bands and shortage areas by specialty and place
+- **Health-tech developers:** look up and search providers through a free API
 
 | | |
 |---|---|
 | **9,797,327** providers | 7,469,940 individual clinicians, 1,972,058 organizations |
+| **49** public datasets | CMS, HHS-OIG, SAM.gov, HRSA, Census, BLS, VA, NUCC and state boards and Medicaid programs |
+| **About 28 GB** of raw files | Unpacked size of the downloaded source files for a full load |
+| **About 22 GB** database | PostgreSQL, fully loaded, including indexes |
 | **Current as of** | October 29, 2026 (registry) |
 | **Updates** | Weekly and monthly from CMS; other sources on their own schedules |
 
@@ -50,15 +68,31 @@ Supply, graduation age bands, new registrations and billing organizations for a 
 
 ![Family Medicine market brief for Georgia](docs/screenshots/market.png)
 
-## Features
+## What it does
 
-- **Provider search** across names, specialties, places, licenses and dates, including distance from a ZIP code
-- **Profiles** with training, affiliations, Medicare status, exclusions and state licenses, where the source has them
-- **PDF export** of any provider profile or market brief
-- **Bulk check** of up to 5,000 NPIs, and a feed of record changes
-- **Shortage map** of HRSA primary care, mental health and dental designations
-- **Ownership and staffing demand** for Medicare-enrolled facilities
-- **Medicare prices** by payment locality
+| Area | Capability |
+|---|---|
+| **Search** | Name, NPI, specialty, place, license, status and distance from a ZIP code, with exact counts, shareable URLs and CSV export |
+| **Provider profiles** | Registry details, training, affiliations, Medicare status and activity, exclusions, state licenses, industry payments and area context |
+| **Organizations and facilities** | Facility enrollment, ownership, staffing, finances, VA facilities and equipment suppliers |
+| **Bulk check** | Up to 5,000 NPIs at once against public lists |
+| **Change feed** | What changed in provider records between data loads |
+| **Market briefs** | Supply and demand signals by specialty, state, metro area or county, as a page or PDF |
+| **Shortage map** | HRSA primary care, mental health and dental shortage designations on an interactive map |
+| **Medicare prices** | Fee schedule amounts by payment locality |
+| **Open API** | Versioned REST API with Swagger documentation, no key, rate limited per IP |
+
+## Engineering highlights
+
+- **Large data loads.** A .NET console importer brings 49 public datasets, about 28 GB of raw files, into PostgreSQL with binary `COPY`. The registry alone is an 11 GB file with 9.8 million providers.
+- **Incremental updates.** Weekly and monthly registry files are compared by content hash, so only changed records are rewritten.
+- **Guards against bad source files.** A truncated download, a changed file layout or a flood of deactivations is refused before it reaches live data.
+- **Query and load performance.** Indexes are designed around the actual search patterns. Trigram indexes on the main provider table made bulk imports very slow, so they were replaced with prefix indexes.
+- **Layered backend.** Feature-sliced service layer between an EF Core data layer and the API, with a generated .NET API client.
+- **Modern front end.** React and TypeScript with TanStack Query, MapLibre maps and in-browser PDF generation.
+- **Testing.** More than 1,500 passing .NET tests, plus Vitest component tests and Playwright end-to-end tests for the website.
+- **Operations.** Docker Compose and nginx deployment, health checks, database backup and restore scripts.
+- **Scripted demo video.** The product video is generated from code with Playwright and Remotion, so it can be re-rendered when the site changes.
 
 ## Using the site
 
@@ -183,6 +217,6 @@ Not affiliated with or endorsed by the Centers for Medicare & Medicaid Services.
 
 <div align="center">
 
-Built by [Nullref.io](https://nullref.io)
+Designed and built by **Chris Davis** · [Nullref.io](https://nullref.io)
 
 </div>
