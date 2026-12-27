@@ -211,6 +211,11 @@ npm run verify
 
 Contributor notes start at [AGENTS.md](AGENTS.md).
 
+## License
+
+Copyright (c) 2026 Chris Davis. Free for noncommercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE).
+All other rights are reserved. **For commercial use, contact Chris Davis at [cdavis@nullref.io](mailto:cdavis@nullref.io).**
+
 ## Disclaimer
 
 Not affiliated with or endorsed by the Centers for Medicare & Medicaid Services. This is a lookup tool, not a credential verification service. A missing section means the source has no record, which says nothing either way.
