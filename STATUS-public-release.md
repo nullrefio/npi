@@ -111,3 +111,15 @@ Asked by cdavis: confirm the feed can serve the Nullref libraries, and change `n
 - Verified: restore into an empty cache, build (0 errors, 6 warnings), tests 1,520 passed / 138 skipped / 0 failed, and the
   `deploy/local/Dockerfile` build stage with `--no-cache`. `deploy/nuget.docker.config` was not build-tested.
 - Committed and pushed to `origin/main` at cdavis's request. `public-copy/` still has the old pins.
+
+### Geolocation client from the public feed (asked by cdavis, 2026-12-27)
+
+- `Nullref.Geolocation.ApiGateway.ApiClient` 2026.914.1757 -> 2026.1227.2106, now on https://nuget.nullref.io. Common,
+  generator and EFCore.Extensions were already newest.
+- Edge case: the new client needs `NodaTime` >= 3.3.7 (restore failed NU1109 at 3.3.4). Pin raised to 3.3.7.
+- Removed the local package folder from both `src/nuget.config` and Docker configs, both compose files, the local Dockerfile,
+  `install.ps1`, the `.env.example` files and docs (Claude, since nothing restores from it now). The API client project still
+  *packs* to `C:\code\nullref-nuget`; unchanged.
+- Verified with an empty cache: build 0 errors / 6 warnings, tests 1,520 passed / 138 skipped, both Docker builds
+  (`deploy/local/Dockerfile`, `deploy/Dockerfile.dotnet`), both compose files parse. A full `docker compose up` was not run.
+- A test run made right after a failed restore uses old binaries and still reports passed: check restore and build first.

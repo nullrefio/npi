@@ -16,7 +16,6 @@ or double-click `install.bat`. The first run builds the images (several minutes)
 
 ## Prerequisites
 - Docker Desktop running (Compose v2.17+).
-- `C:\code\nullref-nuget` exists (the private Nullref.* packages; change `NULLREF_NUGET_DIR` in `.env` if elsewhere).
 - Your Postgres reachable from containers. The script tests this and prints the fix. Normally:
   `listen_addresses = '*'` in `postgresql.conf`, a `pg_hba.conf` line for `172.16.0.0/12`, and the firewall open for Docker.
 - Database `npi`, user/password `postgres`/`postgres`, port 5432. Different? Edit `.env` (`DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`).

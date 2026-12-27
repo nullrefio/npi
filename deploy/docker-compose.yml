@@ -8,8 +8,6 @@ x-conn: &conn "Host=postgres;Port=5432;Database=npidata;Username=npidata;Passwor
 x-build: &build
   context: ..
   dockerfile: deploy/local/Dockerfile
-  additional_contexts:
-    nullref-nuget: ${NULLREF_NUGET_DIR:?set NULLREF_NUGET_DIR in .env}
 
 services:
   postgres:

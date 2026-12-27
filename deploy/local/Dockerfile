@@ -2,14 +2,13 @@
 #   api      RestApi (port 8080, reached through nginx at /api/); uses the Postgres already on the host
 #   migrate  migration runner (opt-in, install.ps1 -Migrate): applies EF migrations + Scripts/Always SQL, then exits
 #   web      nginx serving the built React site and proxying /api/ to the api service (deploy/nginx.conf)
-# The Nullref.* packages are not on nuget.org: compose passes the local feed (C:\code\nullref-nuget) as the
-# named build context "nullref-nuget". One instruction per RUN on purpose: git checks files out as CRLF here.
+# The Nullref.* packages come from https://nuget.nullref.io (see nuget.docker.config).
+# One instruction per RUN on purpose: git checks files out as CRLF here.
 
 ARG DOTNET_VERSION=10.0
 
 FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_VERSION} AS build
 WORKDIR /src
-COPY --from=nullref-nuget . /nuget-local
 COPY src/ ./
 COPY deploy/local/nuget.docker.config /src/nuget.config
 RUN dotnet publish Nullref.NpiData.RestApi/Nullref.NpiData.RestApi.csproj -c Release -o /out/api -p:UseAppHost=false

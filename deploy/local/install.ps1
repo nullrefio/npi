@@ -55,8 +55,6 @@ if ($Down) {
     exit 0
 }
 
-$nuget = Cfg 'NULLREF_NUGET_DIR' 'C:/code/nullref-nuget'
-if (-not (Test-Path $nuget)) { Fail "NuGet feed folder not found: '$nuget'. Set NULLREF_NUGET_DIR in deploy\local\.env." }
 
 # Can a container reach the Postgres on this machine? Postgres must listen beyond localhost and allow Docker's network.
 Step "Checking that containers can reach PostgreSQL at ${dbHost}:${dbPort}"

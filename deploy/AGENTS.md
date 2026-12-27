@@ -14,7 +14,7 @@ and the website (nginx). Master rules: [`../AGENTS.md`](../AGENTS.md).
 4. Load data with the importer (see `../src/Nullref.NpiData.Import/AGENTS.md`). Postgres listens on the
    server's loopback only (port 5433), so use an SSH tunnel from another machine.
 
-The build needs the private `Nullref.*` packages. For one machine with its own PostgreSQL, use [`local/`](local/README.md).
+The `Nullref.*` packages restore from https://nuget.nullref.io. For one machine with its own PostgreSQL, use [`local/`](local/README.md).
 
 ## Operations (plan W1)
 

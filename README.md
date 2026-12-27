@@ -133,7 +133,7 @@ flowchart LR
 - .NET 10 SDK
 - Node.js 22
 - PostgreSQL 17
-- The `Nullref.*` NuGet packages: all but one come from https://nuget.nullref.io; that one needs a local folder (see `src/nuget.config`)
+- The `Nullref.*` NuGet packages: they come from https://nuget.nullref.io (see `src/nuget.config`)
 
 ### 1. Create the database
 

@@ -10,8 +10,6 @@ services:
       context: ../..
       dockerfile: deploy/local/Dockerfile
       target: api
-      additional_contexts:
-        nullref-nuget: ${NULLREF_NUGET_DIR:-C:/code/nullref-nuget}
     image: npidata-local-api
     restart: unless-stopped
     environment:
@@ -42,8 +40,6 @@ services:
       context: ../..
       dockerfile: deploy/local/Dockerfile
       target: migrate
-      additional_contexts:
-        nullref-nuget: ${NULLREF_NUGET_DIR:-C:/code/nullref-nuget}
     image: npidata-local-migrate
     environment:
       ConnectionStrings__Default: *conn

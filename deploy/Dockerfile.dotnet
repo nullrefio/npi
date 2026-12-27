@@ -2,7 +2,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG PROJECT
 WORKDIR /src
-# The Nullref.* packages come from the private feed; mount or vendor it (see deploy/AGENTS.md).
+# The Nullref.* packages come from https://nuget.nullref.io.
 COPY src/ ./
 COPY deploy/nuget.docker.config /src/nuget.config
 RUN dotnet publish ${PROJECT} -c Release -o /out
