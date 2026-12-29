@@ -23,3 +23,5 @@ Run it with `install.ps1` (or `install.bat`). Runbook: [`README.md`](README.md).
 - Data is loaded with `..\..\import-all-local.bat`, not from Docker.
 - `Dockerfile` keeps one instruction per `RUN` because `.gitattributes` checks files out as CRLF.
 - `.env` is local only; make sure the root `.gitignore` covers `deploy/local/.env`.
+
+- 2026-12-29 (asked by the user): the local stack builds Debug (`BUILD_CONFIGURATION=Debug` in `.env`), and a Debug build does not throttle requests (`RateLimiting:Enabled` defaults to false). Release, and so production, still throttles. Remove the `.env` line and re-run `install.ps1` to go back.

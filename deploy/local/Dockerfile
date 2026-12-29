@@ -6,13 +6,16 @@
 # One instruction per RUN on purpose: git checks files out as CRLF here.
 
 ARG DOTNET_VERSION=10.0
+# Release unless the caller asks otherwise; a Debug build does not throttle requests.
+ARG BUILD_CONFIGURATION=Release
 
 FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_VERSION} AS build
+ARG BUILD_CONFIGURATION
 WORKDIR /src
 COPY src/ ./
 COPY deploy/local/nuget.docker.config /src/nuget.config
-RUN dotnet publish Nullref.NpiData.RestApi/Nullref.NpiData.RestApi.csproj -c Release -o /out/api -p:UseAppHost=false
-RUN dotnet publish Nullref.NpiData.DataStorage.Migrations/Nullref.NpiData.DataStorage.Migrations.csproj -c Release -o /out/migrate -p:UseAppHost=false
+RUN dotnet publish Nullref.NpiData.RestApi/Nullref.NpiData.RestApi.csproj -c ${BUILD_CONFIGURATION} -o /out/api -p:UseAppHost=false
+RUN dotnet publish Nullref.NpiData.DataStorage.Migrations/Nullref.NpiData.DataStorage.Migrations.csproj -c ${BUILD_CONFIGURATION} -o /out/migrate -p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:${DOTNET_VERSION} AS migrate
 WORKDIR /app

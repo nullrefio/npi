@@ -52,6 +52,7 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
         // local appsettings.development.json and exist before Startup.ConfigureServices reads them.
         // Startup requires a connection string; the services below replace the Npgsql registration with in-memory.
         builder.UseSetting("ConnectionStrings:Default", "Host=unused;Database=unused");
+        builder.UseSetting("RateLimiting:Enabled", "true");
         builder.UseSetting("RateLimiting:PermitPerMinute", PermitPerMinute.ToString());
         builder.UseSetting("RateLimiting:BulkPermitPerHour", BulkPermitPerHour.ToString());
         builder.UseSetting("Features:BulkVerify", BulkVerifyEnabled ? "true" : "false");

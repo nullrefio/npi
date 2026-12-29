@@ -32,7 +32,7 @@ public class RateLimiterInstaller : ServiceInstallerBase
             };
 
             // Its own budget per client IP and hour, so a bulk user cannot use up the per-minute budget meant for browsing.
-            options.AddPolicy(BulkPolicy, httpContext => RateLimitPartition.GetFixedWindowLimiter(
+            options.AddPolicy(BulkPolicy, httpContext => !settings.Enabled ? RateLimitPartition.GetNoLimiter("off") : RateLimitPartition.GetFixedWindowLimiter(
                 partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
                 factory: _ => new FixedWindowRateLimiterOptions
                 {
@@ -43,7 +43,7 @@ public class RateLimiterInstaller : ServiceInstallerBase
                 }));
 
             options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
-                IsExempt(httpContext.Request.Path)
+                !settings.Enabled || IsExempt(httpContext.Request.Path)
                     ? RateLimitPartition.GetNoLimiter("exempt")
                     : RateLimitPartition.GetFixedWindowLimiter(
                         partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
@@ -75,6 +75,16 @@ public class RateLimiterInstaller : ServiceInstallerBase
 
 public class RateLimiterSettings
 {
+    /// <summary>
+    /// Whether requests are limited at all. On in a Release build; off by default in a Debug build, so local tools
+    /// that make thousands of calls are not refused. <c>RateLimiting:Enabled</c> overrides either.
+    /// </summary>
+#if DEBUG
+    public bool Enabled { get; set; }
+#else
+    public bool Enabled { get; set; } = true;
+#endif
+
     /// <summary>Requests allowed per client IP per minute.</summary>
     public int PermitPerMinute { get; set; } = 120;
 

@@ -10,6 +10,8 @@ services:
       context: ../..
       dockerfile: deploy/local/Dockerfile
       target: api
+      args:
+        BUILD_CONFIGURATION: ${BUILD_CONFIGURATION:-Release}
     image: npidata-local-api
     restart: unless-stopped
     environment:
